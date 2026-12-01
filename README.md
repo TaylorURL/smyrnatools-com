@@ -6,7 +6,7 @@ The internal operations app for Smyrna Ready Mix, a ready-mix concrete company.
 
 [smyrnatools.com](https://www.smyrnatools.com)
 
-<img src="https://img.shields.io/badge/version-2026.48.3-222d65?style=for-the-badge" alt="Version 2026.48.3" />
+<img src="https://img.shields.io/badge/version-2026.49.0-222d65?style=for-the-badge" alt="Version 2026.49.0" />
 
 I built Smyrna Tools while I was running plants for Smyrna Ready Mix. Managers track their trucks, equipment, operators and plants in one place. Everything is behind a company sign-in. The only public pages are login, privacy, terms and contact.
 
@@ -21,6 +21,8 @@ I didn't use Supabase Auth. `auth-service` checks the password (PBKDF2, old hash
 For the database, `auth-service` mints an HS256 JWT with `role: authenticated` and the session id. The anon role is locked out at the table level, so the key in the bundle reads nothing on its own. `DatabaseService` wraps `fetch` so every REST and Storage call carries the current JWT, re-mints it on expiry and replays once on a rejection. The JWT only ever lives in memory.
 
 Every function goes through `requireSession`, which checks `users_sessions` with a rolling 30-day inactivity window. `last_active` is written at most every five minutes, since stamping it on every call was write and vacuum load the window never needed. Unattended and service-to-service calls use a separate `X-Internal-Token`, compared in constant time, so a leaked service-role key isn't enough by itself.
+
+Agents with no browser sign in with an agent token instead of a session. The token belongs to one user, rides in `X-Agent-Token`, and acts with that user's rights, so its changes land in history under that user like any other edit. Only its SHA-256 is stored, in `users_agent_tokens`, and a revoked or expired token is refused outright rather than falling back to cookies. `scripts/agent_token.py` mints, lists and revokes them through the Supabase CLI's login, and can put a new token straight into the macOS keychain so it's never printed.
 
 Roles carry named permissions like `region.select.all` and `detailview.delete`, which decide the regions, plants and actions a user gets.
 

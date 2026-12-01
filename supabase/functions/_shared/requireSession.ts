@@ -4,10 +4,15 @@
  * Validates the caller's session against the `users_sessions` table and
  * returns the authenticated userId on success, or a 401 Response on failure.
  * Every non-public edge function MUST call this before processing a request.
+ *
+ * An unattended tool signs in with an agent token instead of a session (see
+ * agentToken.ts). A request that carries one is judged on the token alone.
  */
 
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
+// @ts-ignore
+import { hasAgentToken, resolveAgentToken } from './agentToken.ts'
 // @ts-ignore
 import { errorResponse } from './cors.ts'
 // @ts-ignore
@@ -91,6 +96,9 @@ export async function requireAuthenticated(
     headers: any,
     body?: any
 ): Promise<string | Response> {
+    // A token that fails is a refusal, not a cue to try the cookies: an agent
+    // whose token was revoked must stop, not fall through to a session.
+    if (hasAgentToken(req)) return (await resolveAgentToken(req)) ?? errorResponse('Unauthorized', headers, 401)
     let { userId, sessionId } = extractSessionCredentials(req, body)
     if (!userId || !sessionId) {
         try {
