@@ -98,22 +98,43 @@ async function refreshJwtIfPossible() {
     }
 }
 
+const WHOAMI_UNREACHABLE = { reachedServer: false, userId: null }
+const WHOAMI_NO_SESSION = { reachedServer: true, userId: null }
+
 /**
- * Asks the server who the cookie identifies. Returns the userId on success
- * or null. The server is the only thing that can answer this — the cookie is
- * HttpOnly, so the client can see that one exists but never what it holds.
+ * Asks the server who the cookie identifies.
+ *
+ * Answers `{ reachedServer, userId }`. `userId` is the identity the server
+ * named, or null; `reachedServer` is whether the question was answered at all,
+ * read off the same distinction `APIUtility` makes for the refresher — a
+ * request that never made the network is reported as status 0, and the
+ * `navigator.onLine === false` short-circuit is likewise not an answer from
+ * the server.
+ *
+ * The two have to stay apart because the server is the only thing that can
+ * answer this: the cookie is HttpOnly, so the client can see that one exists
+ * but never what it holds, and it cannot tell a session the server has dropped
+ * from a request that never arrived. Only the first ends a session. Reading the
+ * second as the first is what signed a reader out over a connection that
+ * blinked, with a cookie still good for another thirty days.
+ *
+ * No cookie and nothing in memory needs no round trip and is not a failure:
+ * there is no session to ask about, which is a definite answer and reports as
+ * one.
  */
 async function whoami() {
     const hasMemory = Boolean(getSessionUserId())
     const hasCookie =
         typeof document !== 'undefined' && document.cookie.split(';').some((p) => p.trim().startsWith('smyrna_auth=1'))
-    if (!hasMemory && !hasCookie) return null
+    if (!hasMemory && !hasCookie) return WHOAMI_NO_SESSION
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return WHOAMI_UNREACHABLE
     try {
         const { json, res } = await APIUtility.post(`${AUTH_FUNCTION}/whoami`)
-        if (!res.ok || !json?.userId) return null
-        return json.userId
+        if (res.status === 0) return WHOAMI_UNREACHABLE
+        if (!res.ok || !json?.userId) return WHOAMI_NO_SESSION
+        return { reachedServer: true, userId: json.userId }
     } catch {
-        return null
+        return WHOAMI_UNREACHABLE
     }
 }
 /**
@@ -128,46 +149,106 @@ export function AuthProvider({ children }) {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
     const profileTimerRef = useRef(null)
+    // Raised when a restore ended without the server having answered, which is
+    // the one outcome that is neither signed in nor signed out. It is what the
+    // recovery listener below reads to know a restore is still owed.
+    const restoreUnreachableRef = useRef(false)
+
+    /**
+     * Ends the restore signed out. The server answered and named nobody, so
+     * the session really is over and everything held for it goes.
+     */
+    const endRestoreSignedOut = useCallback(() => {
+        restoreUnreachableRef.current = false
+        clearAllSessionData()
+        setUser(null)
+        setLoading(false)
+        return false
+    }, [])
+
+    /**
+     * Ends the restore with the session left exactly as it was found.
+     *
+     * The request never reached the server, so nothing has been learned about
+     * the session and there is nothing to act on. Clearing here is what cost a
+     * reader their session over a blink of the connection: it drops the
+     * in-memory user id and the cached plants and role, and because the cookie
+     * is HttpOnly nothing client-side can put any of it back — only another
+     * round trip can, and the old code had nothing that would make one. The
+     * cookie itself is untouched and good for thirty days, so the session is
+     * recoverable for as long as it is left alone; the listener below asks
+     * again as soon as there is a connection to ask over.
+     */
+    const holdRestoreForRetry = useCallback(() => {
+        restoreUnreachableRef.current = true
+        setUser(null)
+        setLoading(false)
+        return false
+    }, [])
 
     const restoreSession = useCallback(async () => {
         setLoading(true)
         setError(null)
-        const userId = await whoami()
-        if (!userId) {
-            clearAllSessionData()
-            setUser(null)
-            setLoading(false)
-            return false
-        }
+        const { reachedServer, userId } = await whoami()
+        if (!reachedServer) return holdRestoreForRetry()
+        if (!userId) return endRestoreSignedOut()
         updateSession({ userId })
         try {
-            const { json } = await APIUtility.post(`${AUTH_FUNCTION}/restore-session`, { userId })
+            const { json, res } = await APIUtility.post(`${AUTH_FUNCTION}/restore-session`, { userId })
+            // Status 0 is `APIUtility` reporting a request that never made the
+            // network, after its own retries. It is not the server declining
+            // to restore the session.
+            if (res.status === 0) return holdRestoreForRetry()
             if (json.success && json.user) {
                 // This response is the same mint a later refresh calls back
                 // for, so an absent JWT means none can be had: auth-service is
                 // running without a signing secret configured.
                 if (json.jwt) applyJwt(json.jwt, json.expiresIn)
+                restoreUnreachableRef.current = false
                 setUser(json.user)
                 window.dispatchEvent(new CustomEvent('authSuccess', { detail: { userId } }))
                 setLoading(false)
                 return true
             }
-            clearAllSessionData()
-            setUser(null)
-            setLoading(false)
-            return false
+            return endRestoreSignedOut()
         } catch {
-            clearAllSessionData()
-            setUser(null)
-            setLoading(false)
-            return false
+            // `APIUtility.post` resolves rather than rejecting, so anything
+            // thrown here came from this block and says nothing about the
+            // session either. Keeping it is the recoverable reading.
+            return holdRestoreForRetry()
         }
-    }, [])
+    }, [endRestoreSignedOut, holdRestoreForRetry])
 
     useEffect(() => {
         setLoading(true)
         restoreSession().finally(() => setLoading(false))
         return () => clearTimeout(profileTimerRef.current)
+    }, [restoreSession])
+
+    // Asks again after a restore the connection never carried. Nothing else
+    // would: the boot restore runs once, the JWT tick needs a token this tab
+    // never got, and the visibility probe below only verifies a session that is
+    // already loaded. Without this the reader sat on the sign-in screen holding
+    // a perfectly good cookie until they reloaded the page by hand.
+    //
+    // `online` is the browser saying the connection is back, and a tab becoming
+    // visible or taking focus is the other moment a reader is waiting on this.
+    // It runs only while a restore is actually outstanding, so a signed-in or a
+    // genuinely signed-out tab never makes an extra call.
+    useEffect(() => {
+        const retryRestore = () => {
+            if (!restoreUnreachableRef.current) return
+            if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+            restoreSession()
+        }
+        window.addEventListener('online', retryRestore)
+        window.addEventListener('focus', retryRestore)
+        document.addEventListener('visibilitychange', retryRestore)
+        return () => {
+            window.removeEventListener('online', retryRestore)
+            window.removeEventListener('focus', retryRestore)
+            document.removeEventListener('visibilitychange', retryRestore)
+        }
     }, [restoreSession])
 
     // APIUtility fires this event when the server returns 401 or when no
@@ -234,7 +315,17 @@ export function AuthProvider({ children }) {
             if (!hasCookie && !hasMemory) return
             if (Date.now() - lastProbeAt < VISIBILITY_PROBE_THROTTLE_MS) return
             lastProbeAt = Date.now()
-            const userId = await whoami()
+            const { reachedServer, userId } = await whoami()
+            if (!reachedServer) {
+                // The probe asked and got no answer, so it has learned nothing
+                // about the session and ends none. Signing the reader out here
+                // replaced a loaded page with the sign-in screen and told them
+                // their session had expired, over a request that never left the
+                // machine. The throttle is given back so the next event retries
+                // instead of waiting out the five minutes.
+                lastProbeAt = 0
+                return
+            }
             if (!userId) {
                 window.dispatchEvent(new CustomEvent(SESSION_INVALID_EVENT, { detail: { reason: 'visibility-probe' } }))
                 return
