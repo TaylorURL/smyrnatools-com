@@ -1,11 +1,7 @@
 import React from 'react'
 
-/**
- * The title block every top-level page opens with: the page name set large in
- * the heading face, an optional line of context under it, actions on the
- * right, and optional underline tabs along the bottom rule. It sits on the
- * page background with the same side inset as the content beneath.
- */
+/** The header every top-level page starts with: a large title, an optional line under it,
+ *  actions on the right and optional tabs along the bottom. */
 export default function PageHeader({ title, meta, actions, tabs, activeTab, onTabChange }) {
     return (
         <header className="shrink-0 bg-bg-secondary px-4 pt-6 sm:px-6 lg:px-8">

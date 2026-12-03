@@ -1,11 +1,7 @@
 import React from 'react'
 
-/**
- * Loading placeholder block. Pulses on the tertiary surface token so it stays
- * legible in the light and dark themes, and holds still for
- * reduced-motion users. Hidden from assistive tech — announce the loading state
- * from the container instead, as `SkeletonStack` does.
- */
+/** Pulsing loading block, still for reduced motion. Screen readers skip it, so the container
+ *  must announce the loading state, as `SkeletonStack` does. */
 export default function Skeleton({ className = '', rounded = 'rounded-md' }) {
     return (
         <div

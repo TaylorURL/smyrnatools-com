@@ -1,11 +1,8 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-/**
- * Flat data cell — label + monospace value + optional hint, with no per-cell
- * border or icon. Designed to live inside a `StatGroup` that runs the row's
- * borders for it.
- */
+/** One number with its label and an optional hint. Put it inside a `StatGroup`, which draws the
+ *  borders. */
 export function Stat({ hint, label, value, valueColor }) {
     return (
         <div className="flex flex-col gap-1 border-b border-r border-border-light bg-bg-primary px-4 py-3.5">
@@ -21,12 +18,8 @@ export function Stat({ hint, label, value, valueColor }) {
     )
 }
 
-/**
- * Container that owns the single 1px border around a grid of `Stat`s. Each
- * `Stat` rules its own right and bottom edge; the inner grid is pulled out by
- * a pixel on both sides so the outermost rules fall under the border instead
- * of doubling it, whatever the column count wraps to.
- */
+/** Draws one border around a grid of `Stat`s. The grid is shifted out by 1px so the outer
+ *  edges of the cells sit under that border instead of doubling it. */
 export function StatGroup({ children, columns = 6, className = '' }) {
     const colClass =
         {
@@ -45,10 +38,8 @@ export function StatGroup({ children, columns = 6, className = '' }) {
     )
 }
 
-/**
- * Section wrapper: one bordered card whose header row carries the title and
- * an optional right-aligned slot, ruled off from the content beneath.
- */
+/** A bordered card with a header row (title and an optional slot on the right) above the
+ *  content. */
 export function Panel({ children, id, right, title, className = '', innerClassName = 'p-4' }) {
     return (
         <section

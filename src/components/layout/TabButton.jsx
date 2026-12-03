@@ -1,8 +1,7 @@
 import React from 'react'
 
-/** Underline tab, the same treatment as the page and record tabs: the
- *  selected one in full-strength text over a 2px rule. Lay a row of them on a
- *  container whose bottom border the rule sits on. */
+/** Underline tab: the selected one has darker text and a 2px line under it. Put a row of them
+ *  on a container with a bottom border for the line to sit on. */
 export default function TabButton({ label, isActive, onClick, className = '' }) {
     return (
         <button
