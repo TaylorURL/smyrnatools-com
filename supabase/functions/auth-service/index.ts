@@ -271,7 +271,7 @@ Deno.serve(async (req) => {
                 if (!valid) return errorResponse('Invalid credentials', headers, 401)
 
                 if (needsRehash) {
-                    rehashAndUpdate(supabase, data.id, password, USERS_TABLE).catch(() => {})
+                    await rehashAndUpdate(supabase, data.id, password, USERS_TABLE).catch(() => {})
                 }
 
                 supabase
