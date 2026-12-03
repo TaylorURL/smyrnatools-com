@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
 
-import { ACCOUNT_TABS, AUTH_FUNCTION, TAB_SECTIONS } from '../../../app/constants/myAccountConstants'
 import { useAuth } from '../../../app/context/AuthContext'
 import { useSharedMessages } from '../../../app/context/MessagesContext'
 import { usePreferences } from '../../../app/context/PreferencesContext'
@@ -18,6 +17,7 @@ import AccountNotificationsTab from '../../../components/accounts/tabs/AccountNo
 import AccountPreferencesTab from '../../../components/accounts/tabs/AccountPreferencesTab'
 import AccountProfileTab from '../../../components/accounts/tabs/AccountProfileTab'
 import AccountSecurityTab from '../../../components/accounts/tabs/AccountSecurityTab'
+import { ACCOUNT_TABS, AUTH_FUNCTION, TAB_SECTIONS } from '../../../constants/accounts/MyAccountConstants'
 import { getSessionUserId } from '../../../services/SessionService'
 import { UserService } from '../../../services/UserService'
 import APIUtility from '../../../utils/APIUtility'

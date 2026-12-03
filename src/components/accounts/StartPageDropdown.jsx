@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 
-import { FieldStyle, START_PAGE_OPTIONS } from '../../app/constants/myAccountConstants'
+import { FieldStyle, START_PAGE_OPTIONS } from '../../constants/accounts/MyAccountConstants'
 
 /** Custom styled dropdown for selecting the default start page — uses the
  *  shared icon list from `START_PAGE_OPTIONS`. Closes on outside click. */

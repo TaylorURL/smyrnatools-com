@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 
+import { AUTH_FUNCTION } from '../../constants/accounts/MyAccountConstants'
 import { Database } from '../../services/DatabaseService'
 import { getSessionUserId } from '../../services/SessionService'
 import { UserService } from '../../services/UserService'
 import APIUtility from '../../utils/APIUtility'
 import { getBrowserName, getDeviceType, getOSName } from '../../utils/BrowserUtility'
-import { AUTH_FUNCTION } from '../constants/myAccountConstants'
 
 /**
  * One-shot loader for the account view — pulls profile, role, permitted

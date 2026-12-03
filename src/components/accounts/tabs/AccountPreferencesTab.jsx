@@ -6,7 +6,7 @@ import {
     FIELD_LABEL_CLASS,
     FieldStyle,
     MAX_BRIGHTNESS_HEX
-} from '../../../app/constants/myAccountConstants'
+} from '../../../constants/accounts/MyAccountConstants'
 import { Card, CardHeader, SegmentedControl, SubtleButton, Toggle } from '../MyAccountAtoms'
 import StartPageDropdown from '../StartPageDropdown'
 

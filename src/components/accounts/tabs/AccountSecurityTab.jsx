@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { formatSessionTime } from '../../../app/constants/myAccountConstants'
+import { formatSessionTime } from '../../../constants/accounts/MyAccountConstants'
 import Badge from '../../badges/Badge'
 import { Card, CardHeader, PrimaryButton, SubtleButton } from '../MyAccountAtoms'
 

@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { FIELD_LABEL_CLASS, FieldStyle } from '../../../app/constants/myAccountConstants'
+import { FIELD_LABEL_CLASS, FieldStyle } from '../../../constants/accounts/MyAccountConstants'
 import Badge from '../../badges/Badge'
 import UserAvatar from '../../users/UserAvatar'
 import { Card, CardHeader, DetailRow, PrimaryButton } from '../MyAccountAtoms'
