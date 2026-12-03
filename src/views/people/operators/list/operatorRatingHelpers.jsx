@@ -1,6 +1,6 @@
 import React from 'react'
 
-import StarRating from '../../../../app/components/common/StarRating'
+import StarRating from '../../../../components/ratings/StarRating'
 
 const RATING_ELIGIBLE_STATUSES = ['Active', 'Light Duty', 'Training']
 

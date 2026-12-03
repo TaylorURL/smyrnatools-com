@@ -1,9 +1,9 @@
 import React from 'react'
 
 import { Panel } from '../../../../../components/layout/Panel'
+import StarRating from '../../../../../components/ratings/StarRating'
 import { fmtInt, fmtPct } from '../../../../../utils/PlanStatisticsFormatUtility'
 import { StatusPieChart } from '../../../assets/statistics/AssetStatisticsCharts'
-import StarRating from '../../../common/StarRating'
 import { HighlightRow, LaunchpadTile } from './personStatsShared'
 
 /**

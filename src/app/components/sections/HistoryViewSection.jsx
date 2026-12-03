@@ -12,6 +12,8 @@ import HistorySimpleTimelineTab from '../../../components/histories/HistorySimpl
 import HistoryTimelineTab from '../../../components/histories/HistoryTimelineTab'
 import HistoryViewModal from '../../../components/histories/HistoryViewModal'
 import Skeleton, { SkeletonStack } from '../../../components/layout/Skeleton'
+import RatingChart from '../../../components/ratings/RatingChart'
+import StarRating from '../../../components/ratings/StarRating'
 import { DateUtility } from '../../../utils/DateUtility'
 import { HistoryUtility } from '../../../utils/HistoryUtility'
 import { HISTORY_TAB_DEFINITIONS } from '../../constants/historyConstants'
@@ -19,8 +21,6 @@ import { useConfirm } from '../../context/ConfirmContext'
 import useHistoryAiTypewriter from '../../hooks/useHistoryAiTypewriter'
 import useHistoryAnalysisScrollCollapse from '../../hooks/useHistoryAnalysisScrollCollapse'
 import useHistoryData from '../../hooks/useHistoryData'
-import StarRating from '../common/StarRating'
-import RatingChart from '../ui/RatingChart'
 
 /** Builds the field-value formatter the timeline change cards render with. */
 function buildFormatValue({ getOperatorName, getUserName, type }) {

@@ -1,8 +1,8 @@
 import React from 'react'
 
-import StarRating from '../../app/components/common/StarRating'
 import DetailViewSection from '../../app/components/sections/DetailViewSection'
 import { MIXER_CLEANLINESS_LABELS } from '../../app/constants/mixerDetailConstants'
+import StarRating from '../ratings/StarRating'
 
 /** Star-rating selector. Clicking a lit star toggles it off (sets to 0). */
 export default function MixerCleanlinessRatingCard({ canEditMixer, cleanlinessRating, setCleanlinessRating }) {

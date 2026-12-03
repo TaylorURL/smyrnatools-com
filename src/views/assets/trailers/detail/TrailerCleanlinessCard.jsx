@@ -1,7 +1,7 @@
 import React from 'react'
 
-import StarRating from '../../../../app/components/common/StarRating'
 import DetailViewSection from '../../../../app/components/sections/DetailViewSection'
+import StarRating from '../../../../components/ratings/StarRating'
 
 const RATING_LABELS = [null, 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent']
 

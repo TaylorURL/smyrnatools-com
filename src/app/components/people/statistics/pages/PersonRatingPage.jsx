@@ -1,11 +1,11 @@
 import React from 'react'
 
 import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
+import StarRating from '../../../../../components/ratings/StarRating'
 import { starLabel } from '../../../../../utils/PersonStatsUtility'
 import { fmtInt } from '../../../../../utils/PlanStatisticsFormatUtility'
 import { DEFAULT_ACCENT_COLOR } from '../../../../constants/themeConstants'
 import { CategoricalBarChart } from '../../../assets/statistics/AssetStatisticsCharts'
-import StarRating from '../../../common/StarRating'
 
 export function PersonRatingPage({ accentColor, stats }) {
     const accent = accentColor || DEFAULT_ACCENT_COLOR

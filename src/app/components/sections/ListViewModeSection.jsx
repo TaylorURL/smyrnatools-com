@@ -2,8 +2,8 @@
 import React from 'react'
 
 import Badge from '../../../components/badges/Badge'
+import StarRating from '../../../components/ratings/StarRating'
 import { useIsMobile } from '../../hooks/useIsMobile'
-import StarRating from '../common/StarRating'
 
 const BASE_ROW_DELAY_MS = 80
 const MIN_ROW_DELAY_MS = 6
