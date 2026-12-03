@@ -1,8 +1,8 @@
 import React from 'react'
 
-import { DETAIL_SELECT_CLS, detailFieldButtonCls } from '../../../../app/constants/detailFormClasses'
 import DetailViewSection from '../../../../components/sections/DetailViewSection'
 import { EQUIPMENT_TYPE_OPTIONS, STATUS_OPTIONS } from '../../../../constants/equipment/EquipmentTypeConstants'
+import { DETAIL_SELECT_CLS, detailFieldButtonCls } from '../../../../constants/sections/DetailFormConstants'
 
 /**
  * The two cards at the top of the equipment detail view: where the machine is

@@ -1,7 +1,7 @@
 import React from 'react'
 
-import { DETAIL_SELECT_CLS } from '../../../../app/constants/detailFormClasses'
 import DetailViewSection from '../../../../components/sections/DetailViewSection'
+import { DETAIL_SELECT_CLS } from '../../../../constants/sections/DetailFormConstants'
 
 /**
  * Number, type and status for a trailer (its plant sits in the Assignment

@@ -4,7 +4,7 @@ import {
     DETAIL_UNASSIGN_BUTTON_CLS,
     DETAIL_UNDO_BUTTON_CLS,
     detailFieldButtonCls
-} from '../../app/constants/detailFormClasses'
+} from '../../constants/sections/DetailFormConstants'
 import DetailViewSection from '../sections/DetailViewSection'
 
 /**

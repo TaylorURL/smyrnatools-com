@@ -1,7 +1,7 @@
 import React from 'react'
 
-import { DETAIL_SELECT_CLS } from '../../app/constants/detailFormClasses'
 import { TRACTOR_FREIGHT_TYPES, TRACTOR_STATUSES_FORCING_UNASSIGN } from '../../app/constants/tractorDetailConstants'
+import { DETAIL_SELECT_CLS } from '../../constants/sections/DetailFormConstants'
 import { TractorService } from '../../services/TractorService'
 import DetailViewSection from '../sections/DetailViewSection'
 import TractorOperatorAssignmentField from './TractorOperatorAssignmentField'

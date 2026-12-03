@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef } from 'react'
 
-import { DETAIL_SELECT_CLS } from '../../../app/constants/detailFormClasses'
+import { DETAIL_SELECT_CLS } from '../../../constants/sections/DetailFormConstants'
 import Dialog, { DialogField } from '../../dialogs/Dialog'
 
 /**

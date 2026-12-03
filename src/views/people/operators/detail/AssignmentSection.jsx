@@ -1,5 +1,5 @@
-import { DETAIL_SELECT_CLS } from '../../../../app/constants/detailFormClasses'
 import DetailViewSection from '../../../../components/sections/DetailViewSection'
+import { DETAIL_SELECT_CLS } from '../../../../constants/sections/DetailFormConstants'
 
 /**
  * Status, plant and position for one operator. Pending Start and Training are

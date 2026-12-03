@@ -189,7 +189,7 @@ Dropdowns, selects, comboboxes, autocomplete, search bars, tooltips, hover messa
 - Time inputs are forgiving — accept "8", "8a", "830", "8:30 PM" — and detect 12 vs 24 h from the user's preference, not the locale.
 - Tooltips: `bg-text-primary text-bg-primary text-xs px-2 py-1 rounded-md shadow-sm` with `animate-fade-in-fast` and an 80 ms delay.
 
-The native `<select>` chevron is stripped with `appearance-none` and redrawn as an inline SVG on `currentColor`, so the affordance follows the text colour across both themes instead of falling back to the browser's own arrow. `src/app/constants/detailFormClasses.js` carries the canonical class string for detail-view forms.
+The native `<select>` chevron is stripped with `appearance-none` and redrawn as an inline SVG on `currentColor`, so the affordance follows the text colour across both themes instead of falling back to the browser's own arrow. `src/constants/sections/DetailFormConstants.js` carries the canonical class string for detail-view forms.
 
 ## Two-theme test
 

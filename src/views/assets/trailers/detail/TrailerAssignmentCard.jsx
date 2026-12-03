@@ -1,11 +1,11 @@
 import React from 'react'
 
+import DetailViewSection from '../../../../components/sections/DetailViewSection'
 import {
     DETAIL_UNASSIGN_BUTTON_CLS,
     DETAIL_UNDO_BUTTON_CLS,
     detailFieldButtonCls
-} from '../../../../app/constants/detailFormClasses'
-import DetailViewSection from '../../../../components/sections/DetailViewSection'
+} from '../../../../constants/sections/DetailFormConstants'
 
 /**
  * The trailer's plant and tractor assignment, laid out like the mixer and

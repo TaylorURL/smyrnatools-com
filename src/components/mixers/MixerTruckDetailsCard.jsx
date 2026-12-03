@@ -1,11 +1,11 @@
 import React from 'react'
 
-import { DETAIL_SELECT_CLS } from '../../app/constants/detailFormClasses'
 import {
     MIXER_SHOP_STATUS_NOTES,
     MIXER_SHOP_STATUS_OPTIONS,
     MIXER_STATUS_OPTIONS
 } from '../../constants/mixers/MixerDetailConstants'
+import { DETAIL_SELECT_CLS } from '../../constants/sections/DetailFormConstants'
 import DetailViewSection from '../sections/DetailViewSection'
 
 /**

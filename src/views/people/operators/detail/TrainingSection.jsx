@@ -1,5 +1,5 @@
-import { DETAIL_SELECT_CLS } from '../../../../app/constants/detailFormClasses'
 import DetailViewSection from '../../../../components/sections/DetailViewSection'
+import { DETAIL_SELECT_CLS } from '../../../../constants/sections/DetailFormConstants'
 
 /**
  * Training section: trainer-status selector and (when status is Training or
