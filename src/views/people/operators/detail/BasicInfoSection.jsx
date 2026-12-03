@@ -1,6 +1,6 @@
-import { RATING_LABELS } from '../../../../app/constants/operatorDetailConstants'
 import StarRating from '../../../../components/ratings/StarRating'
 import DetailViewSection from '../../../../components/sections/DetailViewSection'
+import { RATING_LABELS } from '../../../../constants/operators/OperatorDetailConstants'
 import GrammarUtility from '../../../../utils/GrammarUtility'
 
 /**
