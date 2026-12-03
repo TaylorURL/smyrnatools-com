@@ -1,10 +1,8 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-/** Shimmer block — uses `animate-pulse` with motion-reduce safety. The
- *  width and height stay as runtime style props because they vary per
- *  call site (no clean Tailwind utility covers arbitrary px widths
- *  driven by the parent's content shape). */
+/** Pulsing placeholder block. Width and height are inline styles because each caller passes
+ *  its own pixel sizes. */
 function Block({ className = '', delay = 0, height, width = '100%' }) {
     return (
         <div
@@ -75,11 +73,8 @@ function ListChrome({ rows = 3, delay = 0 }) {
     )
 }
 
-/**
- * Loading placeholder — mirrors the live 3-column dashboard layout.
- * Renders skeletons for: alerts list, KPI strip, fleet table, and
- * the side-by-side operators / managers tables.
- */
+/** Loading placeholder shaped like the dashboard: alerts, headline numbers, the fleet table and
+ *  the operators and managers tables. */
 export default function DashboardSkeleton({ isMobile }) {
     const kpiColumns = isMobile ? 3 : 6
     return (

@@ -5,14 +5,11 @@ import { useAccentColor } from '../../hooks/themes/useAccentColor'
 import { formatCentralDate } from '../../utils/plans/PlanUtility'
 
 const SHOW_ID = '705426'
-/* Cap the episode list at the 10 most recent so the side rail stays a
- * fixed-height column even after years of weekly releases. RSS feeds are
- * newest-first, so a head slice gives us the latest. */
+/* Only the 10 newest episodes are listed. The feed is newest first, so the first 10 are kept. */
 const MAX_EPISODES = 10
 const RSS_URL = `https://rss.buzzsprout.com/${SHOW_ID}.rss`
-/** Cloudflare blocks direct browser access to `audio.buzzsprout.com` from
- *  some IPs / fingerprints (403 / "Sorry, you have been blocked"). The
- *  `audio-proxy` edge function side-steps that by fetching server-side. */
+/** Cloudflare blocks some browsers from `audio.buzzsprout.com`, so the audio is fetched through
+ *  the `audio-proxy` edge function instead. */
 const AUDIO_PROXY_URL = `${import.meta.env.REACT_APP_EDGE_FUNCTIONS_URL}/audio-proxy`
 const proxiedAudioUrl = (target) => `${AUDIO_PROXY_URL}?url=${encodeURIComponent(target)}`
 
@@ -58,9 +55,8 @@ const formatPlayerTime = (seconds) => {
     return `${m}:${String(s).padStart(2, '0')}`
 }
 
-/** Walk `<item>` nodes in the Buzzsprout RSS feed into the compact shape
- *  the panel renders. Pulls the artwork URL when present so the player can
- *  show real episode art instead of a generic placeholder. */
+/** Turns the feed's `<item>` nodes into the episodes the panel shows, with episode or show
+ *  artwork when the feed has it. */
 const parseFeed = (xmlText) => {
     const doc = new DOMParser().parseFromString(xmlText, 'text/xml')
     if (doc.querySelector('parsererror')) return []
@@ -99,14 +95,8 @@ const parseFeed = (xmlText) => {
         .filter((ep) => ep.audioUrl)
 }
 
-/**
- * Sticky left-rail podcast player themed to match the rest of the site
- * (uses `--bg-*` / `--text-*` / `--border-*` tokens and the user's accent
- * color from `useAccentColor`). Plays the RSS enclosure mp3 in a native
- * `<audio>` element with custom controls; falls back to a small "Open
- * episode page" link inside the same card if the audio fails to load
- * (which it can when the host CDN refuses cross-origin requests).
- */
+/** Podcast player in the dashboard's side rail. Plays episodes in an `<audio>` element with its
+ *  own controls, and shows a link to the episode page if the audio fails to load. */
 export default function DashboardPodcastPanel() {
     const accent = useAccentColor()
     const audioRef = useRef(null)
@@ -190,10 +180,8 @@ export default function DashboardPodcastPanel() {
                 )}
             </header>
 
-            {/* Player card — always rendered so the controls are visible even
-                while the feed is loading or if the fetch fails. The title
-                slot shows the current state; the play button stays disabled
-                until an audio src is present. */}
+            {/* Always shown, even while loading or after an error. Play stays disabled until
+                there is audio to play. */}
             <div className="rounded-card border border-border-light bg-bg-primary overflow-hidden shadow-sm transition-shadow duration-200 hover:shadow-card">
                 <div className="flex items-start gap-3 px-3 pt-3">
                     <div

@@ -30,9 +30,8 @@ const SEVERITY_CONFIG = {
     }
 }
 
-/** One triage row, ruled off from the next: severity icon, identifier,
- *  message, the figure on the right and a chevron when it opens something.
- *  It's a button when it opens something, so the keyboard reaches it. */
+/** One alert row: severity icon, name, message and figure. A row that opens something is a
+ *  button with a chevron, so the keyboard can reach it. */
 function AlertRow({ id, index, message, metric, onClick, severity = 'info', staggerOffset }) {
     const config = SEVERITY_CONFIG[severity] || SEVERITY_CONFIG.info
     const Wrapper = onClick ? 'button' : 'div'
@@ -83,12 +82,8 @@ function severitySummary(counts) {
         .join(' · ')
 }
 
-/**
- * Active alerts panel — flat row list sourced from `plantNotifications`.
- * Caps at three rows by default; users opt into the full list with a
- * "View more" toggle so the dashboard hero stays compact. Severity chips
- * in the header give triage at a glance without expanding.
- */
+/** Active alerts from `plantNotifications`. Shows three rows until "View more" is pressed, with
+ *  a count per severity in the header. */
 export default function DashboardAlertsPanel({
     plantNotifications,
     setEmbeddedView,
@@ -114,10 +109,8 @@ export default function DashboardAlertsPanel({
         },
         [setEmbeddedView, setEmbeddedViewProps, setEmbeddedViewSearch]
     )
-    /* Each Operators alert pre-applies the status filter that matches the
-     * row's intent so the popup opens on the relevant subset instead of the
-     * full roster. The filter strings must match `OperatorsView`'s status
-     * options exactly (see `statuses` / synthetic options in that view). */
+    // Opens the operators list already filtered to the row's status. The strings must match
+    // OperatorsView's status options exactly.
     const openOperators = useCallback(
         (initialStatusFilter) => () => {
             setEmbeddedView?.('operators')
@@ -127,13 +120,8 @@ export default function DashboardAlertsPanel({
         [setEmbeddedView, setEmbeddedViewProps, setEmbeddedViewSearch]
     )
 
-    /* Single ordered list — fleet bottleneck first, then long-term shop
-     * assets, then operator pipeline counts. Per-truck open-issue rollups
-     * stay in the asset views where they read better.
-     *
-     * Built once per notification payload rather than per render: the expand
-     * toggle is a click handler, and rebuilding the list inside it puts the
-     * whole walk on the interaction's critical path. */
+    // Fleet bottleneck first, then long-term shop assets, then operator counts. Built once per
+    // payload so pressing "View more" doesn't rebuild it.
     const allRows = useMemo(() => {
         const rows = []
         if (shopIssue) {

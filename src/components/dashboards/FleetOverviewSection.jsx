@@ -7,9 +7,7 @@ import { Panel } from '../layout/Panel'
 const allocationColorClass = (pct) =>
     pct >= 80 ? 'bg-status-active' : pct >= 50 ? 'bg-status-warning' : 'bg-status-danger'
 
-/** Inline horizontal allocation bar — track + fill + percent text. The
- *  fixed minimums only kick in at `sm+`; on mobile the bar shrinks with
- *  the column so the table fits inside a phone viewport. */
+/** Allocation bar with its percent. On phones it shrinks with the column so the table fits. */
 function AllocationBar({ percent }) {
     const pct = Math.min(100, Math.max(0, percent || 0))
     return (
@@ -34,10 +32,8 @@ function AllocationBar({ percent }) {
     )
 }
 
-/** Single row of the flat fleet table. The Spare / In shop / Stationary
- *  columns hide below `sm` so a phone-width screen renders the four
- *  essentials (asset type · total · active · allocation) without
- *  horizontal scroll. */
+/** One row of the fleet table. The Spare, In shop and Stationary columns hide on small screens
+ *  so a phone fits the rest without scrolling sideways. */
 function FleetRow({ active, allocation, dotColor, isTotal, label, shop, spare, stationary, total }) {
     const rowClass = isTotal
         ? 'font-semibold bg-bg-secondary border-t border-border-medium'
@@ -84,11 +80,7 @@ function FleetRow({ active, allocation, dotColor, isTotal, label, shop, spare, s
     )
 }
 
-/**
- * Flat fleet table — every asset type rendered as a single inline row
- * (dot · label · total · status counts · allocation bar) with a totals
- * row footer.
- */
+/** Fleet table: one row per asset type with its status counts and allocation, then a totals row. */
 export default function FleetOverviewSection({ accentColor: _accentColor, displayStats, isAggregate, stats }) {
     const m = displayStats.mixers || {}
     const t = displayStats.tractors || {}
@@ -127,11 +119,8 @@ export default function FleetOverviewSection({ accentColor: _accentColor, displa
             innerClassName=""
             right={<span className="text-[11px] text-text-tertiary">Active, spare, in-shop by asset type</span>}
         >
-            {/* `overflow-x-auto` is the last-line-of-defense for any future
-                column or fixed-width inside the table that would otherwise
-                push past the viewport. The Spare / In shop / Stationary
-                columns are display:none under sm/md so a phone-width
-                screen already fits without scrolling. */}
+            {/* Scrolls sideways only if a column is ever too wide; the hidden columns already
+                make the table fit a phone. */}
             <div className="overflow-x-auto -mx-px">
                 <table className="w-full border-collapse">
                     <thead>

@@ -50,11 +50,7 @@ function SubHeader({ label, meta }) {
     )
 }
 
-/**
- * People panel — two flat tables (operators by type, managers by role).
- * No StatGroup tiles; every category reads as a single row so headcount
- * scans the same way as the fleet table above.
- */
+/** People panel: two tables, operators by type and managers by role, one row per category. */
 export default function DashboardPeopleSection({ accentColor: _accentColor, displayStats, isAggregate, managerStats }) {
     const ops = displayStats.operators || {}
     const mixerOps = ops.mixerAssigned || 0

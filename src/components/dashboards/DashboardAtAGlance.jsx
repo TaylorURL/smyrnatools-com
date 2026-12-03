@@ -4,14 +4,8 @@ import { Stat, StatGroup } from '../layout/Panel'
 
 const KPI_LABELS = ['Fleet', 'Active', 'In shop', 'Spare', 'Allocation', 'Verified', 'Operators', 'Open issues']
 
-/**
- * The dashboard's headline numbers in one ruled strip across the top of the
- * page, eight to a row on a wide screen and four or two as it narrows. The
- * fleet table below breaks the same numbers down by asset type.
- *
- * Renders a skeleton with the same labels while `loading`, so the strip keeps
- * its height and nothing under it moves when the numbers arrive.
- */
+/** The dashboard's headline numbers in one strip across the top. While `loading` it shows the
+ *  same labels with placeholders, so nothing below moves when the numbers arrive. */
 export function DashboardAtAGlance({ alertCount, displayStats, loading = false, openIssues }) {
     if (loading) {
         return (

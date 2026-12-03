@@ -17,13 +17,8 @@ const VIEW_CONFIG = {
 }
 
 /**
- * A whole list view opened in a dialog from the dashboard, notifications or
- * an asset page, optionally pre-searched. The list brings its own toolbar,
- * so the dialog body is edge to edge on the page surface.
- *
- * It sits on the `z-panel` layer rather than the dialog default so the
- * views it hosts can still open their own dialogs and menus above it.
- *
+ * A whole list view in a dialog, optionally pre-searched. It sits on the `z-panel` layer so the
+ * list's own dialogs and menus can open above it.
  * @param {Object} props
  * @param {'equipment'|'mixers'|'operators'|'tractors'|'trailers'} props.embeddedView - Key selecting which view to render.
  * @param {string} [props.embeddedViewSearch] - Initial search string passed to the embedded view.
@@ -37,10 +32,8 @@ export default function EmbeddedViewModal({
     accentColor: _accentColor,
     onClose
 }) {
-    // Callers pass an inline close and re-render often (dashboard data, the
-    // search the list reports back). The dialog re-runs its focus handling
-    // whenever `onClose` changes, which would pull the caret out of the
-    // list's search box, so it gets one stable close instead.
+    // Dialog redoes its focus handling whenever `onClose` changes, which would pull the caret
+    // out of the list's search box, so it gets one stable close instead.
     const onCloseRef = useRef(onClose)
     useEffect(() => {
         onCloseRef.current = onClose

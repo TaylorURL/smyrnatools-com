@@ -2,12 +2,8 @@ import React from 'react'
 
 import { formatCentralDate } from '../../utils/plans/PlanUtility'
 
-/**
- * Dashboard page header: the title, a line naming the region and today's
- * date, and the plant filter and refresh. It sits on the page background with
- * the same inset as the content under it, so the title lines up with the
- * first column of numbers.
- */
+/** Dashboard header: the title, the region and today's date, and the plant filter and refresh
+ *  button. Its inset matches the content below so the title lines up with it. */
 export default function DashboardHeader({
     accentColor: _accentColor,
     heroRegionSub,
