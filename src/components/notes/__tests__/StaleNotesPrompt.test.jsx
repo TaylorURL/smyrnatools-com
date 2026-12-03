@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import React, { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import StaleNotesPrompt from '../dashboard/StaleNotesPrompt'
+import StaleNotesPrompt from '../StaleNotesPrompt'
 
 const daysAgo = (days) => new Date(Date.now() - days * 86400000).toISOString()
 

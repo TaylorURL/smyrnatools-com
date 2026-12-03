@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import ReactDOM from 'react-dom'
 
-import Badge from '../../../components/badges/Badge'
-import ConfirmDialog from '../../../components/dialogs/ConfirmDialog'
-import Dialog from '../../../components/dialogs/Dialog'
-import TabButton from '../../../components/layout/TabButton'
-import { noteAgeInDays, STALE_NOTE_DAYS, staleNotesHeading } from '../../../utils/StaleNoteUtility'
-import { SEVERITY_TO_TONE } from '../../constants/issueModalConstants'
-import ErrorMessage from '../common/ErrorMessage'
+import ErrorMessage from '../../app/components/common/ErrorMessage'
+import { SEVERITY_TO_TONE } from '../../app/constants/issueModalConstants'
+import { noteAgeInDays, STALE_NOTE_DAYS, staleNotesHeading } from '../../utils/StaleNoteUtility'
+import Badge from '../badges/Badge'
+import ConfirmDialog from '../dialogs/ConfirmDialog'
+import Dialog from '../dialogs/Dialog'
+import TabButton from '../layout/TabButton'
 
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`
 

@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 
 import PlantDropdownModal from '../../../app/components/common/PlantDropdownModal'
-import StaleNotesPrompt from '../../../app/components/dashboard/StaleNotesPrompt'
 import { usePreferences } from '../../../app/context/PreferencesContext'
 import { useAccentColor } from '../../../app/hooks/useAccentColor'
 import { useDashboardAssets, useIssueCommentCounts, usePlantFilter } from '../../../app/hooks/useDashboardData'
@@ -21,6 +20,7 @@ import DashboardPodcastPanel from '../../../components/dashboards/DashboardPodca
 import DashboardSkeleton from '../../../components/dashboards/DashboardSkeleton'
 import EmbeddedViewModal from '../../../components/dashboards/EmbeddedViewModal'
 import FleetOverviewSection from '../../../components/dashboards/FleetOverviewSection'
+import StaleNotesPrompt from '../../../components/notes/StaleNotesPrompt'
 import { PlantService } from '../../../services/PlantService'
 
 /**
