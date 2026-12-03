@@ -1,8 +1,4 @@
-/**
- * Shared authentication helpers used by auth-service and other edge functions.
- * Centralizes validation, sanitization, normalization, and role assignment
- * to eliminate duplication across auth-related endpoints.
- */
+/** Shared sign-in helpers: input checks, cleanup, name formatting and role setup. */
 
 const USERS_ROLES_TABLE = 'users_roles'
 const USERS_PERMISSIONS_TABLE = 'users_permissions'

@@ -236,11 +236,8 @@ Deno.serve(async (req) => {
                 return jsonResponse({ data: { muted: nextMuted, otherUserId, pinned: nextPinned } }, headers)
             }
             case 'get-accents': {
-                // Batch lookup of the public `accent_color` field for any
-                // authenticated user. Used to render other users' avatars
-                // (presence overlays, online list, conversation rows, etc.)
-                // with their own brand color. No other preference fields
-                // are exposed across users — only the colour.
+                // Other users' `accent_color`, for drawing their avatars. No other setting is
+                // shared between users.
                 const body = await parseBody(req)
                 const auth = await requireAuthenticated(supabase, req, headers, body)
                 if (auth instanceof Response) return auth

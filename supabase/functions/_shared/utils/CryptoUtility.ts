@@ -1,9 +1,5 @@
-/**
- * Shared cryptographic helpers for password hashing with PBKDF2.
- * A stored hash is `pbkdf2:<iterations>:<hex>`. Two older shapes still verify
- * and are re-hashed on the next good login: `pbkdf2:<hex>` (100k iterations)
- * and a bare single-pass SHA-256 hex.
- */
+// Password hashing with PBKDF2, stored as `pbkdf2:<iterations>:<hex>`. Older `pbkdf2:<hex>`
+// (100k rounds) and plain SHA-256 hashes still work and are upgraded at the next login.
 
 const PBKDF2_ITERATIONS = 600_000
 const PBKDF2_UNSTAMPED_ITERATIONS = 100_000
@@ -53,11 +49,8 @@ export async function legacySha256Hash(password: string, salt: string): Promise<
     return bytesToHex(new Uint8Array(hash))
 }
 
-/**
- * Verifies a password against a stored hash in any of the three shapes.
- * Returns `{valid, needsRehash}`; needsRehash is true when the password is
- * right but the stored hash is weaker than the current one.
- */
+/** Checks a password against any of the three hash forms. `needsRehash` is true when the password
+ *  is right but the stored hash is weaker than the current one. */
 export async function verifyPassword(
     password: string,
     salt: string,

@@ -61,11 +61,8 @@ function parseHours(raw: any): number | null {
 }
 const INACTIVE_STATUSES = ['In Shop', 'Retired', 'Spare']
 
-/**
- * Enforces the operator/status coupling on writes: an Active mixer without an
- * operator drops to Spare, assigning an operator forces Active, and a mixer in
- * any inactive status cannot keep an operator.
- */
+/** Active with no operator becomes Spare, adding an operator makes it Active, and an inactive mixer
+ *  loses its operator. */
 function resolveOperatorStatus(assignedOperator: any, status: string): { operator: any; status: string } {
     let op = assignedOperator
     let st = status

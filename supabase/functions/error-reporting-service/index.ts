@@ -1,12 +1,8 @@
 // @ts-ignore
 import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 
-/**
- * Client error intake. `report-batch` accepts a batch of browser-side error
- * reports and writes each one to the function's console, which surfaces them
- * in the Supabase edge-function logs — nothing is stored in the database.
- * Unauthenticated by design so errors thrown before sign-in still arrive.
- */
+/** `report-batch` writes browser errors to the function logs (not the database). No sign-in is
+ *  needed, so errors from before sign-in still arrive. */
 
 function resolveEndpoint(url: URL): string {
     const segments = url.pathname.split('/').filter((s) => s)

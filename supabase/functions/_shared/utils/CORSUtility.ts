@@ -5,12 +5,8 @@ const ALLOWED_ORIGINS = [
     'https://db.smyrnatools.com'
 ]
 
-/**
- * Returns CORS headers scoped to the request's origin. Credentialed requests
- * (cookies) require an exact-origin ACAO — wildcard or fallback origins are
- * rejected by the browser. When the origin is not in the allowlist we omit
- * the ACAO entirely so the browser blocks the response.
- */
+/** CORS headers for the request's exact origin, as cookies require. An origin not on the list gets
+ *  no Allow-Origin header, so the browser blocks the response. */
 export function getCorsHeaders(origin: string | null): Record<string, string> {
     const headers: Record<string, string> = {
         'Content-Type': 'application/json',

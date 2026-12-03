@@ -1,9 +1,6 @@
-/**
- * Operator CRUD, history, and comments API. Every endpoint requires an
- * authenticated session; writes additionally require plant-level asset
- * access for the operator's current plant (and the target plant when a
- * transfer changes it).
- */
+// Operators, their history and comments. All calls need a session; changes also need access to
+// the operator's plant (and the new plant on a transfer).
+
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4' // @ts-ignore
 import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
@@ -113,12 +110,8 @@ Deno.serve(async (req) => {
             case 'fetch-operators': {
                 const auth = await requireAuthenticated(supabase, req, headers)
                 if (auth instanceof Response) return auth
-                // Two queries so Active operators list first, with each block
-                // alphabetized independently. The second block asks for a null
-                // status explicitly: `status <> 'Active'` is unknown rather
-                // than true for a null in Postgres, so an operator with no
-                // status set would otherwise land in neither block and drop
-                // off the list entirely.
+                // Active operators first, each group sorted by name. The second query includes null
+                // status, which `status <> 'Active'` would skip in Postgres.
                 const [{ data: activeData, error: activeError }, { data: otherData, error: otherError }] =
                     await Promise.all([
                         supabase.from(OPERATORS_TABLE).select('*').eq('status', 'Active').order('name'),

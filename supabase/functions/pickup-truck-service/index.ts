@@ -1,6 +1,8 @@
 // @ts-ignore
-import { createClient } from 'npm:@supabase/supabase-js@2.45.4' // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts' // @ts-ignore
+import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
+// @ts-ignore
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
+// @ts-ignore
 import {
     computeDiffs,
     handleAddComment,
@@ -141,10 +143,8 @@ Deno.serve(async (req) => {
                     const newAccessErr = await requireAssetAccess(userId, pickup.assignedPlant, headers)
                     if (newAccessErr) return newAccessErr
                 }
-                // Patch semantics: an omitted key keeps the current value.
-                // `assigned` treats null or an empty string as "clear the
-                // assignment"; `status` never clears — a null status keeps
-                // the current one.
+                // A missing key keeps the current value. Null or '' clears `assigned`; a null
+                // `status` keeps the current one.
                 const has = (key: string) => Object.prototype.hasOwnProperty.call(pickup, key)
                 const normalizedAssigned = has('assigned')
                     ? pickup.assigned == null || (typeof pickup.assigned === 'string' && pickup.assigned.trim() === '')

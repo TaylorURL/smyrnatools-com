@@ -29,15 +29,8 @@ export async function getUserWeight(_supabase: any, userId: string): Promise<num
 
 const ELEVATED_WEIGHT_THRESHOLD = 75
 
-/**
- * Returns the full set of plant codes the caller is authorized to act on:
- *   - their primary plant_code
- *   - any plants in additional_assigned_plants
- *   - every plant in any region they belong to (via regions_plants)
- *
- * Elevated users (role weight > 75) skip the check entirely — they get a
- * sentinel `*` set that matches every plant.
- */
+/** Plants the caller may change: their own, extra assigned ones, and all in their regions. Users
+ *  with role weight over 75 get `*`, which matches every plant. */
 export async function getCallerPlantScope(userId: string): Promise<{ elevated: boolean; plants: Set<string> }> {
     const weight = await getUserWeight(null, userId)
     if (weight > ELEVATED_WEIGHT_THRESHOLD) return { elevated: true, plants: new Set<string>() }
@@ -81,11 +74,8 @@ export async function getCallerPlantScope(userId: string): Promise<{ elevated: b
     return { elevated: false, plants }
 }
 
-/**
- * Authorizes the caller to mutate an asset based on its plant code. Returns
- * null on success, a 403 Response on failure. Pass `null` for plantCode when
- * the asset has no plant (treated as elevated-only).
- */
+/** Checks the caller may change an asset at this plant: null if allowed, else a 403. A null plant
+ *  is allowed only for elevated users. */
 export async function requireAssetAccess(
     userId: string,
     plantCode: string | null | undefined,
@@ -100,13 +90,8 @@ export async function requireAssetAccess(
     return null
 }
 
-/**
- * Convenience: looks up the asset's plant_code by id, then authorizes. Useful
- * for delete handlers that don't already have the asset row loaded.
- *
- * `plantColumn` defaults to `assigned_plant` — pass `plant_code` for operators,
- * plants, etc.
- */
+/** Looks up the asset's plant by ID, then checks access. `plantColumn` is `assigned_plant` unless
+ *  given (operators and plants use `plant_code`). */
 export async function requireAssetAccessById(
     userId: string,
     table: string,

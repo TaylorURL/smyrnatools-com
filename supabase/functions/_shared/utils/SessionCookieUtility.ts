@@ -1,26 +1,12 @@
-/**
- * Session-cookie helpers. The session lives in two httpOnly cookies served
- * from `.smyrnatools.com` so both `smyrnatools.com` and `db.smyrnatools.com`
- * share them. Cookies are HttpOnly so JS / XSS cannot read them, Secure so
- * they only travel over HTTPS, and SameSite=Lax so they ride along on
- * top-level navigations from the frontend domain.
- *
- * One companion non-HttpOnly flag cookie (`smyrna_auth=1`) lets the frontend
- * cheaply tell "am I probably signed in?" without a round-trip — it carries
- * no secret, only a flag. The real authoritative check is `whoami`.
- */
+// The session is two HttpOnly, Secure, SameSite=Lax cookies on `.smyrnatools.com`. A readable
+// `smyrna_auth=1` cookie hints at a session for the app; `whoami` is the real check.
 
 const COOKIE_UID = 'smyrna_uid'
 const COOKIE_SID = 'smyrna_sid'
 const COOKIE_FLAG = 'smyrna_auth'
 const COOKIE_DOMAIN = '.smyrnatools.com'
-/**
- * 30 days, matching SESSION_EXPIRY_DAYS in requireSession.ts. Cookies are
- * re-issued on every successful `/auth-service/whoami` probe (called by the
- * AuthContext visibility-change listener every time the tab regains focus),
- * so any user who opens the app at least once a month effectively never
- * hits the cookie expiry — the sliding window keeps the cookie fresh.
- */
+/** 30 days, matching SESSION_EXPIRY_DAYS in SessionAuthService.ts. Each `whoami` call renews the
+ *  cookies. */
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30
 
 interface CookieOptions {
@@ -41,11 +27,7 @@ function serializeCookie(name: string, value: string, opts: CookieOptions): stri
     return parts.join('; ')
 }
 
-/**
- * Returns a `Set-Cookie` header value array — append all entries to the
- * response. Caller must merge with existing headers using `append`, not `set`,
- * because multiple Set-Cookie lines are legal and needed.
- */
+/** The `Set-Cookie` values for a session. Add each with `append`, not `set`. */
 export function buildSessionCookieHeaders(userId: string, sessionId: string): string[] {
     return [
         serializeCookie(COOKIE_UID, encodeURIComponent(userId), {
@@ -69,12 +51,7 @@ export function buildClearSessionCookieHeaders(): string[] {
     ]
 }
 
-/**
- * Pulls just the session credentials out of the request's Cookie header. Either
- * field is null when its cookie is absent, so callers always get the pair and
- * decide for themselves what a half-present session means. Values are
- * URL-decoded, falling back to the raw text if the encoding is malformed.
- */
+/** Reads the session cookies from the request, URL-decoded when possible. Each is null if absent. */
 export function readSessionCookies(req: Request): { userId: string | null; sessionId: string | null } {
     const raw = req.headers.get('cookie') ?? ''
     if (!raw) return { userId: null, sessionId: null }
@@ -100,12 +77,8 @@ export function readSessionCookies(req: Request): { userId: string | null; sessi
     }
 }
 
-/**
- * Builds a JSON response carrying the given `Set-Cookie` lines on top of the
- * base headers. Constructs a real `Headers` object because the plain
- * `Record<string, string>` headers used elsewhere in these functions cannot
- * represent the multiple `Set-Cookie` lines the session cookies require.
- */
+/** A JSON response with the given `Set-Cookie` lines. Uses `Headers`, since a plain object can't
+ *  hold more than one `Set-Cookie`. */
 export function respondWithCookies(
     body: unknown,
     baseHeaders: Record<string, string>,

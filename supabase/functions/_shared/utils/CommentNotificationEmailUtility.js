@@ -1,11 +1,7 @@
-/**
- * Email template sent to Plant Managers and District Managers when a comment
- * is added to an asset at their plant by another user.
- *
+/** Email to Plant and District Managers when someone else comments on an asset at their plant.
  * @param {Object} options
  * @param {string} options.commenterName - Display name of the person who commented.
- * @param {string} options.commentText - The comment body; anything past 500
- *   characters is elided with an ellipsis in both the text and HTML parts.
+ * @param {string} options.commentText - The comment; cut to 500 characters with an ellipsis.
  * @param {string} options.assetType - Human-readable asset type (e.g. "Mixer", "Tractor").
  * @param {string} options.assetNumber - Asset identifier (unit number, etc.).
  * @param {string} options.plantCode - Plant code the asset is assigned to.

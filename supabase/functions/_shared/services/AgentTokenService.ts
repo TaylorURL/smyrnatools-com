@@ -1,14 +1,5 @@
-/**
- * Agent tokens: how an unattended tool signs in.
- *
- * A scheduled agent has no browser to hold the session cookies, so it sends
- * `X-Agent-Token: smy_agent_<random>` instead. The token is looked up by its
- * SHA-256 in `users_agent_tokens` and stands for the user it was minted for:
- * the same rights, and every change recorded under that user.
- *
- * Tokens are minted and revoked with `scripts/agent_token.py`, which writes
- * only the hash. A revoked or expired token is refused.
- */
+// Sign-in for scheduled tools via `X-Agent-Token`, found by its SHA-256 in `users_agent_tokens`.
+// It acts as its user. `scripts/agent_token.py` makes and revokes tokens.
 
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4'

@@ -1,11 +1,5 @@
-/**
- * Read-only generic table gateway. Runs with the service-role key, so the
- * deny-by-default allowlists below are the entire access control: a table
- * absent from ALLOWED_TABLES cannot be read at all, columns are filtered
- * through ALLOWED_COLUMNS, and tables in CALLER_SCOPED_TABLES can only be
- * queried by the authenticated caller for their own rows. Mutations are not
- * offered here — every write goes through its entity's own service function.
- */
+// Read-only table access with the service-role key, so the lists below are the only guard: tables,
+// columns, and tables where callers see only their own rows. Writes go through other services.
 
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
@@ -165,10 +159,8 @@ const CALLER_SCOPED_TABLES: Record<string, string> = {
     users_pinned_conversations: 'user_id'
 }
 
-// For caller-scoped (sensitive) tables, '*' is expanded to the explicit
-// allowlist — never the raw DB '*' — to guarantee no unlisted column leaks.
-// For other tables, '*' passes through and arbitrary column names are
-// rejected unless they match the table's allowlist.
+// For caller-only tables, '*' becomes the allowed column list. Elsewhere '*' passes through, and
+// named columns must be on the table's list.
 function sanitizeColumns(table: string, columns: string): string | null {
     const allowlist = ALLOWED_COLUMNS[table]
     if (columns === '*') {

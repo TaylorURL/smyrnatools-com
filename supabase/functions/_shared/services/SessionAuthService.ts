@@ -1,13 +1,5 @@
-/**
- * Canonical session-validation gate for every edge function.
- *
- * Validates the caller's session against the `users_sessions` table and
- * returns the authenticated userId on success, or a 401 Response on failure.
- * Every non-public edge function MUST call this before processing a request.
- *
- * An unattended tool signs in with an agent token instead of a session (see
- * agentToken.ts). A request that carries one is judged on the token alone.
- */
+// The session check every non-public edge function must run first: the user ID, or a 401. A
+// request with an agent token (AgentTokenService.ts) is judged on the token alone.
 
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
@@ -19,27 +11,14 @@ import { errorResponse } from '../utils/CORSUtility.ts'
 import { readSessionCookies } from '../utils/SessionCookieUtility.ts'
 
 const SESSIONS_TABLE = 'users_sessions'
-/**
- * How stale the `last_active` stamp is allowed to get before a request
- * rewrites it. The window it feeds is measured in days, so a stamp good to
- * the last few minutes answers the only question the column is read for.
- * Refreshing it on every authenticated call instead put 4.2M row updates
- * against 1,934 rows, which is write and vacuum work the session check does
- * not need.
- */
+/** How old `last_active` may get before a request updates it. Expiry is in days, so minutes are
+ *  close enough, and updating on every call wastes database writes. */
 const SESSION_TOUCH_INTERVAL_MS = 5 * 60 * 1000
-/**
- * Rolling inactivity window. A session stays valid as long as it has been
- * touched (any authenticated edge function call updates `last_active`) within
- * this many days. Wide enough that someone who opens the app once or twice a
- * month is not forced to re-authenticate from scratch.
- */
+/** A session stays valid while it was used within this many days. */
 export const SESSION_EXPIRY_DAYS = 30
 
-/** Session validation reads a table the caller has no rights to, so it goes
- *  through the service role rather than the request's own credentials. The
- *  anon fallback is there for environments where the role key is unset; every
- *  lookup below then fails closed against RLS. */
+/** A service-role client, since callers can't read the sessions table. Without the key it falls
+ *  back to anon, and every check fails safely. */
 function getAdminClient(): any {
     return createClient(
         Deno.env.get('SUPABASE_URL') ?? '',
@@ -47,16 +26,8 @@ function getAdminClient(): any {
     )
 }
 
-/**
- * Extracts session credentials. Precedence:
- *   1. HttpOnly session cookies (production path)
- *   2. X-User-Id / X-Session-Id headers
- *   3. __sessionUserId / __sessionId body fields
- *
- * The header/body fallbacks cover clients the cookies cannot reach —
- * localhost dev runs on a different registrable domain from the API, so
- * the browser never sends the session cookies there.
- */
+/** Reads the session from cookies, then X-User-Id / X-Session-Id headers, then body fields. The
+ *  fallbacks are for local development, where cookies don't reach the API. */
 function extractSessionCredentials(req: Request, body?: any): { userId: string | null; sessionId: string | null } {
     const fromCookies = readSessionCookies(req)
     if (fromCookies.userId && fromCookies.sessionId) return fromCookies
@@ -65,14 +36,8 @@ function extractSessionCredentials(req: Request, body?: any): { userId: string |
     return { userId, sessionId }
 }
 
-/**
- * Rejects a request whose body names a user other than the one the session
- * proves. A `userId` field in a request body is a claim, not a credential:
- * handlers write under the id returned by `requireAuthenticated`, and this
- * gate turns a body field that disagrees with it into a 403 instead of
- * letting it stand in for the caller. An absent or empty field passes, since
- * the handler supplies the authenticated id itself.
- *
+/** Returns a 403 if the body's `userId` names a different user than the session. A missing one
+ *  passes.
  * @returns null when the claim is consistent with the session, else a 403 Response.
  */
 export function requireSameUser(
@@ -125,10 +90,7 @@ export async function requireAuthenticated(
         expiryDate.setDate(expiryDate.getDate() - SESSION_EXPIRY_DAYS)
         if (lastActive < expiryDate) return errorResponse('Session expired', headers, 401)
     }
-    // Touch last_active without awaiting — the rolling window slides on any
-    // authenticated call, and a failed touch must never fail the request.
-    // Skipped while the stamp is already inside the touch interval, so a burst
-    // of calls from one page rewrites the row once rather than once each.
+    // Update last_active in the background, at most once per interval; a failure here is ignored.
     if (lastActiveMs === null || now - lastActiveMs >= SESSION_TOUCH_INTERVAL_MS) {
         admin
             .from(SESSIONS_TABLE)

@@ -1,15 +1,5 @@
-/**
- * Shared secret check for legitimate service-to-service / unattended-tool
- * calls into endpoints that otherwise require a user session. Separate from
- * SUPABASE_SERVICE_ROLE_KEY so a leak of the service role key alone does NOT
- * grant access to these endpoints — both secrets must leak.
- *
- * Caller patterns:
- *   - Edge-function to edge-function: send `X-Internal-Token: <token>` header.
- *   - Unattended userscript / cron: same header.
- *
- * Configure once: `supabase secrets set EDGE_INTERNAL_TOKEN=<long-random>`.
- */
+// Lets other functions and scheduled jobs call session-only endpoints with an `X-Internal-Token`
+// header matching the EDGE_INTERNAL_TOKEN secret, kept apart from the service role key.
 
 const HEADER_NAME = 'x-internal-token'
 

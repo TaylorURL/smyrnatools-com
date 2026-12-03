@@ -1,6 +1,8 @@
 // @ts-ignore
-import { createClient } from 'npm:@supabase/supabase-js@2.45.4' // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts' // @ts-ignore
+import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
+// @ts-ignore
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
+// @ts-ignore
 import {
     buildCountMap,
     buildLatestMap,
@@ -45,9 +47,8 @@ function normTrailer(v: any, field: string): any {
     return field === 'cleanliness_rating' ? (typeof v === 'number' ? v : Number(v)) : v
 }
 
-/** Compares cleanliness_rating numerically and everything else as strings,
- *  so a type mismatch between the stored row and the request payload
- *  (e.g. 3 vs "3") does not record a phantom history entry. */
+/** Compares cleanliness_rating as a number and other fields as text, so 3 and "3" don't log a fake
+ *  change. */
 function trailerChanged(before: any, after: any, field: string): boolean {
     const b = normTrailer(before, field)
     const a = normTrailer(after, field)

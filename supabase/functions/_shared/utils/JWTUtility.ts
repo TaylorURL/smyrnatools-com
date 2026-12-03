@@ -1,13 +1,5 @@
-/**
- * Minimal HS256 JWT minting for the custom session model.
- *
- * Why this exists: PostgREST honors any JWT signed with the project's JWT
- * secret and uses claims (`role`, plus anything custom) to drive RLS. By
- * minting our own JWTs at login (with `role: "authenticated"` and the
- * custom session id), we replace the bundle-leaked anon key as the
- * frontend's database credential — anon role is locked out at the table
- * level, and only callers carrying a valid signed JWT get past RLS.
- */
+// Makes signed HS256 tokens at login (role "authenticated" plus the session ID). The database
+// trusts them for row access, so the public anon key alone can't read tables.
 
 const ENCODER = new TextEncoder()
 const DECODER = new TextDecoder()
@@ -76,12 +68,8 @@ export async function verifyJwt(token: string, secret: string): Promise<JwtPaylo
     }
 }
 
-/**
- * Mints a session JWT with the standard claim shape PostgREST + our RLS
- * policy expect. Lifetime defaults to 1 hour — the frontend silently
- * re-mints via `refresh-token` every ~30 minutes so users never see an
- * expiration mid-session.
- */
+/** Makes a session token in the shape the database rules expect. It lasts an hour by default; the
+ *  app renews it about every 30 minutes. */
 export async function mintSessionJwt(
     userId: string,
     sessionId: string,

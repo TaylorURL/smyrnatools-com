@@ -291,10 +291,8 @@ Deno.serve(async (req) => {
                         typeof equipment?.updatedLast === 'string' ? equipment.updatedLast : current.updated_last
                 }
                 const diffs = computeDiffs(current, apiData, DIFF_FIELDS, ID_KEY, id, userId)
-                // Only advance the change stamp when a tracked field actually
-                // changed: verification treats updated_at newer than
-                // updated_last as "changed since verified", so bumping it on a
-                // no-op save would silently un-verify the equipment.
+                // Only a real change moves updated_at; otherwise a save with no changes would undo
+                // verification, which compares it with updated_last.
                 if (diffs.length) {
                     apiData.updated_at = nowIso()
                     apiData.updated_by = userId

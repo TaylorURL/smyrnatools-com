@@ -19,10 +19,8 @@ const VALID_STAGES = new Set(['prospect', 'customer', 'lost'])
 const VALID_FOLLOWUP_STATUS = new Set(['open', 'done', 'snoozed', 'cancelled'])
 const VALID_STAGES_OPP = new Set(['new', 'contacted', 'quoted', 'won', 'lost'])
 
-/** Reduces a phone number to the ten digits that identify it, dropping a
- *  leading US country code. Contacts are keyed on the result, so the same
- *  number written any way at all resolves to the one saved contact — which is
- *  what lets a saved contact sit over the dispatch entry it came from. */
+/** Cuts a phone number to its ten digits (no US country code), so any way of writing it finds the
+ *  same saved contact. */
 function normalizePhoneDigits(input: unknown): string {
     if (typeof input !== 'string') return ''
     const digits = input.replace(/\D+/g, '')
@@ -46,9 +44,7 @@ function getAdminClient(): any {
 }
 
 async function lookupUserDisplayName(admin: any, userId: string): Promise<string | null> {
-    // Names live on `users_profiles`; the `users` table holds no name columns.
-    // A null here is written to `created_by_name` and stays on the row, so a
-    // lookup against the wrong table leaves every interaction unattributed.
+    // Names are in `users_profiles`, not `users`. A null here is saved to `created_by_name`.
     const { data, error } = await admin
         .from(PROFILES_TABLE)
         .select('first_name, last_name')
@@ -172,15 +168,11 @@ Deno.serve(async (req) => {
                         if (notifError) console.error('[call-list-service] mention notification insert failed', notifError.message)
                     })
                 }
-                // Best-effort auto-deal creation on positive interaction signals.
-                // A meeting, site visit, or a call with a booking outcome triggers
-                // deal creation when no open opportunity already exists for the account.
+                // A meeting, site visit or booked call creates a deal if the account has no open one.
                 const isPositiveSignal =
                     type === 'meeting' || type === 'site_visit' ||
                     (type === 'call' && (outcome === 'booked' || outcome === 'will_book_again'))
-                // Awaited (not fire-and-forget): Deno may terminate the worker
-                // right after the response returns, which would drop a detached
-                // promise. The extra two queries are cheap for a logging action.
+                // Awaited, since Deno can stop right after the response and drop unawaited work.
                 if (isPositiveSignal) {
                     try {
                         const { data: existingOpp } = await admin
@@ -305,9 +297,7 @@ Deno.serve(async (req) => {
                 if (!customerNum) return errorResponse('customerNum is required', headers, 400)
                 if (!digits) return errorResponse('phoneDigits is required', headers, 400)
                 const admin = getAdminClient()
-                // If the row was seeded from dispatch we soft-hide so the
-                // dispatch HTML doesn't keep re-surfacing it. Manual rows
-                // get a hard delete.
+                // Rows from dispatch are hidden so they don't come back; manual rows are deleted.
                 const { data: existing } = await admin
                     .from(CONTACTS_TABLE)
                     .select('id, source')
@@ -590,13 +580,9 @@ Deno.serve(async (req) => {
                 if (error) return errorResponse('Failed to load opportunities', headers, 400, { detail: error.message })
                 // Non-board-mode (e.g. account detail panel): return real rows only.
                 if (!boardMode) return jsonResponse({ data: realOpps ?? [] }, headers)
-                // Board mode: append derived virtual suggestion cards.
-                // Each derivation step is best-effort — a failure logs and yields
-                // an empty list for that source, but never breaks the real-opp response.
+                // Board mode adds suggestion cards. A failed source is logged and adds nothing.
                 const openAccountIds = new Set((realOpps ?? []).map((o: any) => o.account_id).filter(Boolean))
-                // Accounts that already carry a won deal from an order are
-                // excluded below, so a customer who has already converted is not
-                // suggested again as one who might.
+                // Accounts with a deal won from an order aren't suggested again.
                 let orderWonAccountIds = new Set<string>()
                 try {
                     const { data: wonRows } = await admin

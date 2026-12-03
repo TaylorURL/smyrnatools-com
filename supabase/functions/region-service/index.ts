@@ -208,9 +208,7 @@ Deno.serve(async (req) => {
                 const body = await parseBody(req)
                 const plantCode = requireString(body, 'plantCode')
                 if (!plantCode) return errorResponse('Plant code is required', headers, 400)
-                // The plant-to-region mapping may live in either
-                // `regions_plants` or `region_plants`; probe both and take
-                // the first table that has matches.
+                // Plants may be in `regions_plants` or `region_plants`; use the first with matches.
                 const tables = [REGIONS_PLANTS_TABLE, 'region_plants'] as const
                 let rows: any[] = []
                 for (const table of tables) {
