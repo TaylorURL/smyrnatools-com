@@ -1,8 +1,8 @@
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4' // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/CORSUtility.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 // @ts-ignore
-import { requireAuthenticated, requireSameUser } from '../_shared/SessionAuthService.ts'
+import { requireAuthenticated, requireSameUser } from '../_shared/services/SessionAuthService.ts'
 
 const ISSUES_TABLE = 'quality_issues'
 const HISTORY_TABLE = 'quality_issues_history'

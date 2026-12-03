@@ -6,15 +6,15 @@
  */
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4' // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/CORSUtility.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 
 const OPERATORS_TABLE = 'operators'
 const HISTORY_TABLE = 'operators_history'
 const COMMENTS_TABLE = 'operators_comments'
 // @ts-ignore
-import { requireAuthenticated, requireSameUser } from '../_shared/SessionAuthService.ts'
+import { requireAuthenticated, requireSameUser } from '../_shared/services/SessionAuthService.ts'
 // @ts-ignore
-import { requireAssetAccess } from '../_shared/AssetAccessService.ts'
+import { requireAssetAccess } from '../_shared/services/AssetAccessService.ts'
 
 // Recorded as `changed_by` on system-generated history rows (e.g. the
 // "created" entry) so they are distinguishable from user edits.

@@ -1,11 +1,11 @@
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.55.0' // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/CORSUtility.ts' // @ts-ignore
-import { buildThemeConfig, envOrDefault } from '../_shared/AuthUtility.ts' // @ts-ignore
-import { requireAuthenticated } from '../_shared/SessionAuthService.ts' // @ts-ignore
-import { isInternalServiceCall } from '../_shared/InternalAuthUtility.ts' // @ts-ignore
-import { buildReportSubmittedEmail } from '../_shared/ReportSubmittedEmailUtility.js' // @ts-ignore
-import { buildCommentNotificationEmail } from '../_shared/CommentNotificationEmailUtility.js'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts' // @ts-ignore
+import { buildThemeConfig, envOrDefault } from '../_shared/utils/AuthUtility.ts' // @ts-ignore
+import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts' // @ts-ignore
+import { isInternalServiceCall } from '../_shared/utils/InternalAuthUtility.ts' // @ts-ignore
+import { buildReportSubmittedEmail } from '../_shared/utils/ReportSubmittedEmailUtility.js' // @ts-ignore
+import { buildCommentNotificationEmail } from '../_shared/utils/CommentNotificationEmailUtility.js'
 
 const MAILERSEND_API_URL = 'https://api.mailersend.com/v1/email'
 const DEFAULT_FROM_NAME = 'Smyrna Tools'

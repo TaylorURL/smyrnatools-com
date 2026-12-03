@@ -1,9 +1,9 @@
 // @ts-ignore
 import { createClient } from '@supabase/supabase-js'
 // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/CORSUtility.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 // @ts-ignore
-import { requireAuthenticated, requireSameUser } from '../_shared/SessionAuthService.ts'
+import { requireAuthenticated, requireSameUser } from '../_shared/services/SessionAuthService.ts'
 
 const PRESENCE_TABLE = 'users_presence'
 /** Rows whose last_seen is older than this are marked offline by `cleanup`. */

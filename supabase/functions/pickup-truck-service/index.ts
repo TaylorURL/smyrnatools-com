@@ -1,6 +1,6 @@
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4' // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/CORSUtility.ts' // @ts-ignore
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts' // @ts-ignore
 import {
     computeDiffs,
     handleAddComment,
@@ -17,7 +17,7 @@ import {
     parseBody,
     requireAssetAccess,
     requireAuthenticated
-} from '../_shared/AssetAccessService.ts'
+} from '../_shared/services/AssetAccessService.ts'
 
 const MAIN_TABLE = 'pickup_trucks'
 const HISTORY_TABLE = 'pickup_trucks_history'

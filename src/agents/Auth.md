@@ -4,7 +4,7 @@
 - The session rides in two `HttpOnly`, `Secure`, `SameSite=Lax` cookies on `.smyrnatools.com`, so the app and the database subdomain share them. A third cookie holds nothing secret and only tells the frontend it is probably signed in.
 - For the database, `auth-service` mints an HS256 JWT with `role: authenticated` and the session id. The anon role is locked out at the table level, so the key in the bundle reads nothing on its own.
 - `DatabaseService` wraps `fetch` so every REST and Storage call carries the current JWT, re-mints it on expiry and replays once on a rejection. Keep the JWT in memory only; never store it.
-- Every edge function checks the session through `supabase/functions/_shared/SessionAuthService.ts`: a rolling 30-day inactivity window on `users_sessions`. `last_active` is written at most every five minutes, because stamping it on every call adds write and vacuum load the window never needs.
+- Every edge function checks the session through `supabase/functions/_shared/services/SessionAuthService.ts`: a rolling 30-day inactivity window on `users_sessions`. `last_active` is written at most every five minutes, because stamping it on every call adds write and vacuum load the window never needs.
 - Unattended and service-to-service calls use `X-Internal-Token`, compared in constant time, so a leaked service-role key is not enough on its own.
 
 ## Agent tokens

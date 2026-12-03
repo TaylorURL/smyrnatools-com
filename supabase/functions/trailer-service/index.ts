@@ -1,6 +1,6 @@
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4' // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/CORSUtility.ts' // @ts-ignore
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts' // @ts-ignore
 import {
     buildCountMap,
     buildLatestMap,
@@ -20,9 +20,9 @@ import {
     nowIso,
     parseBody,
     requireAssetAccess
-} from '../_shared/AssetAccessService.ts'
+} from '../_shared/services/AssetAccessService.ts'
 // @ts-ignore
-import { requireAuthenticated } from '../_shared/SessionAuthService.ts'
+import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
 
 const MAIN_TABLE = 'trailers'
 const HISTORY_TABLE = 'trailers_history'

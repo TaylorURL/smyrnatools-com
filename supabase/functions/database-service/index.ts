@@ -10,7 +10,7 @@
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
 // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/CORSUtility.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 
 const ALLOWED_TABLES = new Set([
     'users',
@@ -196,7 +196,7 @@ function sanitizeColumnName(table: string, column: string): string | null {
 }
 
 // @ts-ignore
-import { requireAuthenticated } from '../_shared/SessionAuthService.ts'
+import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
 
 async function parseBody(req: Request): Promise<any> {
     try {
