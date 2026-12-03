@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 
+import NotificationsModal from '../../../components/messages/NotificationsModal'
 import { ADMIN_ITEMS, ASSET_ITEMS, PEOPLE_ITEMS, TOOLS_ITEMS } from '../../constants/navigationConstants'
 import { useSharedMessages } from '../../context/MessagesContext'
 import { usePreferences } from '../../context/PreferencesContext'
@@ -9,7 +10,6 @@ import { useOnlineUsersCount, usePermittedRegions, useVisibleMenuItems } from '.
 import { useIsTablet } from '../../hooks/useNavigationLayout'
 import NavigationMobile from './navigation/NavigationMobile'
 import NavigationSidebar from './navigation/NavigationSidebar'
-import NotificationsModal from './NotificationsModal'
 import OnlineUsersModal from './OnlineUsersModal'
 
 /** Computes the two-character avatar initials from a user's display name. */

@@ -1,10 +1,10 @@
 import React, { useMemo } from 'react'
 
-import Badge from '../../../components/badges/Badge'
-import CountBubble from '../../../components/badges/CountBubble'
-import DateUtility from '../../../utils/DateUtility'
-import { ATTACHMENT_ICONS, FILTER_PILLS, SECTION_LABEL_CLASS } from '../../constants/notificationsConstants'
-import UserAvatar from '../common/UserAvatar'
+import UserAvatar from '../../app/components/common/UserAvatar'
+import { ATTACHMENT_ICONS, FILTER_PILLS, SECTION_LABEL_CLASS } from '../../app/constants/notificationsConstants'
+import DateUtility from '../../utils/DateUtility'
+import Badge from '../badges/Badge'
+import CountBubble from '../badges/CountBubble'
 
 function SidebarSection({ badge, children, label }) {
     return (

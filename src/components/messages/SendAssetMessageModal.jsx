@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
-import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../../../components/dialogs/Dialog'
-import DialogListRow from '../../../components/dialogs/DialogListRow'
-import DialogSearchField from '../../../components/dialogs/DialogSearchField'
-import Skeleton, { SkeletonStack } from '../../../components/layout/Skeleton'
-import MessageService from '../../../services/MessageService'
-import { UserService } from '../../../services/UserService'
-import { usePreferences } from '../../context/PreferencesContext'
-import ErrorMessage from './ErrorMessage'
+import ErrorMessage from '../../app/components/common/ErrorMessage'
+import { usePreferences } from '../../app/context/PreferencesContext'
+import MessageService from '../../services/MessageService'
+import { UserService } from '../../services/UserService'
+import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../dialogs/Dialog'
+import DialogListRow from '../dialogs/DialogListRow'
+import DialogSearchField from '../dialogs/DialogSearchField'
+import Skeleton, { SkeletonStack } from '../layout/Skeleton'
 
 const recipientMeta = (mgr) => [mgr.roleName, mgr.plantCode].filter(Boolean).join(' · ')
 

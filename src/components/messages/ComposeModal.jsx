@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
 
-import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../../../components/dialogs/Dialog'
-import MessageService from '../../../services/MessageService'
-import UserUtility from '../../../utils/UserUtility'
-import { usePreferences } from '../../context/PreferencesContext'
-import UserAvatar from '../common/UserAvatar'
+import UserAvatar from '../../app/components/common/UserAvatar'
+import { usePreferences } from '../../app/context/PreferencesContext'
+import MessageService from '../../services/MessageService'
+import UserUtility from '../../utils/UserUtility'
+import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../dialogs/Dialog'
 
 /** Role and plant under a recipient's name. */
 function recipientMeta(recipient) {

@@ -1,19 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
-import ChatHeader from '../../../app/components/notifications/ChatHeader'
-import ChatMessages from '../../../app/components/notifications/ChatMessages'
-import ComposeModal from '../../../app/components/notifications/ComposeModal'
-import ConversationContextRail from '../../../app/components/notifications/ConversationContextRail'
-import ConversationSidebar from '../../../app/components/notifications/ConversationSidebar'
-import EmptyThreadPane from '../../../app/components/notifications/EmptyThreadPane'
-import PageHeader from '../../../app/components/notifications/PageHeader'
-import ReplyBar from '../../../app/components/notifications/ReplyBar'
 import { resolveAttachmentView } from '../../../app/constants/notificationsConstants'
 import { useConfirm } from '../../../app/context/ConfirmContext'
 import { useSharedMessages } from '../../../app/context/MessagesContext'
 import { useAccentColor } from '../../../app/hooks/useAccentColor'
 import { useIsMobile } from '../../../app/hooks/useIsMobile'
 import EmbeddedViewModal from '../../../components/dashboards/EmbeddedViewModal'
+import ChatHeader from '../../../components/messages/ChatHeader'
+import ChatMessages from '../../../components/messages/ChatMessages'
+import ComposeModal from '../../../components/messages/ComposeModal'
+import ConversationContextRail from '../../../components/messages/ConversationContextRail'
+import ConversationSidebar from '../../../components/messages/ConversationSidebar'
+import EmptyThreadPane from '../../../components/messages/EmptyThreadPane'
+import MessagesPageHeader from '../../../components/messages/MessagesPageHeader'
+import ReplyBar from '../../../components/messages/ReplyBar'
 import { UserService } from '../../../services/UserService'
 
 /**
@@ -148,7 +148,7 @@ function NotificationsView({ initialConversationId = null }) {
 
     return (
         <div className="absolute inset-0 flex flex-col bg-bg-secondary">
-            <PageHeader
+            <MessagesPageHeader
                 accentColor={accentColor}
                 conversationCount={conversations.length}
                 unreadCount={unreadCount}

@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef } from 'react'
 
-import Badge from '../../../components/badges/Badge'
-import { formatMessageTime, getDateLabel, resolveAttachmentView } from '../../constants/notificationsConstants'
-import UserAvatar from '../common/UserAvatar'
+import UserAvatar from '../../app/components/common/UserAvatar'
+import { formatMessageTime, getDateLabel, resolveAttachmentView } from '../../app/constants/notificationsConstants'
+import Badge from '../badges/Badge'
 import AttachmentPreview from './AttachmentPreview'
 
 /** Scrollable chat messages area. Groups messages by date, collapses

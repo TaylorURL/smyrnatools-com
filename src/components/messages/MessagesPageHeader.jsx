@@ -2,7 +2,7 @@ import React from 'react'
 
 /** Messages page header: the title with the conversation and unread counts
  *  under it, Mark all read and Compose on the right. */
-export default function PageHeader({ conversationCount = 0, onCompose, onMarkAllRead, unreadCount = 0 }) {
+export default function MessagesPageHeader({ conversationCount = 0, onCompose, onMarkAllRead, unreadCount = 0 }) {
     return (
         <header className="shrink-0 border-b border-border-light bg-bg-secondary px-4 pb-4 pt-6 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-end gap-x-4 gap-y-3">

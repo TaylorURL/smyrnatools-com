@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { ATTACHMENT_ICONS, resolveAttachmentView } from '../../constants/notificationsConstants'
+import { ATTACHMENT_ICONS, resolveAttachmentView } from '../../app/constants/notificationsConstants'
 
 /** Attachment preview inside chat bubbles. `light` flips the chip styling
  *  for messages sent by the current user (white-on-accent bubble). */
