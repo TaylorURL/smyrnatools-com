@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
 
-import { UserPresenceService } from '../../services/UserPresenceService'
-import { UserService } from '../../services/UserService'
 import {
     AGGREGATE_HIDDEN_ITEMS,
     DEFAULT_HIDDEN_ITEMS,
@@ -10,7 +8,9 @@ import {
     MENU_ITEMS,
     OFFICE_ONLY_ITEMS,
     OFFICE_VISIBLE_ITEMS
-} from '../constants/navigationConstants'
+} from '../../constants/navigation/NavigationConstants'
+import { UserPresenceService } from '../../services/UserPresenceService'
+import { UserService } from '../../services/UserService'
 
 /** Tracks the online-user count from UserPresenceService and keeps it in sync. */
 export function useOnlineUsersCount() {
