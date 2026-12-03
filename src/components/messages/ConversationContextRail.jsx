@@ -4,7 +4,7 @@ import {
     ATTACHMENT_ICONS,
     resolveAttachmentView,
     SECTION_LABEL_CLASS
-} from '../../app/constants/notificationsConstants'
+} from '../../constants/messages/NotificationsConstants'
 import DateUtility from '../../utils/DateUtility'
 import Badge from '../badges/Badge'
 import UserAvatar from '../users/UserAvatar'

@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react'
 
-import { ATTACHMENT_ICONS, FILTER_PILLS, SECTION_LABEL_CLASS } from '../../app/constants/notificationsConstants'
+import { ATTACHMENT_ICONS, FILTER_PILLS, SECTION_LABEL_CLASS } from '../../constants/messages/NotificationsConstants'
 import DateUtility from '../../utils/DateUtility'
 import Badge from '../badges/Badge'
 import CountBubble from '../badges/CountBubble'

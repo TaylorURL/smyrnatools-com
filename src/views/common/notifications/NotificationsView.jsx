@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
-import { resolveAttachmentView } from '../../../app/constants/notificationsConstants'
 import { useConfirm } from '../../../app/context/ConfirmContext'
 import { useSharedMessages } from '../../../app/context/MessagesContext'
 import { useAccentColor } from '../../../app/hooks/useAccentColor'
@@ -14,6 +13,7 @@ import ConversationSidebar from '../../../components/messages/ConversationSideba
 import EmptyThreadPane from '../../../components/messages/EmptyThreadPane'
 import MessagesPageHeader from '../../../components/messages/MessagesPageHeader'
 import ReplyBar from '../../../components/messages/ReplyBar'
+import { resolveAttachmentView } from '../../../constants/messages/NotificationsConstants'
 import { UserService } from '../../../services/UserService'
 
 /**
