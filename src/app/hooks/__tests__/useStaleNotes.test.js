@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { STALE_NOTES_ASKED_KEY } from '../../constants/dashboardConstants'
+import { STALE_NOTES_ASKED_KEY } from '../../../constants/dashboards/DashboardConstants'
 import { useStaleNotes } from '../useStaleNotes'
 
 const daysAgo = (days) => new Date(Date.now() - days * 86400000).toISOString()

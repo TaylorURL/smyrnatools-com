@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { STALE_NOTES_ASKED_KEY, STALE_NOTES_KEPT_KEY } from '../../constants/dashboards/DashboardConstants'
 import { Database } from '../../services/DatabaseService'
 import { EquipmentService } from '../../services/EquipmentService'
 import { MixerService } from '../../services/MixerService'
@@ -10,7 +11,6 @@ import { TractorService } from '../../services/TractorService'
 import { TrailerService } from '../../services/TrailerService'
 import { UserService } from '../../services/UserService'
 import { isPlantManagerRole, mergeStaleNotes, staleNoteCutoff } from '../../utils/StaleNoteUtility'
-import { STALE_NOTES_ASKED_KEY, STALE_NOTES_KEPT_KEY } from '../constants/dashboardConstants'
 
 /** Kept ids are capped so the list can't grow without bound on one device. */
 const KEPT_LIMIT = 1000

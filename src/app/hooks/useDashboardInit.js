@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { DASHBOARD_REFRESH_INTERVAL_MS } from '../../constants/dashboards/DashboardConstants'
 import { Database } from '../../services/DatabaseService'
 import { PlantService } from '../../services/PlantService'
 import { ReportService } from '../../services/ReportService'
 import { getSessionUserId } from '../../services/SessionService'
 import { UserService } from '../../services/UserService'
-import { DASHBOARD_REFRESH_INTERVAL_MS } from '../constants/dashboardConstants'
 
 /**
  * Initializes the dashboard: resolves user permissions, loads permitted regions and plants,

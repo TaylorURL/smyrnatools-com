@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { INITIAL_STATS } from '../constants/dashboardConstants'
+import { INITIAL_STATS } from '../../constants/dashboards/DashboardConstants'
 import { useReducedMotion } from './useReducedMotion'
 
 /**
