@@ -1,8 +1,8 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
-import { formatCentralDate } from '../../../utils/PlanUtility'
-import { useAccentColor } from '../../hooks/useAccentColor'
+import { useAccentColor } from '../../app/hooks/useAccentColor'
+import { formatCentralDate } from '../../utils/PlanUtility'
 
 const SHOW_ID = '705426'
 /* Cap the episode list at the 10 most recent so the side rail stays a

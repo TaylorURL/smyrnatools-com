@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useRef } from 'react'
 
-import EquipmentsView from '../../../views/assets/equipment/EquipmentsView'
-import MixersView from '../../../views/assets/mixers/MixersView'
-import TractorsView from '../../../views/assets/tractors/TractorsView'
-import TrailersView from '../../../views/assets/trailers/TrailersView'
-import OperatorsView from '../../../views/people/operators/OperatorsView'
-import Dialog from '../ui/Dialog'
+import Dialog from '../../app/components/ui/Dialog'
+import EquipmentsView from '../../views/assets/equipment/EquipmentsView'
+import MixersView from '../../views/assets/mixers/MixersView'
+import TractorsView from '../../views/assets/tractors/TractorsView'
+import TrailersView from '../../views/assets/trailers/TrailersView'
+import OperatorsView from '../../views/people/operators/OperatorsView'
 
 /** Maps view keys to their component and display title. */
 const VIEW_CONFIG = {

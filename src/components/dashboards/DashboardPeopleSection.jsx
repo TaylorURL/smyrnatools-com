@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { Panel } from '../ui/Panel'
+import { Panel } from '../../app/components/ui/Panel'
 
 /** Single label · count row in a two-column flat table. */
 function CountRow({ color, label, value }) {

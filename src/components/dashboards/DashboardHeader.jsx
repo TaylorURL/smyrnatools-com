@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { formatCentralDate } from '../../../utils/PlanUtility'
+import { formatCentralDate } from '../../utils/PlanUtility'
 
 /**
  * Dashboard page header: the title, a line naming the region and today's

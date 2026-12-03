@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
-import EmbeddedViewModal from '../../../app/components/dashboard/EmbeddedViewModal'
 import ChatHeader from '../../../app/components/notifications/ChatHeader'
 import ChatMessages from '../../../app/components/notifications/ChatMessages'
 import ComposeModal from '../../../app/components/notifications/ComposeModal'
@@ -14,6 +13,7 @@ import { useConfirm } from '../../../app/context/ConfirmContext'
 import { useSharedMessages } from '../../../app/context/MessagesContext'
 import { useAccentColor } from '../../../app/hooks/useAccentColor'
 import { useIsMobile } from '../../../app/hooks/useIsMobile'
+import EmbeddedViewModal from '../../../components/dashboards/EmbeddedViewModal'
 import { UserService } from '../../../services/UserService'
 
 /**
