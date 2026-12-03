@@ -1,19 +1,5 @@
-/**
- * Factory for asset-history domain models (TrailerHistory, PickupTruckHistory,
- * etc.). Each asset's history row has the same shape — id, FK to the parent
- * asset, fieldName, oldValue, newValue, changedAt, changedBy. The only
- * differences across asset types are:
- *
- *   - FK field name (e.g. `trailerId` vs `truckId`)
- *   - FK DB column (e.g. `trailer_id` vs `truck_id`)
- *   - Optional whitelist of fields whose timestamp suffix should be stripped
- *     during deserialization (e.g. `last_service_date` rows come back as
- *     `2026-04-12T00:00:00+00:00` and we want `2026-04-12` for display).
- *
- * Asset types with richer behavior — value-formatting methods, blower-aware
- * display logic, etc. — still hand-roll their classes (see MixerHistory,
- * TractorHistory). This factory is for the "just hydrate the row" cases.
- *
+/** Builds a simple history class for an asset type (TrailerHistory and so on). Mixers and tractors
+ *  have their own classes. `dateFields` cut timestamps to YYYY-MM-DD.
  * @param {Object} config
  * @param {string} config.foreignKey       - camelCase instance property (e.g. 'trailerId')
  * @param {string} config.foreignKeyColumn - snake_case DB column (e.g. 'trailer_id')

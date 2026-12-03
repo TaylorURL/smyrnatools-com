@@ -2,11 +2,8 @@ import { DateUtility } from '../../utils/dates/DateUtility'
 import { formatCentralDate } from '../../utils/plans/PlanUtility'
 import VerifiedUtility from '../../utils/verifications/VerifiedUtility'
 
-/**
- * Mixer domain model. Maps snake_case API data to camelCase properties,
- * provides serialization (toApiFormat), status/operator mutations,
- * and service/chip date calculations.
- */
+/** One mixer truck: maps columns to camelCase, converts back with `toApiFormat`, changes status
+ *  and operator, and works out service and chip dates. */
 export class Mixer {
     constructor(data = {}) {
         this.id = data.id ?? null

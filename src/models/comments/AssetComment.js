@@ -1,9 +1,5 @@
-/**
- * Factory for asset-comment domain models (MixerComment, TractorComment,
- * EquipmentComment, ...). Each asset's comment row has the same shape — an
- * id, author, text, createdAt, plus a single FK to the parent asset. The
- * only thing that varies is the FK field name in API responses.
- *
+/** Builds the comment class for an asset type (MixerComment and so on). Only the name of the
+ *  column linking the comment to its asset differs.
  * @param {Object} config
  * @param {string} config.foreignKey       - camelCase instance property (e.g. 'mixerId')
  * @param {string} config.foreignKeyColumn - snake_case DB column (e.g. 'mixer_id')

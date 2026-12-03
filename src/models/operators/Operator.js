@@ -1,9 +1,6 @@
 import ValidationUtility from '../../utils/validations/ValidationUtility'
-/**
- * Operator domain model. Handles dual snake_case/camelCase field resolution,
- * UUID-based employee IDs, trainer assignments, and API serialization
- * with UUID validation guards.
- */
+/** One operator. Accepts snake_case or camelCase fields, and checks IDs are valid UUIDs before
+ *  sending them to the API. */
 export class Operator {
     constructor(data = {}) {
         this.employeeId = data.employee_id ?? data.employeeId ?? crypto.randomUUID()

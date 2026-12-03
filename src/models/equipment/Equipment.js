@@ -1,10 +1,7 @@
 import { formatCentralDate } from '../../utils/plans/PlanUtility'
 import VerifiedUtility from '../../utils/verifications/VerifiedUtility'
-/**
- * Equipment domain model with heuristic field resolution.
- * Maps snake_case API fields to camelCase properties and applies
- * fuzzy key matching for non-standard field names via heuristic fill.
- */
+/** One piece of equipment. Maps snake_case columns to camelCase, guessing at fields with unusual
+ *  names. */
 export class Equipment {
     constructor(data = {}) {
         this.id = data.id ?? null

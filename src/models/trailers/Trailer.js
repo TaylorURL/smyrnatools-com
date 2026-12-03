@@ -1,12 +1,5 @@
-/**
- * Trailer domain model, hydrated from snake_case API rows and exposed as
- * camelCase properties. A trailer with no id is given a fresh UUID, so an
- * instance built in the UI can be sent to the create endpoint as-is.
- *
- * `latestHistoryDate`, `openIssuesCount`, and `commentsCount` are aggregates
- * the service layer attaches, not columns on the trailer row — `toApiFormat`
- * therefore omits them.
- */
+/** One trailer, with a new UUID if it has none. `latestHistoryDate`, `openIssuesCount` and
+ *  `commentsCount` are added by the service, not columns, so `toApiFormat` leaves them out. */
 class Trailer {
     constructor({
         id = null,
@@ -75,17 +68,9 @@ class Trailer {
             updated_last: this.updatedLast
         }
     }
-    /**
-     * True when the trailer was verified during the current week and nothing
-     * has changed since. The week boundary is local midnight on Sunday, so
-     * every trailer reverts to unverified when a new week starts.
-     *
-     * Unlike the other fleet assets, which share `VerifiedUtility` and its
-     * Monday 5 PM Central cutoff, trailers also lose verification when a
-     * history entry was recorded after the verification.
-     *
-     * @param {string|null} latestHistoryDate Timestamp of the newest history
-     *   row for this trailer; omit it to skip the history check.
+    /** True if verified this week (from Sunday midnight, local) with no history entry since. Other
+     *  assets use `VerifiedUtility` and its Monday 5 PM Central cutoff instead.
+     * @param {string|null} latestHistoryDate Newest history time; leave out to skip that check.
      */
     isVerified(latestHistoryDate = null) {
         if (!this.updatedLast || !this.updatedBy) return false

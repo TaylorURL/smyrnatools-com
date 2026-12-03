@@ -1,8 +1,5 @@
-/** Plant location record with code, display name, physical address, an
- *  optional latitude/longitude (consumed by the Plan → Map tab), the
- *  list of user ids attached as managers for this plant, and the
- *  optional co-location group id shared by plants at the same physical
- *  site (e.g. Baytown 403/404, Conroe 408/409). */
+/** One plant: code, name, address, map location, manager ids, and a group id shared by plants at
+ *  the same site (like Baytown 403 and 404). */
 export class Plant {
     constructor(data = {}) {
         this.plantCode = data.plant_code ?? ''
@@ -16,9 +13,7 @@ export class Plant {
         // NULL when the plant is standalone. Plants sharing the same value
         // are at the same physical location.
         this.locationGroupId = data.location_group_id ?? null
-        // Phantom code aliases that share this plant's physical location
-        // but don't exist as their own plant rows (e.g. dispatch's "404"
-        // sibling of 403). Defaults to empty array.
+        // Extra codes at this plant's site that have no plant row of their own (like "404" for 403).
         this.colocatedAliasCodes = Array.isArray(data.colocated_alias_codes) ? data.colocated_alias_codes : []
         this.createdAt = data.created_at ?? new Date().toISOString()
         this.updatedAt = data.updated_at ?? new Date().toISOString()
