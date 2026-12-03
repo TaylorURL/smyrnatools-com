@@ -2,8 +2,8 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 
-import { PreferencesProvider } from './app/context/PreferencesContext'
 import FrontDoor from './app/FrontDoor'
+import { PreferencesProvider } from './context/preferences/PreferencesContext'
 
 export { BACKGROUND_VIDEO_URLS } from './constants/media/MediaURLConstants'
 

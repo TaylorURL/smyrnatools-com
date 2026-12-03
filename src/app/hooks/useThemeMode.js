@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from 'react'
 
 import { isDarkLikeTheme, normalizeThemeMode } from '../../constants/themes/ThemeConstants'
-import { usePreferences } from '../context/PreferencesContext'
+import { usePreferences } from '../../context/preferences/PreferencesContext'
 
 /**
  * Applies the user's theme mode (light / dark) by toggling the `dark` class

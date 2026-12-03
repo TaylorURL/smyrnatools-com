@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 
-import { usePreferences } from '../../../app/context/PreferencesContext'
 import { SEVERITY_TO_TONE } from '../../../constants/issues/IssueModalConstants'
+import { usePreferences } from '../../../context/preferences/PreferencesContext'
 import MessageService from '../../../services/MessageService'
 import { UserService } from '../../../services/UserService'
 import Badge from '../../badges/Badge'

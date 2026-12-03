@@ -32,11 +32,11 @@ vi.mock('../../../../components/sections/DetailViewSection', async () => {
     return { default: DetailViewSection }
 })
 
-vi.mock('../../../../app/context/AuthContext', () => ({
+vi.mock('../../../../context/auth/AuthContext', () => ({
     useAuth: () => ({ user: { id: 'admin-1' } })
 }))
 
-vi.mock('../../../../app/context/PreferencesContext', () => ({
+vi.mock('../../../../context/preferences/PreferencesContext', () => ({
     usePreferences: () => ({ preferences: { selectedRegion: null } })
 }))
 

@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
 
-import { usePreferences } from '../../../app/context/PreferencesContext'
 import {
     loadInitialTrailerDetailData,
     useBeforeUnloadGuard,
@@ -11,6 +10,7 @@ import {
     useTrailerCommentsAndIssues
 } from '../../../app/hooks/useTrailerDetailData'
 import DetailViewSection from '../../../components/sections/DetailViewSection'
+import { usePreferences } from '../../../context/preferences/PreferencesContext'
 import { PlantService } from '../../../services/PlantService'
 import { TractorService } from '../../../services/TractorService'
 import { TrailerService } from '../../../services/TrailerService'

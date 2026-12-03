@@ -1,10 +1,10 @@
 import React, { useState } from 'react'
 
-import { usePreferences } from '../../../app/context/PreferencesContext'
 import usePlantPicker from '../../../app/hooks/usePlantPicker'
 import { DialogField } from '../../../components/dialogs/Dialog'
 import PlantPickerField from '../../../components/plants/PlantPickerField'
 import AddViewSection, { AddViewActions } from '../../../components/sections/AddViewSection'
+import { usePreferences } from '../../../context/preferences/PreferencesContext'
 import { PickupTruckService } from '../../../services/PickupTruckService'
 import { getSessionUserId } from '../../../services/SessionService'
 

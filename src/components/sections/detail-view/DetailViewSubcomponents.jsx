@@ -1,9 +1,9 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useContext, useEffect } from 'react'
 
-import { DetailViewContext } from '../../../app/components/sections/detail-view/DetailViewContext'
-import { usePreferences } from '../../../app/context/PreferencesContext'
 import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
+import { usePreferences } from '../../../context/preferences/PreferencesContext'
+import { DetailViewContext } from '../../../context/sections/DetailViewContext'
 import StarRating from '../../ratings/StarRating'
 
 /**

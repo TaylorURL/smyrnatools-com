@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
-import { usePreferences } from '../context/PreferencesContext'
+import { usePreferences } from '../../context/preferences/PreferencesContext'
 
 /** Applies the user's accent color as a CSS custom property on the document root. */
 export function useAccentColor() {

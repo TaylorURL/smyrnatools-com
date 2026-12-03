@@ -2,8 +2,6 @@ import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 
-import { usePreferences } from './app/context/PreferencesContext'
-import { useTutorial } from './app/context/TutorialContext'
 import FrontDoor from './app/FrontDoor'
 import { useAuthSession } from './app/hooks/useAuth'
 import { useOfflineDetection } from './app/hooks/useOfflineDetection'
@@ -17,6 +15,8 @@ import VersionUpdateBanner from './components/shell/VersionUpdateBanner'
 import WebOverlay from './components/shell/WebOverlay'
 import TutorialManager from './components/tutorials/TutorialPopup'
 import { VALID_START_PAGE_IDS } from './constants/accounts/MyAccountConstants'
+import { usePreferences } from './context/preferences/PreferencesContext'
+import { useTutorial } from './context/tutorials/TutorialContext'
 import { getSessionUserId } from './services/SessionService'
 import { importChunk, lazyWithRecovery } from './utils/ChunkRecovery'
 import { NetworkUtility } from './utils/NetworkUtility'
@@ -27,7 +27,7 @@ import LoginView from './views/common/login/LoginView'
 // database. Held apart from the entry graph, the client those services build
 // is fetched when somebody signs in rather than on every visit to the login
 // screen. Both land in one chunk, since the navigation reads the provider.
-const importMessagesContext = () => import('./app/context/MessagesContext')
+const importMessagesContext = () => import('./context/messages/MessagesContext')
 const importNavigation = () => import('./components/navigation/Navigation')
 const MessagesProvider = lazyWithRecovery(() =>
     importMessagesContext().then((module) => ({ default: module.MessagesProvider }))

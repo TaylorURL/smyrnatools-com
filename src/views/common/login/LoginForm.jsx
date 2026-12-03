@@ -1,7 +1,7 @@
 import React, { memo, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 
-import { useAuth } from '../../../app/context/AuthContext'
 import { SESSION_STORAGE_KEYS } from '../../../constants/auth/AuthConstants'
+import { useAuth } from '../../../context/auth/AuthContext'
 import { lazyWithRecovery } from '../../../utils/ChunkRecovery'
 import ValidationUtility from '../../../utils/ValidationUtility'
 

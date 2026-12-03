@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 
+import { usePreferences } from '../../context/preferences/PreferencesContext'
 import { MixerService } from '../../services/MixerService'
 import { OperatorService } from '../../services/OperatorService'
 import { PlantService } from '../../services/PlantService'
 import { UserService } from '../../services/UserService'
 import { DateUtility } from '../../utils/DateUtility'
 import { isResolvedComment } from '../../utils/StaleNoteUtility'
-import { usePreferences } from '../context/PreferencesContext'
 
 /**
  * Loads all backing data for the mixer detail view (mixer, operators, plants,

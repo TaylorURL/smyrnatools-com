@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
-import { usePreferences } from '../../../app/context/PreferencesContext'
 import PlantDropdownModal from '../../../components/plants/PlantDropdownModal'
 import CommentModalSection from '../../../components/sections/CommentModalSection'
 import DetailViewSection from '../../../components/sections/DetailViewSection'
 import HistoryViewSection from '../../../components/sections/HistoryViewSection'
 import IssueModalSection from '../../../components/sections/IssueModalSection'
 import { DETAIL_SELECT_CLS, detailFieldButtonCls } from '../../../constants/sections/DetailFormConstants'
+import { usePreferences } from '../../../context/preferences/PreferencesContext'
 import { PickupTruckService } from '../../../services/PickupTruckService'
 import { PlantService } from '../../../services/PlantService'
 import { UserService } from '../../../services/UserService'

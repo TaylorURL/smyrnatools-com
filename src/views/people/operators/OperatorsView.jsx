@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import PersonStatisticsView from '../../../app/components/people/statistics/PersonStatisticsView'
-import { usePreferences } from '../../../app/context/PreferencesContext'
 import useIsWideViewport from '../../../app/hooks/useIsWideViewport'
 import useOperatorsData from '../../../app/hooks/useOperatorsData'
 import useOperatorsRealtime from '../../../app/hooks/useOperatorsRealtime'
@@ -14,6 +13,7 @@ import GridViewModeSection from '../../../components/sections/GridViewModeSectio
 import HistoryViewSection from '../../../components/sections/HistoryViewSection'
 import ListViewModeSection from '../../../components/sections/ListViewModeSection'
 import TopSection from '../../../components/sections/TopSection'
+import { usePreferences } from '../../../context/preferences/PreferencesContext'
 import { OperatorService } from '../../../services/OperatorService'
 import { PlantService } from '../../../services/PlantService'
 import OperatorEmptyState from './list/OperatorEmptyState'

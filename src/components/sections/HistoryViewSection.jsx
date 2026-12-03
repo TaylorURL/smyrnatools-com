@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react'
 
-import { useConfirm } from '../../app/context/ConfirmContext'
 import useHistoryAiTypewriter from '../../app/hooks/useHistoryAiTypewriter'
 import useHistoryAnalysisScrollCollapse from '../../app/hooks/useHistoryAnalysisScrollCollapse'
 import useHistoryData from '../../app/hooks/useHistoryData'
 import { HISTORY_TAB_DEFINITIONS } from '../../constants/histories/HistoryConstants'
+import { useConfirm } from '../../context/dialogs/ConfirmContext'
 import { DateUtility } from '../../utils/DateUtility'
 import { HistoryUtility } from '../../utils/HistoryUtility'
 import HistoryAssignmentsTab from '../histories/HistoryAssignmentsTab'

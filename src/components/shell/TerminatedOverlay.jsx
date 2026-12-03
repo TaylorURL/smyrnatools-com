@@ -1,7 +1,7 @@
 import React from 'react'
 
-import { useAuth } from '../../app/context/AuthContext'
 import SmyrnaLogo from '../../assets/images/SmyrnaLogo.webp'
+import { useAuth } from '../../context/auth/AuthContext'
 import BlockingStateCard from './BlockingStateCard'
 
 /**

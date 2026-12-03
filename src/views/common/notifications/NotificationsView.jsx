@@ -1,7 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
-import { useConfirm } from '../../../app/context/ConfirmContext'
-import { useSharedMessages } from '../../../app/context/MessagesContext'
 import { useAccentColor } from '../../../app/hooks/useAccentColor'
 import { useIsMobile } from '../../../app/hooks/useIsMobile'
 import EmbeddedViewModal from '../../../components/dashboards/EmbeddedViewModal'
@@ -14,6 +12,8 @@ import EmptyThreadPane from '../../../components/messages/EmptyThreadPane'
 import MessagesPageHeader from '../../../components/messages/MessagesPageHeader'
 import ReplyBar from '../../../components/messages/ReplyBar'
 import { resolveAttachmentView } from '../../../constants/messages/NotificationsConstants'
+import { useConfirm } from '../../../context/dialogs/ConfirmContext'
+import { useSharedMessages } from '../../../context/messages/MessagesContext'
 import { UserService } from '../../../services/UserService'
 
 /**
