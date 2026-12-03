@@ -14,7 +14,7 @@ It's a React app on Supabase. The browser reads Postgres through PostgREST under
 
 ## Sign-in
 
-I didn't use Supabase Auth. `auth-service` checks the password (PBKDF2, old hashes rehashed on a good login) and writes a row to `users_sessions`. The session rides in two `HttpOnly`, `Secure`, `SameSite=Lax` cookies on `.smyrnatools.com` so the app and the database subdomain share them. A third cookie holds nothing secret and only tells the frontend it's probably signed in.
+I didn't use Supabase Auth. `auth-service` checks the password (PBKDF2 at 600k rounds, weaker old hashes rehashed on a good login) and writes a row to `users_sessions`. The session rides in two `HttpOnly`, `Secure`, `SameSite=Lax` cookies on `.smyrnatools.com` so the app and the database subdomain share them. A third cookie holds nothing secret and only tells the frontend it's probably signed in.
 
 For the database, `auth-service` mints an HS256 JWT with `role: authenticated` and the session id. The anon role is locked out at the table level, so the key in the bundle reads nothing on its own. `DatabaseService` wraps `fetch` so every REST and Storage call carries the current JWT, re-mints it on expiry and replays once on a rejection. The JWT only ever lives in memory.
 
