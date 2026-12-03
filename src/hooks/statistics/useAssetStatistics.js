@@ -26,7 +26,7 @@ import { itemDisplayId, operatorNameLookup, plantNameLookup } from '../../utils/
 export { itemDisplayId }
 
 /** Every number on the asset Statistics page, computed from data `useAssetData` already loaded
- *  (math in `AssetStatsAggregators.ts`). Retired assets count only where a metric is about them. */
+ *  (math in `AssetStatisticsAggregatorUtility.ts`). Retired assets count only where a metric is about them. */
 export default function useAssetStatistics({
     config,
     dateRange,
