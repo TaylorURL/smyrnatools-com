@@ -1,9 +1,9 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
+import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
 import { fmtFloat, fmtInt } from '../../../../../utils/PlanStatisticsFormatUtility'
 import { DEFAULT_ACCENT_COLOR } from '../../../../constants/themeConstants'
-import { Panel, Stat, StatGroup } from '../../../ui/Panel'
 import { CategoricalBarChart } from '../AssetStatisticsCharts'
 import { AssetWatchlistTable } from '../AssetStatisticsTables'
 

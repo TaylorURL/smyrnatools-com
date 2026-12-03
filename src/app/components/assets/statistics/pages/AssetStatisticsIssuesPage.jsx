@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react'
 
+import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
 import { fmtInt } from '../../../../../utils/PlanStatisticsFormatUtility'
-import { Panel, Stat, StatGroup } from '../../../ui/Panel'
 import { AssetWatchlistTable } from '../AssetStatisticsTables'
 
 /**

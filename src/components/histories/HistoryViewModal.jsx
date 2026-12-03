@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react'
 
-import TabButton from '../../app/components/ui/TabButton'
 import Dialog from '../dialogs/Dialog'
+import TabButton from '../layout/TabButton'
 
 /**
  * The change-history dialog: the record's name under a "Change history"

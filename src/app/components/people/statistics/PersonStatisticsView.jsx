@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
 import AssetListSkeleton from '../../../../components/assets/AssetListSkeleton'
+import TabFadeIn from '../../../../components/layout/TabFadeIn'
 import { OperatorService } from '../../../../services/OperatorService'
 import { PlantService } from '../../../../services/PlantService'
 import { UserService } from '../../../../services/UserService'
@@ -8,7 +9,6 @@ import { DEFAULT_ACCENT_COLOR } from '../../../constants/themeConstants'
 import { usePreferences } from '../../../context/PreferencesContext'
 import usePersonStatistics from '../../../hooks/usePersonStatistics'
 import useStatisticsPeriod from '../../../hooks/useStatisticsPeriod'
-import TabFadeIn from '../../common/TabFadeIn'
 import { PersonStatisticsControls } from './PersonStatisticsControls'
 import { PersonStatisticsKpiStrip } from './PersonStatisticsKpiStrip'
 import {

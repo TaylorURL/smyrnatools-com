@@ -1,6 +1,6 @@
 import React from 'react'
 
-import Skeleton, { SkeletonStack } from '../../../../app/components/common/Skeleton'
+import Skeleton, { SkeletonStack } from '../../../../components/layout/Skeleton'
 
 const SKELETON_ROLE_COUNT = 6
 

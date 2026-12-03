@@ -1,7 +1,7 @@
 import React from 'react'
 
+import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
 import { fmtInt, fmtScorePct } from '../../../../../utils/PlanStatisticsFormatUtility'
-import { Panel, Stat, StatGroup } from '../../../ui/Panel'
 import { PersonHiringRosterPanels } from './PersonHiringRosterPanels'
 import { daysUntilLabel, formatEventDate, formatPendingDate } from './personStatsShared'
 

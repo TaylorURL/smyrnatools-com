@@ -2,9 +2,9 @@
 import React from 'react'
 
 import Badge from '../../../../../components/badges/Badge'
+import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
 import { fmtInt } from '../../../../../utils/PlanStatisticsFormatUtility'
 import { DEFAULT_ACCENT_COLOR } from '../../../../constants/themeConstants'
-import { Panel, Stat, StatGroup } from '../../../ui/Panel'
 import { TIER_META, TierTile } from './personStatsShared'
 
 /**

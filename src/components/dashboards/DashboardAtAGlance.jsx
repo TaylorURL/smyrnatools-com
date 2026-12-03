@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { Stat, StatGroup } from '../../app/components/ui/Panel'
+import { Stat, StatGroup } from '../layout/Panel'
 
 const KPI_LABELS = ['Fleet', 'Active', 'In shop', 'Spare', 'Allocation', 'Verified', 'Operators', 'Open issues']
 

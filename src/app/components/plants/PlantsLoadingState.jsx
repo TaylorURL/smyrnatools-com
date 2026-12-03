@@ -1,6 +1,6 @@
 import React from 'react'
 
-import Skeleton, { SkeletonStack } from '../common/Skeleton'
+import Skeleton, { SkeletonStack } from '../../../components/layout/Skeleton'
 
 /** Skeleton placeholder matching either grid or list view. */
 function PlantsLoadingState({ viewMode }) {

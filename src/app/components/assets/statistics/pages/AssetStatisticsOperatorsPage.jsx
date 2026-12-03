@@ -1,7 +1,7 @@
 import React from 'react'
 
+import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
 import { fmtInt, fmtPct } from '../../../../../utils/PlanStatisticsFormatUtility'
-import { Panel, Stat, StatGroup } from '../../../ui/Panel'
 import { AssetStatsEmpty } from '../AssetStatisticsCharts'
 import { AssetWatchlistTable } from '../AssetStatisticsTables'
 

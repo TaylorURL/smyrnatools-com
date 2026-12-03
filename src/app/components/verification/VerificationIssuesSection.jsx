@@ -1,13 +1,13 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useState } from 'react'
 
+import Skeleton, { SkeletonStack } from '../../../components/layout/Skeleton'
 import {
     FIELD_STYLE,
     formatVerificationDate,
     getSeverityPalette,
     PILL_BASE
 } from '../../constants/verificationModalConstants'
-import Skeleton, { SkeletonStack } from '../common/Skeleton'
 import { Banner, IconButton, Section, StatusMarker } from './VerificationAtoms'
 
 function IssueSkeleton() {

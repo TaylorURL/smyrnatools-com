@@ -1,7 +1,7 @@
 import React from 'react'
 
+import { Stat, StatGroup } from '../../../../components/layout/Panel'
 import { fmtFloat, fmtInt, fmtPct } from '../../../../utils/PlanStatisticsFormatUtility'
-import { Stat, StatGroup } from '../../ui/Panel'
 
 /** Headline KPI strip, capped at five tiles. Values come from the same
  *  `summary` the rest of the page reads, so the strip tracks the plant

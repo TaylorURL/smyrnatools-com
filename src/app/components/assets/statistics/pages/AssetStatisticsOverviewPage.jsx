@@ -1,9 +1,9 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
+import { Panel } from '../../../../../components/layout/Panel'
 import { fmtFloat, fmtInt, fmtPct } from '../../../../../utils/PlanStatisticsFormatUtility'
 import { DEFAULT_ACCENT_COLOR } from '../../../../constants/themeConstants'
-import { Panel } from '../../../ui/Panel'
 
 /** Tile carrying one teaser metric for a sub-page; clicking it switches the
  *  view to `section`. */

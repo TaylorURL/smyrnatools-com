@@ -1,9 +1,9 @@
 import React from 'react'
 
+import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
 import { fmtInt } from '../../../../../utils/PlanStatisticsFormatUtility'
 import { DEFAULT_ACCENT_COLOR } from '../../../../constants/themeConstants'
 import { CategoricalBarChart } from '../../../assets/statistics/AssetStatisticsCharts'
-import { Panel, Stat, StatGroup } from '../../../ui/Panel'
 
 /**
  * Activity — login recency across the people in scope: summary stats, the

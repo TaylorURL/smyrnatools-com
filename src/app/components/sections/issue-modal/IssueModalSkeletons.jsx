@@ -1,6 +1,6 @@
 import React from 'react'
 
-import Skeleton, { SkeletonStack } from '../../common/Skeleton'
+import Skeleton, { SkeletonStack } from '../../../../components/layout/Skeleton'
 
 /** Stand-in for the recipient field while the team list loads. */
 export function RecipientFieldSkeleton() {

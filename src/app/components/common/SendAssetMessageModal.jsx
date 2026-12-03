@@ -3,11 +3,11 @@ import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 
 import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../../../components/dialogs/Dialog'
 import DialogListRow from '../../../components/dialogs/DialogListRow'
 import DialogSearchField from '../../../components/dialogs/DialogSearchField'
+import Skeleton, { SkeletonStack } from '../../../components/layout/Skeleton'
 import MessageService from '../../../services/MessageService'
 import { UserService } from '../../../services/UserService'
 import { usePreferences } from '../../context/PreferencesContext'
 import ErrorMessage from './ErrorMessage'
-import Skeleton, { SkeletonStack } from './Skeleton'
 
 const recipientMeta = (mgr) => [mgr.roleName, mgr.plantCode].filter(Boolean).join(' · ')
 

@@ -1,9 +1,9 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useMemo } from 'react'
 
+import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
 import { fmtInt, fmtPct } from '../../../../../utils/PlanStatisticsFormatUtility'
 import { itemDisplayId } from '../../../../hooks/useAssetStatistics'
-import { Panel, Stat, StatGroup } from '../../../ui/Panel'
 import { AssetWatchlistTable } from '../AssetStatisticsTables'
 
 const displayStatus = (item) => {

@@ -1,9 +1,9 @@
 import React from 'react'
 
+import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
 import { fmtInt, fmtPct } from '../../../../../utils/PlanStatisticsFormatUtility'
 import { DEFAULT_ACCENT_COLOR } from '../../../../constants/themeConstants'
 import { CategoricalBarChart } from '../../../assets/statistics/AssetStatisticsCharts'
-import { Panel, Stat, StatGroup } from '../../../ui/Panel'
 
 export function PersonRolesPage({ accentColor, kind, stats }) {
     const accent = accentColor || DEFAULT_ACCENT_COLOR

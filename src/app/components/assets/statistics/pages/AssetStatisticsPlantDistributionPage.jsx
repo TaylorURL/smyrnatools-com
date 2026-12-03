@@ -1,8 +1,8 @@
 import React from 'react'
 
+import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
 import { fmtInt, fmtPct } from '../../../../../utils/PlanStatisticsFormatUtility'
 import { DEFAULT_ACCENT_COLOR } from '../../../../constants/themeConstants'
-import { Panel, Stat, StatGroup } from '../../../ui/Panel'
 import { CategoricalBarChart } from '../AssetStatisticsCharts'
 import { PlantScorecardTable } from '../AssetStatisticsTables'
 
