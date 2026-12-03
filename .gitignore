@@ -43,7 +43,6 @@ badge-designs.html
 .fleet/
 .junie/
 *.sql
-!/supabase/migrations/*.sql
 
 # Secrets and local tooling state — never commit
 .env.*

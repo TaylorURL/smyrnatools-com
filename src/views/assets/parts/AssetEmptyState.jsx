@@ -1,10 +1,6 @@
 import React from 'react'
 
-/**
- * Empty-state panel rendered inside `AssetView` when no items match the
- * current search / filter combo. Calls back to open the add sheet unless
- * there's an active search (in which case adding is unlikely to be useful).
- */
+/** Shown when nothing matches the filters. Offers an add button unless a search is active. */
 export default function AssetEmptyState({ config, filters, onAdd }) {
     const hasActiveScope =
         filters.searchText || filters.selectedPlant || (filters.statusFilter && filters.statusFilter !== 'All Statuses')

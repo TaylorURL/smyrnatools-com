@@ -1,11 +1,6 @@
 import React from 'react'
 
-/**
- * Optional "extra type" select rendered into `TopSection`'s `customFilters`
- * slot — used by asset configs that need a third filter beyond plant +
- * status (e.g. equipment type). Persists via the same filter-persistence
- * keys as the rest of the toolbar.
- */
+/** An optional third filter after plant and status, such as equipment type. Saved like the others. */
 export default function AssetExtraTypeFilter({ config, filters, updateFilterRef }) {
     const { extraTypeFilter } = config
     if (!extraTypeFilter) return null

@@ -1,9 +1,9 @@
 // @ts-ignore
 import { createClient } from '@supabase/supabase-js'
 // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/cors.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 // @ts-ignore
-import { requireAuthenticated, requireSameUser } from '../_shared/requireSession.ts'
+import { requireAuthenticated, requireSameUser } from '../_shared/services/SessionAuthService.ts'
 
 const PRESENCE_TABLE = 'users_presence'
 /** Rows whose last_seen is older than this are marked offline by `cleanup`. */
@@ -56,9 +56,7 @@ Deno.serve(async (req) => {
                     heartbeat: { last_seen: now, updated_at: now },
                     'update-activity': { last_activity: now, last_seen: now, updated_at: now }
                 }
-                // Only set-online creates the presence row; the other endpoints
-                // update in place, so a heartbeat for a user who never went
-                // online is a no-op rather than a resurrection.
+                // Only set-online creates the row; a heartbeat for someone never online does nothing.
                 const isUpsert = endpoint === 'set-online'
                 const { error } = isUpsert
                     ? await supabase

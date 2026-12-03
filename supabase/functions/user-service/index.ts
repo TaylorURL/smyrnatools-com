@@ -1,8 +1,8 @@
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4' // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/cors.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 // @ts-ignore
-import { requireAuthenticated } from '../_shared/requireSession.ts'
+import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
 
 const USERS_TABLE = 'users'
 const PROFILES_TABLE = 'users_profiles'
@@ -90,12 +90,8 @@ async function requireITAccess(_supabase: any, req: Request, headers: any, body?
     return null
 }
 
-/**
- * Authorizes edits to another user: the caller must be elevated, or hold a
- * higher max role weight than the target. A non-elevated caller assigning a
- * role is additionally barred from handing out one at or above their own
- * weight, so nobody can promote a peer past themselves.
- */
+/** Editing another user needs elevated access or a higher role weight. Others can't give a role at
+ *  or above their own weight. */
 async function requireElevatedOrOutranking(
     _supabase: any,
     req: Request,
@@ -238,9 +234,7 @@ Deno.serve(async (req) => {
                     .single()
                 return jsonResponse(data ?? null, headers)
             }
-            /* The permission checks below answer only for the caller's own
-             * id — asking about another user reads as false rather than
-             * erroring, so the response never leaks what someone else can do. */
+            /* Answers only for the caller; asking about anyone else returns false. */
             case 'has-permission': {
                 const auth = await requireAuthenticated(supabase, req, headers, body)
                 if (auth instanceof Response) return auth

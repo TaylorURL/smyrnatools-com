@@ -1,13 +1,7 @@
 #!/usr/bin/env node
 
-/**
- * Supabase CLI wrapper script.
- *
- * Locates the Supabase CLI binary through multiple resolution strategies
- * (env var, well-known paths, PATH lookup, npm global bin, npx fallback)
- * and forwards all arguments to it. Ensures consistent CLI access across
- * different developer environments without requiring a specific install method.
- */
+// Finds the Supabase CLI wherever it is installed (falling back to npx) and passes all
+// arguments to it.
 
 const { spawnSync } = require('child_process')
 const { join } = require('path')
@@ -52,12 +46,7 @@ function npmGlobalBin() {
     return null
 }
 
-/**
- * Searches for the Supabase CLI binary using a cascading resolution strategy:
- * 1. `SUPABASE_BIN` environment variable (explicit override)
- * 2. Common Homebrew/system install paths
- * 3. System PATH via `which`
- * 4. npm global bin directory
+/** Looks for the CLI in `SUPABASE_BIN`, common install folders, PATH, then npm's global folder.
  * @returns {string|null} Absolute path to the Supabase binary, or `null` if not found.
  */
 function findSupabase() {

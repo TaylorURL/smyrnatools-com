@@ -18,39 +18,23 @@
     <link href="/app-logo.png" rel="apple-touch-icon" />
     <link href="/manifest.json" rel="manifest" />
     <link crossorigin href="https://gujgtjqqurildqurpffh.supabase.co" rel="preconnect">
-    <!-- The front door's largest text - the "Smyrna Tools" heading the drawn
-         screen opens with - is set in Condensed at font-bold, so the file it
-         needs is the 700 and not the 600 beside it. Without this line the
-         browser cannot know that: the weight is only decided once the inlined
-         rules have been applied to the markup, which is a round trip and a
-         download after the document landed, and the heading spends that time
-         set in the fallback. The 600 stays preloaded for the screens the
-         bundle renders after sign-in, which is where it is used. -->
+    <!-- The sign-in heading uses the bold (700) font, so it is preloaded to avoid a fallback
+         flash. The 600 is for the screens after sign-in. -->
     <link as="font" crossorigin href="/fonts/plex-sans-condensed-700-latin.woff2" rel="preload" type="font/woff2">
     <link as="font" crossorigin href="/fonts/plex-sans-condensed-600-latin.woff2" rel="preload" type="font/woff2">
     <link as="font" crossorigin href="/fonts/plex-sans-400-latin.woff2" rel="preload" type="font/woff2">
     <link as="image" fetchpriority="high" href="/srm-logo.svg" rel="preload" type="image/svg+xml">
     <script>
-        // Defined above the link it serves so the handler is never reached
-        // before it exists. One retry only: a second failure means the sheet
-        // is genuinely unreachable from this browser, and asking again would
-        // not change that.
+        // Defined before the link that calls it. It retries once; a second failure won't change.
         window.__iconSheetState = "preloading";
         window.__recoverIconSheet = function () {
             window.__iconSheetState = "retrying";
             var retry = document.createElement("link");
             retry.rel = "stylesheet";
-            // The recovery stands in for a resource whose failure is already
-            // held against the original address, so its own failure must not
-            // report a second time for the one fault.
+            // Marked so a failed retry isn't reported twice for the same fault.
             retry.setAttribute("data-recovery", "icon-sheet");
-            // The failed preload is recorded against this URL in the browser's
-            // memory cache, and a second link naming the same address is
-            // answered out of that record without a request ever leaving the
-            // browser - the same thing that makes a failed dynamic import
-            // unrecoverable at its own specifier. So the retry asks at an
-            // address no cache has an answer for. The query is ignored by the
-            // static host, which serves the same file for it.
+            // The browser remembers the failed URL, so the retry adds a new query string; the
+            // server ignores it and sends the same file.
             retry.href = "/fonts/fontawesome/css/all.min.css?retry=" + Date.now();
             retry.onload = function () { window.__iconSheetState = "recovered"; };
             retry.onerror = function () { window.__iconSheetState = "unreachable"; };
@@ -61,22 +45,10 @@
           onerror="this.onerror=null;if(window.__recoverIconSheet)window.__recoverIconSheet()"
           onload="this.onload=null;this.rel='stylesheet'"
           rel="preload">
-    <!-- The onerror handler matters as much as the onload one. Promoting this
-         link to a stylesheet is the only thing that applies the icon rules, and
-         onload is the only thing that promotes it, so a preload that fails
-         leaves rel at "preload" for the life of the page and every icon on the
-         site renders as an empty 0x0 box with no ::before content and no second
-         attempt. That is what a reader met on 2026-11-04: the chevron on this
-         landing page vanished, silently and permanently. The recovery below
-         asks for the sheet again as a plain stylesheet, which is a different
-         request type from a preload and succeeds in every case where the
-         preload was declined rather than the file being gone. -->
-    <!-- The onload handler above never runs with scripting off, so the icon
-         rules reach that reader through this fallback. It is held back from the
-         build's critical-CSS pass, which inlines a sheet's rules at its own
-         link's position — here, four kilobytes of icon rules that ship inside
-         every copy of the document and that only a reader with scripting off
-         can ever apply. -->
+    <!-- Without onerror, a failed preload would leave every icon blank for good. The retry
+         asks again as a plain stylesheet. -->
+    <!-- Icons for visitors with scripts off. `data-beasties-skip` keeps the build from
+         inlining these rules into every page. -->
     <noscript>
         <link data-beasties-skip href="/fonts/fontawesome/css/all.min.css" rel="stylesheet">
     </noscript>
@@ -188,10 +160,7 @@
         var endpoint = "https://sunday.tail1f78d7.ts.net/report";
         var site = "Smyrna Tools";
         var sent = 0;
-        // Nothing the page can intercept reaches the visitor's console. Each
-        // error is reported first and swallowed second, so the report is made
-        // whether or not the suppression holds. What survives is written by the
-        // browser's own network layer, which no page script can reach.
+        // Errors are reported, then kept out of the visitor's console (`?console=on` shows them).
         var loud = false;
         var held = [];
         try {
@@ -199,23 +168,8 @@
           if (location.search.indexOf("console=off") > -1) localStorage.removeItem("reporter-console");
           loud = localStorage.getItem("reporter-console") === "1";
         } catch (ignored) {}
-        // The browser injects scripts of its own into the page, so a failure
-        // thrown inside one arrives at this handler with nothing of the site in
-        // it. Text naming only browser-owned frames describes the visitor's
-        // browser; text carrying a single site frame is the site's.
-        //
-        // Two kinds of frame are browser-owned. An extension serves its scripts
-        // from a scheme ending in "extension" with an authority after it, as in
-        // "chrome-extension://id/content.js:1:1". WebKit labels a script the
-        // host application injects "user-script", and that frame carries no
-        // authority at all - the scheme is followed straight by a line number,
-        // as in "request@user-script:37:2329:23" - so a scan insisting on "//"
-        // after the scheme never sees it.
-        //
-        // Both the message and the stack are read, because a console override
-        // has only the arguments it was called with: a script logging a
-        // stack-shaped string through console.error puts its frames in the
-        // message and leaves the stack empty.
+        // True when every frame in the text is from the browser ("*extension://" or "user-script:"),
+        // not the site. Called on both message and stack, since console.error may hold frames.
         function browserOnly(text) {
           var frames = String(text || "").match(/(?:^|[\s@(])[a-z][a-z0-9+.-]*:(?:\/\/|\d)/gi);
           if (!frames) return false;
@@ -230,10 +184,7 @@
           }
           return true;
         }
-        // A request the page makes writes its own failure to the console when it
-        // fails, and a collector that cannot be reached would then be the loudest
-        // thing on the page. The same request issued inside a worker writes
-        // nothing, so reports travel that way while the page is alive.
+        // Reports go through a worker, whose failed requests don't show in the page's console.
         var unloading = false;
         var worker = null;
         var workerFailed = false;
@@ -248,8 +199,7 @@
           return worker;
         }
         function send(body) {
-          // On the way out the worker dies with the page, and the console goes
-          // with it, so the beacon's survival is worth more than its silence.
+          // While the page closes the worker dies with it, so use a beacon then.
           if (!unloading) {
             var channel = transport();
             if (channel) {
@@ -264,25 +214,18 @@
           }
         }
         addEventListener("pagehide", function () { unloading = true; });
-        // True from the moment the browser begins taking the page away until a
-        // pageshow hands it back. A request still in flight then is cancelled by
-        // the browser rather than refused by a server, and the rejection it
-        // raises is indistinguishable from a transport failure on its own: WebKit
-        // reports both as a plain TypeError reading "Load failed", so the
-        // AbortError test in the fetch wrapper does not separate the two.
+        // True while the page is closing. Requests cut off then fail like network errors
+        // (WebKit says "Load failed"), so they are told apart by this flag.
         var pageGoingAway = false;
         window.addEventListener("pagehide", function () { pageGoingAway = true; });
         window.addEventListener("beforeunload", function () { pageGoingAway = true; });
         window.addEventListener("pageshow", function () { pageGoingAway = false; });
-        // Everything swallowed stays readable on the page itself, so a live
-        // console with the flag off still answers what happened.
+        // Hidden errors are kept in `window.__reporter` for reading from a live console.
         function hold(kind, message, stack) {
           if (held.length < 50) held.push({ kind: kind, message: String(message), stack: String(stack || "") });
         }
         window.__reporter = { held: held, replay: function () { return held.slice(); } };
-        // Sending is separate from holding because a network failure is held
-        // the moment it happens and only sent once it is known not to have
-        // recovered — see the fetch wrapper below.
+        // Sent apart from holding: a network failure is sent only if it doesn't recover.
         function emit(kind, message, stack) {
           if (sent >= 10) return; // a page stuck in an error loop stops at ten
           if (browserOnly(stack) || browserOnly(message)) return;
@@ -316,72 +259,22 @@
           }
           return parts.join(" ");
         }
-        // A media element that is torn down mid-load, or hands its <source>
-        // over to a codec the browser will not decode, fires this same error
-        // with nothing an operator can act on. A truly missing file surfaces
-        // as an http 404 through the fetch wrapper above, and a network layer
-        // problem reaching the CDN surfaces there too, so nothing that
-        // matters is lost by skipping these tags.
+        // Media errors (a video removed mid-load, an unsupported codec) are skipped; nothing can
+        // be done about them, and real missing files show up through fetch.
         var MEDIA_LIFECYCLE_TAGS = { SOURCE: 1, VIDEO: 1, AUDIO: 1, TRACK: 1, PICTURE: 1 };
-        // The hosting platform's own telemetry, asked for by a script the
-        // platform serves rather than by anything this site builds. That script
-        // catches and discards its own failures, no behaviour a reader meets
-        // depends on one, and a content blocker refusing the path is the
-        // ordinary case on a phone, so a failure here describes the visitor's
-        // browser rather than the site. The paths pass through unread for the
-        // same reason the reporter's own endpoint does.
+        // Vercel's own analytics. Blockers often refuse it and nothing depends on it, so its
+        // failures aren't reported.
         function platformTelemetry(target) {
           var path = String(target || "");
           return path.indexOf("/_vercel/insights/") > -1 || path.indexOf("/_vercel/speed-insights/") > -1;
         }
-        // A tag carrying data-optional is one the page has already decided it
-        // can do without: deferred, asked for by nothing a reader meets, and
-        // read by no other script. It is also the one request on this page that
-        // a reader who moves on is likely to cancel. Everything else the page
-        // fetches is first-party and rides the connection the document already
-        // arrived on, while an optional tag is third-party and has to open its
-        // own - a DNS lookup, a TCP connect and a TLS handshake to another host
-        // before a byte of it is asked for - so it is systematically the last
-        // request on the page to settle. A reader who taps through, backgrounds
-        // the tab or loses signal in that window cancels it, and a cancelled
-        // script load fires this error event exactly as a broken one does. A
-        // content blocker refusing a third-party analytics path lands here the
-        // same way, and refuses this one request and nothing else on the page.
-        // Either way the report describes the visitor's departure or the
-        // visitor's browser rather than a fault in the page, so the tag that
-        // knows it is optional says so and this handler believes it. Every
-        // other script keeps reporting, because nothing else here is optional.
+        // A tag marked data-optional isn't needed and is often cut off or blocked, so its
+        // failures aren't reported. Every other script still reports.
         function optional(target) {
           return !!(target.hasAttribute && target.hasAttribute("data-optional"));
         }
-        // A <link rel="preload"> failing is not the same event as a reader
-        // losing a file. A preload is a hint issued before anything needs the
-        // resource, and a browser is free to decline one without the origin
-        // ever being asked - a privacy setting or content blocker that refuses
-        // webfonts refuses every font request on the page at once. What decides
-        // whether a reader lost anything is the attempt that actually uses the
-        // resource, and that attempt comes later: the icon sheet re-requests
-        // itself through __recoverIconSheet in the head above, and a font a
-        // preload missed is fetched again by the @font-face rule that needs it.
-        //
-        // So a preload failure is held against its href rather than sent, and
-        // before it escalates the resource is asked for once more as an
-        // ordinary request. An answer means the origin is serving the file and
-        // this browser declined the hint - which describes the reader's browser
-        // and not the site, and is the one case that must not file anything. No
-        // answer is the failure a reader actually meets, and it reports once.
-        //
-        // The re-request goes out over XMLHttpRequest rather than fetch, both
-        // because the fetch wrapper below would hold a second report for the
-        // same fault, and because an xhr is a different resource type from a
-        // font: a rule that blocks webfonts by type lets it through, which is
-        // exactly the distinction being drawn.
-        //
-        // Without this, one visitor-side rule filed one ticket per file. On
-        // 2026-11-04 a single page load lost all three /fonts/ preloads in the
-        // same instant - both Plex faces and the icon sheet - and filed three
-        // separate reports against files the origin answered 200 for the whole
-        // time, while the one preload outside /fonts/ loaded normally.
+        // Browsers may refuse a preload (e.g. blocked fonts). After a wait the file is asked for
+        // again with XMLHttpRequest, and only reported if the server doesn't send it.
         var PRELOAD_WINDOW_MS = 10000;
         var preloadPending = {};
         // One href files at most one report, so the icon sheet's own retry
@@ -452,9 +345,7 @@
             if (!loud) event.preventDefault();
           }
         });
-        // A library writing to these is addressing whoever maintains the site
-        // rather than whoever is reading the page, so the message travels to the
-        // Pi instead of to the visitor's console.
+        // Console errors and warnings are for the site's maintainer, so they are reported instead.
         ["error", "warn", "trace"].forEach(function (level) {
           var original = console[level];
           console[level] = function () {
@@ -468,25 +359,8 @@
           report("console", "Assertion failed: " + flatten(arguments, 1));
           if (loud) originalAssert.apply(console, arguments);
         };
-        // A rejected attempt is not a failed request. `APIUtility.post` retries
-        // a transport failure twice with a growing gap, so the ordinary shape of
-        // a brief drop on a reader's connection is a rejection followed by an
-        // attempt that succeeds a second later, with nothing of it reaching the
-        // screen. Sending the rejection as it happened reported that recovery as
-        // a failure, and because the home page reads several endpoints at once,
-        // one drop filed one report per endpoint: three in the same minute on
-        // 2026-09-04 and two in the same second on 2026-10-15, each against a
-        // host that was serving correctly the whole time.
-        //
-        // So a rejection is held against its path instead of sent. A response
-        // for that same path inside the recovery window withdraws it — the
-        // request arrived, so there is nothing to tell anyone — and a path that
-        // never answers escalates on the timer, which is the failure a reader
-        // actually meets. The window outlasts the retry schedule it has to
-        // cover: three attempts spanning 1s + 2s of backoff.
-        //
-        // Only the first rejection for a path is held, so a request that fails
-        // every attempt reports once rather than once per attempt.
+        // A failed request is held, since `APIUtility` retries. Any later answer from that path
+        // cancels it; if none comes within the window (longer than the retries), it reports once.
         var RECOVERY_WINDOW_MS = 15000;
         var pending = {};
         function holdNetworkFailure(path, message) {
@@ -501,8 +375,7 @@
           if (!pending[path]) return;
           clearTimeout(pending[path]);
           delete pending[path];
-          // Kept on the page so a live console still shows the drop happened,
-          // which is the part worth reading when a view felt slow to fill.
+          // Kept on the page so a live console still shows the drop happened.
           hold("interruption", "Recovered after a failed attempt reaching " + path);
         }
         if (window.fetch) {
@@ -513,8 +386,7 @@
             if (target.indexOf(endpoint) === 0 || platformTelemetry(target)) return originalFetch.apply(window, arguments);
             var path = target.split("?")[0];
             return originalFetch.apply(window, arguments).then(function (response) {
-              // Any response at all means the transport worked. A 5xx is the
-              // server answering and is reported as its own thing below.
+              // Any response means the network worked; a 5xx is reported separately.
               withdrawNetworkFailure(path);
               if (response.status >= 500) report("http", "HTTP " + response.status + " from " + path);
               return response;
@@ -527,82 +399,19 @@
         }
       })();
     </script>
-    <!-- A document a browser kept across a deploy asks for hashed files that
-         are no longer on the origin. Every chunk name carries a content hash,
-         so a deploy replaces the whole set, and a document naming the old set
-         can reach none of them.
-
-         A missing chunk cannot be recovered at its own address, nor at any
-         other. A dynamic import that fails is recorded as failed in the
-         document's module map, and every later import of that specifier
-         rejects out of the map without a request ever leaving the browser, so
-         asking again buys nothing. Only a document naming the current build
-         can reach the current files, which makes re-fetching the document the
-         whole of the recovery rather than its last resort.
-
-         The document is cached in the browser, and asking for it again at this
-         page's own address can be answered out of that cache with the very
-         copy that caused this. So the replacement is asked for at an address
-         carrying a one-off marker, which the browser has no answer for. The
-         edge is a different matter and the marker does not reach past it: the
-         platform keys this document's cache on the deployment rather than on
-         the address, so `/?marker=1`, a path never asked for before and a
-         request carrying `Cache-Control: no-cache` all come back
-         `x-vercel-cache: HIT` with the same etag. That is not a problem to
-         solve - what the edge holds is the current deployment's own file,
-         which is exactly what a stale document needs - but it does mean the
-         marker buys only the browser's cache, and nothing here may depend on
-         it buying more.
-
-         The warm-up request is the one thing here worth retrying, so it is
-         tried three times with a growing gap. Nothing waits on what it
-         answers, though, and it is given a deadline: the navigation is the
-         recovery and it is taken on that deadline whatever the warm-up is
-         doing. The recovery as a whole is given a deadline too, because a
-         navigation can go nowhere - a reader who is offline stays on this
-         page - and a recovery believed to be under way is one that holds back
-         the message below.
-
-         Two limits stand between a recovery and a reload loop. A second
-         attempt inside the cooling window is refused, which is what stops a
-         file that is missing for a reason a new document cannot fix from
-         cycling the page; a tab that has been running long enough to cross a
-         later deploy is still recovered, which a one-per-tab flag would have
-         denied. Three attempts is the whole of a tab's allowance.
-
-         A refusal is not the end of it. The document is a drawn screen, so a
-         reader refused a recovery is left looking at a finished page that
-         answers nothing, and the error boundary that would say so ships
-         inside the bundle that is missing. So the refusal says it here, in
-         the document, and offers the reload itself.
-
-         This listens after the reporter above, so the failure is still
-         reported before the page goes away. -->
+    <!-- Reloads a page left open across a deploy, with limits against reload loops, else shows a
+         message. It runs after the reporter, so the error is reported first. -->
     <script>
       (function () {
         var KEY = "asset-recovery-attempts";
-        // Comfortably longer than a load, so a page that comes back needing a
-        // second recovery is answering a later deploy rather than looping.
+        // Longer than a page load, so a second reload after this is a new deploy, not a loop.
         var COOLING_MS = 60000;
         var ALLOWANCE = 3;
-        // How long an attempt is held against the reader. The allowance is
-        // here to stop one document looping through its own recovery, and a
-        // loop like that happens inside a minute or two - it was never meant
-        // to describe the life of a tab. sessionStorage outlives far more than
-        // a load: a phone keeps its tabs for weeks, across every deploy in
-        // between, so an allowance that is only ever added to is spent for
-        // good, and from then on the first asset to fail skips the recovery
-        // entirely. Attempts older than this window belong to an earlier
-        // incident and are dropped.
+        // Attempts older than this are forgotten, so a tab kept open for weeks can still reload
+        // after later deploys.
         var MEMORY_MS = 600000;
-        // A document re-fetched at this page's own address can be answered by
-        // the copy that caused the failure: the shell is cached at the edge as
-        // well as in the browser, and `cache: "reload"` only reaches past the
-        // browser's. The edge keys its cache on the whole address, so a one-off
-        // marker on the query is a address no cache has an answer for and the
-        // deployment's own file is what comes back. It is taken off the address
-        // bar as soon as the document carrying it is running, so a reader never
-        // sees it and never shares it.
+        // A one-off query marker so no cache answers with the old page. It is removed from the
+        // address bar as soon as the new page runs.
         var MARKER = "shell";
         function freshAddress() {
           var params = new URLSearchParams(location.search);
@@ -634,21 +443,12 @@
             return null;
           }
         }
-        // What a reader is left with when no further recovery is owed. The
-        // document drawn at build time is a finished screen, so a bundle that
-        // never arrived leaves a sign-in page that looks perfect and answers
-        // nothing — every control dead, with no sign that anything is wrong.
-        // The error boundary that would say so is inside the bundle, which is
-        // the very file missing here, so the saying has to happen out here.
+        // With no reload left, tell the reader here: without the app code the drawn page looks
+        // fine but nothing works, and the app's own error screen is in the missing code.
         var told = false;
-        // Set when the missing asset is something other than a stylesheet -
-        // the entry bundle's own preload, or the import that asks for it. Then
-        // the drawn screen really is everything the reader has and there is
-        // nothing left to wait for.
+        // Set when the missing file is the app code, not a stylesheet, so there is nothing to wait for.
         var bundleLost = false;
-        // The entry module is asked for a frame after the first paint, so a
-        // stylesheet in the head fails well before the bundle has had its
-        // chance to answer. Long enough to let it.
+        // Time for the app code, which starts after the first paint, to load before speaking.
         var BOOT_GRACE_MS = 4000;
         function tell() {
           if (told) return;
@@ -657,18 +457,13 @@
           else setTimeout(speak, BOOT_GRACE_MS);
         }
         function speak() {
-          // The message says part of the page could not be loaded and offers a
-          // reload. Where the bundle arrived and the app is running, that is
-          // not true of anything the reader can see: every control works, and
-          // what is missing is the sheet that styles them. Covering a working
-          // application with a dead end is worse than the unstyled page
-          // underneath it, so nothing is said and nothing is hidden.
+          // If the app is running and only styles are missing, show nothing: a working page beats
+          // covering it.
           if (window.__appBooted) {
             told = false;
             return;
           }
-          // The drawn screen is addressed by the same marker the prerender uses
-          // to keep it out of a paint it does not belong in.
+          // Hides the drawn screen with the same marker the prerender uses.
           document.documentElement.setAttribute("data-front-door", "off");
           var notice = document.createElement("div");
           notice.setAttribute("style", "position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;background:#0b1220;color:#fff;font:400 16px/1.5 system-ui,-apple-system,sans-serif");
@@ -688,34 +483,18 @@
           notice.appendChild(words);
           notice.appendChild(button);
           var place = function () { (document.body || document.documentElement).appendChild(notice) };
-          // A stylesheet in the head fails while the head is still being
-          // parsed, before there is a body to put this in.
+          // A head stylesheet can fail before the body exists, so wait for it.
           if (document.body) place();
           else document.addEventListener("DOMContentLoaded", place);
         }
-        // How long the replacement document's warm-up request may take before
-        // the navigation is taken without waiting for it. The request is only
-        // a warm-up - nothing here reads what it answers - and `fetch` has no
-        // timeout of its own, so a connection that accepts the request and
-        // then stalls settles neither way and the retry schedule below is
-        // never reached. The navigation is the recovery, so it is taken on
-        // this deadline whatever the warm-up is doing.
+        // How long the warm-up request may take before reloading anyway; `fetch` has no timeout.
         var PROBE_DEADLINE_MS = 2500;
-        // How long the whole recovery may take before the reader is told
-        // instead. Nothing after `location.replace` is guaranteed either: a
-        // reader who is offline, or whose document request stalls the way the
-        // warm-up can, stays on this page - and while `replacing` stands the
-        // refusal message below is held back, so a recovery that goes nowhere
-        // used to leave a drawn screen that answers nothing, with no message
-        // and no way out. When this deadline passes the document stops calling
-        // itself replaced and says what happened.
+        // If the reload hasn't happened by now (offline, or stalled), show the message instead.
         var REPLACEMENT_DEADLINE_MS = 12000;
-        // Answers whether the document is being replaced, so a caller can tell
-        // a recovery under way from one it has to leave to the reader.
+        // Whether a reload is under way.
         var replacing = false;
         window.__recoverStaleShell = function () {
-          // Both of a document's static assets fail together, and the second
-          // failure is not a second fault to recover from.
+          // Files fail together; a second failure during a reload needs nothing more.
           if (replacing) return true;
           var taken = attempts();
           var now = Date.now();
@@ -731,8 +510,7 @@
             return false;
           }
           replacing = true;
-          // Long enough for the reporter's beacon to leave, short enough that
-          // the reader sees a reload rather than a blank page.
+          // Long enough for the error report to send, short enough to feel like a reload.
           setTimeout(function () {
             var address = freshAddress();
             var left = 3;
@@ -760,24 +538,13 @@
           }, REPLACEMENT_DEADLINE_MS);
           return true;
         };
-        // The main stylesheet is the one asset this document asks for without
-        // holding the paint on it. The build writes the rules the drawn screen
-        // needs into the page and leaves the sheet itself on a media query that
-        // matches nothing, so the browser fetches it at the lowest priority it
-        // has - and a request at that priority is the first thing a phone drops
-        // when the connection changes or the reader looks at something else.
-        // Losing it says nothing about whether the file is still on the origin.
-        //
-        // One more request settles that. An answer means the sheet was lost in
-        // flight: it is attached again, the document is left alone, and no
-        // attempt is spent. No answer is the deploy race, and the recovery
-        // above is what that is for.
+        // The main stylesheet loads at low priority and phones often drop it. Ask once more: if the
+        // server sends it, re-add it; if not, the file is gone, so reload as above.
         var sheetAsked = {};
         function restyle(href, crossorigin) {
           var again = document.createElement("link");
           again.rel = "stylesheet";
-          // Both this listener and the reporter's read the stamp, so the
-          // replacement failing is not mistaken for a second fault.
+          // Marked so this copy failing isn't counted as a second fault.
           again.setAttribute("data-recovery", "stylesheet");
           if (crossorigin !== null && crossorigin !== undefined) again.setAttribute("crossorigin", crossorigin);
           again.href = href;
@@ -827,12 +594,8 @@
         }, true);
       })();
     </script>
-    <!-- Traffic analytics. The site key is public by design: it says which
-         site a hit belongs to, and the collector accepts it only from this
-         site's own origins. Deferred, so nothing on the page waits for it.
-         Marked optional because nothing here waits on it or reads from it, so
-         a load it does not finish is a visit that goes uncounted and nothing
-         more - see optional() in the reporter above. -->
+    <!-- Visit counting. The site key is meant to be public; it is only accepted from this site.
+         Marked optional: if it fails, a visit just goes uncounted. -->
     <script src="https://gujgtjqqurildqurpffh.supabase.co/functions/v1/analytics-tracker" data-site="sa_7bcbf8f895fbbf056ce0cbc4a8b92531" defer crossorigin="anonymous" data-optional></script>
   </head>
 <body>

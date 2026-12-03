@@ -1,8 +1,8 @@
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4' // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/cors.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 // @ts-ignore
-import { requireAuthenticated } from '../_shared/requireSession.ts'
+import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
 
 const REGIONS_TABLE = 'regions'
 const REGIONS_PLANTS_TABLE = 'regions_plants'
@@ -208,9 +208,7 @@ Deno.serve(async (req) => {
                 const body = await parseBody(req)
                 const plantCode = requireString(body, 'plantCode')
                 if (!plantCode) return errorResponse('Plant code is required', headers, 400)
-                // The plant-to-region mapping may live in either
-                // `regions_plants` or `region_plants`; probe both and take
-                // the first table that has matches.
+                // Plants may be in `regions_plants` or `region_plants`; use the first with matches.
                 const tables = [REGIONS_PLANTS_TABLE, 'region_plants'] as const
                 let rows: any[] = []
                 for (const table of tables) {

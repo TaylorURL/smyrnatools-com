@@ -1,6 +1,4 @@
-// Ambient declarations so the Supabase edge functions type-check under the
-// repo's Node TypeScript setup: the Deno global and the npm:/https: import
-// specifiers only exist in the Deno runtime that runs them in production.
+// Types for Deno and npm:/https: imports, so the edge functions type-check under Node.
 declare global {
     const Deno: {
         env: { get(key: string): string | undefined }

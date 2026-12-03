@@ -71,14 +71,14 @@ module.exports = [
         }
     },
     {
-        files: ['src/views/**/*.jsx', 'src/app/components/**/*.jsx'],
+        files: ['src/views/**/*.jsx', 'src/components/**/*.jsx'],
         rules: {
             'max-lines': ['error', { max: 500, skipBlankLines: true, skipComments: true }]
         }
     },
     {
         files: ['src/**/*.{js,jsx}'],
-        ignores: ['src/services/DatabaseService.js'],
+        ignores: ['src/services/database/DatabaseService.js'],
         rules: {
             'no-restricted-imports': [
                 'error',
@@ -94,7 +94,7 @@ module.exports = [
         }
     },
     {
-        files: ['src/**/__tests__/**/*.{js,jsx}', 'src/**/*.test.{js,jsx}', 'src/setupTests.js'],
+        files: ['src/**/__tests__/**/*.{js,jsx}', 'src/**/*.test.{js,jsx}', 'vitest.setup.js'],
         languageOptions: {
             globals: {
                 ...globals.jest,

@@ -1,17 +1,13 @@
 import React from 'react'
 
-import ListViewModeSection from '../../../app/components/sections/ListViewModeSection'
+import ListViewModeSection from '../../../components/sections/ListViewModeSection'
 import AssetEmptyState from './AssetEmptyState'
 import AssetGridSection from './AssetGridSection'
 import AssetPotentialMatches from './AssetPotentialMatches'
 
 const ONE_DAY_MS = 86400000
 
-/**
- * Renders the main results region of `AssetView`: empty state, list/grid
- * for the primary filtered set, and the dimmed "potential matches" branch
- * when the search has hits outside the active filter chips.
- */
+/** The results area: an empty state, the list or grid, and dimmed search hits outside the filters. */
 export default function AssetMainContent({
     config,
     data,

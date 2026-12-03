@@ -1,40 +1,30 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import EmbeddedViewModal from '../../app/components/dashboard/EmbeddedViewModal'
-import { exportAssetDataSheet } from '../../app/components/modules/export/data/AssetDataExport'
-import { exportAssetIssuesSheet } from '../../app/components/modules/export/issues/AssetIssuesExport'
-import AssetListSkeleton from '../../app/components/ui/AssetListSkeleton'
-import { usePreferences } from '../../app/context/PreferencesContext'
-import { useAccentColor } from '../../app/hooks/useAccentColor'
-import useAssetCounts from '../../app/hooks/useAssetCounts'
-import useAssetData from '../../app/hooks/useAssetData'
-import useAssetFilteredResult from '../../app/hooks/useAssetFilteredResult'
-import useAssetFilters, { isPhoneViewport } from '../../app/hooks/useAssetFilters'
-import useAssetVerification from '../../app/hooks/useAssetVerification'
-import useIsWideViewport from '../../app/hooks/useIsWideViewport'
-import { PlantService } from '../../services/PlantService'
-import { UserService } from '../../services/UserService'
-import AssetListRow from './AssetListRow'
-import AssetModals from './AssetModals'
-import { getAssetExportColumns } from './configs/assetExportColumns'
+import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
+import EmbeddedViewModal from '../../components/dashboards/EmbeddedViewModal'
+import { usePreferences } from '../../context/preferences/PreferencesContext'
+import useAssetCounts from '../../hooks/assets/useAssetCounts'
+import useAssetData from '../../hooks/assets/useAssetData'
+import useAssetFilteredResult from '../../hooks/assets/useAssetFilteredResult'
+import useAssetFilters, { isPhoneViewport } from '../../hooks/assets/useAssetFilters'
+import useAssetVerification from '../../hooks/assets/useAssetVerification'
+import useIsWideViewport from '../../hooks/devices/useIsWideViewport'
+import { useAccentColor } from '../../hooks/themes/useAccentColor'
+import { exportAssetDataSheet } from '../../services/exports/AssetDataExportService'
+import { exportAssetIssuesSheet } from '../../services/exports/AssetIssuesExportService'
+import { PlantService } from '../../services/plants/PlantService'
+import { UserService } from '../../services/users/UserService'
+import { getAssetExportColumns } from './configs/AssetExportColumnsConfig'
+import AssetListRow from './parts/AssetListRow'
 import AssetMainContent from './parts/AssetMainContent'
+import AssetModals from './parts/AssetModals'
 import AssetSidePanel from './parts/AssetSidePanel'
 import AssetTopSection from './parts/AssetTopSection'
 
 const SIDE_PANEL_MIN_WIDTH = 1800
 
-/**
- * The list and grid view every asset type is served from; what differs
- * between types lives in the config it is handed, not here.
- *
- * Selecting an item swaps the whole view for that type's detail component
- * rather than opening a modal, and on a wide viewport in list mode the
- * comment and issue surfaces open as a right-hand panel instead of over the
- * table.
- *
- * `hideSectionTitle` drops the heading over the list controls, for a host
- * (AssetViewShell) whose own header already names the page.
- */
+/** The list and grid for every asset type; differences come from the config. On wide screens in
+ *  list mode, comments and issues open in a side panel. */
 function AssetView({
     config,
     title,
@@ -101,9 +91,7 @@ function AssetView({
     const [isExportingData, setIsExportingData] = useState(false)
     const [embeddedModal, setEmbeddedModal] = useState(null)
 
-    // The rail takes 440px from the list. Below this width that squeezes the
-    // table until its right-hand columns clip, so narrower screens get the
-    // same comment and issue views as a dialog instead.
+    // The side panel is 440px wide; on narrower screens it would clip the table, so use a dialog.
     const isWideViewport = useIsWideViewport(SIDE_PANEL_MIN_WIDTH)
     const [sidePanel, setSidePanel] = useState(null)
     const useSidePanel = !embedded && filters.viewMode === 'list' && isWideViewport
@@ -121,9 +109,7 @@ function AssetView({
         setItems: data.setItems
     })
 
-    // Rehydrates persisted filters. Keyed to `preferences` alone on purpose:
-    // every run resets the controls to the saved values, so re-running on
-    // `filters` identity changes would clobber in-progress filter edits.
+    // Restores saved filters. Runs on `preferences` only, so it can't wipe filters being edited.
     useEffect(() => {
         if (embedded || !savedFilters) return
         filters.setSearchText(savedFilters.searchText || '')

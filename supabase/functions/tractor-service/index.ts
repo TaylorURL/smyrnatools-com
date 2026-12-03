@@ -1,7 +1,7 @@
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
 // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/cors.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 // @ts-ignore
 import {
     buildCountMap,
@@ -28,7 +28,7 @@ import {
     requireAssetAccess,
     requireAuthenticated,
     toDbTimestamp
-} from '../_shared/asset-helpers.ts'
+} from '../_shared/services/AssetAccessService.ts'
 
 const MAIN_TABLE = 'tractors'
 const HISTORY_TABLE = 'tractors_history'
@@ -59,10 +59,8 @@ function parseHours(raw: any): number | null {
 }
 const INACTIVE_STATUSES = ['In Shop', 'Retired', 'Spare']
 
-/** Enforces the operator/status coupling on writes: an operator forces the
- *  status to Active, an Active tractor with nobody in it drops to Spare, and
- *  an inactive status releases whatever operator was on it. Null, '' and '0'
- *  all mean unassigned. */
+/** An operator makes it Active, Active with no operator becomes Spare, and inactive drops the
+ *  operator. Null, '' and '0' mean no operator. */
 function resolveOperatorStatus(assignedOperator: any, status: string): { operator: any; status: string } {
     let op = assignedOperator
     let st = status
@@ -263,9 +261,7 @@ Deno.serve(async (req) => {
                     hours: 'hours' in tractor ? parseHours(tractor.hours) : current.hours,
                     updated_last: typeof tractor?.updatedLast === 'string' ? tractor.updatedLast : current.updated_last
                 }
-                // Only a real field change bumps updated_at/updated_by — a
-                // no-op save must not invalidate verification, which compares
-                // updated_at against updated_last.
+                // Only a real change moves updated_at, so an empty save keeps verification.
                 const diffs = computeDiffs(current, apiData, DIFF_FIELDS, ID_KEY, id, userId)
                 if (diffs.length) {
                     apiData.updated_at = nowIso()

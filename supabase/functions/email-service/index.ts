@@ -1,11 +1,17 @@
 // @ts-ignore
-import { createClient } from 'npm:@supabase/supabase-js@2.55.0' // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/cors.ts' // @ts-ignore
-import { buildThemeConfig, envOrDefault } from '../_shared/auth-helpers.ts' // @ts-ignore
-import { requireAuthenticated } from '../_shared/requireSession.ts' // @ts-ignore
-import { isInternalServiceCall } from '../_shared/internalAuth.ts' // @ts-ignore
-import { buildReportSubmittedEmail } from '../../../scripts/emails/report-submitted-email.js' // @ts-ignore
-import { buildCommentNotificationEmail } from '../../../scripts/emails/comment-notification-email.js'
+import { createClient } from 'npm:@supabase/supabase-js@2.55.0'
+// @ts-ignore
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
+// @ts-ignore
+import { buildThemeConfig, envOrDefault } from '../_shared/utils/AuthUtility.ts'
+// @ts-ignore
+import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
+// @ts-ignore
+import { isInternalServiceCall } from '../_shared/utils/InternalAuthUtility.ts'
+// @ts-ignore
+import { buildReportSubmittedEmail } from '../_shared/utils/ReportSubmittedEmailUtility.js'
+// @ts-ignore
+import { buildCommentNotificationEmail } from '../_shared/utils/CommentNotificationEmailUtility.js'
 
 const MAILERSEND_API_URL = 'https://api.mailersend.com/v1/email'
 const DEFAULT_FROM_NAME = 'Smyrna Tools'
@@ -120,10 +126,8 @@ async function fetchFileAsBase64(url: string): Promise<string | null> {
     }
 }
 
-/** Sends one email through MailerSend. Recipients arrive already narrowed —
- *  each endpoint applies its own debug handling before calling — so all this
- *  does with them is deduplicate across the to, cc and bcc lists, which
- *  MailerSend rejects an address for appearing in twice. */
+/** Sends one email through MailerSend, removing addresses repeated across to, cc and bcc, which
+ *  MailerSend rejects. */
 async function sendEmail({
     subject,
     html,
@@ -209,22 +213,14 @@ Deno.serve(async (req) => {
     const url = new URL(req.url)
     const endpoint = url.pathname.split('/').pop()
 
-    // Allow service-to-service calls using a dedicated internal-token shared
-    // secret (e.g. from asset-helpers comment notifications). Separate from
-    // the Supabase service role key so a leak of that key alone does NOT
-    // open this endpoint. Otherwise require a valid session.
+    // Other services may call with the internal token; everyone else needs a session.
     if (!isInternalServiceCall(req)) {
         const auth = await requireAuthenticated(null, req, headers)
         if (auth instanceof Response) return auth
     }
 
     switch (endpoint) {
-        /**
-         * POST /email-service/send
-         *
-         * Generic email send endpoint.
-         * Body: { subject, html, text?, from?, to, cc?, bcc?, debug? }
-         */
+        /** POST /email-service/send: body { subject, html, text?, from?, to, cc?, bcc?, debug? }. */
         case 'send': {
             const body = await req.json().catch(() => null)
             if (!body) return errorResponse('Invalid request body', headers, 400)
@@ -307,14 +303,8 @@ Deno.serve(async (req) => {
             }
         }
 
-        /**
-         * POST /email-service/notify-report-submitted
-         *
-         * Notifies all General Managers in the submitter's region that a report was submitted.
-         * CC's the submitter. Debug mode filters all recipients through the whitelist.
-         *
-         * Body: { userId, reportTitle, weekLabel, debug? }
-         */
+        /** POST /email-service/notify-report-submitted { userId, reportTitle, weekLabel, debug? }:
+         *  emails the region's General Managers, copying the submitter. Debug sends only to the allowlist. */
         case 'notify-report-submitted': {
             const body = await req.json().catch(() => null)
             if (!body) return errorResponse('Invalid request body', headers, 400)
@@ -530,9 +520,7 @@ Deno.serve(async (req) => {
                     err: gmUsersErr?.message ?? null
                 })
 
-                // 8. Find District Managers assigned to the submitter's plant. The plant
-                // row carries its managers in manager_user_ids, which holds managers of
-                // every kind, so the list is narrowed to the District Manager role below.
+                // 8. District Managers at the submitter's plant: manager_user_ids, kept to that role.
                 const { data: dmRoleRow } = await supabase
                     .from('users_roles')
                     .select('id')
@@ -699,15 +687,8 @@ Deno.serve(async (req) => {
             }
         }
 
-        /**
-         * POST /email-service/notify-comment-added
-         *
-         * Notifies Plant Managers and District Managers when a comment is added
-         * to an asset at their plant. Excludes the commenter and users who
-         * opted out via accept_comment_emails preference.
-         *
-         * ONLY sends to Plant Managers and District Managers. No other roles.
-         */
+        /** POST /email-service/notify-comment-added: emails only the plant's Plant and District
+         *  Managers, skipping the commenter and anyone with accept_comment_emails off. */
         case 'notify-comment-added': {
             const body = await req.json().catch(() => null)
             if (!body) return errorResponse('Invalid request body', headers, 400)
@@ -895,12 +876,7 @@ Deno.serve(async (req) => {
             }
         }
 
-        /**
-         * POST /email-service/template-context
-         *
-         * Returns shared template context (theme, logo, frontend URL)
-         * so client-side template builders can produce consistent emails.
-         */
+        /** POST /email-service/template-context: the theme, logo and app URL for email templates. */
         case 'template-context': {
             return jsonResponse(
                 {

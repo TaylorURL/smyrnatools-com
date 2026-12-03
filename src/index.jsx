@@ -1,4 +1,4 @@
-import './app/index.css'
+import './styles/index.css'
 
 import * as Sentry from '@sentry/react'
 import React, { Suspense } from 'react'
@@ -6,21 +6,19 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 
 import packageJson from '../package.json'
-import App from './app/App'
-import { AuthProvider } from './app/context/AuthContext'
-import { ConfirmProvider } from './app/context/ConfirmContext'
-import { PreferencesProvider } from './app/context/PreferencesContext'
-import { TutorialProvider } from './app/context/TutorialContext'
-import { getSessionUserId } from './services/SessionService'
-import { importChunk, lazyWithRecovery } from './utils/ChunkRecovery'
+import App from './App'
+import { AuthProvider } from './context/auth/AuthContext'
+import { ConfirmProvider } from './context/dialogs/ConfirmContext'
+import { PreferencesProvider } from './context/preferences/PreferencesContext'
+import { TutorialProvider } from './context/tutorials/TutorialContext'
+import { getSessionUserId } from './services/auth/SessionService'
+import { importChunk, lazyWithRecovery } from './utils/network/ChunkRecoveryUtility'
 
-// The three public pages are the only routes the app declares; every other
-// path is the operations shell, which picks its own screen from state rather
-// than from the URL. Loading them lazily keeps their prose out of the bundle
-// the signed-in app pays for on every visit.
-const ContactView = lazyWithRecovery(() => import('./views/common/legal/ContactView'))
-const PrivacyView = lazyWithRecovery(() => import('./views/common/legal/PrivacyView'))
-const TermsView = lazyWithRecovery(() => import('./views/common/legal/TermsView'))
+// The three public pages are the only routes; every other path is the app, which picks its screen
+// from state. They load on demand to keep the main bundle small.
+const ContactView = lazyWithRecovery(() => import('./views/legal/ContactView'))
+const PrivacyView = lazyWithRecovery(() => import('./views/legal/PrivacyView'))
+const TermsView = lazyWithRecovery(() => import('./views/legal/TermsView'))
 
 const SENTRY_DSN = import.meta.env.REACT_APP_SENTRY_DSN
 
@@ -63,12 +61,8 @@ function ErrorFallback() {
     )
 }
 
-/**
- * Keeps the Sentry scope in step with the app's auth and region state by
- * listening for the `authSuccess`, `authSignOut`, and `region-changed` window
- * events the rest of the app dispatches. Only the user id is attached — email,
- * username, and IP are stripped in `beforeSend` above.
- */
+/** Keeps Sentry's user and region current from the sign-in, sign-out and region events. Only the
+ *  user ID is sent; `beforeSend` strips email, username and IP. */
 function configureSentryUserScope() {
     if (!SENTRY_DSN) return
 
@@ -130,26 +124,18 @@ const runWhenIdle = (callback) => {
         setTimeout(callback, 1)
     }
 }
-// Measurement is the one import nothing on the page is waiting for, so a chunk
-// a deploy has already replaced is nothing a reader can perceive. The shell is
-// still asked to replace the document, and once its allowance is spent there is
-// no second address to ask at: the import is finished, and the rejection left
-// unhandled is reported as a fault the reader never met. Answering it here ends
-// it where it happened. Only the import is answered, so an error the module
-// itself throws still reaches the page's handlers.
+// Nothing waits on this import, so if its file is gone after a deploy, the error is caught here
+// instead of reported. Errors thrown by the module itself still go through.
 runWhenIdle(() => {
-    importChunk(() => import('./utils/VitalsUtility')).then(
+    importChunk(() => import('./utils/monitoring/VitalsUtility')).then(
         (module) => {
             module.default()
         },
         () => {}
     )
 })
-// No worker is registered for this origin, and one that a browser still holds
-// keeps intercepting fetches until something unregisters it — including the
-// range requests the background video is served over. Clearing any leftover
-// registration and the caches behind it hands every request back to the HTTP
-// cache, which the assets are already given immutable lifetimes for.
+// The site has no service worker. Remove any old one and its caches, since it would keep
+// intercepting requests, including the video's.
 if ('serviceWorker' in navigator) {
     runWhenIdle(() => {
         navigator.serviceWorker

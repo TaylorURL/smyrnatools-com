@@ -1,8 +1,8 @@
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4' // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/cors.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 // @ts-ignore
-import { requireAuthenticated, requireSameUser } from '../_shared/requireSession.ts'
+import { requireAuthenticated, requireSameUser } from '../_shared/services/SessionAuthService.ts'
 
 const ISSUES_TABLE = 'quality_issues'
 const HISTORY_TABLE = 'quality_issues_history'
@@ -57,9 +57,7 @@ function sanitizeCost(value: any): number | null {
     return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null
 }
 
-/** One history row per field in TRACKED_FIELDS whose value actually moved.
- *  Timestamps and audit columns are outside that list, so a save that changed
- *  nothing a person typed writes no history at all. */
+/** One history row per changed field in TRACKED_FIELDS; timestamps aren't tracked. */
 function computeDiffs(current: any, next: any, issueId: string, userId: string | null) {
     const rows: any[] = []
     const ts = nowISO()
@@ -204,10 +202,8 @@ Deno.serve(async (req) => {
                     updated_at: nowISO(),
                     updated_by: userId
                 }
-                // closed_at follows the status rather than being sent by the
-                // caller, so an issue reopened and closed again carries the
-                // later date. The cost above is cleared the same way: it only
-                // means anything on an issue that is closed.
+                // closed_at is set from the status, so a reclosed issue gets the new date. The cost
+                // above is cleared unless the issue is closed.
                 if (nextStatus === 'closed' && current.status !== 'closed') nextRow.closed_at = nowISO()
                 if (nextStatus !== 'closed' && current.status === 'closed') nextRow.closed_at = null
                 const diffs = computeDiffs(current, nextRow, id, userId)
