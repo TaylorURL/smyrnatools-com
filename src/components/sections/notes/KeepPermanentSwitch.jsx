@@ -1,6 +1,6 @@
 import React, { useId } from 'react'
 
-import { NOTE_EXPIRY_MONTHS } from '../../../../utils/StaleNoteUtility'
+import { NOTE_EXPIRY_MONTHS } from '../../../utils/StaleNoteUtility'
 
 /**
  * The create form's "keep this one" switch. It belongs to the note being

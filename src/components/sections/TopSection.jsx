@@ -1,8 +1,5 @@
 import React, { useState } from 'react'
 
-import TopSectionDesktop from '../../app/components/sections/top-section/TopSectionDesktop'
-import TopSectionMobile from '../../app/components/sections/top-section/TopSectionMobile'
-import TopSectionSkeleton from '../../app/components/sections/top-section/TopSectionSkeleton'
 import { DEFAULT_ACCENT_COLOR } from '../../app/constants/themeConstants'
 import { DEFAULT_COL_WIDTHS, DEFAULT_LIST_LABELS } from '../../app/constants/topSectionConstants'
 import { usePreferences } from '../../app/context/PreferencesContext'
@@ -10,6 +7,9 @@ import { useIsMobile } from '../../app/hooks/useIsMobile'
 import { useRevealOnLoad } from '../../app/hooks/useRevealOnLoad'
 import { useTopSectionHeight } from '../../app/hooks/useTopSectionHeight'
 import PlantDropdownModal from '../plants/PlantDropdownModal'
+import TopSectionDesktop from './top-section/TopSectionDesktop'
+import TopSectionMobile from './top-section/TopSectionMobile'
+import TopSectionSkeleton from './top-section/TopSectionSkeleton'
 
 function TopSection({
     title,

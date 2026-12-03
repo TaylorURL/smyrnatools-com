@@ -1,9 +1,9 @@
 import React from 'react'
 
-import Badge from '../../../../components/badges/Badge'
-import StaleNoteFlag from '../../../../components/notes/StaleNoteFlag'
-import { formatCentralDate } from '../../../../utils/PlanUtility'
-import { isStaleNote, NOTE_EXPIRY_MONTHS, noteExpiresAt } from '../../../../utils/StaleNoteUtility'
+import { formatCentralDate } from '../../../utils/PlanUtility'
+import { isStaleNote, NOTE_EXPIRY_MONTHS, noteExpiresAt } from '../../../utils/StaleNoteUtility'
+import Badge from '../../badges/Badge'
+import StaleNoteFlag from '../../notes/StaleNoteFlag'
 
 /**
  * The one status a comment or issue carries, decided when it was written:

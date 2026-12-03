@@ -1,10 +1,10 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { DETAIL_SELECT_CLS } from '../../../constants/detailFormClasses'
-import { DATE_OPTIONS, TYPE_OPTIONS } from '../../../constants/recapConstants'
+import { formatFieldName } from '../../../app/components/sections/recap/recapHelpers'
+import { DETAIL_SELECT_CLS } from '../../../app/constants/detailFormClasses'
+import { DATE_OPTIONS, TYPE_OPTIONS } from '../../../app/constants/recapConstants'
 import RecapFilterPill from './RecapFilterPill'
-import { formatFieldName } from './recapHelpers'
 
 const PERIOD_LABELS = { all: 'All time', day: '24 hours', month: '30 days', week: '7 days' }
 const TYPE_LABELS = { all: 'Everything', mixers: 'Mixers', operators: 'Operators', terminated: 'Terminated' }

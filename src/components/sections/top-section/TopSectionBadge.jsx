@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react'
 
-import { BADGE_PILL_TINTS } from '../../../constants/topSectionConstants'
+import { BADGE_PILL_TINTS } from '../../../app/constants/topSectionConstants'
 
 /**
  * Splits a summary string like "5 Active · 2 Shop" into one count per

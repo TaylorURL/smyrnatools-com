@@ -1,8 +1,8 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import TopSectionBadgeRow from './Badge'
 import { ActionButton, FilterSelect, MobileFilterItem, MobileViewToggle, SearchInput } from './TopSectionAtoms'
+import TopSectionBadgeRow from './TopSectionBadge'
 
 const TopSectionMobile = ({
     forwardedRef,

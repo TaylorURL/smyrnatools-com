@@ -1,9 +1,9 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import PlantFilterButton from '../../../../components/plants/PlantFilterButton'
-import TopSectionBadgeRow from './Badge'
+import PlantFilterButton from '../../plants/PlantFilterButton'
 import { ActionButton, FilterSelect, ListHeader, ResetButton, SearchInput, ViewToggle } from './TopSectionAtoms'
+import TopSectionBadgeRow from './TopSectionBadge'
 
 const TopSectionDesktop = ({
     forwardedRef,
