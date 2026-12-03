@@ -1,9 +1,9 @@
 import React from 'react'
 
-import AssetStatsUtility from '../../../utils/AssetStatsUtility'
-import { DateUtility } from '../../../utils/DateUtility'
-import { MIXER_CHIP_OVERDUE_DAYS } from '../../constants/mixerDetailConstants'
-import DetailViewSection from '../sections/DetailViewSection'
+import DetailViewSection from '../../app/components/sections/DetailViewSection'
+import { MIXER_CHIP_OVERDUE_DAYS } from '../../app/constants/mixerDetailConstants'
+import AssetStatsUtility from '../../utils/AssetStatsUtility'
+import { DateUtility } from '../../utils/DateUtility'
 
 const formatDate = (date) => (date ? DateUtility.toLocalDateString(date) : '')
 

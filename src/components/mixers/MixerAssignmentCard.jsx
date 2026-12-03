@@ -1,11 +1,11 @@
 import React from 'react'
 
+import DetailViewSection from '../../app/components/sections/DetailViewSection'
 import {
     DETAIL_UNASSIGN_BUTTON_CLS,
     DETAIL_UNDO_BUTTON_CLS,
     detailFieldButtonCls
-} from '../../constants/detailFormClasses'
-import DetailViewSection from '../sections/DetailViewSection'
+} from '../../app/constants/detailFormClasses'
 
 /**
  * Renders the Assigned Plant and Assigned Operator selectors with their

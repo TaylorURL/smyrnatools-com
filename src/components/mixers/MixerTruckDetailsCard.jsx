@@ -1,12 +1,12 @@
 import React from 'react'
 
-import { DETAIL_SELECT_CLS } from '../../constants/detailFormClasses'
+import DetailViewSection from '../../app/components/sections/DetailViewSection'
+import { DETAIL_SELECT_CLS } from '../../app/constants/detailFormClasses'
 import {
     MIXER_SHOP_STATUS_NOTES,
     MIXER_SHOP_STATUS_OPTIONS,
     MIXER_STATUS_OPTIONS
-} from '../../constants/mixerDetailConstants'
-import DetailViewSection from '../sections/DetailViewSection'
+} from '../../app/constants/mixerDetailConstants'
 
 /**
  * Truck Number, Status, and (when In Shop) Shop Status sub-selector. Status

@@ -1,6 +1,6 @@
 import React from 'react'
 
-import DetailViewSection from '../sections/DetailViewSection'
+import DetailViewSection from '../../app/components/sections/DetailViewSection'
 
 /** VIN/Make/Model/Year inputs. VIN strips I/O/Q and uppercases on input. */
 export default function MixerVehicleInfoCard({
