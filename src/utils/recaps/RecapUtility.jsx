@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { FIELD_NAME_ICONS, FIELD_NAME_LABELS, INACTIVE_STATUSES } from '../../constants/recaps/RecapConstants'
+import { FIELD_NAME_LABELS, INACTIVE_STATUSES } from '../../constants/recaps/RecapConstants'
 import { formatCentralDate, formatCentralDateTime } from '../plans/PlanUtility'
 
 export const formatFieldName = (fieldName) => {
@@ -83,8 +83,6 @@ export const formatDate = (dateStr) => {
         return dateStr
     }
 }
-
-export const getChangeIcon = (fieldName) => FIELD_NAME_ICONS[fieldName] || 'fa-solid fa-pen'
 
 export const isTerminatedGroup = (group) => {
     if (group.type !== 'operator') return false

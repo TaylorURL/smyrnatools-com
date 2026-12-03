@@ -40,28 +40,3 @@ export const FIELD_NAME_LABELS = {
     vin: 'VIN',
     year: 'Year'
 }
-
-export const FIELD_NAME_ICONS = {
-    assigned_operator: 'fa-solid fa-user',
-    assigned_plant: 'fa-solid fa-industry',
-    assigned_trainer: 'fa-solid fa-user-graduate',
-    automatic_restriction: 'fa-solid fa-car-side',
-    cleanliness_rating: 'fa-solid fa-sparkles',
-    down_in_yard: 'fa-solid fa-parking',
-    is_trainer: 'fa-solid fa-chalkboard-teacher',
-    last_chip_date: 'fa-solid fa-hammer',
-    last_service_date: 'fa-solid fa-wrench',
-    make: 'fa-solid fa-car',
-    model: 'fa-solid fa-tag',
-    name: 'fa-solid fa-id-card',
-    pending_start_date: 'fa-solid fa-calendar-plus',
-    phone: 'fa-solid fa-phone',
-    plant_code: 'fa-solid fa-industry',
-    position: 'fa-solid fa-briefcase',
-    rating: 'fa-solid fa-star',
-    smyrna_id: 'fa-solid fa-hashtag',
-    status: 'fa-solid fa-circle-dot',
-    truck_number: 'fa-solid fa-truck',
-    vin: 'fa-solid fa-barcode',
-    year: 'fa-solid fa-calendar'
-}
