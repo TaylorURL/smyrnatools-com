@@ -2,17 +2,15 @@ import React, { useEffect, useState } from 'react'
 
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import { usePreferences } from '../../context/preferences/PreferencesContext'
-import {
-    loadInitialTrailerDetailData,
-    useBeforeUnloadGuard,
-    useCanDeleteTrailer,
-    useCurrentRegionForTrailer,
-    useFilteredPlants,
-    useRegionPlantCodes,
-    useTrailerCommentsAndIssues
-} from '../../hooks/trailers/useTrailerDetailData'
+import { useBeforeUnloadGuard } from '../../hooks/trailers/useBeforeUnloadGuard'
+import { useCanDeleteTrailer } from '../../hooks/trailers/useCanDeleteTrailer'
+import { useCurrentRegionForTrailer } from '../../hooks/trailers/useCurrentRegionForTrailer'
+import { useTrailerCommentsAndIssues } from '../../hooks/trailers/useTrailerCommentsAndIssues'
+import { useTrailerFilteredPlants } from '../../hooks/trailers/useTrailerFilteredPlants'
+import { useTrailerRegionPlantCodes } from '../../hooks/trailers/useTrailerRegionPlantCodes'
 import { PlantService } from '../../services/plants/PlantService'
 import { TractorService } from '../../services/tractors/TractorService'
+import { loadInitialTrailerDetailData } from '../../services/trailers/TrailerDetailService'
 import { TrailerService } from '../../services/trailers/TrailerService'
 import { UserService } from '../../services/users/UserService'
 import { getTractorName } from '../../utils/trailers/TrailerDetailUtility'
@@ -55,8 +53,8 @@ function TrailerDetailView({ trailer: initialTrailer, trailerId, onClose }) {
     const [showPlantModal, setShowPlantModal] = useState(false)
     const [status, setStatus] = useState(trailer?.status || '')
 
-    const regionPlantCodes = useRegionPlantCodes(preferences.selectedRegion?.code)
-    const filteredPlants = useFilteredPlants(plants, regionPlantCodes)
+    const regionPlantCodes = useTrailerRegionPlantCodes(preferences.selectedRegion?.code)
+    const filteredPlants = useTrailerFilteredPlants(plants, regionPlantCodes)
     const canDeleteTrailer = useCanDeleteTrailer()
     const currentRegion = useCurrentRegionForTrailer(trailer?.assignedPlant)
     useTrailerCommentsAndIssues(trailer, trailerId)
