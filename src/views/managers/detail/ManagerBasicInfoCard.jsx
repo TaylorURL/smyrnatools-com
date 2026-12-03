@@ -1,6 +1,6 @@
 import React from 'react'
 
-import DetailViewSection from '../../../../components/sections/DetailViewSection'
+import DetailViewSection from '../../../components/sections/DetailViewSection'
 
 /**
  * "Basic Information" card for the manager detail view — first name, last

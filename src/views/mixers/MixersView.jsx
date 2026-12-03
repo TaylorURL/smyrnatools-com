@@ -1,7 +1,7 @@
 import React from 'react'
 
-import AssetViewShell from '../../../components/assets/AssetViewShell'
-import MixerConfig from '../configs/MixerConfig'
+import AssetViewShell from '../../components/assets/AssetViewShell'
+import MixerConfig from '../assets/configs/MixerConfig'
 
 function MixersView({
     title = 'Mixer Fleet',

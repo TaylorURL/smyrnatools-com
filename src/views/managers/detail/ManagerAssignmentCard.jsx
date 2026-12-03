@@ -1,8 +1,8 @@
 import React from 'react'
 
-import Badge from '../../../../components/badges/Badge'
-import DetailViewSection from '../../../../components/sections/DetailViewSection'
-import { DETAIL_SELECT_CLS } from '../../../../constants/sections/DetailFormConstants'
+import Badge from '../../../components/badges/Badge'
+import DetailViewSection from '../../../components/sections/DetailViewSection'
+import { DETAIL_SELECT_CLS } from '../../../constants/sections/DetailFormConstants'
 
 /**
  * A manager's primary plant, the additional plants they cover, and their role.

@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react'
 
-import DetailViewSection from '../../../components/sections/DetailViewSection'
-import { useAuth } from '../../../context/auth/AuthContext'
-import { usePreferences } from '../../../context/preferences/PreferencesContext'
+import DetailViewSection from '../../components/sections/DetailViewSection'
+import { useAuth } from '../../context/auth/AuthContext'
+import { usePreferences } from '../../context/preferences/PreferencesContext'
 import {
     fetchManagerRecord,
     useAvailableRoles,
@@ -10,11 +10,11 @@ import {
     useFilteredPlants,
     usePlants,
     useRegionPlantCodes
-} from '../../../hooks/managers/useManagerDetailData'
-import { Database } from '../../../services/database/DatabaseService'
-import { UserService } from '../../../services/users/UserService'
-import APIUtility from '../../../utils/network/APIUtility'
-import { PASSWORD_REQUIREMENT, ValidationUtility } from '../../../utils/validations/ValidationUtility'
+} from '../../hooks/managers/useManagerDetailData'
+import { Database } from '../../services/database/DatabaseService'
+import { UserService } from '../../services/users/UserService'
+import APIUtility from '../../utils/network/APIUtility'
+import { PASSWORD_REQUIREMENT, ValidationUtility } from '../../utils/validations/ValidationUtility'
 import ManagerAssignmentCard from './detail/ManagerAssignmentCard'
 import ManagerBasicInfoCard from './detail/ManagerBasicInfoCard'
 import ManagerDetailFooterActions from './detail/ManagerDetailFooterActions'

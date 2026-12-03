@@ -1,6 +1,6 @@
 import React from 'react'
 
-import PlantDropdownModal from '../../../../components/plants/PlantDropdownModal'
+import PlantDropdownModal from '../../../components/plants/PlantDropdownModal'
 
 /**
  * Renders the stacked modal layer for the manager detail view — primary plant

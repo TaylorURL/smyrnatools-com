@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react'
 
-import { DialogField } from '../../../components/dialogs/Dialog'
-import PlantPickerField from '../../../components/plants/PlantPickerField'
-import AddViewSection, { AddViewActions } from '../../../components/sections/AddViewSection'
-import { usePreferences } from '../../../context/preferences/PreferencesContext'
-import usePlantPicker from '../../../hooks/plants/usePlantPicker'
-import { Mixer } from '../../../models/mixers/Mixer'
-import { getSessionUserId } from '../../../services/auth/SessionService'
-import { MixerService } from '../../../services/mixers/MixerService'
-import DateUtility from '../../../utils/dates/DateUtility'
+import { DialogField } from '../../components/dialogs/Dialog'
+import PlantPickerField from '../../components/plants/PlantPickerField'
+import AddViewSection, { AddViewActions } from '../../components/sections/AddViewSection'
+import { usePreferences } from '../../context/preferences/PreferencesContext'
+import usePlantPicker from '../../hooks/plants/usePlantPicker'
+import { Mixer } from '../../models/mixers/Mixer'
+import { getSessionUserId } from '../../services/auth/SessionService'
+import { MixerService } from '../../services/mixers/MixerService'
+import DateUtility from '../../utils/dates/DateUtility'
 
 /**
  * Slide-in form for creating a new mixer (concrete truck) record. Requires

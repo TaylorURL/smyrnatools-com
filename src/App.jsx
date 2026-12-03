@@ -36,9 +36,9 @@ const Navigation = lazyWithRecovery(importNavigation)
 const AppInstallPromptModal = lazyWithRecovery(() => import('./components/shell/AppInstallPromptModal'))
 const DashboardView = lazyWithRecovery(() => import('./views/dashboards/DashboardView'))
 const EquipmentsView = lazyWithRecovery(() => import('./views/equipment/EquipmentsView'))
-const ManagersView = lazyWithRecovery(() => import('./views/people/managers/ManagersView'))
-const MixerDetailView = lazyWithRecovery(() => import('./views/assets/mixers/MixerDetailView'))
-const MixersView = lazyWithRecovery(() => import('./views/assets/mixers/MixersView'))
+const ManagersView = lazyWithRecovery(() => import('./views/managers/ManagersView'))
+const MixerDetailView = lazyWithRecovery(() => import('./views/mixers/MixerDetailView'))
+const MixersView = lazyWithRecovery(() => import('./views/mixers/MixersView'))
 const MyAccountView = lazyWithRecovery(() => import('./views/accounts/MyAccountView'))
 const OperatorsView = lazyWithRecovery(() => import('./views/people/operators/OperatorsView'))
 const PickupTrucksView = lazyWithRecovery(() => import('./views/assets/pickup-trucks/PickupTrucksView'))
@@ -47,7 +47,7 @@ const RegionsView = lazyWithRecovery(() => import('./views/admin/regions/Regions
 const RolesView = lazyWithRecovery(() => import('./views/admin/roles/RolesView'))
 const TractorsView = lazyWithRecovery(() => import('./views/assets/tractors/TractorsView'))
 const TrailersView = lazyWithRecovery(() => import('./views/assets/trailers/TrailersView'))
-const NotificationsView = lazyWithRecovery(() => import('./views/common/notifications/NotificationsView'))
+const NotificationsView = lazyWithRecovery(() => import('./views/messages/NotificationsView'))
 // Both services below are reached only behind a session, and the module that
 // constructs the database client is the heaviest dependency in the graph.
 // Importing them from inside the effects that call them keeps them off the

@@ -10,7 +10,7 @@ import ManagerDetailView from '../ManagerDetailView'
  * the pre-flight refusal, the untouched record behind it, and an honest
  * message when the server refuses a password the client accepted. */
 
-vi.mock('../../../../components/sections/DetailViewSection', async () => {
+vi.mock('../../../components/sections/DetailViewSection', async () => {
     const react = await import('react')
     const R = react.default
     function DetailViewSection({ children, footerActions, message, onCanEditChange }) {
@@ -32,11 +32,11 @@ vi.mock('../../../../components/sections/DetailViewSection', async () => {
     return { default: DetailViewSection }
 })
 
-vi.mock('../../../../context/auth/AuthContext', () => ({
+vi.mock('../../../context/auth/AuthContext', () => ({
     useAuth: () => ({ user: { id: 'admin-1' } })
 }))
 
-vi.mock('../../../../context/preferences/PreferencesContext', () => ({
+vi.mock('../../../context/preferences/PreferencesContext', () => ({
     usePreferences: () => ({ preferences: { selectedRegion: null } })
 }))
 
@@ -51,7 +51,7 @@ const MANAGER = {
     roleWeight: 10
 }
 
-vi.mock('../../../../hooks/managers/useManagerDetailData', () => ({
+vi.mock('../../../hooks/managers/useManagerDetailData', () => ({
     fetchManagerRecord: vi.fn(() => Promise.resolve({ ...MANAGER })),
     useAvailableRoles: () => ({
         availableRoles: [{ id: 'role-1', name: 'Manager', weight: 10 }],
@@ -66,7 +66,7 @@ vi.mock('../../../../hooks/managers/useManagerDetailData', () => ({
     useRegionPlantCodes: () => new Set(['P1'])
 }))
 
-vi.mock('../../../../services/database/DatabaseService', () => ({
+vi.mock('../../../services/database/DatabaseService', () => ({
     Database: {
         from: () => ({
             select: () => ({
@@ -77,7 +77,7 @@ vi.mock('../../../../services/database/DatabaseService', () => ({
 }))
 
 const updateManager = vi.fn(() => Promise.resolve(true))
-vi.mock('../../../../services/users/UserService', () => ({
+vi.mock('../../../services/users/UserService', () => ({
     UserService: {
         getUserRoles: () => Promise.resolve([]),
         updateManager: (...args) => updateManager(...args)
@@ -85,7 +85,7 @@ vi.mock('../../../../services/users/UserService', () => ({
 }))
 
 const post = vi.fn(() => Promise.resolve({ json: { success: true }, res: { ok: true } }))
-vi.mock('../../../../utils/network/APIUtility', () => ({
+vi.mock('../../../utils/network/APIUtility', () => ({
     default: { post: (...args) => post(...args) }
 }))
 

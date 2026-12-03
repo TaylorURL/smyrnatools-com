@@ -4,9 +4,9 @@ import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
 import { ValidationUtility } from '../../../utils/validations/ValidationUtility'
 import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
-import MixerAddView from '../mixers/MixerAddView'
-import MixerCard from '../mixers/MixerCard'
-import MixerDetailView from '../mixers/MixerDetailView'
+import MixerAddView from '../../mixers/MixerAddView'
+import MixerDetailView from '../../mixers/MixerDetailView'
+import MixerCard from '../../mixers/parts/MixerCard'
 
 const MixerConfig = {
     AddView: MixerAddView,
