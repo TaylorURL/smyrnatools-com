@@ -1,6 +1,6 @@
 import React from 'react'
 
-import AssetViewShell from '../../../app/components/assets/AssetViewShell'
+import AssetViewShell from '../../../components/assets/AssetViewShell'
 import mixerConfig from '../configs/mixerConfig'
 
 function MixersView({

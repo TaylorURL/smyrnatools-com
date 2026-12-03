@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { formatAccountAge, formatJoinedDate, formatRelativeTime } from '../../constants/myAccountConstants'
+import { formatAccountAge, formatJoinedDate, formatRelativeTime } from '../../app/constants/myAccountConstants'
 import { StatCell } from './MyAccountAtoms'
 
 /** 6-cell snapshot of the user's account that lives just under the header.

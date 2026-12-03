@@ -2,58 +2,58 @@ import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 
-import { getSessionUserId } from '../services/SessionService'
-import { importChunk, lazyWithRecovery } from '../utils/ChunkRecovery'
-import { NetworkUtility } from '../utils/NetworkUtility'
-import LoginView from '../views/common/login/LoginView'
-import AppFooter from './components/common/AppFooter'
-import LockedOverlay from './components/common/LockedOverlay'
-import OfflineOverlay from './components/common/OfflineOverlay'
-import TerminatedOverlay from './components/common/TerminatedOverlay'
-import TutorialManager from './components/common/TutorialPopup'
-import VersionUpdateBanner from './components/common/VersionUpdateBanner'
-import WebOverlay from './components/common/WebOverlay'
-import { VALID_START_PAGE_IDS } from './constants/myAccountConstants'
-import { usePreferences } from './context/PreferencesContext'
-import { useTutorial } from './context/TutorialContext'
-import FrontDoor from './FrontDoor'
-import { useAuthSession } from './hooks/useAuth'
-import { useOfflineDetection } from './hooks/useOfflineDetection'
-import { useThemeMode } from './hooks/useThemeMode'
-import { useVersionCheck } from './hooks/useVersionCheck'
+import { getSessionUserId } from './services/SessionService'
+import { importChunk, lazyWithRecovery } from './utils/ChunkRecovery'
+import { NetworkUtility } from './utils/NetworkUtility'
+import LoginView from './views/common/login/LoginView'
+import AppFooter from './app/components/common/AppFooter'
+import LockedOverlay from './app/components/common/LockedOverlay'
+import OfflineOverlay from './app/components/common/OfflineOverlay'
+import TerminatedOverlay from './app/components/common/TerminatedOverlay'
+import TutorialManager from './app/components/common/TutorialPopup'
+import VersionUpdateBanner from './app/components/common/VersionUpdateBanner'
+import WebOverlay from './app/components/common/WebOverlay'
+import { VALID_START_PAGE_IDS } from './app/constants/myAccountConstants'
+import { usePreferences } from './app/context/PreferencesContext'
+import { useTutorial } from './app/context/TutorialContext'
+import FrontDoor from './app/FrontDoor'
+import { useAuthSession } from './app/hooks/useAuth'
+import { useOfflineDetection } from './app/hooks/useOfflineDetection'
+import { useThemeMode } from './app/hooks/useThemeMode'
+import { useVersionCheck } from './app/hooks/useVersionCheck'
 
 // The navigation bar and the messages provider are mounted only behind a
 // session, and between them they reach every service that talks to the
 // database. Held apart from the entry graph, the client those services build
 // is fetched when somebody signs in rather than on every visit to the login
 // screen. Both land in one chunk, since the navigation reads the provider.
-const importMessagesContext = () => import('./context/MessagesContext')
-const importNavigation = () => import('./components/common/Navigation')
+const importMessagesContext = () => import('./app/context/MessagesContext')
+const importNavigation = () => import('./app/components/common/Navigation')
 const MessagesProvider = lazyWithRecovery(() =>
     importMessagesContext().then((module) => ({ default: module.MessagesProvider }))
 )
 const Navigation = lazyWithRecovery(importNavigation)
-const AppInstallPromptModal = lazyWithRecovery(() => import('./components/common/AppInstallPromptModal'))
-const DashboardView = lazyWithRecovery(() => import('../views/common/dashboard/DashboardView'))
-const EquipmentsView = lazyWithRecovery(() => import('../views/assets/equipment/EquipmentsView'))
-const ManagersView = lazyWithRecovery(() => import('../views/people/managers/ManagersView'))
-const MixerDetailView = lazyWithRecovery(() => import('../views/assets/mixers/MixerDetailView'))
-const MixersView = lazyWithRecovery(() => import('../views/assets/mixers/MixersView'))
-const MyAccountView = lazyWithRecovery(() => import('../views/common/myaccount/MyAccountView'))
-const OperatorsView = lazyWithRecovery(() => import('../views/people/operators/OperatorsView'))
-const PickupTrucksView = lazyWithRecovery(() => import('../views/assets/pickup-trucks/PickupTrucksView'))
-const PlantsView = lazyWithRecovery(() => import('../views/admin/plants/PlantsView'))
-const RegionsView = lazyWithRecovery(() => import('../views/admin/regions/RegionsView'))
-const RolesView = lazyWithRecovery(() => import('../views/admin/roles/RolesView'))
-const TractorsView = lazyWithRecovery(() => import('../views/assets/tractors/TractorsView'))
-const TrailersView = lazyWithRecovery(() => import('../views/assets/trailers/TrailersView'))
-const NotificationsView = lazyWithRecovery(() => import('../views/common/notifications/NotificationsView'))
+const AppInstallPromptModal = lazyWithRecovery(() => import('./app/components/common/AppInstallPromptModal'))
+const DashboardView = lazyWithRecovery(() => import('./views/common/dashboard/DashboardView'))
+const EquipmentsView = lazyWithRecovery(() => import('./views/assets/equipment/EquipmentsView'))
+const ManagersView = lazyWithRecovery(() => import('./views/people/managers/ManagersView'))
+const MixerDetailView = lazyWithRecovery(() => import('./views/assets/mixers/MixerDetailView'))
+const MixersView = lazyWithRecovery(() => import('./views/assets/mixers/MixersView'))
+const MyAccountView = lazyWithRecovery(() => import('./views/common/myaccount/MyAccountView'))
+const OperatorsView = lazyWithRecovery(() => import('./views/people/operators/OperatorsView'))
+const PickupTrucksView = lazyWithRecovery(() => import('./views/assets/pickup-trucks/PickupTrucksView'))
+const PlantsView = lazyWithRecovery(() => import('./views/admin/plants/PlantsView'))
+const RegionsView = lazyWithRecovery(() => import('./views/admin/regions/RegionsView'))
+const RolesView = lazyWithRecovery(() => import('./views/admin/roles/RolesView'))
+const TractorsView = lazyWithRecovery(() => import('./views/assets/tractors/TractorsView'))
+const TrailersView = lazyWithRecovery(() => import('./views/assets/trailers/TrailersView'))
+const NotificationsView = lazyWithRecovery(() => import('./views/common/notifications/NotificationsView'))
 // Both services below are reached only behind a session, and the module that
 // constructs the database client is the heaviest dependency in the graph.
 // Importing them from inside the effects that call them keeps them off the
 // path a signed-out visitor pays for.
-const loadDatabase = () => importChunk(() => import('../services/DatabaseService')).then((module) => module.Database)
-const loadUserService = () => importChunk(() => import('../services/UserService')).then((module) => module.UserService)
+const loadDatabase = () => importChunk(() => import('./services/DatabaseService')).then((module) => module.Database)
+const loadUserService = () => importChunk(() => import('./services/UserService')).then((module) => module.UserService)
 // Which views a region type will tolerate. Switching region checks the view
 // currently on screen against these and drops back to Dashboard when it no
 // longer belongs, so nobody is left looking at data their new region has no

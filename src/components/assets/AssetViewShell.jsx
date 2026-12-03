@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
 
-import AssetView from '../../../views/assets/AssetView'
-import TabFadeIn from '../common/TabFadeIn'
-import PageHeader from '../ui/PageHeader'
-import AssetStatisticsView from './statistics/AssetStatisticsView'
+import AssetView from '../../views/assets/AssetView'
+import TabFadeIn from '../../app/components/common/TabFadeIn'
+import PageHeader from '../../app/components/ui/PageHeader'
+import AssetStatisticsView from '../../app/components/assets/statistics/AssetStatisticsView'
 
 const BASE_TABS = [
     { id: 'list', label: 'List' },

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useId, useRef } from 'react'
 
-import Dialog, { DIALOG_INPUT, DialogField } from '../ui/Dialog'
+import Dialog, { DIALOG_INPUT, DialogField } from '../../app/components/ui/Dialog'
 
 /** Modal that captures the current password + new password + confirm and
  *  submits them to the orchestrator's `onSubmit`. Validation lives in the

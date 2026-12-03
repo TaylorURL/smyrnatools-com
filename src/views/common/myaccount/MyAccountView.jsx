@@ -1,14 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react'
 
-import AccountSideNav from '../../../app/components/myaccount/AccountSideNav'
-import AccountSkeleton from '../../../app/components/myaccount/AccountSkeleton'
-import AccountStatStrip from '../../../app/components/myaccount/AccountStatStrip'
-import CockpitHeader from '../../../app/components/myaccount/CockpitHeader'
-import PasswordModal from '../../../app/components/myaccount/PasswordModal'
-import NotificationsTab from '../../../app/components/myaccount/tabs/NotificationsTab'
-import PreferencesTab from '../../../app/components/myaccount/tabs/PreferencesTab'
-import ProfileTab from '../../../app/components/myaccount/tabs/ProfileTab'
-import SecurityTab from '../../../app/components/myaccount/tabs/SecurityTab'
+import AccountSideNav from '../../../components/accounts/AccountSideNav'
+import AccountSkeleton from '../../../components/accounts/AccountSkeleton'
+import AccountStatStrip from '../../../components/accounts/AccountStatStrip'
+import CockpitHeader from '../../../components/accounts/CockpitHeader'
+import PasswordModal from '../../../components/accounts/PasswordModal'
+import AccountNotificationsTab from '../../../components/accounts/tabs/AccountNotificationsTab'
+import AccountPreferencesTab from '../../../components/accounts/tabs/AccountPreferencesTab'
+import AccountProfileTab from '../../../components/accounts/tabs/AccountProfileTab'
+import AccountSecurityTab from '../../../components/accounts/tabs/AccountSecurityTab'
 import { ACCOUNT_TABS, AUTH_FUNCTION, TAB_SECTIONS } from '../../../app/constants/myAccountConstants'
 import { useAuth } from '../../../app/context/AuthContext'
 import { useSharedMessages } from '../../../app/context/MessagesContext'
@@ -289,7 +289,7 @@ function MyAccountView({ onSelectView, userId }) {
                         />
 
                         {activeTab === 'profile' && (
-                            <ProfileTab
+                            <AccountProfileTab
                                 accentColor={accentColor}
                                 additionalPlants={additionalPlants}
                                 email={email}
@@ -309,7 +309,7 @@ function MyAccountView({ onSelectView, userId }) {
                             />
                         )}
                         {activeTab === 'security' && (
-                            <SecurityTab
+                            <AccountSecurityTab
                                 accentColor={accentColor}
                                 onOpenPasswordModal={() => setShowPasswordModal(true)}
                                 onRevokeSession={handleRevokeSession}
@@ -317,7 +317,7 @@ function MyAccountView({ onSelectView, userId }) {
                             />
                         )}
                         {activeTab === 'preferences' && (
-                            <PreferencesTab
+                            <AccountPreferencesTab
                                 accentColor={accentColor}
                                 cacheClearing={cacheClearing}
                                 isMobile={isMobile}
@@ -333,7 +333,7 @@ function MyAccountView({ onSelectView, userId }) {
                             />
                         )}
                         {activeTab === 'notifications' && (
-                            <NotificationsTab
+                            <AccountNotificationsTab
                                 accentColor={accentColor}
                                 conversations={conversations}
                                 onOpenMessages={onSelectView ? handleOpenMessages : undefined}

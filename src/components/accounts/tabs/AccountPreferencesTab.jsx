@@ -6,13 +6,13 @@ import {
     FIELD_LABEL_CLASS,
     FieldStyle,
     MAX_BRIGHTNESS_HEX
-} from '../../../constants/myAccountConstants'
+} from '../../../app/constants/myAccountConstants'
 import { Card, CardHeader, SegmentedControl, SubtleButton, Toggle } from '../MyAccountAtoms'
 import StartPageDropdown from '../StartPageDropdown'
 
 /** Preferences tab body — start page, appearance (accent + theme), nav style,
  *  tutorials toggle, cache reset. */
-export default function PreferencesTab({
+export default function AccountPreferencesTab({
     accentColor,
     cacheClearing,
     isMobile,

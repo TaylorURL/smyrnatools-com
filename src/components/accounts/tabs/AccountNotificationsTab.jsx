@@ -4,7 +4,7 @@ import { Card, CardHeader, PrimaryButton, Toggle } from '../MyAccountAtoms'
 
 /** Notifications tab body — inbox summary (unread + total + open button) and
  *  per-channel email notification toggles. */
-export default function NotificationsTab({
+export default function AccountNotificationsTab({
     accentColor,
     conversations = [],
     onOpenMessages,

@@ -8,7 +8,7 @@ import GridViewModeSection from '../../../app/components/sections/GridViewModeSe
 import HistoryViewSection from '../../../app/components/sections/HistoryViewSection'
 import ListViewModeSection from '../../../app/components/sections/ListViewModeSection'
 import TopSection from '../../../app/components/sections/TopSection'
-import AssetListSkeleton from '../../../app/components/ui/AssetListSkeleton'
+import AssetListSkeleton from '../../../components/assets/AssetListSkeleton'
 import PageHeader from '../../../app/components/ui/PageHeader'
 import { usePreferences } from '../../../app/context/PreferencesContext'
 import useIsWideViewport from '../../../app/hooks/useIsWideViewport'

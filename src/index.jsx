@@ -6,7 +6,7 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 
 import packageJson from '../package.json'
-import App from './app/App'
+import App from './App'
 import { AuthProvider } from './app/context/AuthContext'
 import { ConfirmProvider } from './app/context/ConfirmContext'
 import { PreferencesProvider } from './app/context/PreferencesContext'

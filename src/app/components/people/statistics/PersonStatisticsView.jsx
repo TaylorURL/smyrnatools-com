@@ -8,7 +8,7 @@ import { usePreferences } from '../../../context/PreferencesContext'
 import usePersonStatistics from '../../../hooks/usePersonStatistics'
 import useStatisticsPeriod from '../../../hooks/useStatisticsPeriod'
 import TabFadeIn from '../../common/TabFadeIn'
-import AssetListSkeleton from '../../ui/AssetListSkeleton'
+import AssetListSkeleton from '../../../../components/assets/AssetListSkeleton'
 import { PersonStatisticsControls } from './PersonStatisticsControls'
 import { PersonStatisticsKpiStrip } from './PersonStatisticsKpiStrip'
 import {

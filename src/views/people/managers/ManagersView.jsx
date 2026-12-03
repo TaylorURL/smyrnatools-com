@@ -8,7 +8,7 @@ import PersonStatisticsView from '../../../app/components/people/statistics/Pers
 import GridViewModeSection from '../../../app/components/sections/GridViewModeSection'
 import ListViewModeSection from '../../../app/components/sections/ListViewModeSection'
 import TopSection from '../../../app/components/sections/TopSection'
-import AssetListSkeleton from '../../../app/components/ui/AssetListSkeleton'
+import AssetListSkeleton from '../../../components/assets/AssetListSkeleton'
 import PageHeader from '../../../app/components/ui/PageHeader'
 import { usePreferences } from '../../../app/context/PreferencesContext'
 import { PlantService } from '../../../services/PlantService'

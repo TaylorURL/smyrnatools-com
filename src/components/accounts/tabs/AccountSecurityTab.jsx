@@ -1,12 +1,12 @@
 import React from 'react'
 
-import { formatSessionTime } from '../../../constants/myAccountConstants'
-import Badge from '../../common/Badge'
+import { formatSessionTime } from '../../../app/constants/myAccountConstants'
+import Badge from '../../../app/components/common/Badge'
 import { Card, CardHeader, PrimaryButton, SubtleButton } from '../MyAccountAtoms'
 
 /** Security tab body — password change trigger card + active sessions list
  *  with per-row revoke (current session is non-revokable). */
-export default function SecurityTab({ accentColor, onOpenPasswordModal, onRevokeSession, sessions }) {
+export default function AccountSecurityTab({ accentColor, onOpenPasswordModal, onRevokeSession, sessions }) {
     return (
         <>
             <section id="password" className="scroll-mt-4">

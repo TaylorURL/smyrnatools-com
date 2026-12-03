@@ -1,6 +1,6 @@
 import React from 'react'
 
-import CountBubble from '../common/CountBubble'
+import CountBubble from '../../app/components/common/CountBubble'
 
 /** Account page header: the title and the user's region, messages and sign
  *  out on the right, and the account's sections as underline tabs along the

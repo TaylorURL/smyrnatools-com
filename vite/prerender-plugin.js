@@ -212,7 +212,7 @@ export default function prerenderPlugin() {
             })
 
             try {
-                const { BACKGROUND_VIDEO_URLS, render } = await ssrServer.ssrLoadModule('/src/entry-server.jsx')
+                const { BACKGROUND_VIDEO_URLS, render } = await ssrServer.ssrLoadModule('/src/EntryServer.jsx')
                 const head = paintFirst(template.slice(0, template.indexOf(HEAD_CLOSE_TAG)))
                 const rendered = template
                     .replace(template.slice(0, template.indexOf(HEAD_CLOSE_TAG)), head)
