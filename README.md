@@ -6,8 +6,6 @@ The internal operations app for Smyrna Ready Mix, a ready-mix concrete company.
 
 [smyrnatools.com](https://www.smyrnatools.com)
 
-<img src="https://img.shields.io/badge/version-2026.49.1-222d65?style=for-the-badge" alt="Version 2026.49.1" />
-
 I built Smyrna Tools while I was running plants for Smyrna Ready Mix. Managers track their trucks, equipment, operators and plants in one place. Everything is behind a company sign-in. The only public pages are login, privacy, terms and contact.
 
 Mixers, tractors, trailers, heavy equipment and pickups each get a status, service tracking, a verification checklist and a full change history with a generated summary. Operators move from pending start through training, active and light duty. There are stats for every asset type and roster, Excel export of any list, messaging by name, role or plant, and admin screens for plants, regions and roles.
