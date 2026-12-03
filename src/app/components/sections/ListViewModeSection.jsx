@@ -1,8 +1,8 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
+import Badge from '../../../components/badges/Badge'
 import { useIsMobile } from '../../hooks/useIsMobile'
-import Badge from '../common/Badge'
 import StarRating from '../common/StarRating'
 
 const BASE_ROW_DELAY_MS = 80

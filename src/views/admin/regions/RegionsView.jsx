@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
-import Badge from '../../../app/components/common/Badge'
 import Skeleton, { SkeletonStack } from '../../../app/components/common/Skeleton'
 import RegionsAddView from '../../../app/components/regions/RegionsAddView'
 import RegionsDetailView from '../../../app/components/regions/RegionsDetailView'
 import TopSection from '../../../app/components/sections/TopSection'
+import Badge from '../../../components/badges/Badge'
 import { PlantService } from '../../../services/PlantService'
 
 const VIEW_MODE_STORAGE_KEY = 'regions_last_view_mode'

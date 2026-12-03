@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react'
 
+import Badge from '../../../components/badges/Badge'
 import DateUtility from '../../../utils/DateUtility'
 import { ATTACHMENT_ICONS, resolveAttachmentView, SECTION_LABEL_CLASS } from '../../constants/notificationsConstants'
-import Badge from '../common/Badge'
 import UserAvatar from '../common/UserAvatar'
 
 /** Section wrapper inside the context rail — title + count + content. */

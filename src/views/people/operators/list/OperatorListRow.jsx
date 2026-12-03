@@ -1,8 +1,8 @@
 import React from 'react'
 
-import Badge from '../../../../app/components/common/Badge'
 import PhoneLink from '../../../../app/components/common/PhoneLink'
 import StatusHistoryBar from '../../../../app/components/common/StatusHistoryBar'
+import Badge from '../../../../components/badges/Badge'
 import { renderStarsOrNA } from './operatorRatingHelpers'
 import { getOperatorStatusTone } from './operatorStatusBadge'
 

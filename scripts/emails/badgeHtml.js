@@ -1,6 +1,6 @@
 /**
  * Badge rendering for email HTML, carrying the same visual identity as the
- * React `<Badge />` in `src/app/components/common/Badge.jsx`: neutral
+ * React `<Badge />` in `src/components/badges/Badge.jsx`: neutral
  * light-gray body, dark text, 700-weight uppercase with 0.06em tracking, and
  * a small colored leading dot that is the only place hue lives. Changes to
  * the component's dot palette or size rhythm need mirroring here.

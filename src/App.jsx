@@ -2,10 +2,6 @@ import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 
-import { getSessionUserId } from './services/SessionService'
-import { importChunk, lazyWithRecovery } from './utils/ChunkRecovery'
-import { NetworkUtility } from './utils/NetworkUtility'
-import LoginView from './views/common/login/LoginView'
 import AppFooter from './app/components/common/AppFooter'
 import LockedOverlay from './app/components/common/LockedOverlay'
 import OfflineOverlay from './app/components/common/OfflineOverlay'
@@ -21,6 +17,10 @@ import { useAuthSession } from './app/hooks/useAuth'
 import { useOfflineDetection } from './app/hooks/useOfflineDetection'
 import { useThemeMode } from './app/hooks/useThemeMode'
 import { useVersionCheck } from './app/hooks/useVersionCheck'
+import { getSessionUserId } from './services/SessionService'
+import { importChunk, lazyWithRecovery } from './utils/ChunkRecovery'
+import { NetworkUtility } from './utils/NetworkUtility'
+import LoginView from './views/common/login/LoginView'
 
 // The navigation bar and the messages provider are mounted only behind a
 // session, and between them they reach every service that talks to the

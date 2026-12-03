@@ -1,7 +1,7 @@
 import React from 'react'
 
 import { formatSessionTime } from '../../../app/constants/myAccountConstants'
-import Badge from '../../../app/components/common/Badge'
+import Badge from '../../badges/Badge'
 import { Card, CardHeader, PrimaryButton, SubtleButton } from '../MyAccountAtoms'
 
 /** Security tab body — password change trigger card + active sessions list

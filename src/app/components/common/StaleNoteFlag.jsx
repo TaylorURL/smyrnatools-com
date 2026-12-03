@@ -1,7 +1,7 @@
 import React from 'react'
 
+import Badge from '../../../components/badges/Badge'
 import { STALE_NOTE_DAYS } from '../../../utils/StaleNoteUtility'
-import Badge from './Badge'
 
 /** The marker on a comment or open issue older than `STALE_NOTE_DAYS`: it is
  *  probably no longer accurate, so readers should check it before acting on it. */

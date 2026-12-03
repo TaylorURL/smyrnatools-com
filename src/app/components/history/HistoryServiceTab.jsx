@@ -1,11 +1,11 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
+import Badge from '../../../components/badges/Badge'
 import { DateUtility } from '../../../utils/DateUtility'
 import { HistoryUtility } from '../../../utils/HistoryUtility'
 import { RESOLVED_ISSUE_COLOR, SEVERITY_COLORS } from '../../constants/historyConstants'
 import { SEVERITY_TO_TONE } from '../../constants/issueModalConstants'
-import Badge from '../common/Badge'
 import ErrorMessage from '../common/ErrorMessage'
 import HistoryEmptyState from '../ui/HistoryEmptyState'
 import StatCard from '../ui/StatCard'

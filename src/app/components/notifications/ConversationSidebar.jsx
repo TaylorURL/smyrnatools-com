@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react'
 
+import Badge from '../../../components/badges/Badge'
+import CountBubble from '../../../components/badges/CountBubble'
 import DateUtility from '../../../utils/DateUtility'
 import { ATTACHMENT_ICONS, FILTER_PILLS, SECTION_LABEL_CLASS } from '../../constants/notificationsConstants'
-import Badge from '../common/Badge'
-import CountBubble from '../common/CountBubble'
 import UserAvatar from '../common/UserAvatar'
 
 function SidebarSection({ badge, children, label }) {

@@ -1,10 +1,10 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 
+import Badge from '../../../../components/badges/Badge'
 import MessageService from '../../../../services/MessageService'
 import { UserService } from '../../../../services/UserService'
 import { SEVERITY_TO_TONE } from '../../../constants/issueModalConstants'
 import { usePreferences } from '../../../context/PreferencesContext'
-import Badge from '../../common/Badge'
 import ErrorMessage from '../../common/ErrorMessage'
 import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../../ui/Dialog'
 import { RecipientFieldSkeleton } from './IssueModalSkeletons'

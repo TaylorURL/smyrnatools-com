@@ -1,6 +1,6 @@
 import React from 'react'
 
-import Badge from '../../../app/components/common/Badge'
+import Badge from '../../../components/badges/Badge'
 
 /**
  * Banner + dimmed list shown beneath the main results when the search

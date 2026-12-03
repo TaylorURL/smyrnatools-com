@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react'
 
+import Badge from '../../../components/badges/Badge'
 import { formatMessageTime, getDateLabel, resolveAttachmentView } from '../../constants/notificationsConstants'
-import Badge from '../common/Badge'
 import UserAvatar from '../common/UserAvatar'
 import AttachmentPreview from './AttachmentPreview'
 

@@ -1,13 +1,13 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
+import Badge from '../../../components/badges/Badge'
 import {
     FIELD_LABEL_CLASS,
     FIELD_STYLE,
     SECTION_SUBTITLE_CLASS,
     SECTION_TITLE_CLASS
 } from '../../constants/verificationModalConstants'
-import Badge from '../common/Badge'
 
 const STATUS_TO_TONE = {
     attention: 'danger',

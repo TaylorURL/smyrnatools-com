@@ -1,9 +1,9 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
+import Badge from '../../../../../components/badges/Badge'
 import { fmtInt } from '../../../../../utils/PlanStatisticsFormatUtility'
 import { DEFAULT_ACCENT_COLOR } from '../../../../constants/themeConstants'
-import Badge from '../../../common/Badge'
 import { Panel, Stat, StatGroup } from '../../../ui/Panel'
 import { TIER_META, TierTile } from './personStatsShared'
 

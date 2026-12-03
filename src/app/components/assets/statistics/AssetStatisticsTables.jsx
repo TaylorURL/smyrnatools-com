@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import Badge from '../../../../app/components/common/Badge'
+import Badge from '../../../../components/badges/Badge'
 import { fmtInt, fmtPct } from '../../../../utils/PlanStatisticsFormatUtility'
 
 /** Badge tone per `displayStatus` label, including the In-Shop sub-statuses.

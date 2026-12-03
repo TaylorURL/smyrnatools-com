@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import ReactDOM from 'react-dom'
 
+import Badge from '../../../components/badges/Badge'
 import { noteAgeInDays, STALE_NOTE_DAYS, staleNotesHeading } from '../../../utils/StaleNoteUtility'
 import { SEVERITY_TO_TONE } from '../../constants/issueModalConstants'
-import Badge from '../common/Badge'
 import ConfirmDialog from '../common/ConfirmDialog'
 import ErrorMessage from '../common/ErrorMessage'
 import Dialog from '../ui/Dialog'

@@ -1,7 +1,7 @@
 import React from 'react'
 
+import Badge from '../../../../components/badges/Badge'
 import { NOTE_EXPIRY_MONTHS } from '../../../../utils/StaleNoteUtility'
-import Badge from '../../common/Badge'
 
 /**
  * The line under a resolved comment or issue saying when it was resolved and,

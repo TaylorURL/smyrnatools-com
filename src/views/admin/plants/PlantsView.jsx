@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
-import Badge from '../../../app/components/common/Badge'
 import PlantManagersQuickEditModal from '../../../app/components/plants/PlantManagersQuickEditModal'
 import PlantsEmptyState from '../../../app/components/plants/PlantsEmptyState'
 import PlantsLoadingState from '../../../app/components/plants/PlantsLoadingState'
 import TopSection from '../../../app/components/sections/TopSection'
+import Badge from '../../../components/badges/Badge'
 import { PlantService } from '../../../services/PlantService'
 import PlantsAddView from './PlantsAddView'
 import PlantsDetailView from './PlantsDetailView'

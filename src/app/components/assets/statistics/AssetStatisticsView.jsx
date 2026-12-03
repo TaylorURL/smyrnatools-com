@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
+import AssetListSkeleton from '../../../../components/assets/AssetListSkeleton'
 import { DEFAULT_ACCENT_COLOR } from '../../../constants/themeConstants'
 import { usePreferences } from '../../../context/PreferencesContext'
 import useAssetData from '../../../hooks/useAssetData'
 import useAssetStatistics from '../../../hooks/useAssetStatistics'
 import useStatisticsPeriod from '../../../hooks/useStatisticsPeriod'
 import TabFadeIn from '../../common/TabFadeIn'
-import AssetListSkeleton from '../../../../components/assets/AssetListSkeleton'
 import { AssetStatisticsControls } from './AssetStatisticsControls'
 import { AssetStatisticsKpiStrip } from './AssetStatisticsKpiStrip'
 import { AssetStatisticsSectionTabs, AssetStatisticsSidebar, useAssetStatsSections } from './AssetStatisticsSidebar'

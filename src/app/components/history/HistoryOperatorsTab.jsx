@@ -1,8 +1,8 @@
 import React from 'react'
 
+import Badge from '../../../components/badges/Badge'
 import { DateUtility } from '../../../utils/DateUtility'
 import { HistoryUtility } from '../../../utils/HistoryUtility'
-import Badge from '../common/Badge'
 import HistoryEmptyState from '../ui/HistoryEmptyState'
 import StatCard from '../ui/StatCard'
 import StatCardGrid from '../ui/StatCardGrid'

@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useState } from 'react'
 
-import Badge from '../../../../app/components/common/Badge'
+import Badge from '../../../../components/badges/Badge'
 import { getNamespace, NAMESPACE_ICONS } from './permissionMeta'
 import PermissionRow from './PermissionRow'
 

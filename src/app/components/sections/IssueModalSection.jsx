@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
+import Badge from '../../../components/badges/Badge'
 import { UserService } from '../../../services/UserService'
 import { SEVERITY_TO_BAR, SEVERITY_TO_TONE } from '../../constants/issueModalConstants'
-import Badge from '../common/Badge'
 import ConfirmDialog from '../common/ConfirmDialog'
 import ErrorMessage from '../common/ErrorMessage'
 import { SkeletonStack } from '../common/Skeleton'
