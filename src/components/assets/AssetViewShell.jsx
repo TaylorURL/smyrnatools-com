@@ -10,17 +10,8 @@ const BASE_TABS = [
     { id: 'statistics', label: 'Statistics' }
 ]
 
-/**
- * Header and tab chrome around one asset type's two surfaces: the list
- * (`AssetView`) and the statistics dashboard (`AssetStatisticsView`). Both are
- * driven by the same asset `config`, and only the active one is mounted, so
- * each owns its own `useAssetData` subscription and neither holds state for
- * the other. Switching tabs unmounts the one being left, so anything it did
- * not persist — scroll position, sort order, open rows — is gone on return.
- *
- * Embedded callers get `AssetView` on its own with no header or tabs, because
- * the shell's chrome would compete with the modal already framing it.
- */
+/** Header and tabs around an asset type's list and statistics views. Only the active tab is
+ *  mounted, so switching loses unsaved view state. Embedded callers get the bare list. */
 export default function AssetViewShell({
     config,
     embedded = false,

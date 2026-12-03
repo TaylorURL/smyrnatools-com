@@ -57,9 +57,8 @@ function SkeletonAssetRow({ columnCount, isEven, compact }) {
     )
 }
 
-/** Placeholder for the asset views, shaped like whichever mode is about to
- *  render: AssetGridCard's proportions in grid mode, the list table's rows in
- *  list mode, down to the same mobile min-width so neither jumps on load. */
+/** Loading placeholder for the asset views, shaped like the grid cards or the list rows
+ *  (mobile min-width included) so nothing jumps when the data arrives. */
 export default function AssetListSkeleton({ viewMode, count, columnCount = 8 }) {
     const isMobile = useIsMobile()
     if (viewMode === 'list') {
