@@ -8,7 +8,7 @@ import { AI_TYPEWRITER_CHARS_PER_TICK, AI_TYPEWRITER_TICK_MS } from '../../const
  * restarts the reveal from empty; the same value re-supplied leaves the
  * in-progress reveal alone, so a re-render mid-animation does not rewind it.
  */
-export default function useHistoryAiTypewriter(aiSummary) {
+export default function useHistoryAITypewriter(aiSummary) {
     const [displayText, setDisplayText] = useState('')
     const [isTypingComplete, setIsTypingComplete] = useState(false)
     const previousSummaryRef = useRef(null)

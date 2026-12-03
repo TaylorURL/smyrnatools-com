@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
 
-import useDialogClose from '../../../app/components/common/useDialogClose'
 import Dialog from '../../../components/dialogs/Dialog'
 import DialogListRow from '../../../components/dialogs/DialogListRow'
 import DialogSearchField from '../../../components/dialogs/DialogSearchField'
+import useDialogClose from '../../../hooks/dialogs/useDialogClose'
 
 /**
  * Tractor picker for a trailer. The list is whatever the caller passes;

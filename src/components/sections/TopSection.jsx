@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
 
-import { useIsMobile } from '../../app/hooks/useIsMobile'
 import { useRevealOnLoad } from '../../app/hooks/useRevealOnLoad'
 import { useTopSectionHeight } from '../../app/hooks/useTopSectionHeight'
 import { DEFAULT_COL_WIDTHS, DEFAULT_LIST_LABELS } from '../../constants/sections/TopSectionConstants'
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import { usePreferences } from '../../context/preferences/PreferencesContext'
+import { useIsMobile } from '../../hooks/devices/useIsMobile'
 import PlantDropdownModal from '../plants/PlantDropdownModal'
 import TopSectionDesktop from './top-section/TopSectionDesktop'
 import TopSectionMobile from './top-section/TopSectionMobile'

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { useReducedMotion } from '../../app/hooks/useReducedMotion'
 import { INITIAL_STATS } from '../../constants/dashboards/DashboardConstants'
-import { useReducedMotion } from './useReducedMotion'
 
 /**
  * Counts the dashboard's stats up from zero to their real values.

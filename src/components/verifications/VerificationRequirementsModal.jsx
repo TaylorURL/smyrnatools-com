@@ -1,9 +1,9 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useEffect, useMemo, useState } from 'react'
 
-import useDialogClose from '../../app/components/common/useDialogClose'
 import { useAccentColor } from '../../app/hooks/useAccentColor'
 import useVerificationModalData from '../../app/hooks/useVerificationModalData'
+import useDialogClose from '../../hooks/dialogs/useDialogClose'
 import { UserService } from '../../services/UserService'
 import APIUtility from '../../utils/APIUtility'
 import ErrorReporterUtility from '../../utils/ErrorReporterUtility'

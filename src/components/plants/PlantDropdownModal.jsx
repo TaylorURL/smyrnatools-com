@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
-import useDialogClose from '../../app/components/common/useDialogClose'
+import useDialogClose from '../../hooks/dialogs/useDialogClose'
 import Dialog from '../dialogs/Dialog'
 import DialogListRow from '../dialogs/DialogListRow'
 import DialogSearchField from '../dialogs/DialogSearchField'

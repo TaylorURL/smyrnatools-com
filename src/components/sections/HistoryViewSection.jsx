@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react'
 
-import useHistoryAiTypewriter from '../../app/hooks/useHistoryAiTypewriter'
-import useHistoryAnalysisScrollCollapse from '../../app/hooks/useHistoryAnalysisScrollCollapse'
-import useHistoryData from '../../app/hooks/useHistoryData'
 import { HISTORY_TAB_DEFINITIONS } from '../../constants/histories/HistoryConstants'
 import { useConfirm } from '../../context/dialogs/ConfirmContext'
+import useHistoryAITypewriter from '../../hooks/histories/useHistoryAITypewriter'
+import useHistoryAnalysisScrollCollapse from '../../hooks/histories/useHistoryAnalysisScrollCollapse'
+import useHistoryData from '../../hooks/histories/useHistoryData'
 import { DateUtility } from '../../utils/DateUtility'
 import { HistoryUtility } from '../../utils/HistoryUtility'
 import HistoryAssignmentsTab from '../histories/HistoryAssignmentsTab'
@@ -103,7 +103,7 @@ function HistoryViewSection({ item, onClose, type }) {
     } = historyState
 
     const { analysisVisible, scrollContainerRef } = useHistoryAnalysisScrollCollapse(activeTab)
-    const { displayText: aiDisplayText, isTypingComplete } = useHistoryAiTypewriter(aiSummary)
+    const { displayText: aiDisplayText, isTypingComplete } = useHistoryAITypewriter(aiSummary)
 
     // A failed summary waits for the reader's "Try again". Without the error
     // check, the failure ending the load re-ran this effect and asked again at

@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { useIsMobile } from '../../app/hooks/useIsMobile'
+import { useIsMobile } from '../../hooks/devices/useIsMobile'
 
 const DEFAULT_GRID_COUNT = 8
 const DEFAULT_LIST_COUNT = 10

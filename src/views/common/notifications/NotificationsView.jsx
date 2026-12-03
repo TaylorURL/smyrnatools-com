@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import { useAccentColor } from '../../../app/hooks/useAccentColor'
-import { useIsMobile } from '../../../app/hooks/useIsMobile'
 import EmbeddedViewModal from '../../../components/dashboards/EmbeddedViewModal'
 import ChatHeader from '../../../components/messages/ChatHeader'
 import ChatMessages from '../../../components/messages/ChatMessages'
@@ -14,6 +13,7 @@ import ReplyBar from '../../../components/messages/ReplyBar'
 import { resolveAttachmentView } from '../../../constants/messages/NotificationsConstants'
 import { useConfirm } from '../../../context/dialogs/ConfirmContext'
 import { useSharedMessages } from '../../../context/messages/MessagesContext'
+import { useIsMobile } from '../../../hooks/devices/useIsMobile'
 import { UserService } from '../../../services/UserService'
 
 /**

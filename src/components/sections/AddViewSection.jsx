@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 
-import useDialogClose from '../../app/components/common/useDialogClose'
+import useDialogClose from '../../hooks/dialogs/useDialogClose'
 import { getSessionUserId } from '../../services/SessionService'
 import { UserService } from '../../services/UserService'
 import Dialog from '../dialogs/Dialog'

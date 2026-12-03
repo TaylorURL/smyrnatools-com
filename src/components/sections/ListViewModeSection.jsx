@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { useIsMobile } from '../../app/hooks/useIsMobile'
+import { useIsMobile } from '../../hooks/devices/useIsMobile'
 import Badge from '../badges/Badge'
 import StarRating from '../ratings/StarRating'
 
