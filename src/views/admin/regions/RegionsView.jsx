@@ -5,7 +5,7 @@ import RegionsDetailView from '../../../app/components/regions/RegionsDetailView
 import Badge from '../../../components/badges/Badge'
 import Skeleton, { SkeletonStack } from '../../../components/layout/Skeleton'
 import TopSection from '../../../components/sections/TopSection'
-import { PlantService } from '../../../services/PlantService'
+import { PlantService } from '../../../services/plants/PlantService'
 
 const VIEW_MODE_STORAGE_KEY = 'regions_last_view_mode'
 

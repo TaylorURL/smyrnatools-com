@@ -5,7 +5,7 @@ import {
     getDefaultColumnWidths,
     loadLogo,
     setDefaultPageSetup
-} from '../../../../utils/ExportUtility'
+} from '../../utils/ExportUtility'
 
 /**
  * Creates a workbook with the shared export defaults and loads the company

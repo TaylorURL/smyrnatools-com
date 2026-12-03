@@ -11,7 +11,7 @@ import {
     useRegionPlantCodes,
     useTrailerCommentsAndIssues
 } from '../../../hooks/trailers/useTrailerDetailData'
-import { PlantService } from '../../../services/PlantService'
+import { PlantService } from '../../../services/plants/PlantService'
 import { TractorService } from '../../../services/TractorService'
 import { TrailerService } from '../../../services/TrailerService'
 import { UserService } from '../../../services/UserService'

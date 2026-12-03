@@ -1,5 +1,5 @@
 import Trailer from '../../../../models/trailers/Trailer'
-import { Database } from '../../../../services/DatabaseService'
+import { Database } from '../../../../services/database/DatabaseService'
 import { TrailerService } from '../../../../services/TrailerService'
 import { UserService } from '../../../../services/UserService'
 import { formatCentralDateTime } from '../../../../utils/PlanUtility'

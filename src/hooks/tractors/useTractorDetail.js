@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 
-import { OperatorService } from '../../services/OperatorService'
-import { PlantService } from '../../services/PlantService'
+import { OperatorService } from '../../services/operators/OperatorService'
+import { PlantService } from '../../services/plants/PlantService'
 import { TractorService } from '../../services/TractorService'
 import { UserService } from '../../services/UserService'
 import { isResolvedComment } from '../../utils/StaleNoteUtility'

@@ -1,4 +1,4 @@
-import { PickupTruckService } from '../../../services/PickupTruckService'
+import { PickupTruckService } from '../../../services/pickup-trucks/PickupTruckService'
 import { ValidationUtility } from '../../../utils/ValidationUtility'
 import PickupTrucksAddView from '../pickup-trucks/PickupTrucksAddView'
 import PickupTrucksDetailView from '../pickup-trucks/PickupTrucksDetailView'

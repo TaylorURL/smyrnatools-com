@@ -2,7 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 
 import { SEVERITY_TO_TONE } from '../../../constants/issues/IssueModalConstants'
 import { usePreferences } from '../../../context/preferences/PreferencesContext'
-import MessageService from '../../../services/MessageService'
+import MessageService from '../../../services/messages/MessageService'
 import { UserService } from '../../../services/UserService'
 import Badge from '../../badges/Badge'
 import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../../dialogs/Dialog'

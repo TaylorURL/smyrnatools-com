@@ -1,7 +1,7 @@
-import APIUtility from '../utils/APIUtility'
-import { importChunk } from '../utils/ChunkRecovery'
-import { Database } from './DatabaseService'
-import { UserService } from './UserService'
+import APIUtility from '../../utils/APIUtility'
+import { importChunk } from '../../utils/ChunkRecovery'
+import { Database } from '../database/DatabaseService'
+import { UserService } from '../UserService'
 
 const MESSAGES_VIEW = 'messages_decrypted'
 
@@ -131,7 +131,9 @@ const MessageService = {
         const [allUsers, allowedPlants] = await Promise.all([
             UserService.getAllUsersWithProfilesAndRoles(),
             regionCode
-                ? (await importChunk(() => import('./PlantService'))).PlantService.getAllowedPlantCodes(regionCode)
+                ? (await importChunk(() => import('../plants/PlantService'))).PlantService.getAllowedPlantCodes(
+                      regionCode
+                  )
                 : Promise.resolve(null)
         ])
         return allUsers

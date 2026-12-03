@@ -25,7 +25,7 @@ const updateSession = vi.fn((fields = {}) => {
     if (fields.expiresAt !== undefined) session.jwtExpiresAt = fields.expiresAt || 0
 })
 
-vi.mock('../../../services/SessionService', () => ({
+vi.mock('../../../services/auth/SessionService', () => ({
     clearSession: (...args) => clearSession(...args),
     getJwtExpiresAt: () => session.jwtExpiresAt,
     getSessionId: () => session.sessionId,

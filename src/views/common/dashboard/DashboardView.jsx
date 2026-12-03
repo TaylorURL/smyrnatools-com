@@ -21,7 +21,7 @@ import { useStatusHistory } from '../../../hooks/histories/useStatusHistory'
 import { useStaleNotes } from '../../../hooks/notes/useStaleNotes'
 import { usePlantNotifications } from '../../../hooks/plants/usePlantNotifications'
 import { useAccentColor } from '../../../hooks/themes/useAccentColor'
-import { PlantService } from '../../../services/PlantService'
+import { PlantService } from '../../../services/plants/PlantService'
 
 /**
  * The dashboard: alerts, the fleet table and the people table down the

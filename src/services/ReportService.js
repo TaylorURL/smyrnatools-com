@@ -1,5 +1,5 @@
 import CacheUtility from '../utils/CacheUtility'
-import { Database } from './DatabaseService'
+import { Database } from './database/DatabaseService'
 
 const TTL_MED = 10 * 60 * 1000
 /**

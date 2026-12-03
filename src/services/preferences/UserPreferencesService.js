@@ -1,8 +1,8 @@
-import APIUtility from '../utils/APIUtility'
-import { CacheUtility } from '../utils/CacheUtility'
-import { detectPlatformType } from '../utils/DeviceUtility'
-import { fetchRelease } from '../utils/NetworkUtility'
-import { getSessionUserId } from './SessionService'
+import APIUtility from '../../utils/APIUtility'
+import { CacheUtility } from '../../utils/CacheUtility'
+import { detectPlatformType } from '../../utils/DeviceUtility'
+import { fetchRelease } from '../../utils/NetworkUtility'
+import { getSessionUserId } from '../auth/SessionService'
 
 const PREFS_FUNCTION = '/user-preferences-service'
 const TUTORIAL_STORAGE_KEY = 'dismissed_tutorials'

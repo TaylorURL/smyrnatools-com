@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-import { createRealtimeChannel, Database } from '../../services/DatabaseService'
+import { createRealtimeChannel, Database } from '../../services/database/DatabaseService'
 import {
     applyOperatorUpdatePayload,
     mapOperatorInsertPayload

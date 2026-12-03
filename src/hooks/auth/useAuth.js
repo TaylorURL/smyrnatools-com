@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 import { SESSION_STORAGE_KEYS } from '../../constants/auth/AuthConstants'
-import { getSessionUserId } from '../../services/SessionService'
+import { getSessionUserId } from '../../services/auth/SessionService'
 import { SESSION_INVALID_EVENT } from '../../utils/APIUtility'
 
 const safeSessionStorageRemove = (key) => {

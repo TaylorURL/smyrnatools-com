@@ -17,7 +17,7 @@ import { useAuthSession } from './hooks/auth/useAuth'
 import { useOfflineDetection } from './hooks/network/useOfflineDetection'
 import { useThemeMode } from './hooks/themes/useThemeMode'
 import { useVersionCheck } from './hooks/versions/useVersionCheck'
-import { getSessionUserId } from './services/SessionService'
+import { getSessionUserId } from './services/auth/SessionService'
 import { importChunk, lazyWithRecovery } from './utils/ChunkRecovery'
 import { NetworkUtility } from './utils/NetworkUtility'
 import LoginView from './views/common/login/LoginView'
@@ -52,7 +52,8 @@ const NotificationsView = lazyWithRecovery(() => import('./views/common/notifica
 // constructs the database client is the heaviest dependency in the graph.
 // Importing them from inside the effects that call them keeps them off the
 // path a signed-out visitor pays for.
-const loadDatabase = () => importChunk(() => import('./services/DatabaseService')).then((module) => module.Database)
+const loadDatabase = () =>
+    importChunk(() => import('./services/database/DatabaseService')).then((module) => module.Database)
 const loadUserService = () => importChunk(() => import('./services/UserService')).then((module) => module.UserService)
 // Which views a region type will tolerate. Switching region checks the view
 // currently on screen against these and drops back to Dashboard when it no

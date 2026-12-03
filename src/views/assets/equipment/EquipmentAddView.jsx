@@ -4,8 +4,8 @@ import { DialogField } from '../../../components/dialogs/Dialog'
 import PlantPickerField from '../../../components/plants/PlantPickerField'
 import AddViewSection, { AddViewActions } from '../../../components/sections/AddViewSection'
 import usePlantPicker from '../../../hooks/plants/usePlantPicker'
-import { EquipmentService } from '../../../services/EquipmentService'
-import { getSessionUserId } from '../../../services/SessionService'
+import { getSessionUserId } from '../../../services/auth/SessionService'
+import { EquipmentService } from '../../../services/equipment/EquipmentService'
 
 const EQUIPMENT_TYPES = [
     'Front-End Loader',

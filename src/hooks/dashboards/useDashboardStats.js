@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 
 import { INITIAL_STATS } from '../../constants/dashboards/DashboardConstants'
-import { PlantService } from '../../services/PlantService'
+import { PlantService } from '../../services/plants/PlantService'
 import AssetStatsUtility from '../../utils/AssetStatsUtility'
 import VerifiedUtility from '../../utils/VerifiedUtility'
 

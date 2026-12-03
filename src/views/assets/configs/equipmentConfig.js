@@ -1,4 +1,4 @@
-import { EquipmentService } from '../../../services/EquipmentService'
+import { EquipmentService } from '../../../services/equipment/EquipmentService'
 import AssetStatsUtility from '../../../utils/AssetStatsUtility'
 import CleanupUtility from '../../../utils/CleanupUtility'
 import { formatCentralDate } from '../../../utils/PlanUtility'

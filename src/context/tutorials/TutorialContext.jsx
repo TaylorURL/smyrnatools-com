@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 
-import { getSessionUserId } from '../../services/SessionService'
-import { UserPreferencesService } from '../../services/UserPreferencesService'
+import { getSessionUserId } from '../../services/auth/SessionService'
+import { UserPreferencesService } from '../../services/preferences/UserPreferencesService'
 
 /**
  * Tutorial dismissal context managing which in-app tutorials have been seen.

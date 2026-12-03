@@ -38,7 +38,7 @@ export function useRegionTransfer({ assetType, onRegionTransfer }) {
         if (!showTransfer || !hasTransferPerm) return
         const loadRegions = async () => {
             try {
-                const { PlantService } = await importChunk(() => import('../../services/PlantService'))
+                const { PlantService } = await importChunk(() => import('../../services/plants/PlantService'))
                 setRegions((await PlantService.fetchRegions()) || [])
             } catch {
                 setTransferErr('Failed to load regions')
@@ -53,7 +53,7 @@ export function useRegionTransfer({ assetType, onRegionTransfer }) {
         }
         const loadPlants = async () => {
             try {
-                const { PlantService } = await importChunk(() => import('../../services/PlantService'))
+                const { PlantService } = await importChunk(() => import('../../services/plants/PlantService'))
                 setPlants((await PlantService.fetchRegionPlants(targetRegion)) || [])
                 setTargetPlant('')
             } catch {

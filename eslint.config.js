@@ -78,7 +78,7 @@ module.exports = [
     },
     {
         files: ['src/**/*.{js,jsx}'],
-        ignores: ['src/services/DatabaseService.js'],
+        ignores: ['src/services/database/DatabaseService.js'],
         rules: {
             'no-restricted-imports': [
                 'error',

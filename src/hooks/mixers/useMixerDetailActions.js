@@ -14,8 +14,8 @@ import {
     resolveSaveInputs,
     resolveShopStatusForSave
 } from '../../app/hooks/mixerSaveHelpers'
-import { MixerService } from '../../services/MixerService'
-import { PlantService } from '../../services/PlantService'
+import { MixerService } from '../../services/mixers/MixerService'
+import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/UserService'
 import { ValidationUtility } from '../../utils/ValidationUtility'
 import { buildOriginalValues } from './useMixerDetailEditState'

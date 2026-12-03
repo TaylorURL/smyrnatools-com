@@ -9,7 +9,7 @@ const daysAgo = (days) => new Date(Date.now() - days * 86400000).toISOString()
 // Each table answers from its own rows, honouring the filters the hook uses,
 // so the test sees exactly what the author read and the plant read return.
 const rows = {}
-vi.mock('../../../services/DatabaseService', () => ({
+vi.mock('../../../services/database/DatabaseService', () => ({
     Database: {
         from: (table) => {
             const filters = []
@@ -35,13 +35,13 @@ vi.mock('../../../services/UserService', () => ({
         getUserRoles: async () => roles
     }
 }))
-vi.mock('../../../services/SessionService', () => ({ getSessionUserId: () => 'me' }))
-vi.mock('../../../services/MixerService', () => ({ MixerService: {} }))
+vi.mock('../../../services/auth/SessionService', () => ({ getSessionUserId: () => 'me' }))
+vi.mock('../../../services/mixers/MixerService', () => ({ MixerService: {} }))
 vi.mock('../../../services/TractorService', () => ({ TractorService: {} }))
 vi.mock('../../../services/TrailerService', () => ({ TrailerService: {} }))
-vi.mock('../../../services/EquipmentService', () => ({ EquipmentService: {} }))
-vi.mock('../../../services/PickupTruckService', () => ({ PickupTruckService: {} }))
-vi.mock('../../../services/OperatorService', () => ({ OperatorService: {} }))
+vi.mock('../../../services/equipment/EquipmentService', () => ({ EquipmentService: {} }))
+vi.mock('../../../services/pickup-trucks/PickupTruckService', () => ({ PickupTruckService: {} }))
+vi.mock('../../../services/operators/OperatorService', () => ({ OperatorService: {} }))
 
 const MIXERS = [
     { id: 'm1', plantCode: '401', truckNumber: '2121' },

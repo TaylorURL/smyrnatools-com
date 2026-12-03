@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import Database from '../../services/DatabaseService'
-import { MixerService } from '../../services/MixerService'
-import { OperatorService } from '../../services/OperatorService'
-import { PlantService } from '../../services/PlantService'
+import Database from '../../services/database/DatabaseService'
+import { MixerService } from '../../services/mixers/MixerService'
+import { OperatorService } from '../../services/operators/OperatorService'
+import { PlantService } from '../../services/plants/PlantService'
 import { TractorService } from '../../services/TractorService'
 import { UserService } from '../../services/UserService'
 

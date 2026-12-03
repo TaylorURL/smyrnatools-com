@@ -1,7 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { exportAssetDataSheet } from '../../app/components/modules/export/data/AssetDataExport'
-import { exportAssetIssuesSheet } from '../../app/components/modules/export/issues/AssetIssuesExport'
 import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
 import EmbeddedViewModal from '../../components/dashboards/EmbeddedViewModal'
 import { usePreferences } from '../../context/preferences/PreferencesContext'
@@ -12,7 +10,9 @@ import useAssetFilters, { isPhoneViewport } from '../../hooks/assets/useAssetFil
 import useAssetVerification from '../../hooks/assets/useAssetVerification'
 import useIsWideViewport from '../../hooks/devices/useIsWideViewport'
 import { useAccentColor } from '../../hooks/themes/useAccentColor'
-import { PlantService } from '../../services/PlantService'
+import { exportAssetDataSheet } from '../../services/exports/AssetDataExportService'
+import { exportAssetIssuesSheet } from '../../services/exports/AssetIssuesExportService'
+import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/UserService'
 import AssetListRow from './AssetListRow'
 import AssetModals from './AssetModals'

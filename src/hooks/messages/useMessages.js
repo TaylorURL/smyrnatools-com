@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { createRealtimeChannel, Database } from '../../services/DatabaseService'
-import MessageService from '../../services/MessageService'
+import { createRealtimeChannel, Database } from '../../services/database/DatabaseService'
+import MessageService from '../../services/messages/MessageService'
 
 /**
  * Manages message state with conversation-threaded inbox.

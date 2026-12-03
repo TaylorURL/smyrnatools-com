@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 
-import { OperatorService } from '../../services/OperatorService'
+import { OperatorService } from '../../services/operators/OperatorService'
 
 /**
  * Tracks the operators shown in the assignment modal, including the

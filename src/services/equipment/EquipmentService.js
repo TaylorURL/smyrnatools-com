@@ -1,8 +1,8 @@
-import { Equipment } from '../models/equipment/Equipment'
-import { EquipmentComment } from '../models/equipment/EquipmentComment'
-import { EquipmentHistory } from '../models/equipment/EquipmentHistory'
-import VerifiedUtility from '../utils/VerifiedUtility'
-import { createAssetService } from './assets/BaseAssetService'
+import { Equipment } from '../../models/equipment/Equipment'
+import { EquipmentComment } from '../../models/equipment/EquipmentComment'
+import { EquipmentHistory } from '../../models/equipment/EquipmentHistory'
+import VerifiedUtility from '../../utils/VerifiedUtility'
+import { createAssetService } from '../assets/BaseAssetService'
 
 /** Attaches a lazy isVerified() method using current row state. */
 function attachIsVerified(equipment) {

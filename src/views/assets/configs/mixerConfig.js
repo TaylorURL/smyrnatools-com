@@ -1,4 +1,4 @@
-import { MixerService } from '../../../services/MixerService'
+import { MixerService } from '../../../services/mixers/MixerService'
 import AssetStatsUtility from '../../../utils/AssetStatsUtility'
 import CleanupUtility from '../../../utils/CleanupUtility'
 import { formatCentralDate } from '../../../utils/PlanUtility'

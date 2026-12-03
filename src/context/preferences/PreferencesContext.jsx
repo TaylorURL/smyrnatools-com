@@ -1,8 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 
 import { DEFAULT_ACCENT_COLOR, normalizeThemeMode } from '../../constants/themes/ThemeConstants'
-import { getSessionUserId } from '../../services/SessionService'
-import { UserPreferencesService } from '../../services/UserPreferencesService'
+import { getSessionUserId } from '../../services/auth/SessionService'
+import { UserPreferencesService } from '../../services/preferences/UserPreferencesService'
 import APIUtility from '../../utils/APIUtility'
 import { importChunk } from '../../utils/ChunkRecovery'
 import { logDatabaseError } from '../../utils/DatabaseErrorUtility'
@@ -13,7 +13,7 @@ const PREFS_FUNCTION = '/user-preferences-service'
 // Importing the two services from inside the branch that derives a region
 // keeps them off the path a signed-out visitor pays for.
 const loadPlantService = () =>
-    importChunk(() => import('../../services/PlantService')).then((module) => module.PlantService)
+    importChunk(() => import('../../services/plants/PlantService')).then((module) => module.PlantService)
 const loadUserService = () =>
     importChunk(() => import('../../services/UserService')).then((module) => module.UserService)
 /**

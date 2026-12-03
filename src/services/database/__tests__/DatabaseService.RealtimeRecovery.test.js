@@ -27,7 +27,7 @@ afterEach(() => {
     delete window.navigator.onLine
 })
 
-vi.mock('../SessionService', () => ({
+vi.mock('../../auth/SessionService', () => ({
     ensureFreshJwt: async () => SESSION_JWT,
     getSessionJwt: () => SESSION_JWT,
     refreshRejectedJwt: async () => SESSION_JWT,

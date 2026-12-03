@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
-import { Database } from '../../services/DatabaseService'
+import { Database } from '../../services/database/DatabaseService'
 import { UserService } from '../../services/UserService'
 import { isResolvedComment } from '../../utils/StaleNoteUtility'
 

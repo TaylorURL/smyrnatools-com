@@ -11,7 +11,7 @@ import {
     usePlants,
     useRegionPlantCodes
 } from '../../../hooks/managers/useManagerDetailData'
-import { Database } from '../../../services/DatabaseService'
+import { Database } from '../../../services/database/DatabaseService'
 import { UserService } from '../../../services/UserService'
 import APIUtility from '../../../utils/APIUtility'
 import { PASSWORD_REQUIREMENT, ValidationUtility } from '../../../utils/ValidationUtility'

@@ -2,7 +2,7 @@ import React from 'react'
 
 import CommentModalSection from '../../../components/sections/CommentModalSection'
 import IssueModalSection from '../../../components/sections/IssueModalSection'
-import { OperatorService } from '../../../services/OperatorService'
+import { OperatorService } from '../../../services/operators/OperatorService'
 
 /**
  * Right-rail panel that hosts the comment / issue / operator-comment views

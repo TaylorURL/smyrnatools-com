@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 
 import { TRACTOR_STATUSES_FORCING_UNASSIGN } from '../../constants/tractors/TractorDetailConstants'
-import { Database } from '../../services/DatabaseService'
-import { OperatorService } from '../../services/OperatorService'
-import { PlantService } from '../../services/PlantService'
+import { Database } from '../../services/database/DatabaseService'
+import { OperatorService } from '../../services/operators/OperatorService'
+import { PlantService } from '../../services/plants/PlantService'
 import { TractorService } from '../../services/TractorService'
 import { UserService } from '../../services/UserService'
 import { ValidationUtility } from '../../utils/ValidationUtility'

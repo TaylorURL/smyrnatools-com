@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import { HISTORY_SERVICE_MAP, HISTORY_TABLE_MAP, ISSUE_SERVICE_MAP } from '../../constants/histories/HistoryConstants'
-import { Database } from '../../services/DatabaseService'
-import { OperatorService } from '../../services/OperatorService'
+import { Database } from '../../services/database/DatabaseService'
+import { OperatorService } from '../../services/operators/OperatorService'
 import { UserService } from '../../services/UserService'
 import { filterEquivalentEntries } from '../../utils/HistoryDataUtility'
 import { HistoryUtility } from '../../utils/HistoryUtility'

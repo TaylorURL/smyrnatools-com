@@ -11,7 +11,7 @@ import { AuthProvider } from './context/auth/AuthContext'
 import { ConfirmProvider } from './context/dialogs/ConfirmContext'
 import { PreferencesProvider } from './context/preferences/PreferencesContext'
 import { TutorialProvider } from './context/tutorials/TutorialContext'
-import { getSessionUserId } from './services/SessionService'
+import { getSessionUserId } from './services/auth/SessionService'
 import { importChunk, lazyWithRecovery } from './utils/ChunkRecovery'
 
 // The three public pages are the only routes the app declares; every other

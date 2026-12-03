@@ -6,7 +6,7 @@ import HistoryViewSection from '../../components/sections/HistoryViewSection'
 import IssueModalSection from '../../components/sections/IssueModalSection'
 import RecapModalSection from '../../components/sections/RecapModalSection'
 import VerificationRequirementsModal from '../../components/verifications/VerificationRequirementsModal'
-import { OperatorService } from '../../services/OperatorService'
+import { OperatorService } from '../../services/operators/OperatorService'
 
 const INITIAL_MODAL_STATE = {
     comment: false,

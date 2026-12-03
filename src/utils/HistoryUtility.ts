@@ -345,10 +345,10 @@ function getStatusColor(status: string): string {
 // relative to the built chunk under /assets/, producing a URL like
 // /services/OperatorService that does not exist in the deployed output.
 const SERVICE_IMPORTERS: Record<string, () => Promise<Record<string, unknown>>> = {
-    EquipmentService: () => import('../services/EquipmentService'),
-    MixerService: () => import('../services/MixerService'),
-    OperatorService: () => import('../services/OperatorService'),
-    PickupTruckService: () => import('../services/PickupTruckService'),
+    EquipmentService: () => import('../services/equipment/EquipmentService'),
+    MixerService: () => import('../services/mixers/MixerService'),
+    OperatorService: () => import('../services/operators/OperatorService'),
+    PickupTruckService: () => import('../services/pickup-trucks/PickupTruckService'),
     TractorService: () => import('../services/TractorService'),
     TrailerService: () => import('../services/TrailerService')
 }

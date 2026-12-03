@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 // mutable holder lets a test move it the way a restore does.
 const session = { userId: null }
 
-vi.mock('../../../services/SessionService', () => ({
+vi.mock('../../../services/auth/SessionService', () => ({
     getSessionUserId: () => session.userId
 }))
 
@@ -15,7 +15,7 @@ const canShowInstallPrompt = vi.fn(() => true)
 const detectDeviceType = vi.fn(() => 'mobile')
 const shouldShowPrompt = vi.fn(async () => true)
 
-vi.mock('../../../services/UserPreferencesService', () => ({
+vi.mock('../../../services/preferences/UserPreferencesService', () => ({
     UserPreferencesService: {
         canShowInstallPrompt: () => canShowInstallPrompt(),
         detectDeviceType: () => detectDeviceType(),

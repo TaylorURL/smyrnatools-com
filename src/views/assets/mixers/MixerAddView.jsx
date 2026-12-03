@@ -6,8 +6,8 @@ import AddViewSection, { AddViewActions } from '../../../components/sections/Add
 import { usePreferences } from '../../../context/preferences/PreferencesContext'
 import usePlantPicker from '../../../hooks/plants/usePlantPicker'
 import { Mixer } from '../../../models/mixers/Mixer'
-import { MixerService } from '../../../services/MixerService'
-import { getSessionUserId } from '../../../services/SessionService'
+import { getSessionUserId } from '../../../services/auth/SessionService'
+import { MixerService } from '../../../services/mixers/MixerService'
 import DateUtility from '../../../utils/DateUtility'
 
 /**

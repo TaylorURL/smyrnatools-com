@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { Database } from '../../services/DatabaseService'
-import { PlantService } from '../../services/PlantService'
+import { Database } from '../../services/database/DatabaseService'
+import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/UserService'
 
 /**

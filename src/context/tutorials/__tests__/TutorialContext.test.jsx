@@ -7,14 +7,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 // mutable holder lets a test move it the way a restore does.
 const session = { userId: null }
 
-vi.mock('../../../services/SessionService', () => ({
+vi.mock('../../../services/auth/SessionService', () => ({
     getSessionUserId: () => session.userId
 }))
 
 const getUserPreferences = vi.fn(async () => ({ tutorials: false }))
 const getDismissedTutorials = vi.fn(async () => [])
 
-vi.mock('../../../services/UserPreferencesService', () => ({
+vi.mock('../../../services/preferences/UserPreferencesService', () => ({
     UserPreferencesService: {
         dismissTutorial: async () => {},
         getDismissedTutorials: () => getDismissedTutorials(),

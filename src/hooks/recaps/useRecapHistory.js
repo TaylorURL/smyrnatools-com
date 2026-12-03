@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 
-import { Database } from '../../services/DatabaseService'
-import { OperatorService } from '../../services/OperatorService'
+import { Database } from '../../services/database/DatabaseService'
+import { OperatorService } from '../../services/operators/OperatorService'
 import { UserService } from '../../services/UserService'
 
 const HISTORY_LIMIT = 500

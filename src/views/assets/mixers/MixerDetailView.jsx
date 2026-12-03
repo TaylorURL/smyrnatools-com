@@ -17,7 +17,7 @@ import useMixerDetailEditState from '../../../hooks/mixers/useMixerDetailEditSta
 import useMixerDetailModalsState from '../../../hooks/mixers/useMixerDetailModalsState'
 import useMixerOperatorsModal from '../../../hooks/mixers/useMixerOperatorsModal'
 import { Mixer } from '../../../models/mixers/Mixer'
-import { MixerService } from '../../../services/MixerService'
+import { MixerService } from '../../../services/mixers/MixerService'
 
 /**
  * @param {string} mixerId - ID of the mixer record to display.

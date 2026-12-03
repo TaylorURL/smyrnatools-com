@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { MixerService } from '../../services/MixerService'
+import { MixerService } from '../../services/mixers/MixerService'
 import AssetStatsUtility from '../../utils/AssetStatsUtility'
 import OperatorSelectModal from '../../views/assets/mixers/OperatorSelectModal'
 import PlantDropdownModal from '../plants/PlantDropdownModal'

@@ -11,7 +11,7 @@ import GridViewModeSection from '../../../components/sections/GridViewModeSectio
 import ListViewModeSection from '../../../components/sections/ListViewModeSection'
 import TopSection from '../../../components/sections/TopSection'
 import { usePreferences } from '../../../context/preferences/PreferencesContext'
-import { PlantService } from '../../../services/PlantService'
+import { PlantService } from '../../../services/plants/PlantService'
 import { UserService } from '../../../services/UserService'
 import { formatCentralCalendarDate } from '../../../utils/PlanUtility'
 import { getRoleColor } from '../../../utils/RoleColorUtility'

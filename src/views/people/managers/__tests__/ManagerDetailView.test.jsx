@@ -66,7 +66,7 @@ vi.mock('../../../../hooks/managers/useManagerDetailData', () => ({
     useRegionPlantCodes: () => new Set(['P1'])
 }))
 
-vi.mock('../../../../services/DatabaseService', () => ({
+vi.mock('../../../../services/database/DatabaseService', () => ({
     Database: {
         from: () => ({
             select: () => ({

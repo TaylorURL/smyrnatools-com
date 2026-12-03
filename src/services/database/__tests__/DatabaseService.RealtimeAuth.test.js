@@ -7,7 +7,7 @@
 const SESSION_JWT = 'session-jwt'
 const ANON_KEY = 'test-anon-key'
 
-vi.mock('../SessionService', () => ({
+vi.mock('../../auth/SessionService', () => ({
     ensureFreshJwt: async () => SESSION_JWT,
     getSessionJwt: () => SESSION_JWT,
     refreshRejectedJwt: async () => SESSION_JWT,

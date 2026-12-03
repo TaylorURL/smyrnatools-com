@@ -5,7 +5,7 @@ import CommentModalSection from '../../../../components/sections/CommentModalSec
 import HistoryViewSection from '../../../../components/sections/HistoryViewSection'
 import IssueModalSection from '../../../../components/sections/IssueModalSection'
 import VerificationRequirementsModal from '../../../../components/verifications/VerificationRequirementsModal'
-import { EquipmentService } from '../../../../services/EquipmentService'
+import { EquipmentService } from '../../../../services/equipment/EquipmentService'
 
 /**
  * Renders the five overlay modals used by the equipment detail view:

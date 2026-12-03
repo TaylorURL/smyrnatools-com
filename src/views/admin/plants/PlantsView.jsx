@@ -5,7 +5,7 @@ import PlantManagersQuickEditModal from '../../../components/plants/PlantManager
 import PlantsEmptyState from '../../../components/plants/PlantsEmptyState'
 import PlantsLoadingState from '../../../components/plants/PlantsLoadingState'
 import TopSection from '../../../components/sections/TopSection'
-import { PlantService } from '../../../services/PlantService'
+import { PlantService } from '../../../services/plants/PlantService'
 import PlantsAddView from './PlantsAddView'
 import PlantsDetailView from './PlantsDetailView'
 

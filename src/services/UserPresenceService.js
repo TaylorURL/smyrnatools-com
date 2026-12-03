@@ -12,8 +12,8 @@ import {
     HEARTBEAT_TIMEOUT_MS,
     STALE_THRESHOLD
 } from '../utils/UserPresenceUtility'
-import { Database } from './DatabaseService'
-import { PlantService } from './PlantService'
+import { Database } from './database/DatabaseService'
+import { PlantService } from './plants/PlantService'
 import { UserService } from './UserService'
 
 const PRESENCE_FUNCTION = '/user-presence-service'

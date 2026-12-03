@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 
-import { Database } from '../../services/DatabaseService'
-import { EquipmentService } from '../../services/EquipmentService'
-import { PlantService } from '../../services/PlantService'
+import { Database } from '../../services/database/DatabaseService'
+import { EquipmentService } from '../../services/equipment/EquipmentService'
+import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/UserService'
 
 /**

@@ -9,7 +9,7 @@ import {
     getSessionUserId,
     registerJwtRefresher,
     updateSession
-} from '../../services/SessionService'
+} from '../../services/auth/SessionService'
 import APIUtility, { SESSION_INVALID_EVENT } from '../../utils/APIUtility'
 import { getBrowserMetadata } from '../../utils/BrowserUtility'
 

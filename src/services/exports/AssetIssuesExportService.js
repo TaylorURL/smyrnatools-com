@@ -1,13 +1,7 @@
-import { UserService } from '../../../../../services/UserService'
-import {
-    addDataRow,
-    addReportHeader,
-    addSectionTitle,
-    addTableHeaders,
-    COLORS
-} from '../../../../../utils/ExportUtility'
-import { formatCentralDate } from '../../../../../utils/PlanUtility'
-import { createSheet, exportWorkbook, finalizeSheet, initExport } from '../ExportModule'
+import { addDataRow, addReportHeader, addSectionTitle, addTableHeaders, COLORS } from '../../utils/ExportUtility'
+import { formatCentralDate } from '../../utils/PlanUtility'
+import { UserService } from '../UserService'
+import { createSheet, exportWorkbook, finalizeSheet, initExport } from './ExportService'
 
 /** Severity level to Excel color mapping. */
 const SEVERITY_COLORS = {

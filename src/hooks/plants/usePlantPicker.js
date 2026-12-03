@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 
-import { PlantService } from '../../services/PlantService'
+import { PlantService } from '../../services/plants/PlantService'
 
 /** Sorts plants by the leading numeric portion of plantCode. Non-numeric codes resolve to 0 (collapse together). */
 const byPlantCodeNumeric = (a, b) => {

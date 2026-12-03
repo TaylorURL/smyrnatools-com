@@ -16,7 +16,7 @@ const okResponse = { json: {}, res: { ok: true, status: 200 } }
 const transportFailure = { json: { error: 'Failed to fetch' }, res: { ok: false, status: 0 } }
 const unreachable = new Set()
 
-vi.mock('../DatabaseService', () => {
+vi.mock('../database/DatabaseService', () => {
     const result = { data: [], error: null }
     const builder = {
         limit: () => Promise.resolve(result),
@@ -47,7 +47,7 @@ vi.mock('../UserService', () => ({
     }
 }))
 
-vi.mock('../PlantService', () => ({
+vi.mock('../plants/PlantService', () => ({
     PlantService: {
         fetchRegionsByPlantCode: async (plantCode) => {
             regionLookups.push(plantCode)

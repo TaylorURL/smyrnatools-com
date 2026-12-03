@@ -3,7 +3,7 @@ import React, { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { getStatusColor } from '../../constants/statuses/StatusPaletteConstants'
-import { Database } from '../../services/DatabaseService'
+import { Database } from '../../services/database/DatabaseService'
 
 /**
  * @param {Object} props

@@ -6,7 +6,7 @@ import { HEARTBEAT_INTERVAL_MS } from '../../utils/UserPresenceUtility'
 
 const posts = []
 
-vi.mock('../DatabaseService', () => ({
+vi.mock('../database/DatabaseService', () => ({
     Database: {
         channel: () => ({ on: () => ({ subscribe: () => ({}) }) }),
         from: () => ({ limit: () => Promise.resolve({ data: [], error: null }), select: () => ({}) }),
@@ -16,7 +16,7 @@ vi.mock('../DatabaseService', () => ({
 
 vi.mock('../UserService', () => ({ UserService: { getAllRoles: async () => [], getCurrentUser: async () => null } }))
 
-vi.mock('../PlantService', () => ({ PlantService: {} }))
+vi.mock('../plants/PlantService', () => ({ PlantService: {} }))
 
 vi.mock('../../utils/APIUtility', () => ({
     SESSION_INVALID_EVENT: 'auth:session-invalid',

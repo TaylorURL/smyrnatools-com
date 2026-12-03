@@ -8,7 +8,7 @@ import TractorVerificationSection from '../../../components/tractors/TractorVeri
 import { usePreferences } from '../../../context/preferences/PreferencesContext'
 import useTractorDetail from '../../../hooks/tractors/useTractorDetail'
 import useTractorDetailActions from '../../../hooks/tractors/useTractorDetailActions'
-import { OperatorService } from '../../../services/OperatorService'
+import { OperatorService } from '../../../services/operators/OperatorService'
 
 /**
  * Detail and edit view for one tractor. Every piece of state more than one

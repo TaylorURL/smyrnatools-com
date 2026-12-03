@@ -5,8 +5,8 @@ import PlantPickerField from '../../../components/plants/PlantPickerField'
 import AddViewSection, { AddViewActions } from '../../../components/sections/AddViewSection'
 import { usePreferences } from '../../../context/preferences/PreferencesContext'
 import usePlantPicker from '../../../hooks/plants/usePlantPicker'
-import { PickupTruckService } from '../../../services/PickupTruckService'
-import { getSessionUserId } from '../../../services/SessionService'
+import { getSessionUserId } from '../../../services/auth/SessionService'
+import { PickupTruckService } from '../../../services/pickup-trucks/PickupTruckService'
 
 /**
  * Slide-in form for creating a new pickup truck record. Supports VIN

@@ -1,5 +1,5 @@
-import { Operator } from '../models/operators/Operator'
-import { OperatorHistory } from '../models/operators/OperatorHistory'
+import { Operator } from '../../models/operators/Operator'
+import { OperatorHistory } from '../../models/operators/OperatorHistory'
 import {
     apiPost,
     apiPostOrThrow,
@@ -8,11 +8,11 @@ import {
     fetchStatusHistoryMap,
     filterByRegionCodes,
     getDuplicateFieldValues
-} from '../utils/BaseAssetUtility'
-import ValidationUtility from '../utils/ValidationUtility'
-import { Database } from './DatabaseService'
-import { MixerService } from './MixerService'
-import { TractorService } from './TractorService'
+} from '../../utils/BaseAssetUtility'
+import ValidationUtility from '../../utils/ValidationUtility'
+import { Database } from '../database/DatabaseService'
+import { MixerService } from '../mixers/MixerService'
+import { TractorService } from '../TractorService'
 
 const SERVICE_PREFIX = '/operator-service'
 /**

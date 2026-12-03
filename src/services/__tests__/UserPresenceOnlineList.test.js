@@ -5,7 +5,7 @@
 
 const pendingReads = []
 
-vi.mock('../DatabaseService', () => {
+vi.mock('../database/DatabaseService', () => {
     const builder = {
         limit: () => Promise.resolve({ data: [], error: null }),
         or: () => builder,
@@ -35,7 +35,7 @@ vi.mock('../UserService', () => ({
     }
 }))
 
-vi.mock('../PlantService', () => ({
+vi.mock('../plants/PlantService', () => ({
     PlantService: {
         fetchRegionByCode: async () => null,
         fetchRegionsByPlantCode: async () => []

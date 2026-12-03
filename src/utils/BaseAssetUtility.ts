@@ -10,7 +10,7 @@
  * id list and issue one query rather than one per entity.
  */
 
-import { Database } from '../services/DatabaseService'
+import { Database } from '../services/database/DatabaseService'
 import { UserService } from '../services/UserService'
 import APIUtility, { type APIResponse } from './APIUtility'
 

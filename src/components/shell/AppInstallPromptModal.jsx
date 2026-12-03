@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
-import { getSessionUserId } from '../../services/SessionService'
-import { UserPreferencesService } from '../../services/UserPreferencesService'
+import { getSessionUserId } from '../../services/auth/SessionService'
+import { UserPreferencesService } from '../../services/preferences/UserPreferencesService'
 import { importChunk } from '../../utils/ChunkRecovery'
 import Dialog from '../dialogs/Dialog'
 
