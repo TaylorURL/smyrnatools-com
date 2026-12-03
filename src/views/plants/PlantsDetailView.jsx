@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
-import PlantColocationEditor from '../../../components/plants/PlantColocationEditor'
-import PlantManagersEditor from '../../../components/plants/PlantManagersEditor'
-import DetailViewSection from '../../../components/sections/DetailViewSection'
-import { PlantService } from '../../../services/plants/PlantService'
+import PlantColocationEditor from '../../components/plants/PlantColocationEditor'
+import PlantManagersEditor from '../../components/plants/PlantManagersEditor'
+import DetailViewSection from '../../components/sections/DetailViewSection'
+import { PlantService } from '../../services/plants/PlantService'
 
 const getInitialManagerIds = (plant) => {
     const raw = plant?.manager_user_ids ?? plant?.managerUserIds

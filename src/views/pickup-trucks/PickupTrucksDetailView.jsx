@@ -1,16 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
-import PlantDropdownModal from '../../../components/plants/PlantDropdownModal'
-import CommentModalSection from '../../../components/sections/CommentModalSection'
-import DetailViewSection from '../../../components/sections/DetailViewSection'
-import HistoryViewSection from '../../../components/sections/HistoryViewSection'
-import IssueModalSection from '../../../components/sections/IssueModalSection'
-import { DETAIL_SELECT_CLS, detailFieldButtonCls } from '../../../constants/sections/DetailFormConstants'
-import { usePreferences } from '../../../context/preferences/PreferencesContext'
-import { PickupTruckService } from '../../../services/pickup-trucks/PickupTruckService'
-import { PlantService } from '../../../services/plants/PlantService'
-import { UserService } from '../../../services/users/UserService'
-import PickupVehicleInfoCard from './detail/PickupVehicleInfoCard'
+import PlantDropdownModal from '../../components/plants/PlantDropdownModal'
+import CommentModalSection from '../../components/sections/CommentModalSection'
+import DetailViewSection from '../../components/sections/DetailViewSection'
+import HistoryViewSection from '../../components/sections/HistoryViewSection'
+import IssueModalSection from '../../components/sections/IssueModalSection'
+import { DETAIL_SELECT_CLS, detailFieldButtonCls } from '../../constants/sections/DetailFormConstants'
+import { usePreferences } from '../../context/preferences/PreferencesContext'
+import { PickupTruckService } from '../../services/pickup-trucks/PickupTruckService'
+import { PlantService } from '../../services/plants/PlantService'
+import { UserService } from '../../services/users/UserService'
+import PickupTruckVehicleInfoCard from './detail/PickupTruckVehicleInfoCard'
 
 function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {
     const { preferences } = usePreferences()
@@ -477,7 +477,7 @@ function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {
                             />
                         </div>
                     </DetailViewSection.Card>
-                    <PickupVehicleInfoCard
+                    <PickupTruckVehicleInfoCard
                         vin={vin}
                         onVinChange={setVin}
                         make={make}

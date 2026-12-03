@@ -1,5 +1,5 @@
-import DetailViewSection from '../../../../components/sections/DetailViewSection'
-import { DETAIL_SELECT_CLS } from '../../../../constants/sections/DetailFormConstants'
+import DetailViewSection from '../../../components/sections/DetailViewSection'
+import { DETAIL_SELECT_CLS } from '../../../constants/sections/DetailFormConstants'
 
 /**
  * Status, plant and position for one operator. Pending Start and Training are
@@ -7,7 +7,7 @@ import { DETAIL_SELECT_CLS } from '../../../../constants/sections/DetailFormCons
  * clears the assigned trainer, since a working operator is no longer someone
  * else's trainee. The start-date field appears only for Pending Start.
  */
-function AssignmentSection({
+function OperatorAssignmentSection({
     canEditOperator,
     hasTrainingPermission,
     pendingStartDate,
@@ -84,4 +84,4 @@ function AssignmentSection({
     )
 }
 
-export default AssignmentSection
+export default OperatorAssignmentSection

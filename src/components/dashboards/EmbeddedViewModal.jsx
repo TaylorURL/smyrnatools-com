@@ -4,7 +4,7 @@ import TractorsView from '../../views/assets/tractors/TractorsView'
 import TrailersView from '../../views/assets/trailers/TrailersView'
 import EquipmentsView from '../../views/equipment/EquipmentsView'
 import MixersView from '../../views/mixers/MixersView'
-import OperatorsView from '../../views/people/operators/OperatorsView'
+import OperatorsView from '../../views/operators/OperatorsView'
 import Dialog from '../dialogs/Dialog'
 
 /** Maps view keys to their component and display title. */

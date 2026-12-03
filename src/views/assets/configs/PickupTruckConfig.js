@@ -1,7 +1,7 @@
 import { PickupTruckService } from '../../../services/pickup-trucks/PickupTruckService'
 import { ValidationUtility } from '../../../utils/validations/ValidationUtility'
-import PickupTrucksAddView from '../pickup-trucks/PickupTrucksAddView'
-import PickupTrucksDetailView from '../pickup-trucks/PickupTrucksDetailView'
+import PickupTrucksAddView from '../../pickup-trucks/PickupTrucksAddView'
+import PickupTrucksDetailView from '../../pickup-trucks/PickupTrucksDetailView'
 
 const SORT_MAPPINGS = {
     Assigned: 'assigned',

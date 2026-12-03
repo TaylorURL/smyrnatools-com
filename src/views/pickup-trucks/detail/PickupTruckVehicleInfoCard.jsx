@@ -1,6 +1,6 @@
 import React from 'react'
 
-import DetailViewSection from '../../../../components/sections/DetailViewSection'
+import DetailViewSection from '../../../components/sections/DetailViewSection'
 
 /**
  * "Vehicle Information" card containing VIN, make, model, year, and comments.
@@ -8,7 +8,7 @@ import DetailViewSection from '../../../../components/sections/DetailViewSection
  * as Vehicle Information does on the mixer and tractor pages; with only two
  * cards in the tab the section would otherwise pair it with Pickup Details.
  */
-export default function PickupVehicleInfoCard({
+export default function PickupTruckVehicleInfoCard({
     vin,
     onVinChange,
     make,

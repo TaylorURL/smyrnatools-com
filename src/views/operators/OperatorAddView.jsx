@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react'
 
-import ConfirmDialog from '../../../components/dialogs/ConfirmDialog'
-import PlantPickerField from '../../../components/plants/PlantPickerField'
-import AddViewSection, { AddViewActions } from '../../../components/sections/AddViewSection'
-import { usePreferences } from '../../../context/preferences/PreferencesContext'
-import { getSessionUserId } from '../../../services/auth/SessionService'
-import { OperatorService } from '../../../services/operators/OperatorService'
-import { PlantService } from '../../../services/plants/PlantService'
-import { UserService } from '../../../services/users/UserService'
-import ValidationUtility from '../../../utils/validations/ValidationUtility'
+import ConfirmDialog from '../../components/dialogs/ConfirmDialog'
+import PlantPickerField from '../../components/plants/PlantPickerField'
+import AddViewSection, { AddViewActions } from '../../components/sections/AddViewSection'
+import { usePreferences } from '../../context/preferences/PreferencesContext'
+import { getSessionUserId } from '../../services/auth/SessionService'
+import { OperatorService } from '../../services/operators/OperatorService'
+import { PlantService } from '../../services/plants/PlantService'
+import { UserService } from '../../services/users/UserService'
+import ValidationUtility from '../../utils/validations/ValidationUtility'
 
 /**
  * Form for adding an operator. The existing roster is passed in so a name

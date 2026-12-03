@@ -1,10 +1,10 @@
 import React from 'react'
 
-import Badge from '../../../../components/badges/Badge'
-import StatusHistoryBar from '../../../../components/histories/StatusHistoryBar'
-import PhoneLink from '../../../../components/people/PhoneLink'
-import { renderStarsOrNA } from '../../../../utils/operators/OperatorRatingUtility'
-import { getOperatorStatusTone } from '../../../../utils/operators/OperatorStatusUtility'
+import Badge from '../../../components/badges/Badge'
+import StatusHistoryBar from '../../../components/histories/StatusHistoryBar'
+import PhoneLink from '../../../components/people/PhoneLink'
+import { renderStarsOrNA } from '../../../utils/operators/OperatorRatingUtility'
+import { getOperatorStatusTone } from '../../../utils/operators/OperatorStatusUtility'
 
 const CELL_BASE = 'text-text-primary text-[12px] font-medium py-1.5 px-2.5 text-left align-middle'
 const CELL_SECONDARY = 'text-text-secondary text-[11.5px] py-1.5 px-2.5 text-left align-middle'

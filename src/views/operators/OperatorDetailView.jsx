@@ -1,12 +1,12 @@
-import PlantDropdownModal from '../../../components/plants/PlantDropdownModal'
-import CommentModalSection from '../../../components/sections/CommentModalSection'
-import DetailViewSection from '../../../components/sections/DetailViewSection'
-import { usePreferences } from '../../../context/preferences/PreferencesContext'
-import { useOperatorDetail } from '../../../hooks/operators/useOperatorDetail'
-import { OperatorService } from '../../../services/operators/OperatorService'
-import AssignmentSection from './detail/AssignmentSection'
-import BasicInfoSection from './detail/BasicInfoSection'
-import TrainingSection from './detail/TrainingSection'
+import PlantDropdownModal from '../../components/plants/PlantDropdownModal'
+import CommentModalSection from '../../components/sections/CommentModalSection'
+import DetailViewSection from '../../components/sections/DetailViewSection'
+import { usePreferences } from '../../context/preferences/PreferencesContext'
+import { useOperatorDetail } from '../../hooks/operators/useOperatorDetail'
+import { OperatorService } from '../../services/operators/OperatorService'
+import OperatorAssignmentSection from './detail/OperatorAssignmentSection'
+import OperatorBasicInfoSection from './detail/OperatorBasicInfoSection'
+import OperatorTrainingSection from './detail/OperatorTrainingSection'
 import OperatorHistoryView from './OperatorHistoryView'
 
 /**
@@ -154,7 +154,7 @@ function OperatorDetailView({ operatorId, onClose, allowedPlantCodes }) {
                 </>
             }
         >
-            <BasicInfoSection
+            <OperatorBasicInfoSection
                 automaticRestriction={automaticRestriction}
                 canEditOperator={canEditOperator}
                 name={name}
@@ -167,7 +167,7 @@ function OperatorDetailView({ operatorId, onClose, allowedPlantCodes }) {
                 setSmyrnaId={setSmyrnaId}
                 smyrnaId={smyrnaId}
             />
-            <AssignmentSection
+            <OperatorAssignmentSection
                 canEditOperator={canEditOperator}
                 hasTrainingPermission={hasTrainingPermission}
                 pendingStartDate={pendingStartDate}
@@ -181,7 +181,7 @@ function OperatorDetailView({ operatorId, onClose, allowedPlantCodes }) {
                 status={status}
             />
             {hasTrainingPermission && (
-                <TrainingSection
+                <OperatorTrainingSection
                     assignedTrainer={assignedTrainer}
                     canEditOperator={canEditOperator}
                     isTrainer={isTrainer}
