@@ -1,13 +1,5 @@
-// The reporter that files browser errors lives inline in index.html, so it is
-// not importable. These tests read the function out of the document and run it,
-// which is what keeps the filter honest: the page is the only place it exists.
-//
-// What it has to get right is the difference between the site failing and the
-// visitor's browser failing inside the page. DuckDuckGo's content-scope runtime
-// is injected under WebKit's "user-script" scheme, logs its own start-up
-// timeout through console.error, and puts its frames in the message because a
-// console override is handed no stack. Reported as a site fault it is noise;
-// dropped too eagerly it would hide a real error, so both directions are pinned.
+// The error reporter lives inside index.html, so these tests pull it out of the page and run it.
+// They check it drops browser add-on errors (like DuckDuckGo's) but keeps real site errors.
 
 import { readFileSync } from 'node:fs'
 
