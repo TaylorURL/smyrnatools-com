@@ -1,4 +1,4 @@
-import { AI_CACHE_DURATION_MS, AI_HISTORY_CACHE_KEY } from '../app/constants/historyConstants'
+import { AI_CACHE_DURATION_MS, AI_HISTORY_CACHE_KEY } from '../constants/histories/HistoryConstants'
 import { HistoryUtility } from './HistoryUtility'
 
 /**

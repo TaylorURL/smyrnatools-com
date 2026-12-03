@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { CHART_HEIGHT, CHART_PADDING, CHART_WIDTH, MAX_STAR_RATING } from '../../app/constants/historyConstants'
+import { CHART_HEIGHT, CHART_PADDING, CHART_WIDTH, MAX_STAR_RATING } from '../../constants/histories/HistoryConstants'
 import { DateUtility } from '../../utils/DateUtility'
 import { starLabel } from '../../utils/PersonStatsUtility'
 import HistoryEmptyState from '../histories/HistoryEmptyState'

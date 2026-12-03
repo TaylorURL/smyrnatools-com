@@ -1,8 +1,8 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { RESOLVED_ISSUE_COLOR, SEVERITY_COLORS } from '../../app/constants/historyConstants'
 import { SEVERITY_TO_TONE } from '../../app/constants/issueModalConstants'
+import { RESOLVED_ISSUE_COLOR, SEVERITY_COLORS } from '../../constants/histories/HistoryConstants'
 import { DateUtility } from '../../utils/DateUtility'
 import { HistoryUtility } from '../../utils/HistoryUtility'
 import Badge from '../badges/Badge'

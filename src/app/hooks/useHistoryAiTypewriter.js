@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { AI_TYPEWRITER_CHARS_PER_TICK, AI_TYPEWRITER_TICK_MS } from '../constants/historyConstants'
+import { AI_TYPEWRITER_CHARS_PER_TICK, AI_TYPEWRITER_TICK_MS } from '../../constants/histories/HistoryConstants'
 
 /**
  * Reveals an AI summary a few characters at a time, returning the visible

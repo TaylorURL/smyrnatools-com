@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { RATING_LABELS } from '../../app/constants/historyConstants'
+import { RATING_LABELS } from '../../constants/histories/HistoryConstants'
 import { DateUtility } from '../../utils/DateUtility'
 import StarRating from '../ratings/StarRating'
 import StatCard from '../statistics/StatCard'

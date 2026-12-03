@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { ASSET_TYPES_WITH_OPERATORS } from '../../app/constants/historyConstants'
+import { ASSET_TYPES_WITH_OPERATORS } from '../../constants/histories/HistoryConstants'
 import StatCard from '../statistics/StatCard'
 import StatCardGrid from '../statistics/StatCardGrid'
 
