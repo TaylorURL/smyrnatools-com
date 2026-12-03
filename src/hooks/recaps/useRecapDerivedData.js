@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { INACTIVE_STATUSES, isTerminatedGroup } from '../components/sections/recap/recapHelpers'
+import { INACTIVE_STATUSES, isTerminatedGroup } from '../../app/components/sections/recap/recapHelpers'
 
 const isActiveStatus = (s) => s && !INACTIVE_STATUSES.includes(s.toLowerCase())
 const isInactiveStatus = (s) => s && INACTIVE_STATUSES.includes(s.toLowerCase())

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
-import { useRecapDerivedData } from '../../app/hooks/useRecapDerivedData'
-import { useRecapHistory } from '../../app/hooks/useRecapHistory'
+import { useRecapDerivedData } from '../../hooks/recaps/useRecapDerivedData'
+import { useRecapHistory } from '../../hooks/recaps/useRecapHistory'
 import Dialog from '../dialogs/Dialog'
 import RecapChangeTable from './recap/RecapChangeTable'
 import RecapFiltersToolbar from './recap/RecapFiltersToolbar'

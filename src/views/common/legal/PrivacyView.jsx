@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { useDocumentHead } from '../../../app/hooks/useDocumentHead'
+import { useDocumentHead } from '../../../hooks/pages/useDocumentHead'
 import LegalPage, { LegalLink, LegalList, LegalParagraph, LegalSection } from './LegalPage'
 
 const EFFECTIVE = 'August 2026'

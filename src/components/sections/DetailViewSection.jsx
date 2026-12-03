@@ -1,11 +1,11 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useEffect, useState } from 'react'
 
-import { usePlantPermissions } from '../../app/hooks/usePlantPermissions'
-import { useRegionTransfer } from '../../app/hooks/useRegionTransfer'
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import { usePreferences } from '../../context/preferences/PreferencesContext'
 import { DetailViewContext } from '../../context/sections/DetailViewContext'
+import { usePlantPermissions } from '../../hooks/plants/usePlantPermissions'
+import { useRegionTransfer } from '../../hooks/regions/useRegionTransfer'
 import DetailViewDeleteModal from './detail-view/DetailViewDeleteModal'
 import DetailViewHeader from './detail-view/DetailViewHeader'
 import DetailViewMessagePortal from './detail-view/DetailViewMessagePortal'

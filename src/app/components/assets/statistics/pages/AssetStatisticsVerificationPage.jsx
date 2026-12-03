@@ -2,8 +2,8 @@
 import React, { useMemo } from 'react'
 
 import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
+import { itemDisplayId } from '../../../../../hooks/statistics/useAssetStatistics'
 import { fmtInt, fmtPct } from '../../../../../utils/PlanStatisticsFormatUtility'
-import { itemDisplayId } from '../../../../hooks/useAssetStatistics'
 import { AssetWatchlistTable } from '../AssetStatisticsTables'
 
 const displayStatus = (item) => {

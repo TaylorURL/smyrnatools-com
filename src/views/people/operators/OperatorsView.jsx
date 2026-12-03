@@ -1,8 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import PersonStatisticsView from '../../../app/components/people/statistics/PersonStatisticsView'
-import useOperatorsData from '../../../app/hooks/useOperatorsData'
-import useOperatorsRealtime from '../../../app/hooks/useOperatorsRealtime'
 import AssetListSkeleton from '../../../components/assets/AssetListSkeleton'
 import PageHeader from '../../../components/layout/PageHeader'
 import TabFadeIn from '../../../components/layout/TabFadeIn'
@@ -14,6 +12,8 @@ import ListViewModeSection from '../../../components/sections/ListViewModeSectio
 import TopSection from '../../../components/sections/TopSection'
 import { usePreferences } from '../../../context/preferences/PreferencesContext'
 import useIsWideViewport from '../../../hooks/devices/useIsWideViewport'
+import useOperatorsData from '../../../hooks/operators/useOperatorsData'
+import useOperatorsRealtime from '../../../hooks/operators/useOperatorsRealtime'
 import { OperatorService } from '../../../services/OperatorService'
 import { PlantService } from '../../../services/PlantService'
 import OperatorEmptyState from './list/OperatorEmptyState'

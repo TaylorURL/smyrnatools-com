@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { STATISTICS_PERIODS } from '../../app/hooks/useStatisticsPeriod'
+import { STATISTICS_PERIODS } from '../../hooks/statistics/useStatisticsPeriod'
 import { formatPeriodLabel, shiftAnchor } from '../../utils/PlanStatisticsUtility'
 import { getTodayDate } from '../../utils/PlanUtility'
 
