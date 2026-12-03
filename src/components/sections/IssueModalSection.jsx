@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { formatDate } from '../../app/components/sections/issue-modal/issueModalHelpers'
-import { NOTE_ACTION_CLS, NOTE_COMPOSER_TEXTAREA } from '../../app/components/sections/notes/notePopupStyles'
 import { SEVERITY_TO_BAR, SEVERITY_TO_TONE } from '../../constants/issues/IssueModalConstants'
+import { NOTE_ACTION_CLS, NOTE_COMPOSER_TEXTAREA } from '../../constants/notes/NotePopupStyleConstants'
 import { UserService } from '../../services/UserService'
 import Badge from '../badges/Badge'
 import ConfirmDialog from '../dialogs/ConfirmDialog'

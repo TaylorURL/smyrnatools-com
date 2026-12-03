@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
-import { NOTE_ACTION_CLS, NOTE_COMPOSER_TEXTAREA } from '../../app/components/sections/notes/notePopupStyles'
+import { NOTE_ACTION_CLS, NOTE_COMPOSER_TEXTAREA } from '../../constants/notes/NotePopupStyleConstants'
 import { UserService } from '../../services/UserService'
 import { formatCentralDate } from '../../utils/PlanUtility'
 import { isAutoResolvedNote, isResolvedComment } from '../../utils/StaleNoteUtility'
