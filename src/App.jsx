@@ -2,13 +2,7 @@ import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 
-import AppFooter from './app/components/common/AppFooter'
-import LockedOverlay from './app/components/common/LockedOverlay'
-import OfflineOverlay from './app/components/common/OfflineOverlay'
-import TerminatedOverlay from './app/components/common/TerminatedOverlay'
 import TutorialManager from './app/components/common/TutorialPopup'
-import VersionUpdateBanner from './app/components/common/VersionUpdateBanner'
-import WebOverlay from './app/components/common/WebOverlay'
 import { VALID_START_PAGE_IDS } from './app/constants/myAccountConstants'
 import { usePreferences } from './app/context/PreferencesContext'
 import { useTutorial } from './app/context/TutorialContext'
@@ -17,6 +11,12 @@ import { useAuthSession } from './app/hooks/useAuth'
 import { useOfflineDetection } from './app/hooks/useOfflineDetection'
 import { useThemeMode } from './app/hooks/useThemeMode'
 import { useVersionCheck } from './app/hooks/useVersionCheck'
+import AppFooter from './components/shell/AppFooter'
+import LockedOverlay from './components/shell/LockedOverlay'
+import OfflineOverlay from './components/shell/OfflineOverlay'
+import TerminatedOverlay from './components/shell/TerminatedOverlay'
+import VersionUpdateBanner from './components/shell/VersionUpdateBanner'
+import WebOverlay from './components/shell/WebOverlay'
 import { getSessionUserId } from './services/SessionService'
 import { importChunk, lazyWithRecovery } from './utils/ChunkRecovery'
 import { NetworkUtility } from './utils/NetworkUtility'
@@ -33,7 +33,7 @@ const MessagesProvider = lazyWithRecovery(() =>
     importMessagesContext().then((module) => ({ default: module.MessagesProvider }))
 )
 const Navigation = lazyWithRecovery(importNavigation)
-const AppInstallPromptModal = lazyWithRecovery(() => import('./app/components/common/AppInstallPromptModal'))
+const AppInstallPromptModal = lazyWithRecovery(() => import('./components/shell/AppInstallPromptModal'))
 const DashboardView = lazyWithRecovery(() => import('./views/common/dashboard/DashboardView'))
 const EquipmentsView = lazyWithRecovery(() => import('./views/assets/equipment/EquipmentsView'))
 const ManagersView = lazyWithRecovery(() => import('./views/people/managers/ManagersView'))

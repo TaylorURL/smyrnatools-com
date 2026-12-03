@@ -1,12 +1,12 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 
-import ErrorMessage from '../../../app/components/common/ErrorMessage'
 import { SEVERITY_TO_TONE } from '../../../app/constants/issueModalConstants'
 import { usePreferences } from '../../../app/context/PreferencesContext'
 import MessageService from '../../../services/MessageService'
 import { UserService } from '../../../services/UserService'
 import Badge from '../../badges/Badge'
 import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../../dialogs/Dialog'
+import ErrorMessage from '../../shell/ErrorMessage'
 import { RecipientFieldSkeleton } from './IssueModalSkeletons'
 
 const recipientMeta = (mgr) => [mgr.roleName, mgr.plantCode].filter(Boolean).join(' · ')

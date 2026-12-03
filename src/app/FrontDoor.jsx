@@ -1,7 +1,7 @@
 import React from 'react'
 
+import AppFooter from '../components/shell/AppFooter'
 import LoginView from '../views/common/login/LoginView'
-import AppFooter from './components/common/AppFooter'
 
 /**
  * The signed-out front door: the sign-in screen with the footer under it, in

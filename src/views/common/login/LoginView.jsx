@@ -1,7 +1,7 @@
 import React, { useCallback, useRef, useState } from 'react'
 
-import VideoBackground from '../../../app/components/common/VideoBackground'
 import { SRM_LOGO_URL } from '../../../app/constants/assetUrls'
+import VideoBackground from '../../../components/shell/VideoBackground'
 import LoginForm from './LoginForm'
 import PortalDestinationCard from './PortalDestinationCard'
 

@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react'
 
-import ErrorMessage from '../../app/components/common/ErrorMessage'
 import useDialogClose from '../../app/components/common/useDialogClose'
 import { getSessionUserId } from '../../services/SessionService'
 import { UserService } from '../../services/UserService'
 import Dialog from '../dialogs/Dialog'
+import ErrorMessage from '../shell/ErrorMessage'
 
 /** Id of the form-level error banner. Fields marked invalid name it in
  *  aria-describedby, so the message reaches a screen reader from the field. */

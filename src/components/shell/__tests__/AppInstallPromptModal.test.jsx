@@ -32,9 +32,9 @@ vi.mock('../../../services/UserService', () => ({
     UserService: { getUserRoles: (id) => getUserRoles(id) }
 }))
 
-vi.mock('../../hooks/useAccentColor', () => ({ useAccentColor: () => '#000000' }))
+vi.mock('../../../app/hooks/useAccentColor', () => ({ useAccentColor: () => '#000000' }))
 
-const AppInstallPromptModal = (await import('../common/AppInstallPromptModal')).default
+const AppInstallPromptModal = (await import('../AppInstallPromptModal')).default
 
 const signIn = async () => {
     session.userId = 'user-1'

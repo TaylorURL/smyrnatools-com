@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
-import Dialog from '../../../components/dialogs/Dialog'
-import { getSessionUserId } from '../../../services/SessionService'
-import { UserPreferencesService } from '../../../services/UserPreferencesService'
-import { importChunk } from '../../../utils/ChunkRecovery'
+import { getSessionUserId } from '../../services/SessionService'
+import { UserPreferencesService } from '../../services/UserPreferencesService'
+import { importChunk } from '../../utils/ChunkRecovery'
+import Dialog from '../dialogs/Dialog'
 
 // This modal is mounted beside the whole app rather than behind the session it
 // serves, so it is on the path a signed-out visitor pays for. The roles lookup
@@ -15,7 +15,7 @@ import { importChunk } from '../../../utils/ChunkRecovery'
 // UserService for it would drag the client back in to answer a question about
 // memory.
 const loadUserService = () =>
-    importChunk(() => import('../../../services/UserService')).then((module) => module.UserService)
+    importChunk(() => import('../../services/UserService')).then((module) => module.UserService)
 
 const IOS_STEPS = [
     {

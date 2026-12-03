@@ -2,7 +2,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
 
-import { useAccentColor } from '../../hooks/useAccentColor'
+import { useAccentColor } from '../../app/hooks/useAccentColor'
 
 /**
  * Fixed bottom-right toast notifying the user that a newer version is available.

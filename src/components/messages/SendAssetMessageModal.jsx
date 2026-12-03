@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
-import ErrorMessage from '../../app/components/common/ErrorMessage'
 import { usePreferences } from '../../app/context/PreferencesContext'
 import MessageService from '../../services/MessageService'
 import { UserService } from '../../services/UserService'
@@ -8,6 +7,7 @@ import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../dialogs/D
 import DialogListRow from '../dialogs/DialogListRow'
 import DialogSearchField from '../dialogs/DialogSearchField'
 import Skeleton, { SkeletonStack } from '../layout/Skeleton'
+import ErrorMessage from '../shell/ErrorMessage'
 
 const recipientMeta = (mgr) => [mgr.roleName, mgr.plantCode].filter(Boolean).join(' · ')
 
