@@ -12,7 +12,7 @@
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
 // @ts-ignore
-import { hasAgentToken, resolveAgentToken } from './agentToken.ts'
+import { hasAgentToken, resolveAgentToken } from './AgentTokenService.ts'
 // @ts-ignore
 import { errorResponse } from './cors.ts'
 // @ts-ignore

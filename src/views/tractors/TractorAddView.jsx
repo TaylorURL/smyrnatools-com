@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react'
 
-import { DialogField } from '../../../components/dialogs/Dialog'
-import PlantPickerField from '../../../components/plants/PlantPickerField'
-import AddViewSection, { AddViewActions } from '../../../components/sections/AddViewSection'
-import { usePreferences } from '../../../context/preferences/PreferencesContext'
-import usePlantPicker from '../../../hooks/plants/usePlantPicker'
-import { Tractor } from '../../../models/tractors/Tractor'
-import { getSessionUserId } from '../../../services/auth/SessionService'
-import { TractorService } from '../../../services/tractors/TractorService'
-import DateUtility from '../../../utils/dates/DateUtility'
+import { DialogField } from '../../components/dialogs/Dialog'
+import PlantPickerField from '../../components/plants/PlantPickerField'
+import AddViewSection, { AddViewActions } from '../../components/sections/AddViewSection'
+import { usePreferences } from '../../context/preferences/PreferencesContext'
+import usePlantPicker from '../../hooks/plants/usePlantPicker'
+import { Tractor } from '../../models/tractors/Tractor'
+import { getSessionUserId } from '../../services/auth/SessionService'
+import { TractorService } from '../../services/tractors/TractorService'
+import DateUtility from '../../utils/dates/DateUtility'
 
 /**
  * Slide-in form for creating a new tractor record. Requires truck number,

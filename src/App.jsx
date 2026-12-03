@@ -45,8 +45,8 @@ const PickupTrucksView = lazyWithRecovery(() => import('./views/pickup-trucks/Pi
 const PlantsView = lazyWithRecovery(() => import('./views/plants/PlantsView'))
 const RegionsView = lazyWithRecovery(() => import('./views/regions/RegionsView'))
 const RolesView = lazyWithRecovery(() => import('./views/roles/RolesView'))
-const TractorsView = lazyWithRecovery(() => import('./views/assets/tractors/TractorsView'))
-const TrailersView = lazyWithRecovery(() => import('./views/assets/trailers/TrailersView'))
+const TractorsView = lazyWithRecovery(() => import('./views/tractors/TractorsView'))
+const TrailersView = lazyWithRecovery(() => import('./views/trailers/TrailersView'))
 const NotificationsView = lazyWithRecovery(() => import('./views/messages/NotificationsView'))
 // Both services below are reached only behind a session, and the module that
 // constructs the database client is the heaviest dependency in the graph.

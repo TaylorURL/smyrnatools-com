@@ -26,7 +26,7 @@ import {
     requireAssetAccess,
     requireAuthenticated,
     toDbTimestamp
-} from '../_shared/asset-helpers.ts'
+} from '../_shared/AssetAccessService.ts'
 
 const MAIN_TABLE = 'heavy_equipment'
 const HISTORY_TABLE = 'heavy_equipment_history'

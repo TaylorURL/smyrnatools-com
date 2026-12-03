@@ -17,7 +17,7 @@ import {
     parseBody,
     requireAssetAccess,
     requireAuthenticated
-} from '../_shared/asset-helpers.ts'
+} from '../_shared/AssetAccessService.ts'
 
 const MAIN_TABLE = 'pickup_trucks'
 const HISTORY_TABLE = 'pickup_trucks_history'

@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useRef } from 'react'
 
-import TractorsView from '../../views/assets/tractors/TractorsView'
-import TrailersView from '../../views/assets/trailers/TrailersView'
 import EquipmentsView from '../../views/equipment/EquipmentsView'
 import MixersView from '../../views/mixers/MixersView'
 import OperatorsView from '../../views/operators/OperatorsView'
+import TractorsView from '../../views/tractors/TractorsView'
+import TrailersView from '../../views/trailers/TrailersView'
 import Dialog from '../dialogs/Dialog'
 
 /** Maps view keys to their component and display title. */

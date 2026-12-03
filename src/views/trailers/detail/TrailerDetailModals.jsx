@@ -1,11 +1,11 @@
 import React from 'react'
 
-import PlantDropdownModal from '../../../../components/plants/PlantDropdownModal'
-import CommentModalSection from '../../../../components/sections/CommentModalSection'
-import HistoryViewSection from '../../../../components/sections/HistoryViewSection'
-import IssueModalSection from '../../../../components/sections/IssueModalSection'
-import { TrailerService } from '../../../../services/trailers/TrailerService'
-import TractorSelectModal from '../TractorSelectModal'
+import PlantDropdownModal from '../../../components/plants/PlantDropdownModal'
+import CommentModalSection from '../../../components/sections/CommentModalSection'
+import HistoryViewSection from '../../../components/sections/HistoryViewSection'
+import IssueModalSection from '../../../components/sections/IssueModalSection'
+import { TrailerService } from '../../../services/trailers/TrailerService'
+import TractorSelectModal from '../parts/TractorSelectModal'
 
 /**
  * Renders the stacked modal layer for the trailer detail view (comments,

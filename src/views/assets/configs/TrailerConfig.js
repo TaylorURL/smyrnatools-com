@@ -3,9 +3,9 @@ import { TrailerService } from '../../../services/trailers/TrailerService'
 import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
 import { ValidationUtility } from '../../../utils/validations/ValidationUtility'
-import TrailerAddView from '../trailers/TrailerAddView'
-import TrailerCard from '../trailers/TrailerCard'
-import TrailerDetailView from '../trailers/TrailerDetailView'
+import TrailerCard from '../../trailers/parts/TrailerCard'
+import TrailerAddView from '../../trailers/TrailerAddView'
+import TrailerDetailView from '../../trailers/TrailerDetailView'
 
 const TrailerConfig = {
     AddView: TrailerAddView,

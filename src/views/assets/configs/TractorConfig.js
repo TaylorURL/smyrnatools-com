@@ -4,9 +4,9 @@ import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
 import { ValidationUtility } from '../../../utils/validations/ValidationUtility'
 import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
-import TractorAddView from '../tractors/TractorAddView'
-import TractorCard from '../tractors/TractorCard'
-import TractorDetailView from '../tractors/TractorDetailView'
+import TractorCard from '../../tractors/parts/TractorCard'
+import TractorAddView from '../../tractors/TractorAddView'
+import TractorDetailView from '../../tractors/TractorDetailView'
 
 const TractorConfig = {
     AddView: TractorAddView,

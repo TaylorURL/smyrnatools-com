@@ -1,7 +1,7 @@
 import React from 'react'
 
-import AssetViewShell from '../../../components/assets/AssetViewShell'
-import TrailerConfig from '../configs/TrailerConfig'
+import AssetViewShell from '../../components/assets/AssetViewShell'
+import TrailerConfig from '../assets/configs/TrailerConfig'
 
 function TrailersView({
     title = 'Trailer Fleet',

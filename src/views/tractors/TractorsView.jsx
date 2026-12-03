@@ -1,7 +1,7 @@
 import React from 'react'
 
-import AssetViewShell from '../../../components/assets/AssetViewShell'
-import TractorConfig from '../configs/TractorConfig'
+import AssetViewShell from '../../components/assets/AssetViewShell'
+import TractorConfig from '../assets/configs/TractorConfig'
 
 function TractorsView({
     title = 'Tractor Fleet',

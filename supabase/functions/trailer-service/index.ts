@@ -20,7 +20,7 @@ import {
     nowIso,
     parseBody,
     requireAssetAccess
-} from '../_shared/asset-helpers.ts'
+} from '../_shared/AssetAccessService.ts'
 // @ts-ignore
 import { requireAuthenticated } from '../_shared/requireSession.ts'
 

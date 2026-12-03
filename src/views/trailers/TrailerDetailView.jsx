@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 
-import DetailViewSection from '../../../components/sections/DetailViewSection'
-import { usePreferences } from '../../../context/preferences/PreferencesContext'
+import DetailViewSection from '../../components/sections/DetailViewSection'
+import { usePreferences } from '../../context/preferences/PreferencesContext'
 import {
     loadInitialTrailerDetailData,
     useBeforeUnloadGuard,
@@ -10,13 +10,13 @@ import {
     useFilteredPlants,
     useRegionPlantCodes,
     useTrailerCommentsAndIssues
-} from '../../../hooks/trailers/useTrailerDetailData'
-import { PlantService } from '../../../services/plants/PlantService'
-import { TractorService } from '../../../services/tractors/TractorService'
-import { TrailerService } from '../../../services/trailers/TrailerService'
-import { UserService } from '../../../services/users/UserService'
-import { getTractorName } from '../../../utils/trailers/TrailerDetailUtility'
-import { applyTrailerToFormState, saveTrailerWithOverrides } from '../../../utils/trailers/TrailerStateUtility'
+} from '../../hooks/trailers/useTrailerDetailData'
+import { PlantService } from '../../services/plants/PlantService'
+import { TractorService } from '../../services/tractors/TractorService'
+import { TrailerService } from '../../services/trailers/TrailerService'
+import { UserService } from '../../services/users/UserService'
+import { getTractorName } from '../../utils/trailers/TrailerDetailUtility'
+import { applyTrailerToFormState, saveTrailerWithOverrides } from '../../utils/trailers/TrailerStateUtility'
 import TrailerAssignmentCard from './detail/TrailerAssignmentCard'
 import TrailerBasicInfoCard from './detail/TrailerBasicInfoCard'
 import TrailerCleanlinessCard from './detail/TrailerCleanlinessCard'

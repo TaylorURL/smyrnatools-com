@@ -1,14 +1,14 @@
 import React, { useState } from 'react'
 
-import DetailViewSection from '../../../components/sections/DetailViewSection'
-import TractorBasicInfoSection from '../../../components/tractors/TractorBasicInfoSection'
-import { TractorInlineModals, TractorOverlayModals } from '../../../components/tractors/TractorDetailModals'
-import TractorMaintenanceSection from '../../../components/tractors/TractorMaintenanceSection'
-import TractorVerificationSection from '../../../components/tractors/TractorVerificationSection'
-import { usePreferences } from '../../../context/preferences/PreferencesContext'
-import useTractorDetail from '../../../hooks/tractors/useTractorDetail'
-import useTractorDetailActions from '../../../hooks/tractors/useTractorDetailActions'
-import { OperatorService } from '../../../services/operators/OperatorService'
+import DetailViewSection from '../../components/sections/DetailViewSection'
+import TractorBasicInfoSection from '../../components/tractors/TractorBasicInfoSection'
+import { TractorInlineModals, TractorOverlayModals } from '../../components/tractors/TractorDetailModals'
+import TractorMaintenanceSection from '../../components/tractors/TractorMaintenanceSection'
+import TractorVerificationSection from '../../components/tractors/TractorVerificationSection'
+import { usePreferences } from '../../context/preferences/PreferencesContext'
+import useTractorDetail from '../../hooks/tractors/useTractorDetail'
+import useTractorDetailActions from '../../hooks/tractors/useTractorDetailActions'
+import { OperatorService } from '../../services/operators/OperatorService'
 
 /**
  * Detail and edit view for one tractor. Every piece of state more than one

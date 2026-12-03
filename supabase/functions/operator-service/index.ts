@@ -14,7 +14,7 @@ const COMMENTS_TABLE = 'operators_comments'
 // @ts-ignore
 import { requireAuthenticated, requireSameUser } from '../_shared/requireSession.ts'
 // @ts-ignore
-import { requireAssetAccess } from '../_shared/asset-helpers.ts'
+import { requireAssetAccess } from '../_shared/AssetAccessService.ts'
 
 // Recorded as `changed_by` on system-generated history rows (e.g. the
 // "created" entry) so they are distinguishable from user edits.
