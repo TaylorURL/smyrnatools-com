@@ -1,7 +1,7 @@
 import React from 'react'
 
+import { FIELD_NAME_ICONS, FIELD_NAME_LABELS, INACTIVE_STATUSES } from '../../../../constants/recaps/RecapConstants'
 import { formatCentralDate, formatCentralDateTime } from '../../../../utils/PlanUtility'
-import { FIELD_NAME_ICONS, FIELD_NAME_LABELS, INACTIVE_STATUSES } from '../../../constants/recapConstants'
 
 export const formatFieldName = (fieldName) => {
     if (!fieldName) return 'Unknown Field'
