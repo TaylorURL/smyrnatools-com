@@ -5,19 +5,8 @@ import APIUtility from '../../utils/network/APIUtility'
 import { UserService } from '../users/UserService'
 
 const SERVICE_PREFIX = 'plant-service'
-/**
- * Plants, regions, and the mapping between them.
- *
- * A plant belongs to one or more regions; a region owns a set of plant codes
- * and is typed Concrete, Aggregate, or Office. Regions are how the rest of
- * the app scopes a user's view, which is why `getAllowedPlantCodes` lives
- * here: it turns whichever region a user is looking at into the flat set of
- * plant codes every list view filters by.
- *
- * `allPlants` and `allRegions` hold the last fetched raw rows, refreshed
- * after every mutation. They are read only by `getRegionByCode`, so a caller
- * that needs current data should fetch rather than assume they are warm.
- */
+/** Plants and regions (Concrete, Aggregate or Office). `getAllowedPlantCodes` gives the plant codes
+ *  lists filter by. `allPlants`/`allRegions` are last-fetched rows, used only by `getRegionByCode`. */
 class PlantServiceImpl {
     allPlants = []
     allRegions = []
@@ -30,12 +19,8 @@ class PlantServiceImpl {
         this.allPlants = data
         return data.map((row) => Plant.fromRow(row))
     }
-    /**
-     * Fetches all plants, optionally narrowed to a set of allowed plant codes
-     * — despite the parameter name, the set holds plant codes, as returned by
-     * `getAllowedPlantCodes`. Comparison is upper-cased and trimmed. A null or
-     * empty set means no scoping.
-     */
+    /** All plants, limited to `regionCodes` (a set of plant codes from `getAllowedPlantCodes`).
+     *  A null or empty set means all. */
     async fetchPlants(regionCodes = null) {
         const all = await this.fetchAllPlants()
         if (regionCodes && regionCodes.size > 0) {
@@ -57,11 +42,8 @@ class PlantServiceImpl {
         await this.fetchAllPlants()
         return true
     }
-    /** Updates a plant's name plus any of address / latitude / longitude in
-     *  one round trip. Address and lat/lng fields are independently
-     *  optional — pass only what you want changed, since the edge function
-     *  writes only the columns present on the payload, and an omitted key is
-     *  therefore left alone rather than nulled. */
+    /** Updates a plant's name and any of address, latitude and longitude. Fields left out are
+     *  kept, not cleared. */
     async updatePlant(plantCode, plantName, { plantAddress, latitude, longitude } = {}) {
         if (!plantCode?.trim() || !plantName?.trim()) throw new Error('Plant code and name are required')
         const payload = { plantCode, plantName }
@@ -74,12 +56,8 @@ class PlantServiceImpl {
         await this.fetchAllPlants()
         return true
     }
-    /** Replaces this plant's co-location group with `[plantCode, ...siblingPlantCodes]`.
-     *  Co-located plants share one physical site under separate plant codes.
-     *  The backend settles on a single `location_group_id` for every plant in
-     *  the new set and clears it from any plant dropped out of the group, so
-     *  this call is a whole-group replacement rather than an add. Pass an
-     *  empty `siblingPlantCodes` array to mark the plant as standalone. */
+    /** Replaces the group of plants sharing this plant's site with `[plantCode,
+     *  ...siblingPlantCodes]`. An empty list makes it stand alone. */
     async updatePlantColocation(plantCode, siblingPlantCodes) {
         if (!plantCode?.trim()) throw new Error('Plant code is required')
         const siblings = Array.isArray(siblingPlantCodes) ? siblingPlantCodes : []
@@ -92,10 +70,8 @@ class PlantServiceImpl {
         await this.fetchAllPlants()
         return true
     }
-    /** Replaces the plant's manager-user-ids array with the supplied list.
-     *  Caller passes the FULL desired list of user ids (not a delta) — the
-     *  edge function dedupes + uuid-validates before writing. Returns the
-     *  server-cleaned list so the UI can resync optimistic state. */
+    /** Replaces the plant's managers with the full list given, and returns the list the server
+     *  saved. */
     async updatePlantManagers(plantCode, managerUserIds) {
         if (!plantCode?.trim()) throw new Error('Plant code is required')
         const payload = Array.isArray(managerUserIds) ? managerUserIds : []
@@ -148,12 +124,8 @@ class PlantServiceImpl {
         await this.fetchRegions()
         return true
     }
-    /**
-     * Updates a region's name, its full plant roster, and the district each
-     * plant sits in. `plantCodes` replaces the roster wholesale — a plant left
-     * out is removed from the region. An invalid or absent `type` is dropped
-     * from the payload, leaving the stored type untouched.
-     */
+    /** Updates a region's name, plants (a plant left out is removed) and districts. A missing or
+     *  invalid `type` is not changed. */
     async updateRegion(regionCode, regionName, plantCodes = [], type, plantDistricts = {}) {
         if (!regionCode?.trim() || !regionName?.trim()) throw new Error('Region code and name are required')
         const payload = { plantCodes, plantDistricts, regionCode, regionName }
@@ -171,14 +143,8 @@ class PlantServiceImpl {
         await this.fetchRegions()
         return true
     }
-    /**
-     * Fetches the plants of one region, with their district assignments.
-     *
-     * Retries up to three times, backing off 500 ms, 1 s, then 2 s, and
-     * returns an empty array rather than throwing once they are exhausted.
-     * An empty result is not neutral: `getAllowedPlantCodes` turns it into an
-     * empty allow-set, which scopes the caller's view down to nothing.
-     */
+    /** One region's plants with districts. Tries three times, then returns an empty list, which
+     *  `getAllowedPlantCodes` turns into "no plants allowed". */
     async fetchRegionPlants(regionCode) {
         if (!regionCode) throw new Error('Region code is required')
         let attempt = 0
@@ -211,16 +177,8 @@ class PlantServiceImpl {
         const data = json?.data ?? []
         return data.map((row) => Region.fromRow(row))
     }
-    /**
-     * Resolves the set of plant codes the current user may see, upper-cased
-     * for direct membership tests. This is the value every scoped list view
-     * filters by, whatever the parameter is named at the call site.
-     *
-     * Uses the region the user has selected, or failing that the region
-     * derived from their profile plant. Returns null when neither yields a
-     * region, which callers read as "no scoping" — distinct from an empty
-     * set, which scopes everything out.
-     */
+    /** The uppercase plant codes the user may see, from the selected region or their plant's
+     *  region. Null means no limit; an empty set means none. */
     async getAllowedPlantCodes(selectedRegionCode) {
         const regionCode = selectedRegionCode || (await this._resolveRegionCodeFromProfile())
         if (!regionCode) return null
@@ -235,11 +193,7 @@ class PlantServiceImpl {
                 .filter(Boolean)
         )
     }
-    /**
-     * Resolves a region code from the current user's profile plant. A plant
-     * can sit in several regions; the first one wins. Returns '' whenever any
-     * step comes up empty.
-     */
+    /** The first region of the user's plant, or '' if anything is missing. */
     async _resolveRegionCodeFromProfile() {
         const user = await UserService.getCurrentUser()
         if (!user?.id) return ''

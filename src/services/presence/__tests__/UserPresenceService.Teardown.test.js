@@ -1,18 +1,12 @@
-// The online-users list is reloaded on every presence change the realtime
-// channel reports, so reads of `users_presence` keep arriving at a page that is
-// already on its way out. A read started then is cancelled at the transport
-// instead of answered, and a cancellation is indistinguishable from an outage
-// by the time it reaches the error reporter. These tests pin every request the
-// presence service makes to a document that is still there to receive it.
+// Checks that presence makes no requests while the page is closing, where they would be cancelled
+// and reported as errors.
 
 const presenceReads = []
 const posts = []
 const postOptions = []
 const regionLookups = []
 const okResponse = { json: {}, res: { ok: true, status: 200 } }
-// What APIUtility hands back for a request that never reached the network: it
-// resolves rather than rejecting, so a transport failure arrives here as a
-// response that is simply not ok.
+// What APIUtility returns when a request never reached the network (it doesn't throw).
 const transportFailure = { json: { error: 'Failed to fetch' }, res: { ok: false, status: 0 } }
 const unreachable = new Set()
 
@@ -122,10 +116,7 @@ describe('activity writes around page teardown', () => {
         expect(posts).toEqual([])
     })
 
-    // The click that takes the page away reaches this handler before the
-    // browser starts the navigation, so the write is made whatever the flag
-    // says and the transport is the only thing standing between it and a
-    // cancellation. `keepalive` is what carries it across the teardown.
+    // The click that leaves the page arrives before the closing flag, so `keepalive` must carry it.
     it('sends the activity write on a transport the teardown cannot cancel', async () => {
         await UserPresenceService.updateActivity()
         const activity = postOptions.find((call) => call.path.endsWith('/update-activity'))

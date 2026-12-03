@@ -1,20 +1,8 @@
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import { UserPreferencesService } from '../preferences/UserPreferencesService'
 
-/**
- * Process-wide cache for per-user accent colors so any avatar (presence
- * overlays, online list, conversation rows, comment threads, etc.) can
- * display each user with their own brand colour without each component
- * re-fetching `users_preferences` individually.
- *
- * Pending requests are coalesced — concurrent callers for the same id
- * receive the same in-flight promise. Successful lookups are cached for
- * the lifetime of the page; explicit `invalidate` calls (e.g. after the
- * current user changes their own accent) flush specific entries.
- *
- * Subscribers are notified whenever cached entries change so React
- * components can re-render once a previously-unknown accent resolves.
- */
+/** Page-wide cache of users' accent colours, sharing requests already running. `invalidate` clears
+ *  an entry; subscribers hear about every change. */
 class UserAccentServiceClass {
     constructor() {
         this._cache = new Map()
@@ -50,11 +38,7 @@ class UserAccentServiceClass {
         if (this._cache.delete(userId)) this._notify()
     }
 
-    /**
-     * Resolves the accent for `userId`. Coalesces concurrent in-flight
-     * requests for the same id and micro-batches sibling lookups
-     * scheduled in the same tick into a single edge-function call.
-     */
+    /** Gets `userId`'s accent; lookups made at the same moment go in one request. */
     async ensure(userId) {
         if (!userId) return DEFAULT_ACCENT_COLOR
         if (this._cache.has(userId)) return this._cache.get(userId)

@@ -15,16 +15,8 @@ import { MixerService } from '../mixers/MixerService'
 import { TractorService } from '../tractors/TractorService'
 
 const SERVICE_PREFIX = '/operator-service'
-/**
- * The caller-facing boundary over the `operator-service` edge function, which
- * is where authorization lives: a write is refused at the far end unless the
- * session holds asset access for the operator's plant, so nothing here checks.
- *
- * Two read paths exist and are not interchangeable. `getAllOperators` and
- * `getOperatorByEmployeeId` go through the edge function and return `Operator`
- * models; `fetchOperators` and `fetchTrainers` query the tables directly and
- * answer with plain objects carrying extra derived fields.
- */
+/** Operators through the `operator-service` edge function, which checks access. `getAll...` and
+ *  `getOperatorByEmployeeId` return models; `fetchOperators`/`fetchTrainers` return plain rows. */
 class OperatorServiceImpl {
     async fetchAllCommentsCounts(operatorIds) {
         return fetchAllCountsFromTable('operators_comments', 'operator_id', operatorIds)
@@ -58,11 +50,7 @@ class OperatorServiceImpl {
         const json = await apiPostOrThrow(`${SERVICE_PREFIX}/list`, {}, 'Failed to fetch operators')
         return (json?.data ?? []).map((op) => new Operator(op))
     }
-    /**
-     * Answers null for an employee ID that does not exist, and throws only for
-     * one that is not a UUID: a caller looking someone up gets a miss, not an
-     * error to handle.
-     */
+    /** Null for an unknown employee ID; throws only if the ID is not a UUID. */
     async getOperatorByEmployeeId(employeeId) {
         if (!employeeId || !ValidationUtility.isUUID(employeeId)) throw new Error('Invalid Employee ID')
         const { res, json } = await apiPost(`${SERVICE_PREFIX}/get-by-employee-id`, { employeeId })
@@ -87,12 +75,8 @@ class OperatorServiceImpl {
         )
         return new Operator(json?.data)
     }
-    /**
-     * Moving an operator to another plant frees every Active mixer and tractor
-     * they held at the old one, dropping each to Spare. That runs here rather
-     * than in a caller so a transfer cannot leave equipment assigned to someone
-     * who is no longer on site, whichever screen made the change.
-     */
+    /** Moving an operator to another plant sets their Active mixers and tractors to Spare. It is
+     *  done here so every screen gets it. */
     async updateOperator(operator) {
         if (!operator.employeeId || !ValidationUtility.isUUID(operator.employeeId))
             throw new Error('Invalid Employee ID')
@@ -124,14 +108,8 @@ class OperatorServiceImpl {
         if (!employeeId || !ValidationUtility.isUUID(employeeId)) throw new Error('Invalid Employee ID')
         return apiPostRequireSuccess(`${SERVICE_PREFIX}/delete`, { employeeId }, 'Operator was not deleted')
     }
-    /**
-     * Adds `statusChangedAt` from the history table, which the operator row
-     * itself does not carry, and falls back to the creation time for an
-     * operator whose status has never moved.
-     *
-     * Answers an empty list on failure rather than throwing, because the views
-     * calling it render a table and have nothing to show for an exception.
-     */
+    /** Operators with `statusChangedAt` from history (or creation time). Returns an empty list on
+     *  failure instead of throwing. */
     async fetchOperators(regionCodes = null) {
         try {
             const { data, error } = await Database.from('operators').select('*')

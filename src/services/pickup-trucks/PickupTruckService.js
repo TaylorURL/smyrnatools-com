@@ -26,9 +26,8 @@ export const PickupTruckService = {
     create(pickup, userId) {
         return base._base.create(pickup, userId)
     },
-    /** Fetches all pickups enriched with comment/issue counts and status history.
-     *  Consumed generically by useAssetData as `service.fetchAll(codes)` when the
-     *  config has no `fetchItems` override. */
+    /** All pickups with comment and issue counts and status history. useAssetData calls it when
+     *  the config has no `fetchItems`. */
     fetchAll(regionCodes = null) {
         return base._base.fetchWithDetails(regionCodes)
     },

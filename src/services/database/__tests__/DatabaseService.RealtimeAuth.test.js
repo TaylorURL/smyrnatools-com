@@ -1,8 +1,5 @@
-// The realtime socket asks the client for a token every time it connects, and
-// the answer becomes the credential behind every channel on it. Anything but
-// the session JWT there — the anon key above all, which RLS grants nothing —
-// leaves every postgres_changes subscription refused for the life of the page.
-// These tests pin the token the socket ends up holding on the real client.
+// Checks that the live socket ends up with the session JWT, not the anon key, which would get
+// every subscription refused.
 
 const SESSION_JWT = 'session-jwt'
 const ANON_KEY = 'test-anon-key'

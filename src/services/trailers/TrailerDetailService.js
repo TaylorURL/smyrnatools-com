@@ -2,11 +2,8 @@ import { PlantService } from '../plants/PlantService'
 import { TractorService } from '../tractors/TractorService'
 import { TrailerService } from './TrailerService'
 
-/**
- * Initial bulk loader for the trailer detail view: fetches the target
- * trailer (when not provided) plus the global tractors / plants / trailers
- * lists.
- */
+/** First load for the trailer page: the trailer (if not given) and all tractors, plants and
+ *  trailers. */
 export async function loadInitialTrailerDetailData(initialTrailer, trailerId) {
     let trailerData = initialTrailer
     if (!trailerData && trailerId) {

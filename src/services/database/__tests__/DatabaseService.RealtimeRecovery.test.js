@@ -1,14 +1,5 @@
-// A realtime rejoin resumes the stream and nothing else. The server replays no
-// backlog, so every row change inside the outage is gone and the view keeps
-// rendering what it held when the channel dropped — a fleet that looks current
-// and is not. Recovery is the only notice the client gets that it has a hole,
-// and these tests pin that notice: once per outage, never on a clean first
-// join, and without disturbing the failure report behind it.
-//
-// They pin what that report says as well. A channel the retries bring back is
-// an interruption rather than a failure, and the two are told apart here by
-// how long the retries have been running and whether the browser has a
-// network at all.
+// Checks the rejoin notice (once per outage, not on the first join) and that failures are reported
+// as interrupted or lost based on retry time and whether the browser is online.
 
 const SESSION_JWT = 'session-jwt'
 const ANON_KEY = 'test-anon-key'

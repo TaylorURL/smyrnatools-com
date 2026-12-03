@@ -1,10 +1,5 @@
-// A token PostgREST refuses is replaced once, and the record of that one
-// attempt is what stops a dropped session minting a token per query. The
-// record only means anything when the server actually answered: a mint
-// cancelled by a navigation or lost on a flaky connection says nothing about
-// the token, and retiring it on one of those left the page holding a
-// credential every query was refused for and nothing willing to replace it.
-// These tests pin which failures retire a token and which leave it retryable.
+// Checks that a refused token is replaced once, and that only a server answer (not a lost
+// request) stops further tries.
 
 const SERVER_REFUSED = { reachedServer: true, refreshed: false }
 const NEVER_ARRIVED = { reachedServer: false, refreshed: false }

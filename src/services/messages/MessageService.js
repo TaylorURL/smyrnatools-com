@@ -5,16 +5,8 @@ import { UserService } from '../users/UserService'
 
 const MESSAGES_VIEW = 'messages_decrypted'
 
-/**
- * Normalizes whichever id a caller has into a `users.id`.
- *
- * Callers pass an id that may be either a `users.id` or a `users_sessions.id`,
- * and the two are indistinguishable by shape. Looking the value up in
- * `users_sessions` settles it: a hit yields that session's `user_id`, a miss
- * means the id was already canonical. Every message row is keyed by
- * `users.id`, so getting this wrong silently returns someone else's — or no —
- * mail.
- */
+/** Turns a session id or user id into a `users.id`: found in `users_sessions` means it was a
+ *  session id; not found means it was already a user id. */
 async function resolveUserId(sessionId) {
     if (!sessionId) return null
     try {
@@ -26,17 +18,8 @@ async function resolveUserId(sessionId) {
     }
 }
 
-/**
- * Direct user-to-user messaging. Bodies are stored encrypted: reads go
- * through the `messages_decrypted` view, which decrypts as its owner, and
- * writes go through SECURITY DEFINER functions, so no plaintext column is
- * ever exposed to the client role.
- *
- * Deletion is per-side: `deleteForSender` and `deleteForRecipient` set
- * independent flags, so a message one party removes is still visible to the
- * other. That is why `getAllMessages` runs two queries filtering on different
- * columns instead of one.
- */
+/** Messages between users, stored encrypted (read via `messages_decrypted`). Each side deletes
+ *  separately, so a message one person deletes still shows for the other. */
 const MessageService = {
     /** Soft-deletes a message for the recipient. */
     async deleteForRecipient(messageId) {
@@ -52,16 +35,8 @@ const MessageService = {
         if (error) console.error('Failed to soft-delete message (sender):', error)
     },
 
-    /**
-     * Fetches every message the user sent or received and has not deleted,
-     * newest first, as the raw material for the conversation list.
-     *
-     * The two directions are fetched separately because each side has its own
-     * delete flag, then merged by id — a message the user sent to themselves
-     * appears in both result sets and must not be duplicated. Each direction
-     * is capped at 200 rows, so the merged list is a recent window rather
-     * than the complete mailbox.
-     */
+    /** The user's sent and received messages they haven't deleted, newest first: up to 200 each
+     *  way, merged by id so messages to yourself appear once. */
     async getAllMessages(userId) {
         const resolvedId = await resolveUserId(userId)
         if (!resolvedId) return []
@@ -90,11 +65,7 @@ const MessageService = {
         return [...map.values()].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
     },
 
-    /**
-     * Fetches the current user's pin/mute flags for every conversation
-     * partner. Returns an array of `{ otherUserId, pinned, muted }` so the
-     * caller can build whichever lookup shape it prefers.
-     */
+    /** The user's pin and mute flags per thread, as `{ otherUserId, pinned, muted }` items. */
     async getConversationFlags(userId) {
         const resolvedId = await resolveUserId(userId)
         if (!resolvedId) return []
@@ -118,15 +89,8 @@ const MessageService = {
         return formatMessage(data)
     },
 
-    /**
-     * Builds the recipient picker: every user who can be messaged, sorted by
-     * full name. Guests and terminated staff are excluded, as is anyone whose
-     * plant falls outside `regionCode`.
-     *
-     * A user with no plant on their profile is kept regardless of region — an
-     * unassigned profile reads as org-wide here, not as excluded. Passing no
-     * region code skips plant filtering entirely.
-     */
+    /** Everyone who can be messaged, by name, minus guests, terminated staff and people at plants
+     *  outside `regionCode`. People with no plant are always kept. */
     async getRegionalRecipients(regionCode) {
         const [allUsers, allowedPlants] = await Promise.all([
             UserService.getAllUsersWithProfilesAndRoles(),
@@ -207,13 +171,8 @@ const MessageService = {
         return data
     },
 
-    /**
-     * Sets pin/mute flags for a single conversation partner. Pass only the
-     * flags that should change; an omitted one is left as it is server-side.
-     *
-     * `userId` is accepted for symmetry with the other methods but not sent —
-     * the endpoint takes the acting user from the session.
-     */
+    /** Sets pin or mute for one thread; leave out a flag to keep it. `userId` isn't sent; the
+     *  server uses the session. */
     async setConversationFlag(userId, otherUserId, { muted, pinned }) {
         if (!otherUserId) return null
         const { json, res } = await APIUtility.post('/user-preferences-service/set-conversation-flag', {

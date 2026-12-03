@@ -7,11 +7,7 @@ import { createAssetService } from '../assets/BaseAssetService'
 
 const SERVICE_PREFIX = '/mixer-service'
 
-/**
- * Gives a mixer an `isVerified()` method. The closure reads the fields at
- * call time rather than capturing a result, so editing the mixer in place and
- * asking again reflects the edit.
- */
+/** Adds `isVerified()` to a mixer. It reads the fields each time, so edits are reflected. */
 function enrichMixerWithVerification(mixer) {
     if (!mixer) return mixer
     mixer.isVerified = () => VerifiedUtility.isVerified(mixer.updatedLast, mixer.updatedAt, mixer.updatedBy)
@@ -35,19 +31,11 @@ const base = createAssetService({
     uppercaseVin: true
 })
 
-/**
- * Mixer CRUD, history, comments, issues, and verification. The comment,
- * issue, count, and history-entry methods come from `createAssetService`;
- * everything below delegates to the same base instance under mixer-specific
- * names.
- */
+/** Mixer create, read, update, delete, history, comments, issues and verify, built on
+ *  `createAssetService`. */
 export const MixerService = {
     ...base,
-    /**
-     * Moves every mixer with no assigned operator to Spare status, so an
-     * unmanned mixer is not counted as an active one. Pass a list to work
-     * from it; omit it to load all mixers first.
-     */
+    /** Sets every mixer with no operator to Spare. Uses the list given, or loads all mixers. */
     cleanupNullOperators(mixers = null) {
         return CleanupUtility.cleanupNullOperators(
             mixers,

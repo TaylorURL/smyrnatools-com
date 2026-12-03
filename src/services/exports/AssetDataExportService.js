@@ -23,11 +23,8 @@ function formatExportDate(value) {
     return formatCentralDate(date)
 }
 
-/**
- * Converts a raw column value into an ExcelJS cell descriptor, applying the
- * per-type formatting (numbers with separators, dates humanized, booleans as
- * Yes/No, nulls left blank) and alignment.
- */
+/** Turns a value into an ExcelJS cell, formatted by type (numbers, dates, Yes/No, blanks) and
+ *  aligned. */
 function renderCell(type, raw) {
     switch (type) {
         case 'number': {

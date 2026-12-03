@@ -18,31 +18,12 @@ import { UserService } from '../users/UserService'
 
 const PRESENCE_FUNCTION = '/user-presence-service'
 
-/**
- * How the writes that hang off a DOM event are sent.
- *
- * A click or a keypress is routinely the thing that takes the page away, and
- * the event reaches these handlers before the browser starts the navigation, so
- * no flag the document sets on its way out can be read early enough to hold
- * one back. The write goes out either way; what decides whether it arrives is
- * the transport. `keepalive` hands it to the browser to finish on its own, so a
- * document torn down a moment later cannot cancel it part-way through.
- *
- * Retries come off for the same reason the heartbeat has none. Each write
- * carries only the moment it was sent, the next interaction replaces it inside
- * the throttle window, and a retry scheduled a second later runs on a document
- * that may no longer be there to run it.
- */
+/** Activity writes use `keepalive` so a click that leaves the page can't cancel them, and no
+ *  retries, since the next activity replaces them anyway. */
 const ACTIVITY_WRITE_OPTIONS = { keepalive: true, maxRetries: 0 }
 
-/**
- * POSTs to one presence endpoint and reports whether the write landed.
- *
- * Returns false without making the request while the browser reports no
- * connection. Presence writes are background traffic on a timer, so one sent
- * with the network down can only fail at the transport layer, and the next
- * tick after the connection returns carries the same state.
- */
+/** Posts to a presence endpoint and says whether it worked. Offline it returns false without
+ *  sending; the next tick will catch up. */
 async function postPresence(endpoint, body = {}, options) {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return false
     const { res } = await APIUtility.post(`${PRESENCE_FUNCTION}${endpoint}`, body, options)
@@ -50,9 +31,7 @@ async function postPresence(endpoint, body = {}, options) {
 }
 
 let _hasActiveDevicesCol = null
-/** Probes once whether `users_presence` has the `active_devices` column and
- *  caches the answer; device tracking degrades to a no-op where the column
- *  is absent. */
+/** Checks once whether `users_presence` has `active_devices`; device tracking is skipped if not. */
 async function checkActiveDevicesCol() {
     if (_hasActiveDevicesCol !== null) return _hasActiveDevicesCol
     try {
@@ -75,21 +54,15 @@ async function mergeActiveDevice(userId, device, options) {
     }
 }
 
-/**
- * Unified presence service combining write-side tracking (heartbeats, activity,
- * online/offline status) with read-side online-users list (fetching, caching,
- * role colors, region names).
- */
+/** Presence: reports this user online, active or offline, and loads the list of who is online. */
 class UserPresenceService {
     constructor() {
         /* ── Write-side (presence tracking) state ── */
         this.listeners = []
         this.subscriptions = []
         this.isSetup = false
-        // True from `pagehide` until a `pageshow` hands the document back: the
-        // page is either being torn down or frozen into the back/forward cache,
-        // so a request started now cannot finish, and there is nothing left on
-        // screen for it to answer.
+        // True from `pagehide` to `pageshow`, when the page is closing or frozen and requests
+        // can't finish.
         this.pageIsGoingAway = false
         this.currentUserId = null
         this.heartbeatInterval = null
@@ -119,16 +92,11 @@ class UserPresenceService {
         this._userMetaCache = {}
     }
 
-    /* ════════════════════════════════════════════════════════════════════
-     *  Write-side: presence tracking
-     * ════════════════════════════════════════════════════════════════════ */
+    /* Reporting this user's presence */
 
     async setup() {
         if (this.isSetup) return true
-        // Promise lock: concurrent callers (e.g. React StrictMode double-invoke)
-        // share the same in-flight setup so we never subscribe the realtime
-        // channel twice, which would throw "cannot add postgres_changes
-        // callbacks after subscribe()".
+        // Callers at the same time share one setup, since subscribing the channel twice throws.
         if (this._setupPromise) return this._setupPromise
         this._setupPromise = (async () => {
             try {
@@ -155,9 +123,7 @@ class UserPresenceService {
                 window.addEventListener('pageshow', this.onPageShow)
                 window.addEventListener('online', this.onOnline)
                 window.addEventListener('offline', this.onOffline)
-                // Presence describes a signed-in user, so it ends when the
-                // session does. Without this the pollers outlive sign-out and
-                // keep reading `users_presence` for a user who is gone.
+                // Stop on sign-out, or the timers keep running for a user who is gone.
                 window.addEventListener('authSignOut', this.onSessionEnd)
                 window.addEventListener(SESSION_INVALID_EVENT, this.onSessionEnd)
                 this.isSetup = true
@@ -182,18 +148,8 @@ class UserPresenceService {
         this.notifyListeners()
     }
 
-    /**
-     * Refreshes the activity stamp, at most once per throttle window.
-     *
-     * The activity listeners sit on the document rather than on a timer, so
-     * stopping the pollers does not stop them: a click or a keypress that starts
-     * a navigation fires here first, and the last event a page receives is
-     * routinely the one that takes the page away. The page-going-away flag
-     * cannot catch that one — the browser raises it at `pagehide`, which is
-     * after the event that caused it — so it holds back only the events that
-     * arrive once the teardown is already under way, and the write itself is
-     * sent on a transport that survives the teardown instead.
-     */
+    /** Updates the activity time, at most once per throttle window. The click that leaves the page
+     *  comes before `pagehide`, so the write uses `keepalive` to survive. */
     handleUserActivity() {
         if (this.pageIsGoingAway) return
         const now = Date.now()
@@ -208,18 +164,12 @@ class UserPresenceService {
             if (!(await postPresence('/update-activity', { userId: this.currentUserId }, ACTIVITY_WRITE_OPTIONS)))
                 return false
             mergeActiveDevice(this.currentUserId, detectDeviceType(), ACTIVITY_WRITE_OPTIONS)
-            // The yard's day. Stamped from a UTC one, a login on a Texas
-            // evening is written down as tomorrow, and the managers list shows
-            // a last-login date a day ahead of the login.
+            // Use the Central date; UTC would record a Texas evening login as tomorrow.
             const today = getCentralDay()
             if (this.lastLoginDateWritten !== today) {
                 try {
-                    // Marked written only once the write lands. Marking it on
-                    // the way out spends the day's single attempt on whatever
-                    // happened to the first one: the date is written once per
-                    // day per page, so a first attempt that does not arrive
-                    // used to leave the managers list showing yesterday until
-                    // the user signed in again.
+                    // Mark the day written only after it succeeds, so a failed write is tried
+                    // again.
                     if (
                         await postPresence(
                             '/update-last-login',
@@ -247,16 +197,8 @@ class UserPresenceService {
         }, CLEANUP_INTERVAL_MS)
     }
 
-    /**
-     * Starts every background poller.
-     *
-     * The heartbeat, the stale sweep and the activity refresh all describe one
-     * thing — a live page belonging to a signed-in user — so they run and stop
-     * as a set. Going through this pair is what keeps that true: a teardown
-     * path that named the pollers one by one would leave any it forgot ticking
-     * against a page that is already unloading, offline, or signed out, and
-     * every such tick is a request the transport cannot carry.
-     */
+    /** Starts all background timers. Always start and stop them together with this pair, so none
+     *  is left running. */
     _startPollers() {
         this.startHeartbeat()
         this.startCleanup()
@@ -291,25 +233,8 @@ class UserPresenceService {
         }
     }
 
-    /**
-     * Refreshes this user's `last_seen` stamp.
-     *
-     * Sent with `keepalive` because a tick landing in the moment the page goes
-     * away is otherwise cancelled part-way through: the interval fires every
-     * thirty seconds against a page that can be closed at any point in that
-     * window, and stopping the pollers on `pagehide` cannot recall a request
-     * already on the wire. The write is safe to let through either way — it
-     * touches only `last_seen`, never `is_online`, so one that lands behind
-     * the set-offline write cannot put the user back on the online list.
-     *
-     * A ping that stalls is abandoned rather than retried, and abandoned inside
-     * its own interval. The tick carries nothing but the moment it was sent, so
-     * a retry re-sends a stamp the next tick is about to replace anyway, and one
-     * held open for a full interval leaves two pings racing for the same row —
-     * on a connection slow enough to stall repeatedly, more with every tick. The
-     * server marks a user offline only after two minutes without a heartbeat, so
-     * a dropped ping costs nothing that the next few do not restore.
-     */
+    /** Updates `last_seen` with `keepalive` (it never sets `is_online`, so it's safe after going
+     *  offline). A slow ping is dropped within its interval, not retried; the next one replaces it. */
     async updateHeartbeat() {
         if (!this.currentUserId) return false
         try {
@@ -341,18 +266,8 @@ class UserPresenceService {
         }, CLEANUP_INTERVAL_MS)
     }
 
-    /**
-     * Marks the user offline as the page is torn down.
-     *
-     * This is the only write the app makes exclusively at unload, and that is
-     * what makes a beacon the right transport for it. Every other presence
-     * endpoint is called often enough to keep its CORS preflight warm; this one
-     * never is, so a `fetch` here has to negotiate a preflight in the moment the
-     * document is being destroyed, and `keepalive` does not carry that
-     * negotiation across. A beacon needs no preflight at all. The fetch remains
-     * behind it for browsers with no `sendBeacon` and for a beacon the browser
-     * declines to queue.
-     */
+    /** Marks the user offline as the page closes, with `sendBeacon` (no CORS preflight needed), or
+     *  `fetch` if the beacon isn't available. */
     handleBeforeUnload() {
         if (!this.currentUserId) return
         if (APIUtility.beacon(`${PRESENCE_FUNCTION}/set-offline`, { userId: this.currentUserId })) return
@@ -361,44 +276,23 @@ class UserPresenceService {
         )
     }
 
-    /**
-     * Stops the page's background traffic as it goes away, whether it is being
-     * torn down or put into the back/forward cache. A plain interval request
-     * that starts while the page is unloading is cancelled by the browser
-     * part-way through, so the tick is dropped rather than sent; the set-offline
-     * write in `handleBeforeUnload` carries `keepalive` and survives the unload.
-     *
-     * Stopping the pollers only accounts for the requests a timer starts. The
-     * online-users list is reloaded again on every presence change the realtime
-     * channel reports, and that channel stays subscribed through the unload, so
-     * the flag is what holds those reads back as well.
-     */
+    /** Stops background requests as the page closes or is frozen. The flag also blocks list reloads
+     *  that live updates would still start. */
     handlePageHide() {
         this.pageIsGoingAway = true
         this._stopPollers()
     }
 
-    /**
-     * Puts a page the browser has handed back to work again.
-     *
-     * The document is running either way, so the flag is cleared for any
-     * `pageshow`; the pollers are restarted only for a back/forward-cache
-     * restore, which resumes a document whose timers were cleared on the way
-     * in.
-     */
+    /** Clears the closing flag on any `pageshow`, and restarts timers when the page comes back from
+     *  the back/forward cache. */
     handlePageShow(event) {
         this.pageIsGoingAway = false
         if (!event?.persisted || !this.currentUserId) return
         this._startPollers()
     }
 
-    /**
-     * Follows the browser's connection state. Both pollers stop while the
-     * connection is down, since every tick they take then is a request the
-     * transport cannot carry; the server's own stale sweep is what marks a
-     * disconnected user offline, which is why nothing is written on the way
-     * out.
-     */
+    /** Stops the timers while offline. Nothing is written; the server marks quiet users offline
+     *  itself. */
     handleOnlineStatusChange(isOnline) {
         if (!this.currentUserId) return
         if (isOnline) {
@@ -481,9 +375,7 @@ class UserPresenceService {
         this._userMetaCache = {}
     }
 
-    /* ════════════════════════════════════════════════════════════════════
-     *  Read-side: online users list
-     * ════════════════════════════════════════════════════════════════════ */
+    /* The online users list */
 
     async initOnlineUsers() {
         if (this.isOnlineUsersInitialized) return
@@ -502,28 +394,8 @@ class UserPresenceService {
         this.addListener(() => this.refreshOnlineUsers())
     }
 
-    /**
-     * Reloads the online-users list from `users_presence`.
-     *
-     * Skips the read while the browser reports no connection, on the same
-     * reasoning as the presence writes: this runs on a timer, a read taken
-     * with the transport down can only fail at that layer, and the next tick
-     * returns the same rows. The cached list stays on screen rather than
-     * being replaced by an error state.
-     *
-     * Dropped outright once the page is going away. Every presence change on
-     * the fleet reaches this through the realtime channel, so reads arrive here
-     * far more often than the timer alone would bring them, and one started
-     * against a document the browser is tearing down is cancelled at the
-     * transport rather than answered.
-     *
-     * The list has no refresh button, so it has to stay right on its own. A
-     * change that lands while a read is already under way is queued rather
-     * than dropped, since that read may have left before the change did, and
-     * one more read follows as soon as it finishes. Only the newest read
-     * writes the list, so a slow older one cannot put back someone who has
-     * already left.
-     */
+    /** Reloads who is online, skipped while offline or closing. A change during a read queues one
+     *  more read, and only the newest read updates the list. */
     async refreshOnlineUsers(force = false) {
         if (this.pageIsGoingAway) return
         if (this._refreshing && !force) {
@@ -605,17 +477,8 @@ class UserPresenceService {
         }
     }
 
-    /**
-     * Fills the metadata cache for one presence row — name, roles, weight, and
-     * the region its plant sits in.
-     *
-     * Checked against the page state here as well as in the refresh that calls
-     * it, because a batch of these runs behind several awaits: the refresh reads
-     * the flag once, at a point that can be a whole round trip before the region
-     * lookup at the end of this method goes out. Reading it again is what keeps
-     * the last request of a refresh from leaving on a document the browser has
-     * already begun tearing down.
-     */
+    /** Caches a user's name, roles, weight and region. Checks the closing flag again, since the
+     *  page may start closing while this waits. */
     async _fetchAndCacheMeta(userId) {
         if (this.pageIsGoingAway) return
         try {

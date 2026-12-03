@@ -10,23 +10,13 @@ const USER_ID_REQUIRED = 'User ID is required'
 const DEFAULT_ROLE_NAME = 'User'
 const ALWAYS_PERMITTED = 'my_account.view'
 const ALL_REGIONS_PERMISSION = 'regions.select.all'
-/** Role weight at or above which a user bypasses per-profile region scoping
- *  and gets every region in the top-bar selector regardless of their
- *  `users_profiles.regions` / `plant_code` configuration. Roles this senior
- *  need fleet-wide visibility as a matter of course, so the weight carries it
- *  rather than an admin granting the all-regions permission one user at a
- *  time. */
+/** Users with a role weight of at least this see every region, whatever their profile says. */
 const ALL_REGIONS_ROLE_WEIGHT_THRESHOLD = 70
 /** Centralized API helper for all user-service endpoints. */
 const postUser = (endpoint, body, options) => APIUtility.post(`${USER_FUNCTION}/${endpoint}`, body, options)
 const resolveUser = (userId) => requireEntityId(userId, USER_ID_REQUIRED)
 const fallbackName = (userId) => `User ${userId.slice(0, 8)}`
-/**
- * Reads one column of a user's profile row straight from the table, skipping
- * the user-service round trip when only a single field is wanted. Returns ''
- * for a missing row, a null value, or any query error, so callers get a
- * displayable string and never an exception.
- */
+/** Reads one profile field straight from the table. Returns '' if missing or on error. */
 const fetchProfileField = async (userId, field) => {
     if (!userId) return ''
     try {
@@ -54,9 +44,7 @@ const safelyFetchRegions = async (fetcher) => {
         return []
     }
 }
-/** Matches a profile region string against all available regions by code or
- *  name, case- and whitespace-insensitively — `users_profiles.regions` holds
- *  free-text entries rather than validated codes. */
+/** Finds the region a typed profile region names, by code or name, ignoring case and spaces. */
 const findMatchingRegion = (normalizedInput, allRegions) =>
     allRegions.find((r) => {
         const code = String(r.regionCode || '')
@@ -72,35 +60,19 @@ const throwFirstError = (results) => {
     const firstError = results.find((r) => r.error)?.error
     if (firstError) throw firstError
 }
-/**
- * Profiles, roles, permissions, and region access for users.
- *
- * Most calls go to the user-service edge function; the bulk directory read
- * and the region-scoping lookups query the tables directly under RLS.
- *
- * Role lookups are memoized per user id for the life of the page. Any method
- * that can change a role clears the whole map, so a role edit is visible on
- * the next read without the caller having to invalidate anything.
- */
+/** User profiles, roles, permissions and regions. Roles are cached per user; anything that can
+ *  change a role clears the cache. */
 class UserServiceImpl {
     userRolesCache = new Map()
     clearCache() {
         this.userRolesCache.clear()
     }
-    /**
-     * Reads the signed-in user from the in-memory session. Returns an id-only
-     * object — nothing else about the user is held in memory — or null before
-     * AuthContext has restored the session.
-     */
+    /** The signed-in user as `{ id }`, or null before sign-in is restored. */
     async getCurrentUser() {
         const userId = getSessionUserId()
         return userId ? { id: userId } : null
     }
-    /**
-     * Resolves a display name, falling back through the user-service endpoint,
-     * the profile's first/last name, and finally an id-derived placeholder, so
-     * a name is always available for attribution in the UI.
-     */
+    /** A name to show: from user-service, else the profile's names, else a placeholder from the id. */
     async getUserDisplayName(userId) {
         if (!userId) return 'System'
         if (userId === 'anonymous') return 'Anonymous'
@@ -120,12 +92,8 @@ class UserServiceImpl {
         const { json } = await postUser('all-roles')
         return Array.isArray(json) ? json : []
     }
-    /**
-     * Roles for one user, memoized until `clearCache`. A failed response is
-     * cached as an empty list like any other, so the retry budget here is the
-     * only thing standing between a transient error and a user appearing
-     * role-less for the rest of the page's life.
-     */
+    /** A user's roles, cached until `clearCache`. A failure is cached as no roles, so the retries
+     *  here matter. */
     async getUserRoles(userId) {
         const id = resolveUser(userId)
         if (this.userRolesCache.has(id)) return this.userRolesCache.get(id)
@@ -187,14 +155,8 @@ class UserServiceImpl {
         )
         return Array.isArray(json) ? json : []
     }
-    /**
-     * Builds the full user directory by reading users, profiles, role
-     * assignments, and role definitions in parallel and joining them in
-     * memory — four flat reads instead of a per-user fan-out.
-     *
-     * A user with no profile row or no role assignment still appears, with
-     * blank profile fields and the default role.
-     */
+    /** Every user with profile and roles, from four reads joined here. Users with no profile or role
+     *  still appear, with blanks and the default role. */
     async getAllUsersWithProfilesAndRoles() {
         const results = await Promise.all([
             Database.from('users').select('id, email, last_login_at, created_at, updated_at'),
@@ -228,17 +190,8 @@ class UserServiceImpl {
             }
         })
     }
-    /**
-     * Resolves which regions a user may select, taking the first of these
-     * that applies: the all-regions permission, a role weight at or above
-     * ALL_REGIONS_ROLE_WEIGHT_THRESHOLD, the regions named on their profile,
-     * or the regions containing their profile plant. Returns an empty array
-     * when none of them yield anything.
-     *
-     * The first two grant every region; the last two scope the user. A region
-     * named on a profile that matches nothing is dropped, and a profile whose
-     * region names all fail to match falls through to the plant lookup.
-     */
+    /** The regions a user may pick, from the first that applies: all-regions permission, high role
+     *  weight, profile regions, then their plant's regions. Empty if none. */
     async getPermittedRegions(userId) {
         if (!userId) return []
         const id = resolveEntityId(userId)
@@ -286,10 +239,7 @@ class UserServiceImpl {
             roleId,
             userId: resolveEntityId(userId)
         })
-        // A rejected or unreachable request must not read as a successful save —
-        // without this check a failed edge-function call (network hiccup, a
-        // validation error, an expired session) left the caller believing the
-        // change was persisted when nothing was written.
+        // A failed request must not look like a successful save.
         if (!res.ok) throw new Error(json?.error || 'Failed to update manager')
         this.clearCache()
         return true

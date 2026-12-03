@@ -1,6 +1,4 @@
-// A heartbeat carries nothing but the moment it was sent, so a stalled one is
-// worth less than the tick behind it. These tests pin the request policy that
-// keeps a slow connection from stacking pings for the same user.
+// Checks that a slow connection doesn't pile up heartbeat pings for one user.
 
 import { HEARTBEAT_INTERVAL_MS } from '../../../utils/presence/UserPresenceUtility'
 

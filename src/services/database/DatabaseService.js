@@ -6,28 +6,13 @@ import { ensureFreshJwt, getSessionJwt, refreshRejectedJwt, registerRealtimeAuth
 const databaseUrl = import.meta.env.REACT_APP_SUPABASE_URL
 const databaseKey = import.meta.env.REACT_APP_SUPABASE_ANON_KEY
 
-/** Wraps `fetch` so every Supabase REST + Storage request swaps the anon-key
- *  bearer for the current session JWT. The `apikey` header stays — Supabase's
- *  edge router needs it to identify the project — but the `Authorization`
- *  header carries the JWT, which is what PostgREST evaluates RLS against.
- *
- *  Reading the JWT on every request (rather than at client construction)
- *  keeps the client in lockstep with login / logout / token refresh without
- *  ever having to reconstruct it. The JWT lives in module memory only
- *  (see SessionService), never in sessionStorage.
- *
- *  `ensureFreshJwt` re-mints the token first if it has expired, so a tab
- *  returning from sleep does not spend its first queries on a dead JWT, and a
- *  token the server refuses anyway is replaced and the request replayed — see
- *  `refreshRejectedJwt` for why the clock alone cannot be trusted here. */
+/** Sends every Supabase request with the current session JWT as `Authorization` (`apikey` stays).
+ *  It renews an expired JWT first, and on a refusal replaces it and sends the request again. */
 const sessionJwtFetch = async (input, init = {}) => {
     const jwt = await ensureFreshJwt()
     if (!jwt) {
-        // RLS denies every table to the anon role, so a request made before
-        // the session resolves can only come back 401. Synthesizing that
-        // response locally keeps the Supabase client's error path intact
-        // while sparing the console a burst of failed-request entries during
-        // the window where AuthContext is still restoring the session.
+        // Without a session the server would only answer 401, so answer it here and keep the
+        // console free of failed requests while sign-in restores.
         return new Response(JSON.stringify({ code: 'PGRST301', message: 'Not authenticated' }), {
             headers: { 'Content-Type': 'application/json' },
             status: 401,
@@ -54,29 +39,8 @@ const sessionJwtFetch = async (input, init = {}) => {
     return fetch(replayInput, { ...init, headers: replayHeaders })
 }
 
-/**
- * Shared database client instance.
- *
- * `accessToken` is the credential for everything the client does on its own
- * account, and the realtime socket is why it has to be set. The socket asks
- * the client for a token each time it connects and again on every heartbeat.
- * Left unset, that question is answered by the client's own supplier, which
- * reads a GoTrue session — a session this app never has, since it
- * authenticates through its own auth service — and falls back to the anon key.
- * The answer becomes the socket's credential and is written into every
- * channel's join payload, so a session JWT pushed onto the socket beforehand
- * is replaced by a token RLS grants nothing, and `postgres_changes` joins are
- * refused for as long as the page stays open.
- *
- * Reading the token through `ensureFreshJwt` re-mints an expired one before it
- * reaches a request or a rejoin. The anon key stands in while signed out,
- * because the socket needs some token to present and that one carries no
- * access.
- *
- * The fetch wrapper above sets the `Authorization` header itself rather than
- * leaving it to this callback, since it also has to replay a request the
- * server refuses.
- */
+/** The shared database client. `accessToken` must give the live socket the session JWT; left
+ *  unset, the socket would use the anon key and every live update would be refused. */
 const Database = createClient(databaseUrl, databaseKey, {
     accessToken: async () => (await ensureFreshJwt()) || databaseKey,
     global: { fetch: sessionJwtFetch },
@@ -89,90 +53,26 @@ const Database = createClient(databaseUrl, databaseKey, {
 
 let channelSequence = 0
 
-// Consecutive failed joins a subscription is allowed before the interruption
-// is reported. A refused join is retried on a widening backoff, so the first
-// few failures are the recovery below still working; the fourth lands about
-// forty seconds in, by which time a re-minted token has had every chance to
-// take.
+// Failed joins in a row before an interruption is reported (about 40 seconds of retries).
 const REALTIME_FAILURES_BEFORE_REPORT = 4
 
-// Consecutive failed joins before the subscription is treated as gone rather
-// than interrupted. The realtime client rejoins for as long as the page is
-// open and never declares a channel lost, so this is the only line between
-// the two, and the gap between them is what the report is worth: an attempt
-// costs its ten-second join timeout plus a backoff that widens to ten
-// seconds, so the fourth is still inside a reconnect, a tab waking from sleep
-// or a token mint, and the twelfth is better than two minutes of a channel
-// that will not join while everything it needs is in place.
+// Failed joins in a row before the channel counts as lost, not interrupted (over two minutes of
+// retries).
 const REALTIME_FAILURES_BEFORE_ERROR = 12
 
-/** Whether the browser believes it has a network at all. A channel failing
- *  while the machine is offline is the connection rather than the
- *  subscription, and no client code brings it back, so that run of failures
- *  never escalates past an interruption. The flag is read the one way it can
- *  be trusted: `false` is the browser's word that nothing can reach the
- *  network, while `true` claims only that an interface is up. So it suppresses
- *  an escalation and never causes one. */
+/** False only when the browser is sure it is offline. Failures while offline are never reported
+ *  as a lost channel. */
 const isBrowserOnline = () => typeof navigator === 'undefined' || navigator.onLine !== false
 
-/**
- * Opens a realtime channel on a topic no other subscriber shares.
- *
- * The topic is how the server keys a subscription on a socket, so two
- * subscribers that name the same one collide: the second join is refused, and
- * the refusal reaches the client as `CHANNEL_ERROR` with no live updates behind
- * it. Two views watching the same table hit this, and so does a single view
- * that resubscribes while its previous channel is still leaving, since the
- * leave is a round trip.
- *
- * Callers pass the name of what they are watching — `mixers-realtime-changes`,
- * say — and get a channel that cannot clash with another subscriber's.
- */
+/** Opens a live channel with a unique topic. Two subscribers on the same topic would clash and the
+ *  second would fail with `CHANNEL_ERROR`. */
 const createRealtimeChannel = (name) => {
     channelSequence += 1
     return Database.channel(`${name}-${channelSequence}`)
 }
 
-/**
- * Subscribes `channel` and keeps the credential behind it current.
- *
- * A subscription is authorized by the session JWT `applyRealtimeAuth` pushes
- * onto the socket, and that token is only ever replaced from outside the
- * socket: by the refresh tick, by the visibility probe, or by a REST request
- * coming back 401. None of those watch the channel. So a socket left holding a
- * token the server no longer accepts — a tab whose timers were throttled while
- * its token aged out, a socket reconnecting after sleep — goes on rejoining
- * against that dead token for as long as the page stays open, and the view
- * behind it sits on rows that never change again.
- *
- * A refused join is therefore read the way a refused request is: as the
- * server's word that the token is spent. Re-minting it puts a live token on the
- * socket in time for the rejoin already scheduled, and at most one mint is
- * spent per refused token, so a failure with nothing to do with the credential
- * does not turn into a run of them.
- *
- * `onFailure` receives the reason a subscription is down, with
- * `recovering` saying which of the two things that is. An outage is reported
- * once at `REALTIME_FAILURES_BEFORE_REPORT` consecutive attempts while the
- * retries are still running and recovery is the likely end of it, and once
- * more at `REALTIME_FAILURES_BEFORE_ERROR` when they have run long enough that
- * the stream is not coming back on its own. Nearly every outage ends at the
- * first of those: a socket dropped by a sleeping laptop, a heartbeat the
- * network swallowed, a join that timed out on a phone changing cells. Each
- * rejoins within seconds of the connection returning, and reporting one as a
- * failure says the subscription broke when what happened is that it healed.
- * The second report is the subscription that really is down, and it keeps the
- * reason it gives.
- *
- * `onResubscribe` is called when a channel that had failed joins again, once
- * per outage. A rejoin only resumes the stream; it carries nothing that
- * happened while the channel was down, and the server replays no backlog. So
- * every insert, update and delete inside the gap is gone, and the view goes on
- * rendering the rows it held when the channel dropped — correct-looking, never
- * corrected, and indistinguishable from a fleet that simply has not changed.
- * Recovery is the only moment the client knows it has a hole, and re-reading
- * the list is what closes it.
- */
+/** Subscribes `channel`; a refused join gets a new JWT. `onFailure` reports with `recovering` true,
+ *  then false once lost; `onResubscribe` runs on rejoin so the caller can reload missed changes. */
 const subscribeRealtimeChannel = (channel, onFailure, onResubscribe) => {
     let consecutiveFailures = 0
     let reportedOutage = false
@@ -194,11 +94,7 @@ const subscribeRealtimeChannel = (channel, onFailure, onResubscribe) => {
             reportedOutage = true
             onFailure?.(reason, { recovering: true })
         }
-        // Counted rather than fired on the attempt that crosses the line: the
-        // attempts that run while the machine is offline pass it without
-        // escalating, so the escalation waits for a failure the browser has a
-        // network behind - which is the first one that is the subscription's
-        // own.
+        // Report the loss on the first failure past the limit that happens while online.
         if (!reportedFailure && consecutiveFailures >= REALTIME_FAILURES_BEFORE_ERROR && isBrowserOnline()) {
             reportedFailure = true
             onFailure?.(reason, { recovering: false })
@@ -206,11 +102,8 @@ const subscribeRealtimeChannel = (channel, onFailure, onResubscribe) => {
     })
 }
 
-/** Pushes the current JWT (or the anon key when signed out) into the realtime
- *  websocket the moment the session changes, so a channel already joined moves
- *  onto the new token instead of waiting for the next time the socket asks for
- *  one. Registered with SessionService, which calls it on every JWT change —
- *  importing this module is what wires the realtime socket to the session. */
+/** Puts the current JWT (or the anon key when signed out) on the live socket right away.
+ *  SessionService calls it on every JWT change. */
 const applyRealtimeAuth = (jwt) => {
     Promise.resolve(Database.realtime.setAuth(jwt || databaseKey)).catch(() => {})
 }
@@ -221,16 +114,10 @@ export default Database
 export { Database }
 /** Opens a realtime channel whose topic no other subscriber can collide with. */
 export { createRealtimeChannel }
-/** Subscribes a realtime channel, re-mints the token behind a refused join,
- *  separates an outage the retries recover from one they do not, and reports
- *  the rejoin that follows an outage so the caller can close the gap. */
+/** See `subscribeRealtimeChannel` above. */
 export { subscribeRealtimeChannel }
-/**
- * Tables the `DatabaseService` static methods may name. The edge function
- * takes the table as data, so this list plus `sanitizeTableName` is what
- * stands between a caller-supplied string and the query. It does not apply to
- * `Database.from(...)`, which RLS governs instead.
- */
+/** The only tables `DatabaseService` methods may name, since the table name goes into the query.
+ *  `Database.from(...)` is guarded by RLS instead. */
 const ALLOWED_TABLES = new Set([
     'users',
     'users_preferences',
@@ -262,23 +149,14 @@ const ALLOWED_TABLES = new Set([
     'messages_decrypted',
     'users_pinned_conversations'
 ])
-/**
- * Strips everything but `[a-z0-9_]` from a lowercased table name, then checks
- * the result against the allowlist. Returns null when it does not match, so a
- * name that only passes after having characters removed is still rejected
- * unless the stripped form is itself allowlisted.
- */
+/** Lowercases a table name, keeps only `[a-z0-9_]`, and returns it if it is on the list, else null. */
 const sanitizeTableName = (tableName) => {
     if (!tableName || typeof tableName !== 'string') return null
     const cleaned = tableName.toLowerCase().replace(/[^a-z0-9_]/g, '')
     return ALLOWED_TABLES.has(cleaned) ? cleaned : null
 }
-/**
- * Schema-level operations (existence checks, whole-table reads) routed through
- * the database-service edge function. Every method that names a table checks it
- * against an allowlist first; these are the only calls in the app that put a
- * caller-chosen identifier into a query.
- */
+/** Table checks and whole-table reads through the database-service edge function. Each checks the
+ *  table name against the list first. */
 export class DatabaseService {
     /** Checks whether an allowlisted table exists. False on any request failure. */
     static async tableExists(tableName) {

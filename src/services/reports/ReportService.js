@@ -2,11 +2,7 @@ import CacheUtility from '../../utils/caches/CacheUtility'
 import { Database } from '../database/DatabaseService'
 
 const TTL_MED = 10 * 60 * 1000
-/**
- * Drops rows missing a code or name, then orders by plant code numerically so
- * plant 9 precedes plant 10. Codes that are not numeric sort lexically, which
- * puts them in a stable but arbitrary position relative to the numeric ones.
- */
+/** Drops plants with no code or name and sorts by code as a number (9 before 10). */
 function sortPlants(plants) {
     return (plants || [])
         .filter((p) => p.plant_code && p.plant_name)
@@ -17,25 +13,13 @@ function sortPlants(plants) {
             return String(a.plant_code).localeCompare(String(b.plant_code))
         })
 }
-/**
- * Read-only plant list for the dashboard, cached so repeated renders and the
- * dashboard's refresh interval do not re-query on every pass.
- *
- * Reads the `plants` table directly under RLS rather than going through
- * PlantService's edge-function endpoints, so it returns raw snake_case rows,
- * not `Plant` models.
- */
+/** Cached plant list for the dashboard, read straight from `plants` as raw snake_case rows (not
+ *  `Plant` models). */
 class ReportServiceImpl {
-    /** Fetches every plant, sorted by code, cached for TTL_MED.
-     *
-     *  The select carries the plant's own address and coordinates alongside
-     *  its identity, so consumers can place a plant from stored values rather
-     *  than geocoding its address, and the co-location columns, so a group of
-     *  plants sharing one site can be recognised without a second query. */
+    /** Every plant sorted by code, cached for TTL_MED, with its address, map location and shared
+     *  site columns. */
     async fetchPlantsSorted() {
-        // The cache key's version suffix pins an entry to this exact select
-        // list. Adding a column here without bumping the suffix leaves anyone
-        // holding a warm entry with rows that silently lack the new field.
+        // Bump the version when the column list changes, or cached rows will lack the new column.
         const cacheKey = 'plants:all:v4'
         const cached = CacheUtility.get(cacheKey)
         if (cached) return cached

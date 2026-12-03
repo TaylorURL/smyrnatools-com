@@ -1,7 +1,5 @@
-// The online-users list has no refresh button: it is only ever as current as
-// the reads the realtime channel sets off. These tests pin the two ways a
-// change could otherwise go missing — arriving while a read is already out,
-// and an older read finishing after a newer one.
+// Checks that the online list misses no change: one arriving mid-read, or an old read finishing
+// after a newer one.
 
 const pendingReads = []
 

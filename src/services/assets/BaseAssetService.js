@@ -16,20 +16,8 @@ import { ValidationUtility } from '../../utils/validations/ValidationUtility'
 /** Leaves rows in their raw API shape when no parser is configured. */
 const identity = (row) => row
 
-/**
- * Base service for fleet assets (mixers, tractors, trailers, equipment, pickup trucks).
- *
- * Provides the shared CRUD/history/comments/issues/verify pipeline. Concrete
- * services compose this by passing a config object — they only need to expose
- * their domain-typed method names (getAllMixers, fetchTractorById, etc.) as
- * thin delegations to the corresponding generic methods here.
- *
- * Most methods post to `${servicePrefix}/<action>` on the edge functions. The
- * tables named in the config are the exception: the count helpers and the
- * status-history lookup behind `fetchWithDetails` query them directly through
- * the Supabase client, so those calls answer to RLS rather than to the
- * function's own authorization.
- *
+/** Shared create, read, update, delete, history, comments, issues and verify for every asset type.
+ *  Most calls go to `${servicePrefix}/<action>`; counts and status history query tables under RLS.
  * @param {Object} config
  * @param {string} config.servicePrefix          - API route prefix (e.g. '/mixer-service')
  * @param {string} config.entityName             - Human-readable name for errors (e.g. 'Mixer')
@@ -66,12 +54,8 @@ class BaseAssetService {
         this.allowedHistoryFields = config.allowedHistoryFields || null
     }
 
-    /**
-     * Turns a raw row into the domain shape callers expect. Only the paths
-     * that return a single entity to the UI (`fetchById`, `verify`) hydrate;
-     * list endpoints run `parseRow` alone, so an entity coming back from a
-     * list is missing whatever `enrichFn` attaches.
-     */
+    /** Turns a row into a model with `enrichFn` applied. Only `fetchById` and `verify` use it;
+     *  lists use `parseRow` alone. */
     _hydrate(row) {
         if (!row) return null
         const parsed = this.parseRow(row)
@@ -104,11 +88,7 @@ class BaseAssetService {
         return this._hydrate(json?.data)
     }
 
-    /**
-     * Creates a new entity. Any `id` on the passed object is deleted in place
-     * so the server assigns one — a client-side draft model that pre-generates
-     * a UUID can be handed straight to this method.
-     */
+    /** Creates an entity. Removes any `id` from the object first so the server assigns one. */
     async create(entity, userId) {
         const resolvedUserId = await requireUserId(userId, 'Authentication required')
         if (entity?.id) delete entity.id
@@ -122,15 +102,8 @@ class BaseAssetService {
         return this.parseRow(json?.data)
     }
 
-    /**
-     * Updates an entity.
-     *
-     * When `clearOperatorOnPlantChange` is set, moving an asset to a different
-     * plant drops its operator assignment, since operators belong to a plant
-     * and would otherwise be left driving an asset at a plant they do not work
-     * at. `prevState` supplies the plant to compare against; omitting it makes
-     * the comparison see `undefined` and clear the operator on every update.
-     */
+    /** Updates an entity. With `clearOperatorOnPlantChange`, a plant change removes the operator;
+     *  without `prevState` to compare, every update removes it. */
     async update(idOrEntity, entity, userId, prevState = null) {
         const id = resolveEntityId(idOrEntity)
         ValidationUtility.requireUUID(id, `${this.entityName} ID is required`)
@@ -196,16 +169,8 @@ class BaseAssetService {
         return (json?.data ?? []).map((row) => this.parseRow(row))
     }
 
-    /**
-     * Fetches every entity with `statusChangedAt` resolved from the history
-     * table (falling back to `createdAt`), `commentsCount` / `openIssuesCount`
-     * defaulted to 0 so list rendering never sees undefined, and `enrichFn`
-     * applied. The counts are placeholders — callers that display real numbers
-     * fetch them separately via `fetchAllCommentsCounts` / `fetchAllIssuesCounts`.
-     *
-     * `regionCodes` is a set of allowed *plant* codes, as returned by
-     * `PlantService.getAllowedPlantCodes`; null means no scoping.
-     */
+    /** Every entity with `statusChangedAt` from history and counts set to 0 (real counts come from
+     *  `fetchAll*Counts`). `regionCodes` is a set of allowed plant codes, or null for all. */
     async fetchWithDetails(regionCodes = null) {
         return fetchWithDetailsBase({
             enrichFn: this.enrichFn || undefined,
@@ -296,11 +261,7 @@ class BaseAssetService {
         return fetchAllOpenIssueCountsFromTable(this.issuesTable, this.idColumn, entityIds)
     }
 
-    /**
-     * Fetches change history for one entity, newest first. `limit` is only
-     * forwarded when it is a positive integer; anything else fetches
-     * everything the endpoint returns.
-     */
+    /** One entity's history, newest first. `limit` applies only if it is a positive integer. */
     async getHistory(entityId, limit = null) {
         ValidationUtility.requireUUID(entityId, `${this.entityName} ID is required`)
         const payload = { [this.entityIdParam]: entityId }
@@ -313,15 +274,8 @@ class BaseAssetService {
         return (json?.data ?? []).map((row) => this.parseHistoryRow(row))
     }
 
-    /**
-     * Records a field-level change in the entity's history audit trail.
-     * `fieldName` may be camelCase or snake_case; it is normalized to
-     * snake_case before both the allowlist check and the write, so
-     * `allowedHistoryFields` is always spelled in snake_case.
-     *
-     * Returns null without writing when the field is outside a configured
-     * allowlist — a dropped field is not an error.
-     */
+    /** Records one field change in history. The field name becomes snake_case first; a field not in
+     *  `allowedHistoryFields` returns null and isn't written. */
     async createHistoryEntry(entityId, fieldName, oldValue, newValue, changedBy) {
         ValidationUtility.requireUUID(entityId, `${this.entityName} ID is required`)
         if (!fieldName) throw new Error('Field name required')
@@ -343,12 +297,7 @@ class BaseAssetService {
         return json?.data
     }
 
-    /**
-     * Returns `changed_at` of the newest history entry, or null when there is
-     * none. Reads the raw row rather than a parsed model, and swallows request
-     * failures — a missing date only means "no known change", which callers
-     * such as `Trailer.isVerified` treat as no staleness signal.
-     */
+    /** The newest history entry's `changed_at`, or null if there is none or the request fails. */
     async getLatestHistoryDate(entityId) {
         if (!entityId) return null
         const json = await apiPostOrThrow(
@@ -361,15 +310,8 @@ class BaseAssetService {
     }
 }
 
-/**
- * Builds the shared half of an entity service: the comment, issue, count, and
- * history-entry methods, pre-bound and ready to spread into the entity's own
- * service object.
- *
- * CRUD and search are deliberately not exposed here — each entity service
- * names them in its own vocabulary (`createMixer`, `fetchTractorById`) and
- * delegates to the instance handed back as `_base`.
- */
+/** The shared comment, issue, count and history methods to spread into an asset service. Each
+ *  service names its own create and fetch methods, calling `_base`. */
 export function createAssetService(config) {
     const base = new BaseAssetService(config)
     return {

@@ -1,12 +1,5 @@
-/**
- * Service-quality aggregators: the open-issue watchlist, the cleanliness
- * rollups (distribution, dirty assets, per-plant averages), and the
- * service-overdue watchlist. Each takes the operational item list already
- * narrowed by `AssetStatsScope`, whose plant-code helpers it reuses.
- *
- * Cleanliness is rated 1–5, where 1 is worst; anything below 3 counts as dirty,
- * and 0 or a missing rating means "never rated" rather than "filthy".
- */
+/** Open issues, cleanliness and overdue service lists for the statistics page. Cleanliness is 1 to
+ *  5 (1 worst); under 3 is dirty, and 0 or missing means not rated. */
 
 import AssetStatsUtility, {
     daysSince,
@@ -82,10 +75,8 @@ export const computeCleanlinessByPlant = (operationalItems: any[], plantNames: M
         .sort((a, b) => (a.avg ?? 99) - (b.avg ?? 99) || b.dirty - a.dirty)
 }
 
-/** The 20 assets furthest past their service interval, longest overdue first.
- *  Empty when the asset type does not track service, so the caller can drop the
- *  section. The interval comes from the asset config and falls back to 180
- *  days. */
+/** The 20 assets most overdue for service (interval from config, else 180 days). Empty if the
+ *  type doesn't track service. */
 export const computeOverdueServiceList = (
     operationalItems: any[],
     operatorNames: Map<string, string>,

@@ -9,11 +9,7 @@ const TUTORIAL_STORAGE_KEY = 'dismissed_tutorials'
 const VERSION_CACHE_KEY = 'app:version'
 const VERSION_CACHE_TTL_MS = 60_000
 
-/**
- * The user id the tutorial calls act on. Null before the session resolves,
- * which is why the tutorial methods update localStorage unconditionally and
- * treat the database round trip as best-effort.
- */
+/** The user for tutorial calls; null before sign-in, so those calls always write localStorage too. */
 const getTutorialUserId = () => getSessionUserId()
 
 /** Parses a stored tutorial list, yielding [] for anything that isn't a JSON array. */
@@ -27,15 +23,8 @@ function safeParseTutorialList(raw) {
     }
 }
 
-/**
- * Per-user settings that outlive a page load: stored filter state, accent
- * colours, tutorial dismissals, and install-prompt history, all held by the
- * user-preferences edge function.
- *
- * Tutorial dismissals are the exception — they are mirrored in localStorage
- * so the state survives a signed-out or offline session, and the two sources
- * are unioned on read.
- */
+/** Saved user settings: filters, accent colours, tutorials and install-prompt history. Seen
+ *  tutorials are also kept in localStorage and combined with the server's list. */
 class UserPreferencesService {
     /** Fetches all stored preferences for a user. */
     static async getUserPreferences(userId) {
@@ -44,13 +33,8 @@ class UserPreferencesService {
         if (!res.ok) throw new Error(json?.error || 'Failed to fetch user preferences')
         return json?.data ?? null
     }
-    /**
-     * Batch-fetches the public `accent_color` field for any set of users.
-     * Returns a `{ userId: '#hex' | null }` map, keyed only by users the
-     * endpoint knows about. `UserAccentService` is the caller that turns this
-     * into per-avatar colours; components should go through it rather than
-     * calling here directly.
-     */
+    /** Accent colours for many users as `{ userId: '#hex' | null }`. Components should use
+     *  `UserAccentService`, not this. */
     static async getAccentColors(userIds) {
         if (!Array.isArray(userIds) || userIds.length === 0) return {}
         const { res, json } = await APIUtility.post('/user-preferences-service/get-accents', { userIds })
@@ -136,12 +120,8 @@ class UserPreferencesService {
         }
     }
 
-    /**
-     * Fetches the deployed app version from `/release.json`, bypassing the
-     * HTTP cache so a new deploy is seen. Failures resolve to an empty string
-     * and are cached like a success, capping how often a broken or missing
-     * file is re-requested at once per VERSION_CACHE_TTL_MS.
-     */
+    /** The live app version from `/release.json`, skipping the browser cache. A failure gives ''
+     *  and is cached too, so it isn't retried too often. */
     static async getVersion() {
         const cached = CacheUtility.get(VERSION_CACHE_KEY)
         if (cached) return cached
@@ -154,12 +134,7 @@ class UserPreferencesService {
         }
     }
 
-    /**
-     * Asks whether the install prompt is still due for this user, given what
-     * they did with it last time. Fails open — a failed request shows the
-     * prompt rather than suppressing it — but a caller with no user id gets
-     * false, since there is nothing to check the history against.
-     */
+    /** Whether the install prompt is due. True if the request fails; false with no user id. */
     static async shouldShowPrompt(userId, promptType) {
         if (!userId) return false
         try {
@@ -171,12 +146,8 @@ class UserPreferencesService {
         }
     }
 
-    /**
-     * Records what the user did with a prompt — `installed`,
-     * `dismissed_forever`, or `remind_later` — which is what
-     * `shouldShowPrompt` later reads. Never throws; failures come back as
-     * `{ success: false, error }`.
-     */
+    /** Saves the user's prompt choice (`installed`, `dismissed_forever` or `remind_later`). Never
+     *  throws; failures return `{ success: false, error }`. */
     static async recordPromptAction(userId, promptType, action, deviceType = null) {
         if (!userId) return { error: 'No user ID', success: false }
         try {
@@ -217,12 +188,8 @@ class UserPreferencesService {
         return detectPlatformType()
     }
 
-    /**
-     * True when the app is running as an installed PWA rather than in a
-     * browser tab. Each of the three checks covers a different platform:
-     * the standard display-mode query, Safari's own `navigator.standalone`,
-     * and the `android-app://` referrer of a TWA launch.
-     */
+    /** True when running as an installed app, not a browser tab. Each check covers a different
+     *  platform (standard, Safari, Android). */
     static isStandalone() {
         return (
             window.matchMedia('(display-mode: standalone)').matches ||
