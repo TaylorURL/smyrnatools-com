@@ -8,9 +8,8 @@ const THEME_MODES = new Set(['light', 'dark'])
 
 export const isDarkLikeTheme = (mode) => mode === 'dark'
 
-/** Maps a stored theme preference onto a theme the app still has. The gray
- *  theme was retired, and anyone who had it chose a darker look, so they land
- *  on dark; anything else unrecognised falls back to the default. */
+/** Maps a saved theme to one that still exists: the old gray theme becomes dark, and anything
+ *  unknown becomes the default. */
 export const normalizeThemeMode = (mode) => {
     if (THEME_MODES.has(mode)) return mode
     if (mode === 'grayed') return 'dark'

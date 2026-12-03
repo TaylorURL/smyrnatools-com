@@ -9,9 +9,8 @@ export const FieldStyle = {
     color: 'var(--text-primary)'
 }
 
-/** Maximum allowed average brightness for the accent color so it still
- *  reads on a white background. Custom colors brighter than this are
- *  scaled down before being persisted. */
+/** The brightest an accent color may be and still show on white. Brighter custom colors are
+ *  darkened before saving. */
 export const MAX_BRIGHTNESS_HEX = '#D6D6D6'
 const MAX_BRIGHTNESS_VALUE = 214
 

@@ -4,16 +4,8 @@ import ConfirmDialog from '../../components/dialogs/ConfirmDialog'
 
 const ConfirmContext = createContext(null)
 
-/**
- * Provides an imperative `confirm()` API for showing a themed confirmation
- * dialog. It stands in for native `window.confirm()` so destructive prompts
- * honor the app's dark/light theme, accent color, and PWA presentation.
- *
- * Mount once near the root, then call `useConfirm()` inside any component
- * to obtain a function that returns a Promise<boolean> indicating whether
- * the user confirmed or cancelled. Only one dialog can be open at a time;
- * a second `confirm()` call abandons the first caller's promise unresolved.
- */
+/** A themed stand-in for `window.confirm()`: `useConfirm()` returns a function that resolves true
+ *  or false. One dialog at a time; a second call leaves the first promise unresolved. */
 export function ConfirmProvider({ children }) {
     const [dialog, setDialog] = useState(null)
     const resolverRef = useRef(null)
@@ -62,14 +54,7 @@ export function ConfirmProvider({ children }) {
     )
 }
 
-/**
- * Returns the `confirm(options)` function from the nearest `ConfirmProvider`.
- * Throws when no provider is mounted above the caller.
- *
- * @example
- *   const confirm = useConfirm()
- *   if (!(await confirm({ title: 'Delete report?', variant: 'danger' }))) return
- */
+/** Returns `confirm(options)` from the nearest `ConfirmProvider`, and throws if there is none. */
 export function useConfirm() {
     const ctx = useContext(ConfirmContext)
     if (!ctx) {

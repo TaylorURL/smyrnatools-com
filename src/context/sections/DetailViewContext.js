@@ -1,12 +1,7 @@
 import { createContext } from 'react'
 
-/**
- * Links a DetailViewSection shell to the cards rendered inside it: each card
- * calls `registerSection` on mount so the shell's sidebar can list every
- * section, and `activeSection` / `setActiveSection` track which one the
- * sidebar highlights. The defaults below only apply to a card rendered
- * outside a provider, where registration is a no-op.
- */
+/** Lets each card in a DetailViewSection register itself so the page can list sections and track
+ *  the active one. The defaults apply only outside a provider. */
 export const DetailViewContext = createContext({
     activeSection: '',
     registerSection: () => {},

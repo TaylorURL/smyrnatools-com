@@ -3,11 +3,8 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { getSessionUserId } from '../../services/auth/SessionService'
 import { UserPreferencesService } from '../../services/preferences/UserPreferencesService'
 
-/**
- * Tutorial dismissal context managing which in-app tutorials have been seen.
- * Supports delayed triggering, per-tutorial reset, and respects the user's
- * global tutorials-enabled preference.
- */
+/** Tracks which tutorials have been seen, with delayed showing, reset, and the tutorials on/off
+ *  setting. */
 const TutorialContext = createContext({
     activeTutorial: null,
     dismissTutorial: () => {},
@@ -19,30 +16,22 @@ const TutorialContext = createContext({
     showTutorial: () => {},
     triggerTutorial: () => {}
 })
-/**
- * Tutorial provider that loads dismissed state from UserPreferencesService on mount,
- * persists dismissals to both localStorage and the database, and provides
- * show/dismiss/trigger/reset methods to the component tree.
- */
+/** Loads seen tutorials from UserPreferencesService and saves dismissals to localStorage and the
+ *  database. */
 export function TutorialProvider({ children }) {
     const [dismissedTutorials, setDismissedTutorials] = useState([])
     const [activeTutorial, setActiveTutorial] = useState(null)
     const [isLoaded, setIsLoaded] = useState(false)
     const [_tutorialsEnabled, setTutorialsEnabled] = useState(true)
-    // The show/trigger callbacks are handed out to components that hold onto
-    // them across renders, and their delayed paths run after an arbitrary
-    // wait. Both read the dismissal list and the enabled flag through refs so
-    // they see the current values without the callback identity changing.
+    // Refs let the callbacks, which may run after a delay, see current values without changing
+    // identity.
     const dismissedRef = useRef([])
     const tutorialsEnabledRef = useRef(true)
     useEffect(() => {
         const checkTutorialsEnabled = async () => {
             try {
-                // A preference belongs to a signed-in user, and the session
-                // id is the whole of what looking one up takes. Asking
-                // SessionService for it rather than UserService keeps the
-                // module that builds the database client, the heaviest in the
-                // graph, out of a visit with nobody to look anything up for.
+                // Read the user from SessionService, not UserService, so signed-out visits skip
+                // the heavy database client.
                 const userId = getSessionUserId()
                 if (!userId) return
                 const prefs = await UserPreferencesService.getUserPreferences(userId)
@@ -62,13 +51,8 @@ export function TutorialProvider({ children }) {
                 }
             }
         }
-        // A freshly loaded document holds no session. The id reaches memory
-        // when AuthContext's whoami round trip answers, and that provider sits
-        // above this one, so its effect runs after this one has already asked
-        // and found nothing. A restored session and a later sign-in both
-        // announce themselves here, and the read has to happen again on the
-        // announcement — otherwise the default stands for the whole visit and
-        // a reader who turned tutorials off is shown them anyway.
+        // The session isn't known when this first runs, so check again on sign-in. Otherwise
+        // someone who turned tutorials off would still see them.
         window.addEventListener('authSuccess', checkTutorialsEnabled)
         window.addEventListener('preferences-updated', handlePrefsChange)
         return () => {
@@ -113,10 +97,8 @@ export function TutorialProvider({ children }) {
         },
         [isLoaded]
     )
-    // Unlike showTutorial, a trigger fired before the dismissal list arrives
-    // is retried rather than dropped: callers trigger from mount effects that
-    // frequently beat the initial load, and silently swallowing those would
-    // hide the tutorial for the whole visit.
+    // Unlike showTutorial, a trigger that comes before the seen list loads is retried, since mount
+    // effects often fire first.
     const triggerTutorial = useCallback(
         (tutorialId, delay = 0) => {
             if (!isLoaded) {
@@ -126,9 +108,7 @@ export function TutorialProvider({ children }) {
             if (!tutorialsEnabledRef.current) return
             if (dismissedRef.current.includes(tutorialId)) return
             if (delay > 0) {
-                // Re-check on the way out of the delay: the user may have
-                // dismissed this tutorial or turned tutorials off while it
-                // was pending.
+                // Check again after the delay in case it was dismissed or turned off meanwhile.
                 setTimeout(() => {
                     if (!tutorialsEnabledRef.current) return
                     if (!dismissedRef.current.includes(tutorialId)) {

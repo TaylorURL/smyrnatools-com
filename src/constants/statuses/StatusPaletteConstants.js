@@ -1,13 +1,5 @@
-/**
- * One palette for every place a status is drawn: the list pill and the grid
- * card badge read `STATUS_TONE`, the list's status bar and the history popup
- * read `STATUS_COLOR`. They used to keep their own maps, so a retired truck
- * was grey in the list and red in its history, and Third Party Work was grey
- * in the list but amber on the card. The two maps below agree tone for tone.
- *
- * Charts keep their own hues on purpose: two statuses that share a tone here
- * (Active and Ready For Pickup) still need telling apart in a chart.
- */
+/** Status colours for pills and badges (`STATUS_TONE`) and for bars and history (`STATUS_COLOR`);
+ *  keep the two in step. Charts use their own colours so statuses sharing a tone stay distinct. */
 
 /** Status name → Badge tone. */
 export const STATUS_TONE = {

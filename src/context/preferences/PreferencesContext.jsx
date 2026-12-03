@@ -8,19 +8,14 @@ import APIUtility from '../../utils/network/APIUtility'
 import { importChunk } from '../../utils/network/ChunkRecoveryUtility'
 
 const PREFS_FUNCTION = '/user-preferences-service'
-// Region derivation is the only thing here that reaches the database, and the
-// module that constructs its client is the heaviest dependency in the graph.
-// Importing the two services from inside the branch that derives a region
-// keeps them off the path a signed-out visitor pays for.
+// Loaded only when a region must be worked out, so signed-out visitors skip the heavy database
+// client.
 const loadPlantService = () =>
     importChunk(() => import('../../services/plants/PlantService')).then((module) => module.PlantService)
 const loadUserService = () =>
     importChunk(() => import('../../services/users/UserService')).then((module) => module.UserService)
-/**
- * User preferences context managing per-entity filter states, region selection,
- * view modes, accent color, and tutorial toggles. Persists to the database on change.
- * Auto-resolves the user's default region from their plant assignment on first load.
- */
+/** User preferences: filters, region, view modes, accent and tutorials, saved on change. The first
+ *  region comes from the user's plant. */
 const PreferencesContext = createContext()
 /**
  * Returns the preferences value: the resolved `preferences` object plus the
@@ -33,12 +28,8 @@ export function usePreferences() {
     if (!context) throw new Error('usePreferences must be used within a PreferencesProvider')
     return context
 }
-/**
- * The full preference shape in camelCase, as the rest of the app consumes it.
- * The stored row is snake_case, so loading maps key by key and falls back to
- * the value here whenever a column is absent, which covers new users, a
- * failed fetch, and any key the stored row does not carry.
- */
+/** Every preference with its default. Loading maps the snake_case row onto these and keeps the
+ *  default for anything missing. */
 const defaultPreferences = {
     accentColor: DEFAULT_ACCENT_COLOR,
     acceptCommentEmails: true,
@@ -89,15 +80,8 @@ const defaultPreferences = {
     },
     tutorials: true
 }
-/**
- * Preferences provider that loads/saves user preferences to the database.
- * Provides per-entity filter update/reset helpers and region selection methods.
- *
- * Children are withheld until the first load settles, so every consumer can
- * read `preferences` synchronously without guarding against half-loaded state.
- * There is nothing to settle without a session — the defaults are already the
- * answer — so a signed-out visitor is never held behind that gate.
- */
+/** Loads and saves preferences. Children wait for the first load so they never see half-loaded
+ *  values; signed-out visitors don't wait, since they just get the defaults. */
 export const PreferencesProvider = ({ children }) => {
     const [preferences, setPreferences] = useState(defaultPreferences)
     const [loading, setLoading] = useState(() => Boolean(getSessionUserId()))
@@ -160,9 +144,7 @@ export const PreferencesProvider = ({ children }) => {
     useEffect(() => {
         updatePreferencesRef.current = updatePreferences
     }, [updatePreferences])
-    // Sign-in happens after this provider has already mounted and resolved an
-    // anonymous (default) preference set. Bumping the trigger re-runs the load
-    // effect so the freshly authenticated user's row replaces the defaults.
+    // Sign-in comes after this has loaded the defaults, so load again for the signed-in user.
     useEffect(() => {
         const handleAuthSuccess = () => {
             setAuthTrigger((prev) => prev + 1)
@@ -252,10 +234,8 @@ export const PreferencesProvider = ({ children }) => {
                     prefs = defaultPreferences
                 }
                 if (cancelled) return
-                // A user who has never picked a region gets one derived from
-                // the region their assigned plant belongs to. The pre-derivation
-                // value is kept so the derived region can be written back
-                // exactly once, rather than re-saved on every boot.
+                // With no region picked, use the plant's region. Keep the old value so the new
+                // one is saved once, not on every load.
                 const originalSelectedRegion = prefs.selectedRegion
                 if (!prefs.selectedRegion.code) {
                     try {

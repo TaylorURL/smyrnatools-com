@@ -4,12 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SESSION_STORAGE_KEYS } from '../../../constants/auth/AuthConstants'
 
-// The session restore is the one path that decides, on boot, whether the
-// reader is still signed in. It has exactly one piece of evidence — what the
-// server says — and the cookie it authenticates with is HttpOnly, so a request
-// that never arrives looks locally identical to a session the server has
-// dropped. These tests pin which failures end a session and which ones leave
-// it recoverable.
+// Checks which restore failures end a session (the server says no) and which leave it to retry
+// (the request never arrived).
 
 const session = { jwt: null, jwtExpiresAt: 0, sessionId: null, userId: null }
 const clearSession = vi.fn(() => {
@@ -45,9 +41,7 @@ vi.mock('../../../utils/network/APIUtility', () => ({
 
 const { AuthProvider, useAuth } = await import('../AuthContext')
 
-/** A transport failure: `APIUtility.post` never rejects and reports a request
- *  that never made the network as status 0. This is what Safari surfaces as
- *  "Load failed". */
+/** A network failure as `APIUtility.post` reports it: status 0 (Safari says "Load failed"). */
 const unreachable = () => ({ json: { error: 'Load failed' }, res: { ok: false, status: 0 } })
 /** The server answering that this browser holds no session. */
 const noSession = () => ({ json: {}, res: { ok: true, status: 200 } })
@@ -85,9 +79,7 @@ describe('AuthProvider session restore against an unreachable server', () => {
         session.jwtExpiresAt = 0
         session.sessionId = null
         session.userId = null
-        // The client-readable companion flag the auth service sets beside the
-        // HttpOnly session cookies: a reloaded tab's only local sign that it
-        // probably holds a session.
+        // The readable cookie set beside the HttpOnly ones: a reloaded tab's only hint of a session.
         document.cookie = 'smyrna_auth=1'
         sessionStorage.setItem(SESSION_STORAGE_KEYS.CACHED_PLANTS, '[]')
         sessionStorage.setItem(SESSION_STORAGE_KEYS.USER_ROLE, 'Manager')
@@ -105,9 +97,7 @@ describe('AuthProvider session restore against an unreachable server', () => {
 
         await waitFor(() => expect(auth.loading).toBe(false))
         expect(getByTestId('user').textContent).toBe('none')
-        // Nothing was learned about the session, so nothing about it is thrown
-        // away: the cookie stays usable and the cached role and plants survive
-        // for the retry.
+        // Nothing was learned, so the cookie, role and plants are all kept for the retry.
         expect(clearSession).not.toHaveBeenCalled()
         expect(sessionStorage.getItem(SESSION_STORAGE_KEYS.USER_ROLE)).toBe('Manager')
         expect(invalidations).toBe(0)
@@ -178,9 +168,7 @@ describe('AuthProvider session restore against an unreachable server', () => {
             window.dispatchEvent(new Event('focus'))
         })
 
-        // The probe asked and got no answer. Signing the reader out here put
-        // the login screen over a loaded page and told them their session had
-        // expired, over a request that never left the machine.
+        // No answer from the server must not sign the user out.
         expect(invalidations).toBe(0)
         expect(getByTestId('user').textContent).toBe('user-7')
     })

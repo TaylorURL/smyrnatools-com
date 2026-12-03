@@ -1,4 +1,3 @@
-/** Smyrna's operations run on Central time regardless of where the
- *  dispatcher (or developer) is sitting, so every "today" decision anchors
- *  here — UTC may already be tomorrow while CST is still today. */
+/** Operations run on Central time wherever the user is, so "today" is decided here (UTC may
+ *  already be tomorrow). */
 export const PLAN_TIME_ZONE = 'America/Chicago'

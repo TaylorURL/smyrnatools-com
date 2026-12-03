@@ -15,16 +15,12 @@ import APIUtility, { SESSION_INVALID_EVENT } from '../../utils/network/APIUtilit
 
 const AUTH_FUNCTION = '/auth-service'
 
-// Re-mint the session JWT once it has less than this many seconds of life
-// left. Against auth-service's one-hour TTL that is roughly one silent
-// refresh per active hour, and the ten-minute margin is wide enough that a
-// tab waking from sleep almost always still holds a usable token.
+// Get a new JWT when the current one has under 10 minutes left (it lasts an hour), so a tab
+// waking from sleep usually still has a working token.
 const JWT_REFRESH_FLOOR_SECONDS = 600
 const JWT_REFRESH_INTERVAL_MS = 60 * 1000
-// Tab focus and visibility events fire dozens of times in a normal session,
-// but one whoami probe per five minutes is enough to confirm the session is
-// alive and to trigger the server-side cookie re-issue that keeps the
-// sliding 30-day window fresh.
+// Focus events fire often; one whoami check per 5 minutes is enough to confirm the session and
+// renew the 30-day cookie.
 const VISIBILITY_PROBE_THROTTLE_MS = 5 * 60 * 1000
 
 /**
@@ -49,36 +45,8 @@ function applyJwt(jwt, expiresInSeconds) {
     updateSession({ expiresAt, jwt })
 }
 
-/**
- * Re-mints the session JWT against the current `users_sessions` row.
- *
- * Answers `{ refreshed, reachedServer }`. `refreshed` is whether a new token
- * was applied; `reachedServer` is whether the request arrived at all, which is
- * what SessionService reads to decide whether a refused token is spent or
- * merely unlucky. `APIUtility.post` resolves rather than rejecting and reports
- * a request that never reached the network as status 0, so the two outcomes are
- * distinguishable here and nowhere further down.
- *
- * Which endpoint can do the minting depends on what this tab holds.
- * `refresh-token` reads the user and session ids out of the request body, so
- * it answers only while SessionService still has both in memory — the tab that
- * signed in, and the localhost-dev path where the cookie cannot cross origins.
- * A reloaded tab has neither: the session id lives in an HttpOnly cookie that
- * JavaScript cannot read, and nothing puts it back into memory. That tab mints
- * through `restore-session`, which authenticates off the cookie alone and
- * returns a JWT the same way it does on boot.
- *
- * The cookie-authenticated path is what keeps a reloaded tab usable past the
- * JWT's one-hour life: without it that tab can never replace the token it
- * booted with, and once the token dies every query comes back `PGRST301` and
- * the realtime socket drops its channels.
- *
- * A connection that is down is treated as a failed refresh without the
- * round-trip. The refresh runs on a one-minute tick against a ten-minute
- * floor, so the first tick after the connection returns still has minutes of
- * token life to spend, and the visibility probe re-mints ahead of a tab waking
- * from sleep.
- */
+/** Gets a new JWT; returns `{ refreshed, reachedServer }`. Uses `refresh-token` when the ids are in
+ *  memory, else `restore-session` with the cookie (a reloaded tab). Offline counts as a failed refresh. */
 const REFRESH_UNREACHABLE = { reachedServer: false, refreshed: false }
 
 async function refreshJwtIfPossible() {
@@ -101,27 +69,8 @@ async function refreshJwtIfPossible() {
 const WHOAMI_UNREACHABLE = { reachedServer: false, userId: null }
 const WHOAMI_NO_SESSION = { reachedServer: true, userId: null }
 
-/**
- * Asks the server who the cookie identifies.
- *
- * Answers `{ reachedServer, userId }`. `userId` is the identity the server
- * named, or null; `reachedServer` is whether the question was answered at all,
- * read off the same distinction `APIUtility` makes for the refresher — a
- * request that never made the network is reported as status 0, and the
- * `navigator.onLine === false` short-circuit is likewise not an answer from
- * the server.
- *
- * The two have to stay apart because the server is the only thing that can
- * answer this: the cookie is HttpOnly, so the client can see that one exists
- * but never what it holds, and it cannot tell a session the server has dropped
- * from a request that never arrived. Only the first ends a session. Reading the
- * second as the first is what signed a reader out over a connection that
- * blinked, with a cookie still good for another thirty days.
- *
- * No cookie and nothing in memory needs no round trip and is not a failure:
- * there is no session to ask about, which is a definite answer and reports as
- * one.
- */
+/** Asks the server who the cookie belongs to; returns `{ reachedServer, userId }`. Only a server
+ *  answer may end a session, never a request that didn't arrive (status 0 or offline). */
 async function whoami() {
     const hasMemory = Boolean(getSessionUserId())
     const hasCookie =
@@ -137,21 +86,14 @@ async function whoami() {
         return WHOAMI_UNREACHABLE
     }
 }
-/**
- * Authentication provider that wraps the app and supplies auth state and methods.
- *
- * Restores the session from the auth cookie on mount, keeps the session JWT
- * alive for as long as the tab lives, and lazy-loads the user profile a
- * couple of seconds after sign-in so the first render is not blocked on it.
- */
+/** Sign-in state for the app. Restores the session from the cookie, keeps the JWT fresh, and
+ *  loads the profile a moment after sign-in so it doesn't slow the first render. */
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
     const profileTimerRef = useRef(null)
-    // Raised when a restore ended without the server having answered, which is
-    // the one outcome that is neither signed in nor signed out. It is what the
-    // recovery listener below reads to know a restore is still owed.
+    // True when a restore got no answer from the server, so the listener below knows to retry.
     const restoreUnreachableRef = useRef(false)
 
     /**
@@ -166,19 +108,8 @@ export function AuthProvider({ children }) {
         return false
     }, [])
 
-    /**
-     * Ends the restore with the session left exactly as it was found.
-     *
-     * The request never reached the server, so nothing has been learned about
-     * the session and there is nothing to act on. Clearing here is what cost a
-     * reader their session over a blink of the connection: it drops the
-     * in-memory user id and the cached plants and role, and because the cookie
-     * is HttpOnly nothing client-side can put any of it back — only another
-     * round trip can, and the old code had nothing that would make one. The
-     * cookie itself is untouched and good for thirty days, so the session is
-     * recoverable for as long as it is left alone; the listener below asks
-     * again as soon as there is a connection to ask over.
-     */
+    /** The request never reached the server, so leave the session as it is (clearing it would sign
+     *  the user out over a brief drop). The listener below retries once back online. */
     const holdRestoreForRetry = useCallback(() => {
         restoreUnreachableRef.current = true
         setUser(null)
@@ -195,14 +126,10 @@ export function AuthProvider({ children }) {
         updateSession({ userId })
         try {
             const { json, res } = await APIUtility.post(`${AUTH_FUNCTION}/restore-session`, { userId })
-            // Status 0 is `APIUtility` reporting a request that never made the
-            // network, after its own retries. It is not the server declining
-            // to restore the session.
+            // Status 0 means the request never reached the network, not that the server said no.
             if (res.status === 0) return holdRestoreForRetry()
             if (json.success && json.user) {
-                // This response is the same mint a later refresh calls back
-                // for, so an absent JWT means none can be had: auth-service is
-                // running without a signing secret configured.
+                // No JWT means auth-service has no signing secret set.
                 if (json.jwt) applyJwt(json.jwt, json.expiresIn)
                 restoreUnreachableRef.current = false
                 setUser(json.user)
@@ -212,9 +139,7 @@ export function AuthProvider({ children }) {
             }
             return endRestoreSignedOut()
         } catch {
-            // `APIUtility.post` resolves rather than rejecting, so anything
-            // thrown here came from this block and says nothing about the
-            // session either. Keeping it is the recoverable reading.
+            // `APIUtility.post` never throws, so an error here says nothing about the session; keep it.
             return holdRestoreForRetry()
         }
     }, [endRestoreSignedOut, holdRestoreForRetry])
@@ -225,16 +150,8 @@ export function AuthProvider({ children }) {
         return () => clearTimeout(profileTimerRef.current)
     }, [restoreSession])
 
-    // Asks again after a restore the connection never carried. Nothing else
-    // would: the boot restore runs once, the JWT tick needs a token this tab
-    // never got, and the visibility probe below only verifies a session that is
-    // already loaded. Without this the reader sat on the sign-in screen holding
-    // a perfectly good cookie until they reloaded the page by hand.
-    //
-    // `online` is the browser saying the connection is back, and a tab becoming
-    // visible or taking focus is the other moment a reader is waiting on this.
-    // It runs only while a restore is actually outstanding, so a signed-in or a
-    // genuinely signed-out tab never makes an extra call.
+    // Retries a restore that never reached the server when the tab comes back online, visible or
+    // focused. Nothing else would, so the user would sit on the sign-in screen until they reload.
     useEffect(() => {
         const retryRestore = () => {
             if (!restoreUnreachableRef.current) return
@@ -251,11 +168,8 @@ export function AuthProvider({ children }) {
         }
     }, [restoreSession])
 
-    // APIUtility fires this event when the server returns 401 or when no
-    // client-side credential signal is present. Both mean the session is no
-    // longer usable, so user state is dropped: the router falls back to the
-    // login screen and background pollers (the dashboard refresh tick, the
-    // presence heartbeat) stop hammering authenticated endpoints.
+    // APIUtility fires this on a 401 or when there are no credentials. Drop the user so the app
+    // shows sign-in and background polling stops.
     useEffect(() => {
         const handleSessionInvalid = () => {
             clearAllSessionData()
@@ -266,19 +180,15 @@ export function AuthProvider({ children }) {
         return () => window.removeEventListener(SESSION_INVALID_EVENT, handleSessionInvalid)
     }, [])
 
-    // Lets SessionService re-mint an expired JWT on demand, which is what
-    // covers the gap the interval below cannot: a hidden or sleeping tab stops
-    // running timers altogether, so the first query after a long wake would
-    // otherwise go out on a token that expired while nothing was ticking.
+    // Lets SessionService get a new JWT when needed, since timers stop while a tab sleeps and the
+    // first query after waking could use an expired one.
     useEffect(() => {
         registerJwtRefresher(refreshJwtIfPossible)
         return () => registerJwtRefresher(null)
     }, [])
 
-    // Silent token refresh. auth-service only mints a JWT when its signing
-    // secret is configured, so an absent JWT is a valid steady state rather
-    // than an error — skipping the tick keeps that deployment from spamming
-    // refresh-token once a minute forever.
+    // Background JWT refresh. With no JWT (no signing secret set) the tick is skipped rather than
+    // calling refresh-token every minute.
     useEffect(() => {
         const tick = () => {
             const existingJwt = getSessionJwt()
@@ -291,20 +201,8 @@ export function AuthProvider({ children }) {
         return () => clearInterval(interval)
     }, [])
 
-    // Visibility wake-up probe, covering two cases the JWT-refresh tick
-    // cannot:
-    //
-    //   1. The tab was hidden or the laptop closed for hours or days. On
-    //      return the session has to be verified before the user clicks
-    //      something and lands in a half-broken UI.
-    //   2. Sliding cookie refresh. Every successful whoami re-issues the
-    //      session cookies with a fresh 30-day Max-Age, so a user who opens
-    //      the app at least once a month never hits cookie expiry.
-    //
-    // A failed probe dispatches SESSION_INVALID_EVENT by hand: whoami sits in
-    // APIUtility's PUBLIC_AUTH_PATHS allowlist, where the automatic dispatch
-    // is suppressed so a stale whoami firing after sign-out cannot bounce the
-    // login screen itself.
+    // On wake, check the session before the user clicks anything; each check also renews the 30-day
+    // cookie. whoami is in PUBLIC_AUTH_PATHS, so a failure fires SESSION_INVALID_EVENT by hand here.
     useEffect(() => {
         let lastProbeAt = 0
         const probe = async () => {
@@ -317,12 +215,8 @@ export function AuthProvider({ children }) {
             lastProbeAt = Date.now()
             const { reachedServer, userId } = await whoami()
             if (!reachedServer) {
-                // The probe asked and got no answer, so it has learned nothing
-                // about the session and ends none. Signing the reader out here
-                // replaced a loaded page with the sign-in screen and told them
-                // their session had expired, over a request that never left the
-                // machine. The throttle is given back so the next event retries
-                // instead of waiting out the five minutes.
+                // No answer means nothing is known, so don't sign out. Reset the throttle so the
+                // next event tries again right away.
                 lastProbeAt = 0
                 return
             }
@@ -330,9 +224,8 @@ export function AuthProvider({ children }) {
                 window.dispatchEvent(new CustomEvent(SESSION_INVALID_EVENT, { detail: { reason: 'visibility-probe' } }))
                 return
             }
-            // The tab may have been asleep for longer than the JWT lives.
-            // Re-minting it here means the views that reload on wake start
-            // against a valid token instead of each retrying past a rejection.
+            // The JWT may have expired during sleep; renew it now so views reloading on wake use a
+            // valid one.
             const secondsLeft = (getJwtExpiresAt() - Date.now()) / 1000
             if (getSessionJwt() && secondsLeft <= JWT_REFRESH_FLOOR_SECONDS) await refreshJwtIfPossible()
         }
@@ -354,12 +247,8 @@ export function AuthProvider({ children }) {
         } catch {}
     }, [])
 
-    /**
-     * Records the just-signed-in user. Cookies were already set by the
-     * server in the sign-in / sign-up response. The body also carries
-     * `sessionId` so localhost-dev (where the cookie can't cross origins)
-     * still has memory credentials to fall back on.
-     */
+    /** Saves the signed-in user; the server already set the cookies. `sessionId` in the body is for
+     *  local development, where the cookie can't cross origins. */
     const acceptAuthResponse = useCallback((json) => {
         setUser(json)
         updateSession({ sessionId: json?.sessionId || null, userId: json?.id || null })
@@ -441,10 +330,8 @@ export function AuthProvider({ children }) {
     )
     const signOut = useCallback(async () => {
         clearTimeout(profileTimerRef.current)
-        // The sign-out endpoint clears the cookies server-side and deletes
-        // the session row they identify. The body-side sessionId only
-        // matters on the localhost-dev path, where the cookie cannot cross
-        // origins and is the endpoint's sole way of naming the row.
+        // Sign-out clears the cookies and deletes the session row. The sessionId in the body is only
+        // needed in local development.
         const sessionId = getSessionId()
         await APIUtility.post(`${AUTH_FUNCTION}/sign-out`, sessionId ? { sessionId } : undefined).catch(() => {})
         clearAllSessionData()
@@ -482,9 +369,8 @@ export function AuthProvider({ children }) {
         setUser((cu) => ({ ...cu, email: newEmail.trim().toLowerCase() }))
         return true
     }, [])
-    /** Sets a new password. The current one must be sent alongside it: the
-     *  edge function re-verifies it so a stolen session cookie cannot lock
-     *  the real owner out. */
+    /** Sets a new password. The current one is checked too, so a stolen cookie can't lock the owner
+     *  out. */
     const updatePassword = useCallback(async (userId, newPassword, currentPassword) => {
         const { res, json } = await APIUtility.post(`${AUTH_FUNCTION}/update-password`, {
             currentPassword,

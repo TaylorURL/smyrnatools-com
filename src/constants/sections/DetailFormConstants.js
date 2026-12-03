@@ -19,8 +19,7 @@ export function detailFieldButtonCls(disabled) {
 export const DETAIL_UNASSIGN_BUTTON_CLS =
     'unassign-operator-button transition-transform duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent'
 
-/** The Undo that takes the Unassign button's slot until something new is assigned: the same
- *  outlined shape in green. It used to borrow the Unassign class and paint over it, which the
- *  Unassign hover and dark-mode rules then repainted pink and red. */
+/** The green Undo button shown where Unassign was until something new is assigned. It has its own
+ *  class so Unassign's red hover and dark-mode styles don't apply. */
 export const DETAIL_UNDO_BUTTON_CLS =
     'assign-operator-button transition-transform duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent'

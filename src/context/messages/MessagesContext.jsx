@@ -4,13 +4,7 @@ import { useMessages } from '../../hooks/messages/useMessages'
 
 const MessagesContext = createContext(null)
 
-/**
- * Provides a single shared useMessages instance to the component tree.
- *
- * Every consumer reads the same subscription and state, so the unread badge
- * in the navigation bar cannot drift away from what the notifications and
- * account views show.
- */
+/** Shares one useMessages instance, so the unread badge always matches the other message views. */
 export function MessagesProvider({ userId, children }) {
     const messagesHook = useMessages(userId)
     return <MessagesContext.Provider value={messagesHook}>{children}</MessagesContext.Provider>

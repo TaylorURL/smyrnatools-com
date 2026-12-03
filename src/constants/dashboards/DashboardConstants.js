@@ -6,9 +6,8 @@ export const DASHBOARD_REFRESH_INTERVAL_MS = 600000 // 10 minutes
  *  already asked (sessionStorage, so the next visit asks again). */
 export const STALE_NOTES_KEPT_KEY = 'stale_notes_kept_v1_'
 export const STALE_NOTES_ASKED_KEY = 'stale_notes_asked_v1_'
-/** What the dashboard renders before any data arrives, and the floor the
- *  count-up animation walks from. Every field a view reads has to be present
- *  here at zero or that view reads undefined on first paint. */
+/** Dashboard numbers before data loads, where the count-up starts. Every field a view reads must
+ *  be here, or it is undefined at first. */
 export const INITIAL_STATS = {
     equipment: { active: 0, allocationPercent: 0, comments: 0, issues: 0, overdue: 0, shop: 0, spare: 0, total: 0 },
     fleetTotal: 0,

@@ -1,8 +1,7 @@
 export const ONE_DAY_MS = 86_400_000
 
-/** Period presets for the statistics range picker. `span` is the window
- *  length in days; null marks the preset that takes an explicit start and
- *  end date instead. */
+/** Periods for the statistics picker. `span` is days; null means the user picks a start and end
+ *  date. */
 export const PLAN_STATS_PERIODS = [
     { id: 'day', label: 'Day', span: 1 },
     { id: 'week', label: 'Week', span: 7 },
