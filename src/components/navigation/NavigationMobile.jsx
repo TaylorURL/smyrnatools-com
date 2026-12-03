@@ -2,7 +2,7 @@
 import React, { useEffect } from 'react'
 import ReactDOM from 'react-dom'
 
-import { SRM_LOGO_URL } from '../../app/constants/assetUrls'
+import { SRM_LOGO_URL } from '../../constants/media/MediaURLConstants'
 import CountBubble from '../badges/CountBubble'
 import { sidebarBackground, SidebarContent } from './NavigationSidebar'
 

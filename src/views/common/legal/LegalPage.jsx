@@ -1,8 +1,8 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 
-import { SRM_LOGO_URL } from '../../../app/constants/assetUrls'
 import AppFooter from '../../../components/shell/AppFooter'
+import { SRM_LOGO_URL } from '../../../constants/media/MediaURLConstants'
 
 /**
  * Shared chrome for the three public pages — privacy, terms, and contact.

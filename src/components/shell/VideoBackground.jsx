@@ -1,8 +1,8 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { memo, useRef, useState } from 'react'
 
-import { BACKGROUND_VIDEO_URLS } from '../../app/constants/assetUrls'
 import { useAccentColor } from '../../app/hooks/useAccentColor'
+import { BACKGROUND_VIDEO_URLS } from '../../constants/media/MediaURLConstants'
 
 /** Pool of background videos randomly selected on mount. */
 const BACKGROUND_VIDEOS = BACKGROUND_VIDEO_URLS

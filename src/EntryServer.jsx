@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { PreferencesProvider } from './app/context/PreferencesContext'
 import FrontDoor from './app/FrontDoor'
 
-export { BACKGROUND_VIDEO_URLS } from './app/constants/assetUrls'
+export { BACKGROUND_VIDEO_URLS } from './constants/media/MediaURLConstants'
 
 /**
  * Draws the signed-out front door for the build to write into index.html.
