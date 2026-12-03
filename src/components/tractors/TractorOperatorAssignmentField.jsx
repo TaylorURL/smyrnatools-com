@@ -7,12 +7,8 @@ import {
 } from '../../constants/sections/DetailFormConstants'
 import { TractorService } from '../../services/tractors/TractorService'
 
-/**
- * Plant and operator assignment block on the tractor detail. Unassigning
- * also drops the tractor to Spare, since a tractor with nobody in it is not
- * running; Undo puts both back. Undo stays offered for as long as the parent
- * holds `lastUnassignedOperatorId` and no new operator has been picked.
- */
+/** Plant and operator fields on the tractor page. Unassigning also sets the tractor to Spare; Undo
+ *  restores both while `lastUnassignedOperatorId` is set and no new operator is picked. */
 function TractorOperatorAssignmentField({
     assignedOperator,
     canEditTractor,
@@ -54,9 +50,7 @@ function TractorOperatorAssignmentField({
             const updatedTractor = await TractorService.fetchTractorById(tractorId)
             setTractor(updatedTractor)
             flashMessage('Operator unassigned and status set to Spare')
-            // Unassigning from inside the picker leaves it showing the roster
-            // as it was before the operator came free. Closing and reopening on
-            // the next tick remounts it against the list just refreshed.
+            // Reopen the picker on the next tick so it shows the refreshed list.
             if (showOperatorModal) {
                 setShowOperatorModal(false)
                 setTimeout(() => setShowOperatorModal(true), 0)

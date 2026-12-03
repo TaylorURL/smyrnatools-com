@@ -126,9 +126,8 @@ function commentsSubtitle(comments) {
     return `${comments.length} prior ${comments.length === 1 ? 'comment' : 'comments'}`
 }
 
-/** Comments on the asset, with an inline composer when the viewer may add
- *  one. Nothing here gates a verification, so the section marker only ever
- *  counts, never raises attention. */
+/** The asset's comments, with a composer if the viewer may add one. Comments never block
+ *  verifying, so the marker only counts. */
 export default function VerificationCommentsSection({
     accentColor,
     canAddComment,

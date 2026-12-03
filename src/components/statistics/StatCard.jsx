@@ -1,11 +1,7 @@
 import React from 'react'
 
-/**
- * One hairline-ruled cell in a `StatCardGrid` strip — label above a condensed
- * number, optional line under it — the same shape as `Panel`'s `Stat` at a
- * size that fits a dialog. The cell rules only its own right and bottom edge;
- * the grid's single outline covers the rest.
- */
+/** One cell in a `StatCardGrid`: a label, a number and an optional line under it. A smaller
+ *  `Stat` for dialogs; it draws only its right and bottom borders. */
 export default function StatCard({ label, value, sublabel, className = '' }) {
     return (
         <div

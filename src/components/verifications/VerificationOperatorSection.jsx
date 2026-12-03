@@ -79,9 +79,8 @@ function PhoneControl({ accentColor, isSavingPhone, onChange, onSave, phoneOk, v
     )
 }
 
-/** The assigned operator's details. Name, position and employee ID are read
- *  only; rating and phone are editable here because both have to be on file
- *  before the asset can be verified. */
+/** The assigned operator. Rating and phone can be edited here because both are needed before
+ *  verifying; the rest is read-only. */
 export default function VerificationOperatorSection({
     accentColor,
     expanded,

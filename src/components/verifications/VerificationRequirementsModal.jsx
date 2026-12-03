@@ -16,11 +16,7 @@ import VerificationCommentsSection from './VerificationCommentsSection'
 import VerificationIssuesSection from './VerificationIssuesSection'
 import VerificationOperatorSection from './VerificationOperatorSection'
 
-/**
- * Translates a raw error message from the verify API call into a clear,
- * actionable reason the user can act on. Defaults to the original message
- * when no known signal matches so server-supplied detail still surfaces.
- */
+/** Turns a verify error into a reason the user can act on, or returns the original message. */
 function buildVerifyFailureReason(rawMessage, itemTypeDisplay) {
     const message = String(rawMessage || '').trim()
     const lower = message.toLowerCase()
@@ -81,11 +77,8 @@ function ProgressTrack({ blockers, total }) {
     )
 }
 
-/**
- * Multi-section verification checklist modal for asset verification workflows.
- * Collects and validates required fields, operator information, displays open
- * maintenance issues and comments, and enforces business rules before verifying.
- */
+/** The verify dialog: required fields, operator, open issues and comments, checked before
+ *  verifying. */
 export default function VerificationRequirementsModal({
     open,
     onClose,
@@ -147,9 +140,7 @@ export default function VerificationRequirementsModal({
     const serviceOverdue =
         lastServiceDate && typeof isServiceOverdue === 'function' ? isServiceOverdue(lastServiceDate) : false
 
-    // Once every section has loaded, auto-expand the one most in need of
-    // attention — verification blockers (checklist, operator) ahead of
-    // informational sections (issues, comments).
+    // Once loaded, open the section that most needs attention: checklist and operator first.
     useEffect(() => {
         if (!open) {
             setExpandedSection(null)

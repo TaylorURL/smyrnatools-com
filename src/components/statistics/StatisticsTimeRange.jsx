@@ -103,11 +103,8 @@ function PeriodNavigator({ anchor, customEnd, customStart, period, range, setAnc
     )
 }
 
-/**
- * Period selector + period navigator pair shared across every inventory
- * statistics surface (asset + person). Stateless; expects the caller to
- * own period state via `useStatisticsPeriod`.
- */
+/** Period picker and back/forward arrows for every statistics page. The caller holds the period
+ *  with `useStatisticsPeriod`. */
 export function StatisticsTimeRange({
     accentColor,
     anchor,

@@ -23,9 +23,7 @@ const STATUS_ICON = {
     warn: 'circle'
 }
 
-/** Leading indicator on a section header. With a `count` it shows the number;
- *  without one it falls back to the tone's icon, so a section with nothing to
- *  count still reads as done or needing attention. */
+/** Marker at the start of a section header: the `count` if given, otherwise the tone's icon. */
 export function StatusMarker({ tone = 'info', count }) {
     const resolvedTone = STATUS_TO_TONE[tone] ?? 'info'
     return (

@@ -5,13 +5,7 @@ import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import { useUserAccent } from '../../hooks/themes/useUserAccent'
 import UserUtility from '../../utils/users/UserUtility'
 
-/**
- * Size presets — diameter (and matching font size) for the most common
- * avatar slots across the app. `xs` for compact lists / activity feeds,
- * `sm` for inline lists, `md` for the default presence chip / online
- * users / conversation rows, `lg` for header pills, `xl` for the My
- * Account hero. Numeric `size` props override these.
- */
+/** Avatar sizes (width and font size) by name. A number for `size` overrides them. */
 const SIZE_PRESETS = {
     lg: { diameter: 34, fontSize: 13 },
     md: { diameter: 28, fontSize: 11 },
@@ -20,25 +14,8 @@ const SIZE_PRESETS = {
     xs: { diameter: 20, fontSize: 9 }
 }
 
-/**
- * Circular (or rounded-square) badge that displays a user's initials on
- * their own accent colour, with white letters. The de-facto avatar for
- * the entire app — presence overlays, online list, conversation rows,
- * comment threads, the My Account hero, the header pill, etc.
- *
- * Pass `userId` to have the avatar fetch the owner's accent from
- * `users_preferences` automatically. Pass `accentColor` explicitly when
- * the caller already has it (saves a round-trip and avoids a flash of
- * the default colour). When both are absent the avatar falls back to
- * the project's default accent.
- *
- * `name` (or precomputed `initials`) drives the letters. `size` accepts
- * a preset key or a number of pixels. `rounded` selects between full
- * circle (`full`, default) and a rounded square (`md`/`lg`) for the
- * header / notification slots that traditionally used a soft square.
- * Pass `ring` for a 2 px halo of `--bg-primary` so an online overlay or
- * presence chip reads clearly when stacked on a coloured surface.
- */
+/** A user's initials on their accent colour, used for every avatar. Give `accentColor` if you have
+ *  it, or `userId` to look it up; `ring` adds a 2px outline for use on coloured backgrounds. */
 function UserAvatar({
     accentColor,
     children,

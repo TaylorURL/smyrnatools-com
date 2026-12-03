@@ -10,9 +10,8 @@ function buildVerificationItems(tractor, updatedByEmail) {
     const isVerified = Tractor.ensureInstance(tractor).isVerified()
     const isUpdatedAfterLast = tractor.updatedLast && new Date(tractor.updatedAt) > new Date(tractor.updatedLast)
 
-    // Never verified, and edited since the last verification, are both
-    // failures. A verification that only lapsed with the turn of the week is
-    // a warning: nothing is wrong with the tractor, it is just due again.
+    // Never verified or edited since verifying is a failure. Only lapsed with the new week is a
+    // warning: it is just due again.
     const verifiedColor = !tractor.updatedLast
         ? 'var(--danger)'
         : isVerified

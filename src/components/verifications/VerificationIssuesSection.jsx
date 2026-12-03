@@ -176,9 +176,8 @@ function issuesStatus({ hasHighSeverityIssues, openIssues }) {
     return <StatusMarker count={openIssues.length} />
 }
 
-/** Open maintenance issues, with an inline composer when the viewer may add
- *  one. High severity warns rather than blocks: a truck can be verified with
- *  an open issue against it, and often has to be. */
+/** Open issues, with a composer if the viewer may add one. High severity only warns; a truck can
+ *  be verified with open issues. */
 export default function VerificationIssuesSection({
     accentColor,
     canAddIssue,

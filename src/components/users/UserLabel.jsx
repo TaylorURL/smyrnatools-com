@@ -12,12 +12,7 @@ const SIZE_CONFIG = {
     small: { fontSize: 'text-xs', initialsFontSize: 'text-[10px]', initialsSize: 'h-5 w-5' }
 }
 
-/**
- * Inline label that asynchronously resolves and displays a user's name by ID.
- * Optionally shows a colored initials badge or user icon, with loading/error
- * states. Set `interactive` to add a subtle hover lift so the label reads as a
- * clickable pill when wrapped in a button / link.
- *
+/** Looks up a user by ID and shows their name, with an optional initials badge or icon.
  * @param {Object} props
  * @param {string} props.userId - Database user ID to resolve.
  * @param {boolean} [props.showInitials=false] - Show a circular initials badge.

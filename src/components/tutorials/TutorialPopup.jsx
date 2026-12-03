@@ -25,11 +25,8 @@ const TUTORIALS = {
         title: 'Preferences tab'
     }
 }
-/**
- * The pointer on the bubble's edge, aimed at the target: a small square turned
- * 45 degrees, half of it outside the bubble. Only the two sides that face out
- * carry the border, so the inner half disappears into the bubble's own fill.
- */
+/** The bubble's pointer: a square turned 45 degrees, half outside the bubble, with a border only
+ *  on its two outer sides. */
 const ARROWS = {
     bottom: {
         // Sits over the footer, so it takes the footer's fill.
@@ -76,9 +73,7 @@ function TutorialPopup({ tutorialId, onDismiss }) {
         if (!tutorial) return
         let attempts = 0
         const maxAttempts = 20
-        // The target element may not be mounted or laid out when the popup
-        // first renders, so measurement polls until the target exists and has
-        // non-zero size before positioning and revealing the popup.
+        // The target may not exist yet, so keep checking until it has a size, then place the popup.
         const tryCalculatePosition = () => {
             const target = document.querySelector(tutorial.targetSelector)
             const popupEl = popupRef.current

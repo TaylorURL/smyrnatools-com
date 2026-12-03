@@ -25,9 +25,8 @@ function dateInputValue(value) {
     return String(value).split('T')[0]
 }
 
-/** An hours reading counts as valid only if it is a finite, non-negative
- *  number; the trimmed text comes back with it so a caller can tell an empty
- *  field from a bad one. */
+/** Hours are valid only as a number 0 or more. The trimmed text is returned too, so an empty
+ *  field can be told apart from a bad one. */
 export function parseHoursValue(value) {
     if (value === null || value === undefined) return { raw: '', valid: false }
     const raw = String(value).trim()
@@ -36,12 +35,8 @@ export function parseHoursValue(value) {
     return { raw, valid: Number.isFinite(num) && num >= 0 }
 }
 
-/**
- * Asset details a verification will not pass without. Each field renders only
- * when the caller says this asset type needs it, and the two date fields only
- * when they are missing or out of date, so the section shows the outstanding
- * work rather than the whole record.
- */
+/** The details an asset needs before it can be verified. It shows only the fields this type needs,
+ *  and the date fields only when missing or out of date. */
 export default function VerificationChecklistSection({
     expanded,
     hours,

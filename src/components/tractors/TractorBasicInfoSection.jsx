@@ -47,11 +47,8 @@ function TractorBasicInfoSection({
     vin,
     year
 }) {
-    /** Moving out of Active into a status that cannot carry an operator
-     *  unassigns the operator and saves both changes immediately, so the
-     *  record never persists with a driver attached to a non-working
-     *  tractor. Any other status change just updates local state and waits
-     *  for the normal save. */
+    /** Leaving Active for a status with no operator unassigns the operator and saves both at once.
+     *  Other status changes wait for the normal save. */
     async function handleStatusChange(event) {
         const newStatus = event.target.value
         const isForcedUnassignTransition =
