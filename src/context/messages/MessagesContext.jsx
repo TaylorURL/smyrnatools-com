@@ -1,6 +1,6 @@
 import React, { createContext, useContext } from 'react'
 
-import { useMessages } from '../../app/hooks/useMessages'
+import { useMessages } from '../../hooks/messages/useMessages'
 
 const MessagesContext = createContext(null)
 

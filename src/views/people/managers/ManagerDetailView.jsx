@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react'
 
+import DetailViewSection from '../../../components/sections/DetailViewSection'
+import { useAuth } from '../../../context/auth/AuthContext'
+import { usePreferences } from '../../../context/preferences/PreferencesContext'
 import {
     fetchManagerRecord,
     useAvailableRoles,
@@ -7,10 +10,7 @@ import {
     useFilteredPlants,
     usePlants,
     useRegionPlantCodes
-} from '../../../app/hooks/useManagerDetailData'
-import DetailViewSection from '../../../components/sections/DetailViewSection'
-import { useAuth } from '../../../context/auth/AuthContext'
-import { usePreferences } from '../../../context/preferences/PreferencesContext'
+} from '../../../hooks/managers/useManagerDetailData'
 import { Database } from '../../../services/DatabaseService'
 import { UserService } from '../../../services/UserService'
 import APIUtility from '../../../utils/APIUtility'

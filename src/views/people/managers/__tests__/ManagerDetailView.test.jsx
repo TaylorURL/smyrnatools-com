@@ -51,7 +51,7 @@ const MANAGER = {
     roleWeight: 10
 }
 
-vi.mock('../../../../app/hooks/useManagerDetailData', () => ({
+vi.mock('../../../../hooks/managers/useManagerDetailData', () => ({
     fetchManagerRecord: vi.fn(() => Promise.resolve({ ...MANAGER })),
     useAvailableRoles: () => ({
         availableRoles: [{ id: 'role-1', name: 'Manager', weight: 10 }],

@@ -1,7 +1,6 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
-import { useMenuKeyboard } from '../../app/hooks/useMenuKeyboard'
 import { SRM_LOGO_URL } from '../../constants/media/MediaURLConstants'
 import {
     ADMIN_ITEMS,
@@ -10,6 +9,7 @@ import {
     PEOPLE_ITEMS,
     TOOLS_ITEMS
 } from '../../constants/navigation/NavigationConstants'
+import { useMenuKeyboard } from '../../hooks/navigation/useMenuKeyboard'
 import CountBubble from '../badges/CountBubble'
 
 /** The rail takes the user's accent and sinks it almost to black, so the
