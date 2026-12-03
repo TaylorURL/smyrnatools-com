@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { Database } from '../../services/database/DatabaseService'
 import { PlantService } from '../../services/plants/PlantService'
-import { UserService } from '../../services/UserService'
+import { UserService } from '../../services/users/UserService'
 
 /**
  * Resolves the active region code: prefers the user's selected region, then

@@ -16,7 +16,7 @@ const okResponse = { json: {}, res: { ok: true, status: 200 } }
 const transportFailure = { json: { error: 'Failed to fetch' }, res: { ok: false, status: 0 } }
 const unreachable = new Set()
 
-vi.mock('../database/DatabaseService', () => {
+vi.mock('../../database/DatabaseService', () => {
     const result = { data: [], error: null }
     const builder = {
         limit: () => Promise.resolve(result),
@@ -36,7 +36,7 @@ vi.mock('../database/DatabaseService', () => {
     }
 })
 
-vi.mock('../UserService', () => ({
+vi.mock('../../users/UserService', () => ({
     UserService: {
         getAllRoles: async () => [],
         getCurrentUser: async () => null,
@@ -47,7 +47,7 @@ vi.mock('../UserService', () => ({
     }
 }))
 
-vi.mock('../plants/PlantService', () => ({
+vi.mock('../../plants/PlantService', () => ({
     PlantService: {
         fetchRegionsByPlantCode: async (plantCode) => {
             regionLookups.push(plantCode)
@@ -56,7 +56,7 @@ vi.mock('../plants/PlantService', () => ({
     }
 }))
 
-vi.mock('../../utils/APIUtility', () => ({
+vi.mock('../../../utils/APIUtility', () => ({
     SESSION_INVALID_EVENT: 'auth:session-invalid',
     default: {
         post: async (path, body, options) => {

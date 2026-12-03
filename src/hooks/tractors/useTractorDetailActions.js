@@ -4,8 +4,8 @@ import { TRACTOR_STATUSES_FORCING_UNASSIGN } from '../../constants/tractors/Trac
 import { Database } from '../../services/database/DatabaseService'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
-import { TractorService } from '../../services/TractorService'
-import { UserService } from '../../services/UserService'
+import { TractorService } from '../../services/tractors/TractorService'
+import { UserService } from '../../services/users/UserService'
 import { ValidationUtility } from '../../utils/ValidationUtility'
 
 /** Formats a Date (or parseable string) into the Postgres timestamptz literal saved by the service. */

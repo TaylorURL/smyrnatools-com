@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { AUTH_FUNCTION } from '../../constants/accounts/MyAccountConstants'
 import { getSessionUserId } from '../../services/auth/SessionService'
 import { Database } from '../../services/database/DatabaseService'
-import { UserService } from '../../services/UserService'
+import { UserService } from '../../services/users/UserService'
 import APIUtility from '../../utils/APIUtility'
 import { getBrowserName, getDeviceType, getOSName } from '../../utils/BrowserUtility'
 

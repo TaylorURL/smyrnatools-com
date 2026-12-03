@@ -8,11 +8,11 @@ import {
     fetchStatusHistoryMap,
     filterByRegionCodes,
     getDuplicateFieldValues
-} from '../../utils/BaseAssetUtility'
+} from '../../utils/assets/BaseAssetUtility'
 import ValidationUtility from '../../utils/ValidationUtility'
 import { Database } from '../database/DatabaseService'
 import { MixerService } from '../mixers/MixerService'
-import { TractorService } from '../TractorService'
+import { TractorService } from '../tractors/TractorService'
 
 const SERVICE_PREFIX = '/operator-service'
 /**

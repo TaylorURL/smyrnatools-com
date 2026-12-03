@@ -5,7 +5,7 @@
 
 const pendingReads = []
 
-vi.mock('../database/DatabaseService', () => {
+vi.mock('../../database/DatabaseService', () => {
     const builder = {
         limit: () => Promise.resolve({ data: [], error: null }),
         or: () => builder,
@@ -24,7 +24,7 @@ vi.mock('../database/DatabaseService', () => {
     }
 })
 
-vi.mock('../UserService', () => ({
+vi.mock('../../users/UserService', () => ({
     UserService: {
         getAllRoles: async () => [],
         getCurrentUser: async () => null,
@@ -35,14 +35,14 @@ vi.mock('../UserService', () => ({
     }
 }))
 
-vi.mock('../plants/PlantService', () => ({
+vi.mock('../../plants/PlantService', () => ({
     PlantService: {
         fetchRegionByCode: async () => null,
         fetchRegionsByPlantCode: async () => []
     }
 }))
 
-vi.mock('../../utils/APIUtility', () => ({
+vi.mock('../../../utils/APIUtility', () => ({
     SESSION_INVALID_EVENT: 'auth:session-invalid',
     default: { post: async () => ({ json: {}, res: { ok: true, status: 200 } }) }
 }))

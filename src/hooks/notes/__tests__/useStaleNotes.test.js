@@ -29,7 +29,7 @@ vi.mock('../../../services/database/DatabaseService', () => ({
 }))
 
 let roles = []
-vi.mock('../../../services/UserService', () => ({
+vi.mock('../../../services/users/UserService', () => ({
     UserService: {
         getUserDisplayName: async (id) => `Name ${id}`,
         getUserRoles: async () => roles
@@ -37,8 +37,8 @@ vi.mock('../../../services/UserService', () => ({
 }))
 vi.mock('../../../services/auth/SessionService', () => ({ getSessionUserId: () => 'me' }))
 vi.mock('../../../services/mixers/MixerService', () => ({ MixerService: {} }))
-vi.mock('../../../services/TractorService', () => ({ TractorService: {} }))
-vi.mock('../../../services/TrailerService', () => ({ TrailerService: {} }))
+vi.mock('../../../services/tractors/TractorService', () => ({ TractorService: {} }))
+vi.mock('../../../services/trailers/TrailerService', () => ({ TrailerService: {} }))
 vi.mock('../../../services/equipment/EquipmentService', () => ({ EquipmentService: {} }))
 vi.mock('../../../services/pickup-trucks/PickupTruckService', () => ({ PickupTruckService: {} }))
 vi.mock('../../../services/operators/OperatorService', () => ({ OperatorService: {} }))

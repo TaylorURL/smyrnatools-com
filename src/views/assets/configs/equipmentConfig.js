@@ -1,6 +1,6 @@
 import { EquipmentService } from '../../../services/equipment/EquipmentService'
+import CleanupUtility from '../../../utils/assets/CleanupUtility'
 import AssetStatsUtility from '../../../utils/AssetStatsUtility'
-import CleanupUtility from '../../../utils/CleanupUtility'
 import { formatCentralDate } from '../../../utils/PlanUtility'
 import VerifiedUtility from '../../../utils/VerifiedUtility'
 import EquipmentAddView from '../equipment/EquipmentAddView'

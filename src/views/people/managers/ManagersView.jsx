@@ -12,7 +12,7 @@ import ListViewModeSection from '../../../components/sections/ListViewModeSectio
 import TopSection from '../../../components/sections/TopSection'
 import { usePreferences } from '../../../context/preferences/PreferencesContext'
 import { PlantService } from '../../../services/plants/PlantService'
-import { UserService } from '../../../services/UserService'
+import { UserService } from '../../../services/users/UserService'
 import { formatCentralCalendarDate } from '../../../utils/PlanUtility'
 import { getRoleColor } from '../../../utils/RoleColorUtility'
 import ManagerCard from './ManagerCard'

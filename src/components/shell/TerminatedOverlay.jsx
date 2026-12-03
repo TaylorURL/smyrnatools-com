@@ -1,8 +1,8 @@
 import React from 'react'
 
-import SmyrnaLogo from '../../assets/images/SmyrnaLogo.webp'
 import { useAuth } from '../../context/auth/AuthContext'
 import BlockingStateCard from './BlockingStateCard'
+import SmyrnaLogo from './SmyrnaLogo.webp'
 
 /**
  * Full-screen overlay displayed when a user's access has been revoked.

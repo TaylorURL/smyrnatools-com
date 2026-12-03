@@ -77,7 +77,7 @@ vi.mock('../../../../services/database/DatabaseService', () => ({
 }))
 
 const updateManager = vi.fn(() => Promise.resolve(true))
-vi.mock('../../../../services/UserService', () => ({
+vi.mock('../../../../services/users/UserService', () => ({
     UserService: {
         getUserRoles: () => Promise.resolve([]),
         updateManager: (...args) => updateManager(...args)

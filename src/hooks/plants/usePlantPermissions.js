@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { UserService } from '../../services/UserService'
+import { UserService } from '../../services/users/UserService'
 
 /**
  * Resolves whether the current user may edit a detail-view item based on

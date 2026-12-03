@@ -5,7 +5,7 @@ import {
     DETAIL_UNDO_BUTTON_CLS,
     detailFieldButtonCls
 } from '../../constants/sections/DetailFormConstants'
-import { TractorService } from '../../services/TractorService'
+import { TractorService } from '../../services/tractors/TractorService'
 
 /**
  * Plant and operator assignment block on the tractor detail. Unassigning

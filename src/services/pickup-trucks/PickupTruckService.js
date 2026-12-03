@@ -1,7 +1,7 @@
 import PickupTruck from '../../models/pickup-trucks/PickupTruck'
 import { PickupTruckComment } from '../../models/pickup-trucks/PickupTruckComment'
 import { PickupTruckHistory } from '../../models/pickup-trucks/PickupTruckHistory'
-import { getDuplicateFieldValues } from '../../utils/BaseAssetUtility'
+import { getDuplicateFieldValues } from '../../utils/assets/BaseAssetUtility'
 import { createAssetService } from '../assets/BaseAssetService'
 
 const SERVICE_PREFIX = '/pickup-truck-service'

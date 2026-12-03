@@ -1,7 +1,7 @@
-import { UserService } from '../services/UserService'
+import { UserService } from '../../services/users/UserService'
 import { hasNoOperator } from './BaseAssetUtility'
-import ValidationUtility from './ValidationUtility'
-import VerifiedUtility from './VerifiedUtility'
+import ValidationUtility from '../ValidationUtility'
+import VerifiedUtility from '../VerifiedUtility'
 
 /** A fleet record as the sweeps read it. The named fields are the ones these
  *  checks look at; the index signature carries the rest of the row, whose

@@ -2,11 +2,11 @@
 // worth less than the tick behind it. These tests pin the request policy that
 // keeps a slow connection from stacking pings for the same user.
 
-import { HEARTBEAT_INTERVAL_MS } from '../../utils/UserPresenceUtility'
+import { HEARTBEAT_INTERVAL_MS } from '../../../utils/UserPresenceUtility'
 
 const posts = []
 
-vi.mock('../database/DatabaseService', () => ({
+vi.mock('../../database/DatabaseService', () => ({
     Database: {
         channel: () => ({ on: () => ({ subscribe: () => ({}) }) }),
         from: () => ({ limit: () => Promise.resolve({ data: [], error: null }), select: () => ({}) }),
@@ -14,11 +14,13 @@ vi.mock('../database/DatabaseService', () => ({
     }
 }))
 
-vi.mock('../UserService', () => ({ UserService: { getAllRoles: async () => [], getCurrentUser: async () => null } }))
+vi.mock('../../users/UserService', () => ({
+    UserService: { getAllRoles: async () => [], getCurrentUser: async () => null }
+}))
 
-vi.mock('../plants/PlantService', () => ({ PlantService: {} }))
+vi.mock('../../plants/PlantService', () => ({ PlantService: {} }))
 
-vi.mock('../../utils/APIUtility', () => ({
+vi.mock('../../../utils/APIUtility', () => ({
     SESSION_INVALID_EVENT: 'auth:session-invalid',
     default: {
         post: async (path, body, options) => {

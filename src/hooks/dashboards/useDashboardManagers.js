@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 
-import { UserService } from '../../services/UserService'
+import { UserService } from '../../services/users/UserService'
 
 /**
  * Classify a user's role into a coarse manager bucket. Anything not classified

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { MixerService } from '../../services/mixers/MixerService'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
-import { TractorService } from '../../services/TractorService'
+import { TractorService } from '../../services/tractors/TractorService'
 
 const ONE_HOUR_MS = 3600000
 

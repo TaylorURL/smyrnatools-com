@@ -15,7 +15,7 @@ import Dialog from '../dialogs/Dialog'
 // UserService for it would drag the client back in to answer a question about
 // memory.
 const loadUserService = () =>
-    importChunk(() => import('../../services/UserService')).then((module) => module.UserService)
+    importChunk(() => import('../../services/users/UserService')).then((module) => module.UserService)
 
 const IOS_STEPS = [
     {

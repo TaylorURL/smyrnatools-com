@@ -11,7 +11,7 @@ import StarRating from '../../ratings/StarRating'
  * to the same scale the list views use, so the two read as one product.
  *
  * The `dv-input` and `dv-btn` class hooks are load-bearing: the focus ring and
- * the press feedback live on those selectors in `src/app/index.css`, not in
+ * the press feedback live on those selectors in `src/styles/index.css`, not in
  * the utility classes below.
  */
 

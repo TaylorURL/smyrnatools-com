@@ -1,6 +1,6 @@
 import { addDataRow, addReportHeader, addSectionTitle, addTableHeaders, COLORS } from '../../utils/ExportUtility'
 import { formatCentralDate } from '../../utils/PlanUtility'
-import { UserService } from '../UserService'
+import { UserService } from '../users/UserService'
 import { createSheet, exportWorkbook, finalizeSheet, initExport } from './ExportService'
 
 /** Severity level to Excel color mapping. */

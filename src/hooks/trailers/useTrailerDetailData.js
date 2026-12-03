@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { Database } from '../../services/database/DatabaseService'
 import { PlantService } from '../../services/plants/PlantService'
-import { TractorService } from '../../services/TractorService'
-import { TrailerService } from '../../services/TrailerService'
-import { UserService } from '../../services/UserService'
+import { TractorService } from '../../services/tractors/TractorService'
+import { TrailerService } from '../../services/trailers/TrailerService'
+import { UserService } from '../../services/users/UserService'
 import { isResolvedComment } from '../../utils/StaleNoteUtility'
 
 /**

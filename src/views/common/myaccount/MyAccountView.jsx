@@ -19,9 +19,9 @@ import { usePlanScrollSpy } from '../../../hooks/plans/usePlanScrollSpy'
 import { useAccentColor } from '../../../hooks/themes/useAccentColor'
 import { useThemeMode } from '../../../hooks/themes/useThemeMode'
 import { getSessionUserId } from '../../../services/auth/SessionService'
-import { UserService } from '../../../services/UserService'
+import { UserService } from '../../../services/users/UserService'
 import APIUtility from '../../../utils/APIUtility'
-import { CacheUtility } from '../../../utils/CacheUtility'
+import { CacheUtility } from '../../../utils/caches/CacheUtility'
 import DashboardUtility from '../../../utils/DashboardUtility'
 
 /**

@@ -12,7 +12,7 @@
 
 ## Why this file
 
-Every visual change should read from this file and align with the patterns below, so the product feels coherent across views. The substrate is **Tailwind v3 + CSS custom properties** with two themes (light and dark). Tokens like `bg-bg-primary`, `text-text-primary`, `border-border-light`, and `bg-accent` are defined in `tailwind.config.js` and backed by CSS variables in [`src/app/index.css`](../index.css).
+Every visual change should read from this file and align with the patterns below, so the product feels coherent across views. The substrate is **Tailwind v3 + CSS custom properties** with two themes (light and dark). Tokens like `bg-bg-primary`, `text-text-primary`, `border-border-light`, and `bg-accent` are defined in `tailwind.config.js` and backed by CSS variables in [`src/styles/index.css`](../index.css).
 
 > **Never** hardcode hex colors. **Never** write raw CSS. Tailwind-only.
 

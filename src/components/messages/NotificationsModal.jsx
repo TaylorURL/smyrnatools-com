@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import ReactDOM from 'react-dom'
 
-import { UserService } from '../../services/UserService'
+import { UserService } from '../../services/users/UserService'
 import DateUtility from '../../utils/DateUtility'
 import { DIALOG_CLOSE_BUTTON, DIALOG_CLOSE_ICON } from '../dialogs/Dialog'
 import UserAvatar from '../users/UserAvatar'

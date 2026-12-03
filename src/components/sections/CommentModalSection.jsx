@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { NOTE_ACTION_CLS, NOTE_COMPOSER_TEXTAREA } from '../../constants/notes/NotePopupStyleConstants'
-import { UserService } from '../../services/UserService'
+import { UserService } from '../../services/users/UserService'
 import { formatCentralDate } from '../../utils/PlanUtility'
 import { isAutoResolvedNote, isResolvedComment } from '../../utils/StaleNoteUtility'
 import ConfirmDialog from '../dialogs/ConfirmDialog'

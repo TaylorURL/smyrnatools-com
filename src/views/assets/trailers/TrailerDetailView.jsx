@@ -12,9 +12,9 @@ import {
     useTrailerCommentsAndIssues
 } from '../../../hooks/trailers/useTrailerDetailData'
 import { PlantService } from '../../../services/plants/PlantService'
-import { TractorService } from '../../../services/TractorService'
-import { TrailerService } from '../../../services/TrailerService'
-import { UserService } from '../../../services/UserService'
+import { TractorService } from '../../../services/tractors/TractorService'
+import { TrailerService } from '../../../services/trailers/TrailerService'
+import { UserService } from '../../../services/users/UserService'
 import TrailerAssignmentCard from './detail/TrailerAssignmentCard'
 import TrailerBasicInfoCard from './detail/TrailerBasicInfoCard'
 import TrailerCleanlinessCard from './detail/TrailerCleanlinessCard'

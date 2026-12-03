@@ -1,4 +1,4 @@
-import './app/index.css'
+import './styles/index.css'
 
 import * as Sentry from '@sentry/react'
 import React, { Suspense } from 'react'

@@ -7,9 +7,9 @@ import { EquipmentService } from '../../services/equipment/EquipmentService'
 import { MixerService } from '../../services/mixers/MixerService'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { PickupTruckService } from '../../services/pickup-trucks/PickupTruckService'
-import { TractorService } from '../../services/TractorService'
-import { TrailerService } from '../../services/TrailerService'
-import { UserService } from '../../services/UserService'
+import { TractorService } from '../../services/tractors/TractorService'
+import { TrailerService } from '../../services/trailers/TrailerService'
+import { UserService } from '../../services/users/UserService'
 import { isPlantManagerRole, mergeStaleNotes, staleNoteCutoff } from '../../utils/StaleNoteUtility'
 
 /** Kept ids are capped so the list can't grow without bound on one device. */

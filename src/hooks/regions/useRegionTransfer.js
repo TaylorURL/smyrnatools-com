@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { UserService } from '../../services/UserService'
+import { UserService } from '../../services/users/UserService'
 import { importChunk } from '../../utils/ChunkRecovery'
 
 /**

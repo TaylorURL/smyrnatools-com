@@ -16,7 +16,7 @@ import {
 } from '../../app/hooks/mixerSaveHelpers'
 import { MixerService } from '../../services/mixers/MixerService'
 import { PlantService } from '../../services/plants/PlantService'
-import { UserService } from '../../services/UserService'
+import { UserService } from '../../services/users/UserService'
 import { ValidationUtility } from '../../utils/ValidationUtility'
 import { buildOriginalValues } from './useMixerDetailEditState'
 

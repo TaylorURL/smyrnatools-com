@@ -10,7 +10,7 @@ import {
     resolveUserIdOrAnonymous,
     toSnakeCase,
     uppercaseVin as uppercaseVinHelper
-} from '../../utils/BaseAssetUtility'
+} from '../../utils/assets/BaseAssetUtility'
 import { ValidationUtility } from '../../utils/ValidationUtility'
 
 /** Leaves rows in their raw API shape when no parser is configured. */

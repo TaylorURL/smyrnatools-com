@@ -1,8 +1,8 @@
-import APIUtility from '../utils/APIUtility'
-import { requireEntityId, resolveEntityId } from '../utils/BaseAssetUtility'
-import { getSessionUserId } from './auth/SessionService'
-import { Database } from './database/DatabaseService'
-import { PlantService } from './plants/PlantService'
+import APIUtility from '../../utils/APIUtility'
+import { requireEntityId, resolveEntityId } from '../../utils/assets/BaseAssetUtility'
+import { getSessionUserId } from '../auth/SessionService'
+import { Database } from '../database/DatabaseService'
+import { PlantService } from '../plants/PlantService'
 
 const USER_FUNCTION = '/user-service'
 const PROFILES_TABLE = 'users_profiles'

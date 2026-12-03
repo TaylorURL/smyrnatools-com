@@ -7,7 +7,7 @@ import { usePreferences } from '../../../context/preferences/PreferencesContext'
 import usePlantPicker from '../../../hooks/plants/usePlantPicker'
 import { Tractor } from '../../../models/tractors/Tractor'
 import { getSessionUserId } from '../../../services/auth/SessionService'
-import { TractorService } from '../../../services/TractorService'
+import { TractorService } from '../../../services/tractors/TractorService'
 import DateUtility from '../../../utils/DateUtility'
 
 /**

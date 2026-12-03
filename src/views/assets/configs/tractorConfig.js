@@ -1,6 +1,6 @@
-import { TractorService } from '../../../services/TractorService'
+import { TractorService } from '../../../services/tractors/TractorService'
+import CleanupUtility from '../../../utils/assets/CleanupUtility'
 import AssetStatsUtility from '../../../utils/AssetStatsUtility'
-import CleanupUtility from '../../../utils/CleanupUtility'
 import { formatCentralDate } from '../../../utils/PlanUtility'
 import { ValidationUtility } from '../../../utils/ValidationUtility'
 import VerifiedUtility from '../../../utils/VerifiedUtility'

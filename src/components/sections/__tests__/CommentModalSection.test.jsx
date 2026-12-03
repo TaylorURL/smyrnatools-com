@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import CommentModalSection from '../CommentModalSection'
 
-vi.mock('../../../services/UserService', () => ({
+vi.mock('../../../services/users/UserService', () => ({
     UserService: {
         getCurrentUser: vi.fn(async () => ({ id: 'u1' })),
         getUserDisplayName: vi.fn(async () => 'James Scott')

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Database } from '../../services/database/DatabaseService'
 import { EquipmentService } from '../../services/equipment/EquipmentService'
 import { PlantService } from '../../services/plants/PlantService'
-import { UserService } from '../../services/UserService'
+import { UserService } from '../../services/users/UserService'
 
 /**
  * Encapsulates all mutating operations for the equipment detail view: save,

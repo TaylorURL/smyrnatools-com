@@ -14,7 +14,7 @@ import { useConfirm } from '../../../context/dialogs/ConfirmContext'
 import { useSharedMessages } from '../../../context/messages/MessagesContext'
 import { useIsMobile } from '../../../hooks/devices/useIsMobile'
 import { useAccentColor } from '../../../hooks/themes/useAccentColor'
-import { UserService } from '../../../services/UserService'
+import { UserService } from '../../../services/users/UserService'
 
 /**
  * Messages center — split-pane inbox.

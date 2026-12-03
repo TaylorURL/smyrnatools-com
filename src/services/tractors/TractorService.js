@@ -1,9 +1,9 @@
-import { Tractor } from '../models/tractors/Tractor'
-import { TractorComment } from '../models/tractors/TractorComment'
-import { TractorHistory } from '../models/tractors/TractorHistory'
-import CleanupUtility from '../utils/CleanupUtility'
-import VerifiedUtility from '../utils/VerifiedUtility'
-import { createAssetService } from './assets/BaseAssetService'
+import { Tractor } from '../../models/tractors/Tractor'
+import { TractorComment } from '../../models/tractors/TractorComment'
+import { TractorHistory } from '../../models/tractors/TractorHistory'
+import CleanupUtility from '../../utils/assets/CleanupUtility'
+import VerifiedUtility from '../../utils/VerifiedUtility'
+import { createAssetService } from '../assets/BaseAssetService'
 
 /** Tractor history columns allowed in the audit trail; others are silently dropped. */
 const ALLOWED_HISTORY_FIELDS = [

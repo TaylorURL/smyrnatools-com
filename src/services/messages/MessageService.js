@@ -1,7 +1,7 @@
 import APIUtility from '../../utils/APIUtility'
 import { importChunk } from '../../utils/ChunkRecovery'
 import { Database } from '../database/DatabaseService'
-import { UserService } from '../UserService'
+import { UserService } from '../users/UserService'
 
 const MESSAGES_VIEW = 'messages_decrypted'
 

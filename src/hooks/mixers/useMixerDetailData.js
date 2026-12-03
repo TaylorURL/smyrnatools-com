@@ -4,7 +4,7 @@ import { usePreferences } from '../../context/preferences/PreferencesContext'
 import { MixerService } from '../../services/mixers/MixerService'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
-import { UserService } from '../../services/UserService'
+import { UserService } from '../../services/users/UserService'
 import { DateUtility } from '../../utils/DateUtility'
 import { isResolvedComment } from '../../utils/StaleNoteUtility'
 

@@ -6,7 +6,7 @@ import AddViewSection, { AddViewActions } from '../../../components/sections/Add
 import usePlantPicker from '../../../hooks/plants/usePlantPicker'
 import Trailer from '../../../models/trailers/Trailer'
 import { getSessionUserId } from '../../../services/auth/SessionService'
-import { TrailerService } from '../../../services/TrailerService'
+import { TrailerService } from '../../../services/trailers/TrailerService'
 import DateUtility from '../../../utils/DateUtility'
 
 /**

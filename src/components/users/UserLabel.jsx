@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react'
 
 import { useAccentColor } from '../../hooks/themes/useAccentColor'
-import { UserService } from '../../services/UserService'
+import { UserService } from '../../services/users/UserService'
 import UserUtility from '../../utils/UserUtility'
 
 /** Size-variant Tailwind class mappings for the label and initials badge. */

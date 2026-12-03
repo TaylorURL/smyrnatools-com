@@ -4,8 +4,8 @@ import { DASHBOARD_REFRESH_INTERVAL_MS } from '../../constants/dashboards/Dashbo
 import { getSessionUserId } from '../../services/auth/SessionService'
 import { Database } from '../../services/database/DatabaseService'
 import { PlantService } from '../../services/plants/PlantService'
-import { ReportService } from '../../services/ReportService'
-import { UserService } from '../../services/UserService'
+import { ReportService } from '../../services/reports/ReportService'
+import { UserService } from '../../services/users/UserService'
 
 /**
  * Initializes the dashboard: resolves user permissions, loads permitted regions and plants,

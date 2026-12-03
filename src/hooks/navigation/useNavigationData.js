@@ -9,8 +9,8 @@ import {
     OFFICE_ONLY_ITEMS,
     OFFICE_VISIBLE_ITEMS
 } from '../../constants/navigation/NavigationConstants'
-import { UserPresenceService } from '../../services/UserPresenceService'
-import { UserService } from '../../services/UserService'
+import { UserPresenceService } from '../../services/presence/UserPresenceService'
+import { UserService } from '../../services/users/UserService'
 
 /** Tracks the online-user count from UserPresenceService and keeps it in sync. */
 export function useOnlineUsersCount() {

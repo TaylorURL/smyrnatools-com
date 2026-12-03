@@ -9,7 +9,7 @@ import { DETAIL_SELECT_CLS, detailFieldButtonCls } from '../../../constants/sect
 import { usePreferences } from '../../../context/preferences/PreferencesContext'
 import { PickupTruckService } from '../../../services/pickup-trucks/PickupTruckService'
 import { PlantService } from '../../../services/plants/PlantService'
-import { UserService } from '../../../services/UserService'
+import { UserService } from '../../../services/users/UserService'
 import PickupVehicleInfoCard from './detail/PickupVehicleInfoCard'
 
 function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {

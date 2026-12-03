@@ -12,7 +12,7 @@ import {
     useRegionPlantCodes
 } from '../../../hooks/managers/useManagerDetailData'
 import { Database } from '../../../services/database/DatabaseService'
-import { UserService } from '../../../services/UserService'
+import { UserService } from '../../../services/users/UserService'
 import APIUtility from '../../../utils/APIUtility'
 import { PASSWORD_REQUIREMENT, ValidationUtility } from '../../../utils/ValidationUtility'
 import ManagerAssignmentCard from './detail/ManagerAssignmentCard'

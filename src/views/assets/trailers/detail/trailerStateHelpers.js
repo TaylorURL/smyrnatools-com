@@ -1,7 +1,7 @@
 import Trailer from '../../../../models/trailers/Trailer'
 import { Database } from '../../../../services/database/DatabaseService'
-import { TrailerService } from '../../../../services/TrailerService'
-import { UserService } from '../../../../services/UserService'
+import { TrailerService } from '../../../../services/trailers/TrailerService'
+import { UserService } from '../../../../services/users/UserService'
 import { formatCentralDateTime } from '../../../../utils/PlanUtility'
 import { getPlantName, getTractorName } from './trailerDetailHelpers'
 

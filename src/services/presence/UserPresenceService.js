@@ -1,6 +1,6 @@
-import APIUtility, { SESSION_INVALID_EVENT } from '../utils/APIUtility'
-import { detectDeviceType } from '../utils/DeviceUtility'
-import { getCentralDay } from '../utils/PlanUtility'
+import APIUtility, { SESSION_INVALID_EVENT } from '../../utils/APIUtility'
+import { detectDeviceType } from '../../utils/DeviceUtility'
+import { getCentralDay } from '../../utils/PlanUtility'
 import {
     ACTIVITY_THROTTLE_MS,
     buildRoleColorMap,
@@ -11,10 +11,10 @@ import {
     HEARTBEAT_INTERVAL_MS,
     HEARTBEAT_TIMEOUT_MS,
     STALE_THRESHOLD
-} from '../utils/UserPresenceUtility'
-import { Database } from './database/DatabaseService'
-import { PlantService } from './plants/PlantService'
-import { UserService } from './UserService'
+} from '../../utils/UserPresenceUtility'
+import { Database } from '../database/DatabaseService'
+import { PlantService } from '../plants/PlantService'
+import { UserService } from '../users/UserService'
 
 const PRESENCE_FUNCTION = '/user-presence-service'
 

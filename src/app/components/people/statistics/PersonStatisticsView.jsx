@@ -8,7 +8,7 @@ import usePersonStatistics from '../../../../hooks/statistics/usePersonStatistic
 import useStatisticsPeriod from '../../../../hooks/statistics/useStatisticsPeriod'
 import { OperatorService } from '../../../../services/operators/OperatorService'
 import { PlantService } from '../../../../services/plants/PlantService'
-import { UserService } from '../../../../services/UserService'
+import { UserService } from '../../../../services/users/UserService'
 import { PersonStatisticsControls } from './PersonStatisticsControls'
 import { PersonStatisticsKpiStrip } from './PersonStatisticsKpiStrip'
 import {

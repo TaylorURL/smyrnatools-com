@@ -5,7 +5,7 @@ import {
     TRACTOR_FREIGHT_TYPES,
     TRACTOR_STATUSES_FORCING_UNASSIGN
 } from '../../constants/tractors/TractorDetailConstants'
-import { TractorService } from '../../services/TractorService'
+import { TractorService } from '../../services/tractors/TractorService'
 import DetailViewSection from '../sections/DetailViewSection'
 import TractorOperatorAssignmentField from './TractorOperatorAssignmentField'
 

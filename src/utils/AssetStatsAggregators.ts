@@ -12,4 +12,4 @@
 export * from './AssetStatsFleet'
 export * from './AssetStatsOperations'
 export * from './AssetStatsScope'
-export * from './AssetStatsService'
+export * from '../services/statistics/AssetStatisticsService'

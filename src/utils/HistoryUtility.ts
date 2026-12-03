@@ -349,8 +349,8 @@ const SERVICE_IMPORTERS: Record<string, () => Promise<Record<string, unknown>>> 
     MixerService: () => import('../services/mixers/MixerService'),
     OperatorService: () => import('../services/operators/OperatorService'),
     PickupTruckService: () => import('../services/pickup-trucks/PickupTruckService'),
-    TractorService: () => import('../services/TractorService'),
-    TrailerService: () => import('../services/TrailerService')
+    TractorService: () => import('../services/tractors/TractorService'),
+    TrailerService: () => import('../services/trailers/TrailerService')
 }
 
 async function loadServiceModule(serviceName: string): Promise<unknown> {

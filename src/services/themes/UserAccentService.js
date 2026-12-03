@@ -1,5 +1,5 @@
-import { DEFAULT_ACCENT_COLOR } from '../constants/themes/ThemeConstants'
-import { UserPreferencesService } from './preferences/UserPreferencesService'
+import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
+import { UserPreferencesService } from '../preferences/UserPreferencesService'
 
 /**
  * Process-wide cache for per-user accent colors so any avatar (presence

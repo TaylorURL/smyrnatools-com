@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import { Database } from '../../services/database/DatabaseService'
-import { UserService } from '../../services/UserService'
+import { UserService } from '../../services/users/UserService'
 import { isResolvedComment } from '../../utils/StaleNoteUtility'
 
 const INITIAL_SECTIONS_READY = {

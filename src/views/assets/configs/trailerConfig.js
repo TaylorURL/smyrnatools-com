@@ -1,5 +1,5 @@
-import { TractorService } from '../../../services/TractorService'
-import { TrailerService } from '../../../services/TrailerService'
+import { TractorService } from '../../../services/tractors/TractorService'
+import { TrailerService } from '../../../services/trailers/TrailerService'
 import AssetStatsUtility from '../../../utils/AssetStatsUtility'
 import { formatCentralDate } from '../../../utils/PlanUtility'
 import { ValidationUtility } from '../../../utils/ValidationUtility'

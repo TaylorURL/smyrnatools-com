@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
-import { UserAccentService } from '../../services/UserAccentService'
+import { UserAccentService } from '../../services/themes/UserAccentService'
 
 /**
  * Returns the accent colour for any user. Falls back to the default

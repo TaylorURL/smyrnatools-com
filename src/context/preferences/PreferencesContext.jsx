@@ -15,7 +15,7 @@ const PREFS_FUNCTION = '/user-preferences-service'
 const loadPlantService = () =>
     importChunk(() => import('../../services/plants/PlantService')).then((module) => module.PlantService)
 const loadUserService = () =>
-    importChunk(() => import('../../services/UserService')).then((module) => module.UserService)
+    importChunk(() => import('../../services/users/UserService')).then((module) => module.UserService)
 /**
  * User preferences context managing per-entity filter states, region selection,
  * view modes, accent color, and tutorial toggles. Persists to the database on change.

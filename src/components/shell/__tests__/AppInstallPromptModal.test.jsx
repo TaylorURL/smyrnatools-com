@@ -28,7 +28,7 @@ vi.mock('../../../services/preferences/UserPreferencesService', () => ({
 
 const getUserRoles = vi.fn(async () => [{ name: 'admin' }])
 
-vi.mock('../../../services/UserService', () => ({
+vi.mock('../../../services/users/UserService', () => ({
     UserService: { getUserRoles: (id) => getUserRoles(id) }
 }))
 

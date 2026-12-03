@@ -1,8 +1,8 @@
 import { Plant } from '../../models/plants/Plant'
 import Region from '../../models/regions/Region'
 import APIUtility from '../../utils/APIUtility'
-import CacheUtility from '../../utils/CacheUtility'
-import { UserService } from '../UserService'
+import CacheUtility from '../../utils/caches/CacheUtility'
+import { UserService } from '../users/UserService'
 
 const SERVICE_PREFIX = 'plant-service'
 /**

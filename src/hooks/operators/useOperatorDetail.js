@@ -4,8 +4,8 @@ import Database from '../../services/database/DatabaseService'
 import { MixerService } from '../../services/mixers/MixerService'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
-import { TractorService } from '../../services/TractorService'
-import { UserService } from '../../services/UserService'
+import { TractorService } from '../../services/tractors/TractorService'
+import { UserService } from '../../services/users/UserService'
 
 /**
  * Whether one plant code sits inside a restriction. A null or undefined set is

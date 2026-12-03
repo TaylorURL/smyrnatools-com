@@ -54,7 +54,8 @@ const NotificationsView = lazyWithRecovery(() => import('./views/common/notifica
 // path a signed-out visitor pays for.
 const loadDatabase = () =>
     importChunk(() => import('./services/database/DatabaseService')).then((module) => module.Database)
-const loadUserService = () => importChunk(() => import('./services/UserService')).then((module) => module.UserService)
+const loadUserService = () =>
+    importChunk(() => import('./services/users/UserService')).then((module) => module.UserService)
 // Which views a region type will tolerate. Switching region checks the view
 // currently on screen against these and drops back to Dashboard when it no
 // longer belongs, so nobody is left looking at data their new region has no

@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 
-import { UserService } from '../../services/UserService'
+import { UserService } from '../../services/users/UserService'
 
 async function assertITAccess() {
     const user = await UserService.getCurrentUser()
