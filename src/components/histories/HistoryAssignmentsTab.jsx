@@ -1,10 +1,10 @@
 import React from 'react'
 
-import UserLabel from '../../app/components/common/UserLabel'
 import { DateUtility } from '../../utils/DateUtility'
 import { HistoryUtility } from '../../utils/HistoryUtility'
 import StatCard from '../statistics/StatCard'
 import StatCardGrid from '../statistics/StatCardGrid'
+import UserLabel from '../users/UserLabel'
 import HistoryEmptyState from './HistoryEmptyState'
 import TimelineItem, {
     TimelineDate,

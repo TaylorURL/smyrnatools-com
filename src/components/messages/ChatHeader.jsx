@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import UserAvatar from '../../app/components/common/UserAvatar'
+import UserAvatar from '../users/UserAvatar'
 
 /** 30×30 icon button used by the chat header. Active state tints with the
  *  user's accent; danger flips to red. */

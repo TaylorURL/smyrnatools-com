@@ -1,9 +1,9 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import UserUtility from '../../../utils/UserUtility'
-import { DEFAULT_ACCENT_COLOR } from '../../constants/themeConstants'
-import { useUserAccent } from '../../hooks/useUserAccent'
+import { DEFAULT_ACCENT_COLOR } from '../../app/constants/themeConstants'
+import { useUserAccent } from '../../app/hooks/useUserAccent'
+import UserUtility from '../../utils/UserUtility'
 
 /**
  * Size presets — diameter (and matching font size) for the most common

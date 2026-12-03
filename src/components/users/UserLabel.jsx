@@ -1,9 +1,9 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useEffect, useState } from 'react'
 
-import { UserService } from '../../../services/UserService'
-import UserUtility from '../../../utils/UserUtility'
-import { useAccentColor } from '../../hooks/useAccentColor'
+import { useAccentColor } from '../../app/hooks/useAccentColor'
+import { UserService } from '../../services/UserService'
+import UserUtility from '../../utils/UserUtility'
 
 /** Size-variant Tailwind class mappings for the label and initials badge. */
 const SIZE_CONFIG = {

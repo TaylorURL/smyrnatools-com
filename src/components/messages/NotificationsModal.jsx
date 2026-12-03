@@ -2,10 +2,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import ReactDOM from 'react-dom'
 
-import UserAvatar from '../../app/components/common/UserAvatar'
 import { UserService } from '../../services/UserService'
 import DateUtility from '../../utils/DateUtility'
 import { DIALOG_CLOSE_BUTTON, DIALOG_CLOSE_ICON } from '../dialogs/Dialog'
+import UserAvatar from '../users/UserAvatar'
 
 const SECTION_LABEL = 'px-4 pb-1 pt-3 text-[12px] font-medium text-text-tertiary'
 

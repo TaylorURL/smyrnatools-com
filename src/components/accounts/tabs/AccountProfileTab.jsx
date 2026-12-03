@@ -1,8 +1,8 @@
 import React from 'react'
 
-import UserAvatar from '../../../app/components/common/UserAvatar'
 import { FIELD_LABEL_CLASS, FieldStyle } from '../../../app/constants/myAccountConstants'
 import Badge from '../../badges/Badge'
+import UserAvatar from '../../users/UserAvatar'
 import { Card, CardHeader, DetailRow, PrimaryButton } from '../MyAccountAtoms'
 
 /** Profile tab body — identity card (name + email + role + form to update
