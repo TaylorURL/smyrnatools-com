@@ -3,12 +3,8 @@ import React from 'react'
 
 import Badge from '../badges/Badge'
 
-/**
- * One entry on a history timeline: a dot on a hairline rail, and the entry
- * beside it on the dialog's own surface - no tinted card, the way the
- * timeline tab's change rows sit. `dotColor` (a CSS colour) wins over
- * `dotClassName` (a background class); with neither the dot takes the accent.
- */
+/** One entry on a history timeline: a dot on a thin line, with the entry beside it. `dotColor`
+ *  wins over `dotClassName`; with neither, the dot uses the accent colour. */
 export default function TimelineItem({ dotColor, dotClassName, isLast, children }) {
     return (
         <div className="flex gap-3">

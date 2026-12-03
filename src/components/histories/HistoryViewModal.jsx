@@ -3,15 +3,8 @@ import React, { useCallback } from 'react'
 import Dialog from '../dialogs/Dialog'
 import TabButton from '../layout/TabButton'
 
-/**
- * The change-history dialog: the record's name under a "Change history"
- * line, underline tabs pinned in the toolbar, and the caller's tab content in
- * the scrolling body. `scrollContainerRef` is pointed at that scrolling body
- * so the timeline tab can watch how far it has been scrolled.
- *
- * No footer: nothing here is a form, so like the comments and issues popups
- * it closes from the header's close button, Escape or the scrim.
- */
+/** The change-history dialog: tabs in the toolbar, the tab's content in the scrolling body.
+ *  `scrollContainerRef` gets the scrolling body so the timeline tab can track scrolling. */
 export default function HistoryViewModal({
     activeTab,
     children,
@@ -39,9 +32,8 @@ export default function HistoryViewModal({
             eyebrow="Change history"
             title={itemName}
             toolbar={
-                // Pulled down onto the toolbar's bottom rule (its 16px padding
-                // plus the 1px the active tab's bar overlaps) so the 2px bar
-                // sits on that rule, as underline tabs do everywhere else.
+                // Pulled down 17px (toolbar padding plus 1px) so the active tab's bar sits on the
+                // toolbar's bottom line.
                 <div className="-mb-[17px] flex gap-5 overflow-x-auto pb-px">
                     {tabs.map((tab) => (
                         <TabButton

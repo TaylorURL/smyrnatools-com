@@ -51,8 +51,8 @@ function buildOperatorDurations(operatorData) {
     return durations
 }
 
-/** For an "empty" operator window, breaks the status changes in that window
- *  into per-status day totals so we can show what state the asset was in. */
+/** For a stretch with no operator, totals the days spent in each status so the row can show
+ *  what state the asset was in. */
 function computeStatusPeriodsForEmptyWindow(statusData, periodStart, periodEnd, fallbackStatus, fallbackDays) {
     const statusChangesInPeriod = statusData.filter((s) => {
         const d = new Date(s.timestamp)
@@ -77,8 +77,8 @@ function computeStatusPeriodsForEmptyWindow(statusData, periodStart, periodEnd, 
     return Object.entries(statusDaysMap).map(([status, totalDays]) => ({ days: totalDays, status }))
 }
 
-/** Builds the consolidated timeline of operator runs, attaching status periods
- *  when the operator slot was empty so we can show the asset's status at the time. */
+/** Builds the timeline of operator stretches. A stretch with no operator also gets the asset's
+ *  status totals for that time. */
 function buildOperatorTimeline(operatorData, statusData, item) {
     const timeline = []
     let j = 0
@@ -127,11 +127,8 @@ function StatusDuringEmptyWindow({ statusPeriods }) {
     )
 }
 
-/**
- * Operators tab: top stats summarize current/unique/most-frequent operators,
- * then a reverse-chronological run timeline. Empty operator windows expose
- * what status the asset was in during that gap.
- */
+/** Operators tab: stats on the current, unique and most frequent operators, then the stretches
+ *  newest first. A stretch with no operator shows the asset's status during it. */
 export default function HistoryOperatorsTab({ item, operatorData, statusData }) {
     if (operatorData.length === 0) {
         return (

@@ -41,11 +41,8 @@ function HistoryChangeRow({ entry, formatValue, type }) {
     )
 }
 
-/**
- * Two-column timeline tab: left side is the sorted list of every history change,
- * right side is the collapsible AI analysis panel. The right panel's width
- * animates in and out as the reader scrolls past the first viewport.
- */
+/** Timeline tab: every change on the left, the AI summary on the right. The summary panel hides
+ *  once the reader scrolls past the first screen. */
 export default function HistoryTimelineTab({
     aiDisplayText,
     aiSummary,

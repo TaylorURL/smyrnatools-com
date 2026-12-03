@@ -136,11 +136,8 @@ function IssueRow({ entry, getCreatorName, isLast, onCompleteIssue, onDeleteIssu
     )
 }
 
-/**
- * Service-history tab: combines service entries and issues into one chronological
- * timeline. Each row is either a service marker or an issue with delete and
- * mark-resolved actions.
- */
+/** Service tab: service entries and issues in one timeline, by date. Issue rows can be deleted
+ *  or marked resolved. */
 export default function HistoryServiceTab({
     error,
     getCreatorName,

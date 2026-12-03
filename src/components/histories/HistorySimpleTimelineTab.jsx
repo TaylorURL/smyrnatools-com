@@ -13,11 +13,8 @@ import TimelineItem, {
     TimelineSectionTitle
 } from './TimelineItem'
 
-/**
- * Generic single-axis timeline reused by Plant Assignments and Status History.
- * `statsConfig` describes the stat cards (label + computed value), `valueKey`
- * is the field shown in the header of each row.
- */
+/** Simple timeline used by the plant and status tabs. `statsConfig` lists the stat cards, and
+ *  `valueKey` names the field shown at the top of each row. */
 export default function HistorySimpleTimelineTab({ data, emptySubtitle, emptyTitle, statsConfig, title, valueKey }) {
     if (data.length === 0) {
         return <HistoryEmptyState title={emptyTitle} subtitle={emptySubtitle} />

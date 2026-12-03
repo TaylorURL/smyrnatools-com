@@ -17,12 +17,8 @@ const StatusHistoryBar = memo(function StatusHistoryBar({ itemId, itemType, curr
     const [loading, setLoading] = useState(true)
     const [isRevealed, setIsRevealed] = useState(false)
     const [animateIn, setAnimateIn] = useState(false)
-    /* Tooltip lives in a portal to escape the virtualized row's transform-
-     * induced stacking context (any `<tr>` with a transform contains
-     * absolutely-positioned descendants regardless of their z-index, so an
-     * in-tree tooltip paints under the next row no matter how high it
-     * stacks). Coordinates are recomputed on scroll / resize while open so
-     * the tooltip tracks the bar through virtualized scrolling. */
+    // The tooltip is portalled because a transformed table row would draw the next row over it.
+    // Its position is recalculated on scroll and resize while it is open.
     const wrapperRef = useRef(null)
     const [tooltipPosition, setTooltipPosition] = useState({ left: 0, top: 0 })
     useEffect(() => {

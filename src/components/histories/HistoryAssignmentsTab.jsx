@@ -14,12 +14,8 @@ import TimelineItem, {
     TimelineSectionTitle
 } from './TimelineItem'
 
-/**
- * Walks the assignment history and produces a per-vehicle-run timeline. Each
- * entry tracks one continuous assignment of a vehicle to the operator; when the
- * operator switches vehicles (or vacates), the previous run is finalized and
- * pushed to the list.
- */
+/** Turns the assignment history into one entry per unbroken stretch the operator spent on a
+ *  vehicle. A switch or an unassignment ends the stretch. */
 function buildAssignmentTimeline(assignmentsData) {
     const timeline = []
     let currentMixerEntry = null
