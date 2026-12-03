@@ -1,11 +1,11 @@
 import React from 'react'
 
 import UserLabel from '../../app/components/common/UserLabel'
-import StatCard from '../../app/components/ui/StatCard'
-import StatCardGrid from '../../app/components/ui/StatCardGrid'
 import { RATING_LABELS } from '../../app/constants/historyConstants'
 import { DateUtility } from '../../utils/DateUtility'
 import StarRating from '../ratings/StarRating'
+import StatCard from '../statistics/StatCard'
+import StatCardGrid from '../statistics/StatCardGrid'
 import HistoryEmptyState from './HistoryEmptyState'
 import TimelineItem, { TimelineDate, TimelineHeader, TimelineMeta, TimelineSectionTitle } from './TimelineItem'
 

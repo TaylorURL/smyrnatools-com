@@ -1,10 +1,10 @@
 import React from 'react'
 
-import StatCard from '../../app/components/ui/StatCard'
-import StatCardGrid from '../../app/components/ui/StatCardGrid'
 import { DateUtility } from '../../utils/DateUtility'
 import { HistoryUtility } from '../../utils/HistoryUtility'
 import Badge from '../badges/Badge'
+import StatCard from '../statistics/StatCard'
+import StatCardGrid from '../statistics/StatCardGrid'
 import HistoryEmptyState from './HistoryEmptyState'
 import TimelineItem, {
     TimelineDate,

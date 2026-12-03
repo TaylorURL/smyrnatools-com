@@ -1,9 +1,9 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { formatPeriodLabel, shiftAnchor } from '../../../utils/PlanStatisticsUtility'
-import { getTodayDate } from '../../../utils/PlanUtility'
-import { STATISTICS_PERIODS } from '../../hooks/useStatisticsPeriod'
+import { STATISTICS_PERIODS } from '../../app/hooks/useStatisticsPeriod'
+import { formatPeriodLabel, shiftAnchor } from '../../utils/PlanStatisticsUtility'
+import { getTodayDate } from '../../utils/PlanUtility'
 
 /** Period row — joined buttons; the chosen period is pressed in (darker
  *  fill, darker text), the same as every other switcher in the app. */

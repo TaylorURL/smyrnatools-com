@@ -1,8 +1,8 @@
 import React from 'react'
 
-import StatCard from '../../app/components/ui/StatCard'
-import StatCardGrid from '../../app/components/ui/StatCardGrid'
 import { ASSET_TYPES_WITH_OPERATORS } from '../../app/constants/historyConstants'
+import StatCard from '../statistics/StatCard'
+import StatCardGrid from '../statistics/StatCardGrid'
 
 /** A short centred message: a 15px line and an optional 13px line under it. */
 function SummaryNotice({ children, line, title }) {

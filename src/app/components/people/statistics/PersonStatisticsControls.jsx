@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react'
 
-import { StatisticsTimeRange } from '../../common/StatisticsTimeRange'
+import { StatisticsTimeRange } from '../../../../components/statistics/StatisticsTimeRange'
 
 const OPTION_CLASS =
     'flex h-8 w-full items-center rounded-[4px] border-none px-2.5 text-left text-[13px] cursor-pointer text-text-primary transition-colors duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent'

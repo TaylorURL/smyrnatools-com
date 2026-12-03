@@ -1,12 +1,12 @@
 import React from 'react'
 
-import StatCard from '../../app/components/ui/StatCard'
-import StatCardGrid from '../../app/components/ui/StatCardGrid'
 import { CHART_HEIGHT, CHART_PADDING, CHART_WIDTH, MAX_STAR_RATING } from '../../app/constants/historyConstants'
 import { DateUtility } from '../../utils/DateUtility'
 import { starLabel } from '../../utils/PersonStatsUtility'
 import HistoryEmptyState from '../histories/HistoryEmptyState'
 import { TimelineSectionTitle } from '../histories/TimelineItem'
+import StatCard from '../statistics/StatCard'
+import StatCardGrid from '../statistics/StatCardGrid'
 
 /* Left gutter wide enough for the longest axis label ("5 Stars") at 12px. */
 const AXIS_GUTTER = 72
