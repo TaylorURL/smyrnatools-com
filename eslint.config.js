@@ -71,7 +71,7 @@ module.exports = [
         }
     },
     {
-        files: ['src/views/**/*.jsx', 'src/app/components/**/*.jsx'],
+        files: ['src/views/**/*.jsx', 'src/components/**/*.jsx'],
         rules: {
             'max-lines': ['error', { max: 500, skipBlankLines: true, skipComments: true }]
         }
