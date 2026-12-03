@@ -1,11 +1,6 @@
 import React from 'react'
 
-/**
- * Solid fill per tone. The count reads white on every one of them in both
- * themes, which is the point: a count pinned to an icon or an avatar
- * has to be legible at a glance, and Badge's neutral body with a coloured
- * dot reads as a tag, not as "you have 2 of these".
- */
+/** Solid fill per tone, with white text in both themes so the count reads at a glance. */
 const TONE_FILL_CLS = {
     accent: 'bg-accent',
     danger: 'bg-status-danger',
@@ -27,16 +22,8 @@ const formatCount = (count, size) => {
     return count > cap ? `${cap}+` : String(count)
 }
 
-/**
- * A count pinned to the corner of an icon button or an avatar — unread
- * messages, online users, open issues. Renders nothing for zero.
- *
- * `ring` is the surface the bubble sits on (a Tailwind ring colour class),
- * drawn as a 2px cut-out so the bubble separates cleanly from whatever it
- * overlaps instead of colliding with the icon or initials beneath it.
- * Position it from the caller with `className` (e.g. `absolute -top-1.5
- * -right-1.5`).
- */
+/** A count pinned to the corner of an icon or avatar; renders nothing for zero. `ring` is a ring
+ *  colour class matching the surface beneath, and the caller positions it with `className`. */
 export default function CountBubble({
     count,
     tone = 'danger',

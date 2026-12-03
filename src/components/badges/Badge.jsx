@@ -1,36 +1,7 @@
 import React from 'react'
 
-/**
- * The single badge identity for the whole app. Every badge — status pill,
- * plant code, count chip, filter button — renders the same body, and the
- * component enforces that against its own callers:
- *
- *   - The body is neutral and theme-tracking (`bg-bg-tertiary` +
- *     `text-text-primary`). Both tokens adapt across the light and dark
- *     themes, so contrast clears WCAG AA with no per-theme tuning.
- *   - Colour lives only in the leading dot (or the leading icon that
- *     replaces it), carrying the semantic: success, warning, danger, info,
- *     neutral, accent, or a data-driven hue via `variant="custom"`.
- *   - Typography is 500-weight sentence case, and the radius is a flat 3px.
- *
- * The body classes are all `!important` and the shape map collapses every
- * value to one radius, so a caller's `className`, inline `style`, `weight`,
- * ``, `dot`, or `shape` cannot move any of it. Those props are
- * still accepted, so passing them is harmless but has no effect; `tone`,
- * `variant`, `size`, `icon`, and the custom `bg`/`fg` are the props that
- * actually change what renders.
- *
- * Common patterns:
- *   <Badge tone="success">Active</Badge>
- *   <Badge tone="danger" size="xs" count={3} />
- *   <Badge variant="custom" bg={plantColor}>{plantCode}</Badge>
- *   <Badge as="button" tone="accent" onClick={...}>Filter</Badge>
- */
-
-/**
- * Dot background per tone. These saturated status tokens are the only hue a
- * tone contributes — the body stays `bg-bg-tertiary` regardless.
- */
+/** Dot colour per tone. The badge body is always neutral; colour lives only in the leading dot
+ *  or icon, and `!important` body classes keep callers from changing that. */
 const TONE_DOT_CLS = {
     accent: 'bg-accent',
     danger: 'bg-status-danger',
@@ -40,11 +11,7 @@ const TONE_DOT_CLS = {
     warning: 'bg-status-warning'
 }
 
-/**
- * Text colour per tone, applied to a caller's `icon` — which takes the dot's
- * place as the leading indicator rather than sitting beside it — and to
- * `trailingIcon`. Mirrors `TONE_DOT_CLS` tone for tone.
- */
+/** Icon colour per tone, for `icon` (which replaces the dot) and `trailingIcon`. */
 const TONE_ICON_CLS = {
     accent: 'text-accent',
     danger: 'text-status-danger',
@@ -54,11 +21,7 @@ const TONE_ICON_CLS = {
     warning: 'text-status-warning'
 }
 
-/**
- * Metrics per size. The dot scales with the badge, 4px at xs up to 8px at
- * lg, and padding is deliberately asymmetric — lighter on the left, where
- * the dot already supplies visual weight.
- */
+/** Sizes per badge size. Left padding is lighter because the dot already adds weight there. */
 const SIZE_STYLES = {
     lg: {
         dotSize: 'h-2 w-2',
@@ -88,21 +51,14 @@ const SIZE_STYLES = {
         dotSize: 'h-1.5 w-1.5',
         gap: 'gap-1',
         iconSize: 'text-[9px]',
-        // 2px is the minimum vertical padding that clears descenders here:
-        // at 9px with leading-none, py-0 crops the tails of g/y/p/q against
-        // the body edge.
+        // 2px is the least vertical padding that keeps g, y, p and q from being cut off.
         pad: 'pl-1 pr-1.5 py-0.5',
         removeSize: 'h-3 w-3',
         text: 'text-[10.5px]'
     }
 }
 
-/**
- * Every entry maps to `rounded` on purpose. Call sites pass `shape="pill"`,
- * `"square"`, and the rest, but one radius for every badge is the point of
- * the component, so each request resolves to the same 4px — and the base
- * classes below pin it again with `!rounded`.
- */
+/** Every shape maps to `rounded` on purpose: all badges share one corner radius. */
 const SHAPE_CLS = {
     pill: 'rounded',
     rounded: 'rounded',
@@ -110,21 +66,16 @@ const SHAPE_CLS = {
     square: 'rounded'
 }
 
-/** Badge label for a numeric `count`, capped at "99+". Returns null for
- *  zero, negatives, and non-numbers, which renders a badge with a dot and no
- *  label rather than hiding it. */
+/** Label for a numeric `count`, capped at "99+". Null for zero, negatives and non-numbers,
+ *  which leaves a badge with a dot and no label. */
 const formatCount = (count) => {
     if (typeof count !== 'number' || count <= 0) return null
     if (count > 99) return '99+'
     return String(count)
 }
 
-/**
- * Render one of the badge's icon slots. A string is a Font Awesome name and
- * may be written either bare (`"check"`) or prefixed (`"fa-check"`); the
- * prefix is stripped so both spellings resolve to the same icon. A React
- * node is rendered as-is, uncoloured and unsized.
- */
+/** Renders an icon slot. A string is a Font Awesome name, with or without `fa-`; a React node
+ *  is rendered as it is. */
 const renderIconNode = (node, sizeCfg, colorCls) => {
     if (!node) return null
     if (typeof node === 'string') {
@@ -134,13 +85,8 @@ const renderIconNode = (node, sizeCfg, colorCls) => {
     return node
 }
 
-/**
- * Drop `background`, `backgroundColor`, and `color` from a caller's inline
- * `style` — the three properties that could recolour the body away from the
- * uniform neutral. Everything else (positioning, min-width, transitions)
- * passes through, and a style left with no properties returns undefined so
- * the attribute is omitted entirely.
- */
+/** Removes the colour properties from a caller's inline `style` so the body stays neutral.
+ *  Returns undefined when nothing else is left. */
 const cleanStyleProp = (style) => {
     if (!style || typeof style !== 'object') return style
     const { background, backgroundColor, color, ...rest } = style
@@ -182,17 +128,12 @@ export default function Badge({
     const interactive = Boolean(onClick) || as === 'button' || Boolean(href)
     const Element = as || (href ? 'a' : interactive ? 'button' : 'span')
 
-    // A caller reaching for `style={{ background: ... }}` would otherwise
-    // beat every class below, so the body colours are stripped before the
-    // rest of the props are spread onto the element.
+    // An inline background would beat every class below, so it is removed first.
     const cleanedRest = { ...rest, style: cleanStyleProp(rest.style) }
     if (cleanedRest.style === undefined) delete cleanedRest.style
 
-    // The `!` on the second line is load-bearing. `className` is appended
-    // last, but Tailwind's output order — not the order classes appear in
-    // the attribute — decides which utility wins, so an unmarked
-    // `font-bold` here loses to a caller's `font-semibold`. Marking the
-    // whole identity as important is what makes it unoverridable.
+    // The `!` marks on the second line are needed: Tailwind's output order, not class order,
+    // decides which utility wins, so without them a caller's class could override these.
     const classes = [
         'inline-flex items-center justify-center text-center align-middle shrink-0 box-border whitespace-nowrap leading-none',
         '!normal-case !tracking-normal !font-medium !text-text-primary !bg-bg-tertiary !rounded-[3px]',
@@ -208,17 +149,8 @@ export default function Badge({
         .filter(Boolean)
         .join(' ')
 
-    // Exactly one leading indicator, chosen in this order:
-    //   1. the caller's `icon`, tinted by tone or by the custom hue;
-    //   2. a dot, but only where there is a semantic colour for it to
-    //      carry — any tone variant, or a custom variant given `bg`/`fg`;
-    //   3. nothing, for a custom variant with no colour. Those callers
-    //      supply their own icon inside `children`, and a dot would only
-    //      eat the left padding.
-    //
-    // `bg` and `fg` reach the dot or the icon and never the body: the body
-    // keeps its theme-tracking classes so text contrast survives every
-    // theme, which a caller-supplied foreground could not guarantee.
+    // One leading mark: the caller's `icon`, else a dot when there is a colour for it, else
+    // nothing. `bg` and `fg` colour only that mark, never the body.
     const dotColorCls = isCustom ? '' : (TONE_DOT_CLS[tone] ?? TONE_DOT_CLS.neutral)
     const iconColorCls = isCustom ? '' : (TONE_ICON_CLS[tone] ?? TONE_ICON_CLS.neutral)
     const customColor = isCustom ? bg || fg : null
@@ -235,9 +167,7 @@ export default function Badge({
         />
     ) : null
 
-    // A custom hue has to land on the icon through an inline style, which
-    // needs an element of its own — the icon itself may be a caller's React
-    // node that takes no styling from here.
+    // A custom colour needs a wrapper, because the icon may be a caller's node that takes no style.
     const leadingWrapper =
         icon && customColor ? (
             <span
@@ -280,10 +210,7 @@ export default function Badge({
         elementProps.href = href
     }
 
-    // `content` is spread straight into the flex row rather than wrapped in
-    // a span. Callers passing several children — an icon plus two spans, for
-    // one — need each to be its own flex item to pick up the row's `gap-*`;
-    // a wrapper would collapse them into one item with no spacing between.
+    // `content` goes straight into the flex row, unwrapped, so each child gets the row's gap.
     return (
         <Element {...elementProps}>
             {leadingWrapper}
