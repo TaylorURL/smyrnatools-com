@@ -12,11 +12,8 @@ import { BADGE_PILL_TINTS } from '../../../app/constants/topSectionConstants'
  * The tints are data, so they reach the pill through inline `style` rather
  * than a class: Tailwind resolves arbitrary values at build time and cannot
  * see a hex that is chosen per status at runtime.
- *
- * Exported as `TopSectionBadgeRow` despite the file name, so an import never
- * collides with the shared common/Badge.
  */
-const TopSectionBadgeRow = ({ children, onClick, onPillClick, accentColor }) => {
+const TopSectionBadge = ({ children, onClick, onPillClick, accentColor }) => {
     const text = typeof children === 'string' ? children : ''
     // Keyed on the string itself, so a pill click re-renders without re-running
     // the split and the per-segment regex over a summary that has not moved.
@@ -78,4 +75,4 @@ const TopSectionBadgeRow = ({ children, onClick, onPillClick, accentColor }) => 
     )
 }
 
-export default TopSectionBadgeRow
+export default TopSectionBadge

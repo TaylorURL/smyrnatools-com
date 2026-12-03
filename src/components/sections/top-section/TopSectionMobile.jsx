@@ -2,7 +2,7 @@
 import React from 'react'
 
 import { ActionButton, FilterSelect, MobileFilterItem, MobileViewToggle, SearchInput } from './TopSectionAtoms'
-import TopSectionBadgeRow from './TopSectionBadge'
+import TopSectionBadge from './TopSectionBadge'
 
 const TopSectionMobile = ({
     forwardedRef,
@@ -85,9 +85,9 @@ const TopSectionMobile = ({
                 they squeezed the title down to "Mix…". */}
             {badge && (
                 <div className={revealControls ? 'animate-reveal-left' : ''}>
-                    <TopSectionBadgeRow onClick={onBadgeClick} onPillClick={onPillClick} accentColor={accentColor}>
+                    <TopSectionBadge onClick={onBadgeClick} onPillClick={onPillClick} accentColor={accentColor}>
                         {badge}
-                    </TopSectionBadgeRow>
+                    </TopSectionBadge>
                 </div>
             )}
             <div className="flex items-center gap-2">

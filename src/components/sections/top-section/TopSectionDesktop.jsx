@@ -3,7 +3,7 @@ import React from 'react'
 
 import PlantFilterButton from '../../plants/PlantFilterButton'
 import { ActionButton, FilterSelect, ListHeader, ResetButton, SearchInput, ViewToggle } from './TopSectionAtoms'
-import TopSectionBadgeRow from './TopSectionBadge'
+import TopSectionBadge from './TopSectionBadge'
 
 const TopSectionDesktop = ({
     forwardedRef,
@@ -68,9 +68,9 @@ const TopSectionDesktop = ({
                         </h1>
                     )}
                     {badge && (
-                        <TopSectionBadgeRow onClick={onBadgeClick} onPillClick={onPillClick} accentColor={accentColor}>
+                        <TopSectionBadge onClick={onBadgeClick} onPillClick={onPillClick} accentColor={accentColor}>
                             {badge}
-                        </TopSectionBadgeRow>
+                        </TopSectionBadge>
                     )}
                 </div>
                 <div
