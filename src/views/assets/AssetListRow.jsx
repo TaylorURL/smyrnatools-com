@@ -1,10 +1,10 @@
 import React from 'react'
 
 import StarRating from '../../app/components/common/StarRating'
-import StatusHistoryBar from '../../app/components/common/StatusHistoryBar'
 import { getStatusTone } from '../../app/constants/statusPalette'
 import Badge from '../../components/badges/Badge'
 import CountBubble from '../../components/badges/CountBubble'
+import StatusHistoryBar from '../../components/histories/StatusHistoryBar'
 
 const ICON_BUTTON_CLASS =
     'relative inline-flex items-center justify-center w-7 h-7 rounded-md border-none bg-transparent text-[11px] text-text-tertiary cursor-pointer transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset'

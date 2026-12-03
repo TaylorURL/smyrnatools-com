@@ -1,8 +1,8 @@
 import React from 'react'
 
-import { ASSET_TYPES_WITH_OPERATORS } from '../../constants/historyConstants'
-import StatCard from '../ui/StatCard'
-import StatCardGrid from '../ui/StatCardGrid'
+import StatCard from '../../app/components/ui/StatCard'
+import StatCardGrid from '../../app/components/ui/StatCardGrid'
+import { ASSET_TYPES_WITH_OPERATORS } from '../../app/constants/historyConstants'
 
 /** A short centred message: a 15px line and an optional 13px line under it. */
 function SummaryNotice({ children, line, title }) {
@@ -19,7 +19,7 @@ function SummaryNotice({ children, line, title }) {
  * Right-hand analysis panel for the timeline tab — handles loading, error, empty,
  * and ready states for the AI summary, plus the typed text and aggregate stats grid.
  */
-export default function HistoryAiSummary({
+export default function HistoryAISummary({
     aiDisplayText,
     aiSummary,
     aiSummaryError,

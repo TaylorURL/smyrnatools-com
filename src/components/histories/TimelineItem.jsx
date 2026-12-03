@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import Badge from '../../../components/badges/Badge'
+import Badge from '../badges/Badge'
 
 /**
  * One entry on a history timeline: a dot on a hairline rail, and the entry

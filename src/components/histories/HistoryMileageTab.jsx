@@ -1,17 +1,17 @@
 import React from 'react'
 
-import { DateUtility } from '../../../utils/DateUtility'
-import { HistoryUtility } from '../../../utils/HistoryUtility'
-import HistoryEmptyState from '../ui/HistoryEmptyState'
-import StatCard from '../ui/StatCard'
-import StatCardGrid from '../ui/StatCardGrid'
+import StatCard from '../../app/components/ui/StatCard'
+import StatCardGrid from '../../app/components/ui/StatCardGrid'
+import { DateUtility } from '../../utils/DateUtility'
+import { HistoryUtility } from '../../utils/HistoryUtility'
+import HistoryEmptyState from './HistoryEmptyState'
 import TimelineItem, {
     TimelineDate,
     TimelineDuration,
     TimelineHeader,
     TimelineMeta,
     TimelineSectionTitle
-} from '../ui/TimelineItem'
+} from './TimelineItem'
 
 /** Computes delta miles + days between this entry and the previous chronological one. */
 function computeDelta(mileageData, reversedIndex, entry) {

@@ -1,18 +1,18 @@
 import React from 'react'
 
-import Badge from '../../../components/badges/Badge'
-import { DateUtility } from '../../../utils/DateUtility'
-import { HistoryUtility } from '../../../utils/HistoryUtility'
-import HistoryEmptyState from '../ui/HistoryEmptyState'
-import StatCard from '../ui/StatCard'
-import StatCardGrid from '../ui/StatCardGrid'
+import StatCard from '../../app/components/ui/StatCard'
+import StatCardGrid from '../../app/components/ui/StatCardGrid'
+import { DateUtility } from '../../utils/DateUtility'
+import { HistoryUtility } from '../../utils/HistoryUtility'
+import Badge from '../badges/Badge'
+import HistoryEmptyState from './HistoryEmptyState'
 import TimelineItem, {
     TimelineDate,
     TimelineDuration,
     TimelineHeader,
     TimelineMeta,
     TimelineSectionTitle
-} from '../ui/TimelineItem'
+} from './TimelineItem'
 
 const STATUS_TO_TONE = {
     Active: 'success',

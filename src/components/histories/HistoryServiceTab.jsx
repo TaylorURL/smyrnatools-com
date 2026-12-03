@@ -1,16 +1,16 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import Badge from '../../../components/badges/Badge'
-import { DateUtility } from '../../../utils/DateUtility'
-import { HistoryUtility } from '../../../utils/HistoryUtility'
-import { RESOLVED_ISSUE_COLOR, SEVERITY_COLORS } from '../../constants/historyConstants'
-import { SEVERITY_TO_TONE } from '../../constants/issueModalConstants'
-import ErrorMessage from '../common/ErrorMessage'
-import HistoryEmptyState from '../ui/HistoryEmptyState'
-import StatCard from '../ui/StatCard'
-import StatCardGrid from '../ui/StatCardGrid'
-import TimelineItem, { TimelineDate, TimelineHeader, TimelineMeta, TimelineSectionTitle } from '../ui/TimelineItem'
+import ErrorMessage from '../../app/components/common/ErrorMessage'
+import StatCard from '../../app/components/ui/StatCard'
+import StatCardGrid from '../../app/components/ui/StatCardGrid'
+import { RESOLVED_ISSUE_COLOR, SEVERITY_COLORS } from '../../app/constants/historyConstants'
+import { SEVERITY_TO_TONE } from '../../app/constants/issueModalConstants'
+import { DateUtility } from '../../utils/DateUtility'
+import { HistoryUtility } from '../../utils/HistoryUtility'
+import Badge from '../badges/Badge'
+import HistoryEmptyState from './HistoryEmptyState'
+import TimelineItem, { TimelineDate, TimelineHeader, TimelineMeta, TimelineSectionTitle } from './TimelineItem'
 
 /** Combines service entries and issues into one chronological timeline. */
 function buildCombinedTimeline(serviceData, issues) {

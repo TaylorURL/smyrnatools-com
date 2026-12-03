@@ -1,18 +1,18 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { DateUtility } from '../../../utils/DateUtility'
-import { HistoryUtility } from '../../../utils/HistoryUtility'
-import UserLabel from '../common/UserLabel'
-import StatCard from '../ui/StatCard'
-import StatCardGrid from '../ui/StatCardGrid'
+import UserLabel from '../../app/components/common/UserLabel'
+import StatCard from '../../app/components/ui/StatCard'
+import StatCardGrid from '../../app/components/ui/StatCardGrid'
+import { DateUtility } from '../../utils/DateUtility'
+import { HistoryUtility } from '../../utils/HistoryUtility'
 import TimelineItem, {
     TimelineDate,
     TimelineDuration,
     TimelineHeader,
     TimelineMeta,
     TimelineSectionTitle
-} from '../ui/TimelineItem'
+} from './TimelineItem'
 
 /** Computes the status distribution (days and percentages) for the overview chart. */
 function computeStatusDistribution(allStatusPeriodsData, currentStatus, totalDaysSinceCreation) {

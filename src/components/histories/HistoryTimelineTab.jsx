@@ -1,9 +1,9 @@
 import React from 'react'
 
-import { HistoryUtility } from '../../../utils/HistoryUtility'
-import UserLabel from '../common/UserLabel'
-import HistoryEmptyState from '../ui/HistoryEmptyState'
-import HistoryAiSummary from './HistoryAiSummary'
+import UserLabel from '../../app/components/common/UserLabel'
+import { HistoryUtility } from '../../utils/HistoryUtility'
+import HistoryAISummary from './HistoryAISummary'
+import HistoryEmptyState from './HistoryEmptyState'
 
 /** One ruled history row: which field, when, what it was and became, and who changed it. */
 function HistoryChangeRow({ entry, formatValue, type }) {
@@ -84,7 +84,7 @@ export default function HistoryTimelineTab({
             <div
                 className={`min-w-0 overflow-hidden transition duration-500 ease-in-out border-border-light ${sidebarColumnClass}`}
             >
-                <HistoryAiSummary
+                <HistoryAISummary
                     aiDisplayText={aiDisplayText}
                     aiSummary={aiSummary}
                     aiSummaryError={aiSummaryError}

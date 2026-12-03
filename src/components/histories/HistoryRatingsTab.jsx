@@ -1,13 +1,13 @@
 import React from 'react'
 
-import { DateUtility } from '../../../utils/DateUtility'
-import { RATING_LABELS } from '../../constants/historyConstants'
-import StarRating from '../common/StarRating'
-import UserLabel from '../common/UserLabel'
-import HistoryEmptyState from '../ui/HistoryEmptyState'
-import StatCard from '../ui/StatCard'
-import StatCardGrid from '../ui/StatCardGrid'
-import TimelineItem, { TimelineDate, TimelineHeader, TimelineMeta, TimelineSectionTitle } from '../ui/TimelineItem'
+import StarRating from '../../app/components/common/StarRating'
+import UserLabel from '../../app/components/common/UserLabel'
+import StatCard from '../../app/components/ui/StatCard'
+import StatCardGrid from '../../app/components/ui/StatCardGrid'
+import { RATING_LABELS } from '../../app/constants/historyConstants'
+import { DateUtility } from '../../utils/DateUtility'
+import HistoryEmptyState from './HistoryEmptyState'
+import TimelineItem, { TimelineDate, TimelineHeader, TimelineMeta, TimelineSectionTitle } from './TimelineItem'
 
 /**
  * Operator ratings tab: shows current/average/highest stats plus a reverse-

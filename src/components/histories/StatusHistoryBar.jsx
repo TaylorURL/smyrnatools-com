@@ -2,8 +2,8 @@
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-import { Database } from '../../../services/DatabaseService'
-import { getStatusColor } from '../../constants/statusPalette'
+import { getStatusColor } from '../../app/constants/statusPalette'
+import { Database } from '../../services/DatabaseService'
 
 /**
  * @param {Object} props
