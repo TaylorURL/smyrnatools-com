@@ -80,19 +80,7 @@ export default defineConfig(({ mode }) => {
             environment: 'jsdom',
             setupFiles: ['./src/setupTests.js'],
             css: false,
-            // The named test files depend on Jest-only behaviour — jest.doMock
-            // plus CommonJS require to re-evaluate a module, and jest.mock
-            // hoisting through a deep provider tree — which vitest does not
-            // provide.
-            exclude: [
-                '**/node_modules/**',
-                '**/build/**',
-                '**/.intelligence/**',
-                'src/services/__tests__/DatabaseService.test.js',
-                'src/utils/__tests__/APIUtility.test.js',
-                'src/views/__tests__/LoginView.test.jsx',
-                'src/views/__tests__/MixersView.test.jsx'
-            ]
+            exclude: ['**/node_modules/**', '**/build/**', '**/.intelligence/**']
         }
     }
 })
