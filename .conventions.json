@@ -33,7 +33,7 @@
     "api/asset-missing.js"
   ],
   "keepWhy": {
-    "api/version.js": "Vercel serves api/<file> at the URL /api/<file>; the file name is the public route, and the same /api/version route is the shared TaylorURL version probe other repos expose.",
+    "api/version.js": "Vercel serves api/<file> at the URL /api/<file>, so renaming the file would change the public /api/version route.",
     "api/asset-missing.js": "Vercel serves api/<file> at the URL /api/<file>; vercel.json rewrites /assets/* misses to /api/asset-missing, and old cached pages request those asset URLs."
   }
 }
