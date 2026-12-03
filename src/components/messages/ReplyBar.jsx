@@ -1,0 +1,71 @@
+import React, { useRef, useState } from 'react'
+
+/** Fixed reply bar at the bottom of the conversation. Auto-grows up to 100px,
+ *  submits on plain Enter, allows Shift-Enter for newlines. */
+export default function ReplyBar({ accentColor, onSend, otherName }) {
+    const [body, setBody] = useState('')
+    const [sending, setSending] = useState(false)
+    const textareaRef = useRef(null)
+
+    const handleSend = async () => {
+        const text = body.trim()
+        if (!text || sending) return
+        setSending(true)
+        setBody('')
+        if (textareaRef.current) textareaRef.current.style.height = 'auto'
+        try {
+            await onSend(text)
+        } catch {
+            // onSend surfaces its own error; this only has to stop the throw from
+            // leaving the composer stuck in the sending state.
+        }
+        setSending(false)
+        textareaRef.current?.focus()
+    }
+
+    const canSend = !!body.trim() && !sending
+
+    return (
+        <div className="flex items-end gap-2 px-3 sm:px-4 py-2 shrink-0 bg-bg-primary border-t border-border-light">
+            <textarea
+                ref={textareaRef}
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault()
+                        handleSend()
+                    }
+                }}
+                placeholder={`Message ${otherName}…`}
+                aria-label={`Message ${otherName}`}
+                rows="1"
+                className="flex-1 px-3 py-1.5 rounded text-[12.5px] outline-none focus-visible:outline-none resize-none bg-bg-secondary border border-border-light text-text-primary placeholder:text-text-tertiary transition-colors duration-150 focus-visible:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-accent/40"
+                style={{ fontFamily: 'inherit', maxHeight: '100px' }}
+                onInput={(e) => {
+                    // Resizing runs in the next frame, not in the handler, so it doesn't force
+                    // a layout that delays the typed character.
+                    const field = e.target
+                    requestAnimationFrame(() => {
+                        field.style.height = 'auto'
+                        field.style.height = Math.min(field.scrollHeight, 100) + 'px'
+                    })
+                }}
+            />
+            <button
+                type="button"
+                onClick={handleSend}
+                disabled={!canSend}
+                className="h-8 w-8 flex items-center justify-center rounded text-white shrink-0 transition-transform duration-150 ease-out motion-reduce:transition-none"
+                style={{
+                    background: canSend ? accentColor : 'var(--bg-tertiary)',
+                    color: canSend ? 'var(--on-accent)' : 'var(--text-tertiary)',
+                    cursor: canSend ? 'pointer' : 'not-allowed'
+                }}
+                aria-label="Send message"
+            >
+                <i className={`fas ${sending ? 'fa-spinner animate-dv-spin' : 'fa-paper-plane'} text-[12px]`} />
+            </button>
+        </div>
+    )
+}

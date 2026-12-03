@@ -1,7 +1,7 @@
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
 // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/cors.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 // @ts-ignore
 import {
     buildLatestMap,
@@ -28,7 +28,7 @@ import {
     requireAssetAccess,
     requireAuthenticated,
     toDbTimestamp
-} from '../_shared/asset-helpers.ts'
+} from '../_shared/services/AssetAccessService.ts'
 
 const MAIN_TABLE = 'mixers'
 const HISTORY_TABLE = 'mixers_history'
@@ -61,11 +61,8 @@ function parseHours(raw: any): number | null {
 }
 const INACTIVE_STATUSES = ['In Shop', 'Retired', 'Spare']
 
-/**
- * Enforces the operator/status coupling on writes: an Active mixer without an
- * operator drops to Spare, assigning an operator forces Active, and a mixer in
- * any inactive status cannot keep an operator.
- */
+/** Active with no operator becomes Spare, adding an operator makes it Active, and an inactive mixer
+ *  loses its operator. */
 function resolveOperatorStatus(assignedOperator: any, status: string): { operator: any; status: string } {
     let op = assignedOperator
     let st = status

@@ -1,0 +1,81 @@
+import React from 'react'
+
+import StarRating from '../../../components/ratings/StarRating'
+import CardSection from '../../../components/sections/CardSection'
+import { formatCentralDate } from '../../../utils/plans/PlanUtility'
+import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
+import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
+
+/** Maps equipment status to card accent color. */
+const STATUS_COLORS = {
+    Active: 'var(--status-active)',
+    'In Shop': 'var(--status-inshop)',
+    Retired: 'var(--status-retired)',
+    Spare: 'var(--status-spare)'
+}
+
+/** Grid card for one piece of equipment, with its key details and verified state. */
+function EquipmentCard({ equipment, plantName, onSelect, onShowCommentModal, onShowIssueModal }) {
+    const isVerified =
+        typeof equipment.isVerified === 'function'
+            ? equipment.isVerified(equipment.latestHistoryDate)
+            : VerifiedUtility.isVerified(equipment.updatedLast, equipment.updatedAt, equipment.updatedBy)
+
+    const statusColor =
+        STATUS_COLORS[equipment.status] ??
+        (AssetStatsUtility.isServiceOverdue(equipment.lastServiceDate) ? 'var(--error)' : 'var(--accent)')
+
+    const verificationTooltip =
+        !equipment.updatedLast || !equipment.updatedBy
+            ? 'Equipment never verified'
+            : equipment.latestHistoryDate && new Date(equipment.latestHistoryDate) > new Date(equipment.updatedLast)
+              ? 'Changes recorded in history since last verification'
+              : 'Equipment not verified since last Monday'
+    return (
+        <CardSection
+            item={equipment}
+            itemType={equipment.equipmentType}
+            itemNumber={equipment.identifyingNumber}
+            onSelect={onSelect}
+            onShowCommentModal={onShowCommentModal}
+            onShowIssueModal={onShowIssueModal}
+            statusColor={statusColor}
+            isVerified={isVerified}
+            verificationTooltip={verificationTooltip}
+        >
+            <div className="flex justify-between items-center py-1">
+                <div className="text-sm text-text-secondary">Plant</div>
+                <div className="text-sm font-medium">{plantName}</div>
+            </div>
+            <div className="flex justify-between items-center py-1">
+                <div className="text-sm text-text-secondary">Status</div>
+                <div className="text-sm font-medium">{equipment.status || 'Unknown'}</div>
+            </div>
+            <div className="flex justify-between items-center py-1">
+                <div className="text-sm text-text-secondary">Type</div>
+                <div className="text-sm font-medium">{equipment.equipmentType || 'Not Assigned'}</div>
+            </div>
+            <div className="flex justify-between items-center py-1">
+                <div className="text-sm text-text-secondary">Last Service</div>
+                <div className="text-sm font-medium">
+                    {equipment.lastServiceDate ? formatCentralDate(equipment.lastServiceDate) : 'Unknown'}
+                </div>
+            </div>
+            <div className="flex justify-between items-center py-1">
+                <div className="text-sm text-text-secondary">Hours/Mileage</div>
+                <div className="text-sm font-medium">
+                    {equipment.hoursMileage ? equipment.hoursMileage : 'Not Recorded'}
+                </div>
+            </div>
+            <div className="flex justify-between items-center py-1">
+                <div className="text-sm text-text-secondary">Cleanliness</div>
+                <StarRating value={equipment.cleanlinessRating} tone="warning" size="sm" />
+            </div>
+            <div className="flex justify-between items-center py-1">
+                <div className="text-sm text-text-secondary">Condition</div>
+                <StarRating value={equipment.conditionRating} tone="warning" size="sm" />
+            </div>
+        </CardSection>
+    )
+}
+export default EquipmentCard

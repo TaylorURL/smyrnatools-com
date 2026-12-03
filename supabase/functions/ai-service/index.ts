@@ -1,18 +1,16 @@
 // @ts-ignore
 import Anthropic from 'npm:@anthropic-ai/sdk@1.3.0'
 // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/cors.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 // @ts-ignore
-import { requireAuthenticated } from '../_shared/requireSession.ts'
+import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
 
 const GROK_API_URL = 'https://api.x.ai/v1/chat/completions'
 
 const DEFAULT_MODEL = 'grok-4'
 const DEFAULT_TEMPERATURE = 0.3
 
-// Claude is the backup: it answers only when Grok is not configured or its
-// request fails. The caller's `model` and `temperature` are Grok settings, so
-// the Claude request uses its own model and leaves sampling at the defaults.
+// Claude is the backup when Grok isn't set up or fails. It ignores the caller's Grok settings.
 const CLAUDE_MODEL = 'claude-opus-5-5'
 const CLAUDE_MAX_TOKENS = 16000
 
@@ -61,13 +59,8 @@ async function generateWithGrok(
     }
 }
 
-/**
- * Asks Claude for a completion. Returns the text, or null when Claude declines
- * or the request fails, so the caller can fall back to Grok's own error.
- *
- * A user-level Anthropic key is not bound to one workspace, and the API
- * refuses it unless the request names one in `anthropic-workspace-id`.
- */
+/** Asks Claude for text, or returns null if it fails. A user-level key must name a workspace in
+ *  `anthropic-workspace-id`. */
 async function generateWithClaude(
     apiKey: string,
     workspaceId: string | undefined,

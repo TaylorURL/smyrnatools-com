@@ -1,16 +1,12 @@
 import React from 'react'
 
-import TopSection from '../../../app/components/sections/TopSection'
+import TopSection from '../../../components/sections/TopSection'
 import AssetExtraTypeFilter from './AssetExtraTypeFilter'
 import AssetTopActions from './AssetTopActions'
 
 const STATUS_PILL_MAP = { Active: 'Active', Shop: 'In Shop', Spare: 'Spare' }
 
-/**
- * Wraps `TopSection` with the asset-specific glue: badge, custom actions
- * (recap/export), the optional extra-type filter, and the pill / reset /
- * filter handlers wired to the filter hook and preference persistence.
- */
+/** `TopSection` for assets: badge, recap and export buttons, the extra filter, and saved filters. */
 export default function AssetTopSection({
     badge,
     canExportData,

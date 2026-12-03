@@ -1,15 +1,11 @@
 import React from 'react'
 
-import AssetGridCard from '../AssetGridCard'
+import AssetGridCard from './AssetGridCard'
 
 const BASE_DELAY_MS = 80
 const MIN_DELAY_MS = BASE_DELAY_MS / 2
 
-/**
- * Grid rendering branch for `AssetView`. Maps each item to an
- * `AssetGridCard`, computing an animated stagger delay that shortens for
- * longer lists so the cascade never feels sluggish.
- */
+/** The asset grid. Each card fades in a little after the last, faster for long lists. */
 export default function AssetGridSection({
     config,
     getDisplayStatus,

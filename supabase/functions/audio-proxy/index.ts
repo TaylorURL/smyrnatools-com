@@ -1,23 +1,8 @@
 // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions } from '../_shared/cors.ts'
+import { errorResponse, getCorsHeaders, handleOptions } from '../_shared/utils/CORSUtility.ts'
 
-/**
- * Streaming audio proxy. Forwards a single audio GET (or HEAD / OPTIONS)
- * request to a strictly-allowlisted upstream host, passing through Range
- * headers so the browser's `<audio>` element can scrub through long files.
- *
- * Required because Buzzsprout's audio CDN sits behind Cloudflare and
- * Cloudflare's WAF blocks some client browser fingerprints from reaching
- * `audio.buzzsprout.com` directly. Routing through this edge function
- * means the request originates from a Supabase datacenter IP that
- * Cloudflare consistently allows, so playback works regardless of the
- * caller's IP / UA.
- *
- * Public on purpose — podcast audio is public content and we strictly
- * allowlist the upstream hostname so this can't be abused as a generic
- * open proxy. Follows the same public utility-function pattern as
- * `geocode-service` / `crypto-utility`.
- */
+// Passes podcast audio through from allowed hosts only, with Range support for seeking.
+// Cloudflare blocks some browsers from Buzzsprout directly. Public, since the audio is public.
 
 const ALLOWED_HOSTS = new Set([
     'audio.buzzsprout.com',
@@ -82,9 +67,7 @@ Deno.serve(async (req) => {
             redirect: 'follow'
         })
 
-        // Build a response with the streaming body + CORS + cache hints +
-        // the upstream's content metadata so the browser can render a
-        // proper scrubber, ETag-revalidate, and partial-content responses.
+        // Stream the body with CORS, cache and content headers so seeking and caching work.
         const responseHeaders = new Headers()
         for (const [key, value] of Object.entries(corsHeaders)) {
             responseHeaders.set(key, value)

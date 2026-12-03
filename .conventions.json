@@ -1,0 +1,39 @@
+{
+  "src": [
+    "src",
+    "supabase/functions",
+    "api"
+  ],
+  "entry": [
+    "src/index.jsx",
+    "src/EntryServer.jsx",
+    "src/App.jsx"
+  ],
+  "acronyms": [
+    "AI",
+    "API",
+    "CRM",
+    "DM",
+    "JWT",
+    "KPI",
+    "PDF",
+    "URL",
+    "CORS",
+    "UI"
+  ],
+  "names": [
+    "Trent",
+    "Trenton",
+    "Taylor",
+    "Bradley",
+    "Whitney"
+  ],
+  "keep": [
+    "api/version.js",
+    "api/asset-missing.js"
+  ],
+  "keepWhy": {
+    "api/version.js": "Vercel serves api/<file> at the URL /api/<file>, so renaming the file would change the public /api/version route.",
+    "api/asset-missing.js": "Vercel serves api/<file> at the URL /api/<file>; vercel.json rewrites /assets/* misses to /api/asset-missing, and old cached pages request those asset URLs."
+  }
+}

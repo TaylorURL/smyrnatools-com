@@ -36,9 +36,8 @@ RULE_DARK = colors.HexColor("#D1D5DB")
 PAGE_BG = colors.white
 SOFT = colors.HexColor("#F9FAFB")        # very subtle row tint
 
-# The app's own status colors. They belong only inside a mockup, where the
-# reader is looking at a picture of a screen; everywhere else the packet stays
-# black on white so that seeing colour means seeing the product.
+# The app's status colours, used only inside screen mockups. The rest of the packet is black on
+# white, so colour always means "this is the app".
 UI_GREEN = colors.HexColor("#16A34A")
 UI_BLUE = colors.HexColor("#1E40AF")
 UI_TEAL = colors.HexColor("#0891B2")
@@ -49,9 +48,7 @@ UI_GRAY = colors.HexColor("#475569")
 styles = getSampleStyleSheet()
 
 
-# Every named style below is built through this one helper, so the shared
-# defaults live in a single place and a named style states only what it
-# changes.
+# Builds every named style from shared defaults, so each style lists only what it changes.
 def style(name, **overrides):
     base = ParagraphStyle(
         name,
@@ -106,9 +103,8 @@ FOOTER = style("Footer", fontSize=7.5, textColor=SLATE_MUTED,
                alignment=TA_LEFT, leading=10)
 
 
-# Page chrome is drawn by ReportLab callbacks rather than by flowables, so
-# the header and footer sit outside the story and do not consume its space.
-# The cover gets its own callback because it carries no page number.
+# Headers and footers are drawn by page callbacks, so they take no room from the content. The
+# cover has its own callback because it has no page number.
 
 
 def cover_page(canvas, doc):
@@ -159,9 +155,8 @@ def page_chrome_factory(role_label):
     return _on_page
 
 
-# Flowable builders for the packet body. A builder that owns its surrounding
-# spacing returns a list, which callers extend into the story; the two that
-# are a single element return the flowable itself and are appended.
+# Builders for the packet body. Most return a list (with spacing) to extend the story with; two
+# return a single element to append.
 
 
 CONTENT_WIDTH = 6.8  # inches
@@ -299,9 +294,8 @@ def table(rows, col_widths, header=True):
     return t
 
 
-# Wireframe pieces. A mockup is a drawn approximation of a screen, not a
-# screenshot, so it stays correct when the UI shifts and stays legible in
-# black and white print.
+# Pieces for drawn screen mockups. Drawings, not screenshots, so they survive app changes and
+# print well in black and white.
 
 
 def mockup(title, *content_rows):
@@ -767,10 +761,8 @@ def m_maintenance_log():
     )
 
 
-# Whole sections of a packet, in the order build_packet stitches them
-# together. Each closes with a PageBreak — the final acknowledgement being the
-# exception — so a section always opens on a fresh page however much the
-# role's content varies in length.
+# The packet's sections, in the order build_packet joins them. Each but the last ends with a page
+# break, so every section starts on a new page.
 
 
 def build_cover(role_label, role_tagline):
@@ -984,9 +976,8 @@ def build_acknowledgement(role_label):
     return items
 
 
-# The one section that differs per role. Each spec below names its function as
-# "body_builder", and build_packet drops the result into the middle of the
-# otherwise identical packet.
+# The one section that differs by role. Each role spec names its "body_builder", and
+# build_packet puts its result in the middle of the packet.
 
 
 def body_plant_manager():
@@ -1398,11 +1389,8 @@ def body_general_manager():
     return items
 
 
-# A role spec is the whole content of one packet: the cover strings, the
-# at-a-glance daily/weekly/screens lists, the welcome summary and
-# responsibilities, the dashboard intro, the output filename, and the
-# body_builder for its role-specific section. build_packet reads exactly these
-# keys, so adding a role means adding a dict here and listing it in main.
+# Each role spec holds one packet's content and its "body_builder". To add a role, add a dict
+# here and list it in main.
 
 
 PLANT_MANAGER = {

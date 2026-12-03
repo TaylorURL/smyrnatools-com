@@ -1,8 +1,8 @@
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4' // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/cors.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 // @ts-ignore
-import { requireAuthenticated } from '../_shared/requireSession.ts'
+import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
 
 const PLANTS_TABLE = 'plants'
 const PROFILES_TABLE = 'users_profiles'
@@ -22,16 +22,11 @@ function trimString(val: unknown): string {
     return typeof val === 'string' ? val.trim() : ''
 }
 
-/** Sentinel returned by `parseCoordinate` when the caller's payload can't
- *  be reduced to a finite number in the requested range. Callers compare
- *  identity (`=== COORDINATE_INVALID`) so they can tell the rejection
- *  case apart from a legitimate clear-to-null. */
+/** Returned by `parseCoordinate` for a bad value, so it differs from null (which clears it). */
 const COORDINATE_INVALID = Symbol('invalid coordinate')
 
-/** Parses a latitude / longitude value off the request body:
- *   - `null`, `''`, or absent → `null` (clears the column)
- *   - finite number in `[min, max]` → that number
- *   - anything else → `COORDINATE_INVALID` (caller responds 400) */
+/** Reads a latitude or longitude: null, '' or missing gives null; a number in `[min, max]` gives
+ *  that number; anything else gives `COORDINATE_INVALID`. */
 function parseCoordinate(value: unknown, min: number, max: number): number | null | typeof COORDINATE_INVALID {
     if (value === null) return null
     if (typeof value === 'string' && value.trim() === '') return null
@@ -136,11 +131,8 @@ Deno.serve(async (req) => {
                     const address = trimString(body.plantAddress)
                     updateFields.plant_address = address.length > 0 ? address : null
                 }
-                // Lat / lng are independent of address — accept them whenever
-                // the caller passes them. Empty string / null clears the
-                // column; any other value must parse to a finite number in
-                // the legal range (or we reject the whole request rather
-                // than silently dropping the value).
+                // Coordinates are saved whenever sent. Null or '' clears them; a bad value fails the
+                // whole request instead of being dropped.
                 if (body?.latitude !== undefined) {
                     const lat = parseCoordinate(body.latitude, -90, 90)
                     if (lat === COORDINATE_INVALID) return errorResponse('Latitude must be between -90 and 90', headers, 400)
@@ -170,13 +162,8 @@ Deno.serve(async (req) => {
                 return jsonResponse({ success: true }, headers)
             }
             case 'update-managers': {
-                // Replaces the plant's `manager_user_ids` array wholesale.
-                // Caller supplies the full desired list. We trim + dedupe
-                // but leave authoritative uuid-shape validation to Postgres
-                // (the column is `uuid[]`, so an invalid id surfaces as a
-                // real database error instead of being silently dropped the
-                // way a client-side shape filter would drop it). Elevated
-                // permission required.
+                // Replaces `manager_user_ids` with the given list, trimmed and without repeats.
+                // Postgres rejects bad IDs (`uuid[]`). Needs elevated permission.
                 const auth = await requireElevatedCaller(supabase, req, headers)
                 if (auth instanceof Response) return auth
                 const body = await parseBody(req)
@@ -190,11 +177,8 @@ Deno.serve(async (req) => {
                     .from(PLANTS_TABLE)
                     .update({ manager_user_ids: cleaned, updated_at: nowISO() })
                     .eq('plant_code', plantCode)
-                // Surface the Postgres / PostgREST error verbatim so callers
-                // can tell apart "column doesn't exist" (migration unrun)
-                // from "permission denied" (RLS) from "invalid uuid" (bad
-                // payload). Without this, the modal just shows "Operation
-                // failed" and we can't debug it from the frontend.
+                // Return the database error as-is, so a missing column, denied access or bad ID can
+                // be told apart.
                 if (error) {
                     return errorResponse(error.message || 'Operation failed', headers, 400, {
                         code: (error as { code?: string }).code ?? null,
@@ -205,22 +189,8 @@ Deno.serve(async (req) => {
                 return jsonResponse({ managerUserIds: cleaned, success: true }, headers)
             }
             case 'update-colocation': {
-                /* Replaces the co-location group for `plantCode`. The
-                 * caller passes a SINGLE `siblingPlantCodes` list — the
-                 * full set of codes this plant should be co-located
-                 * with. This endpoint splits the list into:
-                 *
-                 *   • REAL siblings — codes that exist as plant rows.
-                 *     These get a shared `location_group_id` so the
-                 *     grouping is symmetric.
-                 *   • PHANTOM aliases — codes that DON'T exist in
-                 *     `plants` (e.g. dispatch's "404"/"409" that the
-                 *     dispatcher tracks via tickets but never created
-                 *     standalone rows for). These get stored on THIS
-                 *     plant's `colocated_alias_codes` column.
-                 *
-                 * Both write paths happen atomically per side; an empty
-                 * `siblingPlantCodes` clears both. */
+                /* Sets the plants sharing a site with `plantCode`. Codes with a plant row share a
+                 * `location_group_id`; others go in `colocated_alias_codes`. Empty clears both. */
                 const auth = await requireElevatedCaller(supabase, req, headers)
                 if (auth instanceof Response) return auth
                 const body = await parseBody(req)
@@ -235,10 +205,7 @@ Deno.serve(async (req) => {
                     )
                 )
 
-                /* Look up which siblings actually exist as plant rows.
-                 * Anything that doesn't gets treated as a phantom alias
-                 * code instead of a hard error. The target plant itself
-                 * must exist (it's the row we're editing). */
+                /* Codes with no plant row become aliases, not errors. The edited plant must exist. */
                 const targetLookup = await supabase
                     .from(PLANTS_TABLE)
                     .select('plant_code, location_group_id')
@@ -282,9 +249,7 @@ Deno.serve(async (req) => {
                             .in('plant_code', Array.from(targetSet))
                         if (setErr) return errorResponse(setErr.message || 'Update failed', headers, 400)
                     } else {
-                        /* No real siblings — clear the target's
-                         * location_group_id so it's not pointing at a
-                         * stale group. Aliases still attach below. */
+                        /* No real siblings: clear location_group_id. Aliases are still saved below. */
                         const { error: clearErr } = await supabase
                             .from(PLANTS_TABLE)
                             .update({ location_group_id: null, updated_at: nowISO() })
@@ -300,18 +265,14 @@ Deno.serve(async (req) => {
                     if (clearErr) return errorResponse(clearErr.message || 'Update failed', headers, 400)
                 }
 
-                /* Phantom-alias side — always written for the target
-                 * plant. Empty array clears any previously-saved
-                 * aliases. */
+                /* Always save the aliases; an empty list clears them. */
                 const { error: aliasErr } = await supabase
                     .from(PLANTS_TABLE)
                     .update({ colocated_alias_codes: aliasCodes, updated_at: nowISO() })
                     .eq('plant_code', plantCode)
                 if (aliasErr) return errorResponse(aliasErr.message || 'Update failed', headers, 400)
 
-                /* Orphan-cleanup pass for the OLD real-plant group:
-                 * if it's now down to <2 members it's no longer a real
-                 * group — clear it. */
+                /* If the old group now has fewer than 2 plants, clear it. */
                 if (oldGroupId) {
                     const { data: oldGroupMembers } = await supabase
                         .from(PLANTS_TABLE)

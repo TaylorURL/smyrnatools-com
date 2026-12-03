@@ -1,8 +1,8 @@
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.55.0'
-import { buildForgotPasswordEmail } from '../../../scripts/emails/forgot-passwords-email.js'
+import { buildForgotPasswordEmail } from '../_shared/utils/ForgotPasswordEmailUtility.js'
 // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/cors.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 // @ts-ignore
 import {
     assignGuestRole,
@@ -17,29 +17,27 @@ import {
     scorePassword,
     strengthLabel,
     validatePasswordStrength
-} from '../_shared/auth-helpers.ts'
+} from '../_shared/utils/AuthUtility.ts'
 // @ts-ignore
-import { generateSalt, hashPassword, rehashAndUpdate, verifyPassword } from '../_shared/crypto-helpers.ts'
+import { generateSalt, hashPassword, rehashAndUpdate, verifyPassword } from '../_shared/utils/CryptoUtility.ts'
 // @ts-ignore
 import {
     buildClearSessionCookieHeaders,
     buildSessionCookieHeaders,
     readSessionCookies,
     respondWithCookies
-} from '../_shared/cookies.ts'
+} from '../_shared/utils/SessionCookieUtility.ts'
 // @ts-ignore
-import { mintSessionJwt } from '../_shared/jwt.ts'
+import { mintSessionJwt } from '../_shared/utils/JWTUtility.ts'
 // @ts-ignore
-import { requireAuthenticated, SESSION_EXPIRY_DAYS } from '../_shared/requireSession.ts'
+import { requireAuthenticated, SESSION_EXPIRY_DAYS } from '../_shared/services/SessionAuthService.ts'
 
 const JWT_TTL_SECONDS = 3600
 
 const USERS_TABLE = 'users'
 
-// The yard's day, which is the day a `date` column here is meant to carry.
-// Stamped from a UTC one, a login on a Texas evening is written down as
-// tomorrow. This function runs on Deno and cannot reach the app's own helper,
-// so the zone is named here as well.
+// `date` columns hold the Central-time day; in UTC an evening login would land on tomorrow.
+// Deno can't import the app's helper, so the zone is repeated here.
 const CENTRAL = 'America/Chicago'
 const centralDay = (at = new Date()) =>
     new Intl.DateTimeFormat('en-CA', {
@@ -102,11 +100,8 @@ function getRateLimitKey(req: Request, identifier: string): string {
 const SESSIONS_TABLE = 'users_sessions'
 const ELEVATED_WEIGHT_THRESHOLD = 75
 
-/* Guest-login notification. When a user whose ONLY role is `Guest` signs in,
- * we ping a single inbox so the admin sees that someone with no real access
- * tried to use the app. The hardcoded recipient is the owner — override via
- * `GUEST_LOGIN_NOTIFY_EMAIL` env var if it needs to change without a redeploy.
- * Fire-and-forget — a notification failure must never block sign-in. */
+/* When a Guest-only user signs in, email the admin (`GUEST_LOGIN_NOTIFY_EMAIL` overrides the
+ * default). It runs in the background and never blocks sign-in. */
 const GUEST_LOGIN_NOTIFY_DEFAULT = 'trenton@taylorurl.com'
 const GUEST_ROLE_NAME = 'Guest'
 
@@ -212,12 +207,8 @@ async function notifyGuestLoginIfApplicable(
     }
 }
 
-/**
- * Reads the session id the caller presented, in the same precedence order as
- * requireSession: HttpOnly cookie first, then the header/body fallbacks used
- * by the localhost-dev path. Only meaningful after requireAuthenticated has
- * confirmed the id belongs to a live session.
- */
+/** The caller's session ID, read in SessionAuthService's order (cookie, then header or body). Use
+ *  it only after requireAuthenticated has passed. */
 function presentedSessionId(req: Request, body?: any): string | null {
     const cookies = readSessionCookies(req)
     return cookies.sessionId || req.headers.get('x-session-id') || body?.__sessionId || null
@@ -300,10 +291,7 @@ Deno.serve(async (req) => {
                     .eq('id', data.id)
                     .single()
 
-                /* Fire-and-forget guest-login notification. Sends a single
-                 * email to the configured inbox when the signing-in user
-                 * holds only the Guest role. See `notifyGuestLoginIfApplicable`
-                 * above for the role check + email body. */
+                /* Emails the admin in the background if this user is Guest-only. */
                 notifyGuestLoginIfApplicable(supabase, {
                     browser: browser || null,
                     device: device || null,
@@ -384,16 +372,8 @@ Deno.serve(async (req) => {
                     return errorResponse('Profile creation failed', headers, 500)
                 }
 
-                /* Side effects, deliberately non-fatal. The user and profile
-                 * rows are already written by this point, so a rejection here
-                 * must not fail the sign-up — `Promise.all` would 500 the
-                 * request and leave an orphaned account behind, which is what
-                 * schema drift in `users_preferences` (a column in the upsert
-                 * payload that the table does not have) produces. Neither
-                 * result is load-bearing: PreferencesContext creates the
-                 * preference row on first save, and an admin can assign the
-                 * Guest role. Failures are logged for the function dashboard
-                 * and returned as a non-blocking `warnings` array. */
+                /* The account already exists, so these extra steps can't fail sign-up. Failures
+                 * are logged and returned as `warnings`. */
                 const sideEffectResults = await Promise.allSettled([
                     supabase
                         .from(PREFERENCES_TABLE)
@@ -491,10 +471,8 @@ Deno.serve(async (req) => {
 
             case 'restore-session': {
                 const body = await req.json().catch(() => ({}))
-                /* The restored identity comes from the caller's live session
-                 * row — never from the request body. Trusting a body/header
-                 * userId here would hand any caller another user's email and
-                 * profile just by naming their id. */
+                /* The user comes from the live session, never the body, or anyone could name
+                 * another user's ID and get their profile. */
                 const restoreAuth = await requireAuthenticated(supabase, req, headers, body)
                 if (restoreAuth instanceof Response) return jsonResponse({ success: false }, headers)
                 const userId = restoreAuth
@@ -617,9 +595,8 @@ Deno.serve(async (req) => {
                 const authPwd = await requireAuthenticated(supabase, req, headers, body)
                 if (authPwd instanceof Response) return authPwd
                 if (authPwd !== userId) return errorResponse('Forbidden', headers, 403)
-                /* A live session alone is not enough to set a new password. Whoever holds a
-                   stolen session cookie could otherwise lock the real owner out permanently,
-                   so the current password is re-checked here rather than only in the UI. */
+                /* Require the current password too, so a stolen session can't lock out the real
+                   owner. */
                 if (!currentPassword) return errorResponse('Current password is required', headers, 400)
                 const { data: current, error: currentErr } = await supabase
                     .from(USERS_TABLE)
@@ -782,12 +759,8 @@ Deno.serve(async (req) => {
                 return jsonResponse({ success: true }, headers)
             }
 
-            /* There is deliberately no action here that mints a session from a
-             * caller-supplied user id and session id. Matching two values the
-             * caller chose is not authorisation — it would let anyone who knew
-             * a user id mint a working session for that account. Sessions are
-             * issued only by `sign-in` / `sign-up`, which generate the id
-             * server-side after verifying the password. */
+            /* No action makes a session from IDs the caller sends. Sessions come only from
+             * `sign-in` and `sign-up`, after the password is checked. */
 
             case 'refresh-token': {
                 const { userId, sessionId } = await req.json()
@@ -854,23 +827,14 @@ Deno.serve(async (req) => {
 
             case 'whoami': {
                 const body = await req.json().catch(() => ({}))
-                /* A user id on its own proves nothing — it has to come with a
-                 * session id that still resolves to a live row, or this
-                 * endpoint would confirm any identity a caller cared to
-                 * assert and the client would render the app signed in. */
+                /* A user ID alone proves nothing; it must match a live session. */
                 const whoamiAuth = await requireAuthenticated(supabase, req, headers, body)
                 if (whoamiAuth instanceof Response) return whoamiAuth
                 const userId = whoamiAuth
                 const sessionId = presentedSessionId(req, body)
                 if (sessionId) {
-                    /* Sliding window — bump server-side last_active AND
-                     * re-issue the cookies with a fresh Max-Age. The
-                     * AuthContext visibility probe hits this endpoint
-                     * every time the tab regains focus (throttled to once
-                     * per 5 minutes), so an active user's cookies are
-                     * effectively immortal. Without the cookie re-issue
-                     * the cookies would expire 30 days after sign-in
-                     * regardless of how often the user came back. */
+                    /* Update last_active and renew the cookies, so an active user stays signed
+                     * in past 30 days. */
                     supabase
                         .from(SESSIONS_TABLE)
                         .update({ last_active: nowISO() })
@@ -886,11 +850,8 @@ Deno.serve(async (req) => {
                 return errorResponse('Invalid endpoint', headers, 404, { path: url.pathname })
         }
     } catch (error) {
-        /* Surface the actual error message + code so the client (and the
-         * dashboard logs) can see WHICH step failed instead of the generic
-         * "Internal server error". The error fields exposed here are
-         * already produced by our own code paths or by Supabase / pg —
-         * no untrusted user input is reflected back. */
+        /* Return the real error message and code so the failing step is visible. These come from
+         * this code or the database, never from user input. */
         const err = error as { message?: string; code?: string; details?: string }
         console.error('[auth-service] unhandled error:', err?.message || error, err?.code || '', err?.details || '')
         return errorResponse(err?.message || 'Internal server error', headers, 500, {
