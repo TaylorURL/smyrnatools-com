@@ -186,7 +186,7 @@ describe('ValidationUtility', () => {
     /* The client reading has to agree with the rule `/auth-service/*` applies,
      * or a password the meter calls medium comes back 400 'Password is too
      * weak'. `serverStrength` below is `scorePassword` / `strengthLabel` from
-     * `supabase/functions/_shared/auth-helpers.ts`, transcribed; a drift in
+     * `supabase/functions/_shared/AuthUtility.ts`, transcribed; a drift in
      * either copy breaks the parity test rather than a user's save. */
     describe('passwordStrength', () => {
         const SERVER_SPECIAL = /[!@#$%^&*(),.?":{}|<>]/

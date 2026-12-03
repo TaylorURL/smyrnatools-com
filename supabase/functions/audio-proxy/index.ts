@@ -1,5 +1,5 @@
 // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions } from '../_shared/cors.ts'
+import { errorResponse, getCorsHeaders, handleOptions } from '../_shared/CORSUtility.ts'
 
 /**
  * Streaming audio proxy. Forwards a single audio GET (or HEAD / OPTIONS)

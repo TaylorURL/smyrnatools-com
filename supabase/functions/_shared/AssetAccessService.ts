@@ -1,9 +1,9 @@
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
 // @ts-ignore
-import { errorResponse, jsonResponse } from './cors.ts'
+import { errorResponse, jsonResponse } from './CORSUtility.ts'
 // @ts-ignore
-import { requireAuthenticated } from './requireSession.ts'
+import { requireAuthenticated } from './SessionAuthService.ts'
 // Re-export so service handlers that import from this module pick it up too.
 export { requireAuthenticated }
 

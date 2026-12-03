@@ -1,9 +1,9 @@
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
 // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/cors.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/CORSUtility.ts'
 // @ts-ignore
-import { requireAuthenticated } from '../_shared/requireSession.ts'
+import { requireAuthenticated } from '../_shared/SessionAuthService.ts'
 
 const PREFERENCES_TABLE = 'users_preferences'
 

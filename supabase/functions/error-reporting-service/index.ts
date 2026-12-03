@@ -1,5 +1,5 @@
 // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/cors.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/CORSUtility.ts'
 
 /**
  * Client error intake. `report-batch` accepts a batch of browser-side error

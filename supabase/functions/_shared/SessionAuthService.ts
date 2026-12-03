@@ -14,9 +14,9 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
 // @ts-ignore
 import { hasAgentToken, resolveAgentToken } from './AgentTokenService.ts'
 // @ts-ignore
-import { errorResponse } from './cors.ts'
+import { errorResponse } from './CORSUtility.ts'
 // @ts-ignore
-import { readSessionCookies } from './cookies.ts'
+import { readSessionCookies } from './SessionCookieUtility.ts'
 
 const SESSIONS_TABLE = 'users_sessions'
 /**

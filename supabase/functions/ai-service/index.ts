@@ -1,9 +1,9 @@
 // @ts-ignore
 import Anthropic from 'npm:@anthropic-ai/sdk@1.3.0'
 // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/cors.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/CORSUtility.ts'
 // @ts-ignore
-import { requireAuthenticated } from '../_shared/requireSession.ts'
+import { requireAuthenticated } from '../_shared/SessionAuthService.ts'
 
 const GROK_API_URL = 'https://api.x.ai/v1/chat/completions'
 

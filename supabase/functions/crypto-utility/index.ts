@@ -4,9 +4,9 @@
  */
 
 // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/cors.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/CORSUtility.ts'
 // @ts-ignore
-import { bytesToHex, generateSalt as genSalt } from '../_shared/crypto-helpers.ts'
+import { bytesToHex, generateSalt as genSalt } from '../_shared/CryptoUtility.ts'
 
 const HASH_TIMEOUT = 5000
 

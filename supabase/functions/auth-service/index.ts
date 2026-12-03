@@ -1,8 +1,8 @@
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.55.0'
-import { buildForgotPasswordEmail } from '../../../scripts/emails/forgot-passwords-email.js'
+import { buildForgotPasswordEmail } from '../_shared/ForgotPasswordEmailUtility.js'
 // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/cors.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/CORSUtility.ts'
 // @ts-ignore
 import {
     assignGuestRole,
@@ -17,20 +17,20 @@ import {
     scorePassword,
     strengthLabel,
     validatePasswordStrength
-} from '../_shared/auth-helpers.ts'
+} from '../_shared/AuthUtility.ts'
 // @ts-ignore
-import { generateSalt, hashPassword, rehashAndUpdate, verifyPassword } from '../_shared/crypto-helpers.ts'
+import { generateSalt, hashPassword, rehashAndUpdate, verifyPassword } from '../_shared/CryptoUtility.ts'
 // @ts-ignore
 import {
     buildClearSessionCookieHeaders,
     buildSessionCookieHeaders,
     readSessionCookies,
     respondWithCookies
-} from '../_shared/cookies.ts'
+} from '../_shared/SessionCookieUtility.ts'
 // @ts-ignore
-import { mintSessionJwt } from '../_shared/jwt.ts'
+import { mintSessionJwt } from '../_shared/JWTUtility.ts'
 // @ts-ignore
-import { requireAuthenticated, SESSION_EXPIRY_DAYS } from '../_shared/requireSession.ts'
+import { requireAuthenticated, SESSION_EXPIRY_DAYS } from '../_shared/SessionAuthService.ts'
 
 const JWT_TTL_SECONDS = 3600
 

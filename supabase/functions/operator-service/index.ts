@@ -6,13 +6,13 @@
  */
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4' // @ts-ignore
-import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/cors.ts'
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/CORSUtility.ts'
 
 const OPERATORS_TABLE = 'operators'
 const HISTORY_TABLE = 'operators_history'
 const COMMENTS_TABLE = 'operators_comments'
 // @ts-ignore
-import { requireAuthenticated, requireSameUser } from '../_shared/requireSession.ts'
+import { requireAuthenticated, requireSameUser } from '../_shared/SessionAuthService.ts'
 // @ts-ignore
 import { requireAssetAccess } from '../_shared/AssetAccessService.ts'
 
