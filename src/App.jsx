@@ -22,11 +22,8 @@ import { NetworkUtility } from './utils/network/NetworkUtility'
 import FrontDoorView from './views/auth/FrontDoorView'
 import LoginView from './views/auth/LoginView'
 
-// The navigation bar and the messages provider are mounted only behind a
-// session, and between them they reach every service that talks to the
-// database. Held apart from the entry graph, the client those services build
-// is fetched when somebody signs in rather than on every visit to the login
-// screen. Both land in one chunk, since the navigation reads the provider.
+// The navigation and messages provider show only when signed in, and they pull in the database
+// code. Loading them on sign-in keeps that code off the login page.
 const importMessagesContext = () => import('./context/messages/MessagesContext')
 const importNavigation = () => import('./components/navigation/Navigation')
 const MessagesProvider = lazyWithRecovery(() =>
@@ -48,19 +45,13 @@ const RolesView = lazyWithRecovery(() => import('./views/roles/RolesView'))
 const TractorsView = lazyWithRecovery(() => import('./views/tractors/TractorsView'))
 const TrailersView = lazyWithRecovery(() => import('./views/trailers/TrailersView'))
 const NotificationsView = lazyWithRecovery(() => import('./views/messages/NotificationsView'))
-// Both services below are reached only behind a session, and the module that
-// constructs the database client is the heaviest dependency in the graph.
-// Importing them from inside the effects that call them keeps them off the
-// path a signed-out visitor pays for.
+// These are used only when signed in, and the database code is large, so they load on demand.
 const loadDatabase = () =>
     importChunk(() => import('./services/database/DatabaseService')).then((module) => module.Database)
 const loadUserService = () =>
     importChunk(() => import('./services/users/UserService')).then((module) => module.UserService)
-// Which views a region type will tolerate. Switching region checks the view
-// currently on screen against these and drops back to Dashboard when it no
-// longer belongs, so nobody is left looking at data their new region has no
-// concept of. MyAccount and Notifications sit outside the region entirely and
-// are never checked.
+// Views each region type allows. On a region change, a view that doesn't fit goes back to the
+// Dashboard. MyAccount and Notifications are never checked.
 
 /** Only these views survive a switch into an "Office" region. */
 const OFFICE_VISIBLE_VIEWS = new Set(['Dashboard', 'Managers', 'Plants', 'Regions', 'Roles'])
@@ -69,11 +60,8 @@ const AGGREGATE_HIDDEN_VIEWS = new Set(['Mixers', 'Plants', 'Regions'])
 /** Every view except these survives a switch into any other region type. */
 const DEFAULT_HIDDEN_VIEWS = new Set(['Plants', 'Regions'])
 function AppContent() {
-    // The session lives in memory alone, so a freshly loaded document never
-    // carries one and the first screen is always the sign-in screen. Seeding
-    // both pieces of state here rather than waiting for the restore effect is
-    // what lets React's first commit draw that screen, which is the screen the
-    // prerendered document is already showing.
+    // A fresh page has no session in memory, so the first render is the sign-in screen, which
+    // matches the pre-drawn page.
     const [userId, setUserId] = useState(getSessionUserId)
     const [selectedView, setSelectedView] = useState({ initialStatusFilter: null, view: 'Dashboard' })
     const [title, setTitle] = useState('Dashboard')
@@ -92,13 +80,8 @@ function AppContent() {
     useAuthSession(setUserId, setIsGuestOnly, setRolesLoaded, setSelectedView, setSessionChecked)
     useThemeMode()
     const { triggerTutorial } = useTutorial()
-    // Apply the user's preferred start page, once, after preferences and
-    // roles have both settled — before that the preference is not yet known
-    // and the redirect would fight the session bootstrap. A stored page that
-    // is not in VALID_START_PAGE_IDS is ignored, leaving the user on the
-    // Dashboard rather than on the "coming soon" placeholder that an unknown
-    // view renders. The ref latches even when nothing is applied, so a later
-    // preference change never yanks the user out of the view they are in.
+    // Opens the user's start page once, after preferences and roles load. A page not in
+    // VALID_START_PAGE_IDS is ignored; later preference changes don't move the user.
     useEffect(() => {
         if (startPageAppliedRef.current || preferencesLoading || !userId || !rolesLoaded || isGuestOnly) return
         const page = preferences.startPage
@@ -112,10 +95,7 @@ function AppContent() {
             triggerTutorial('account-nav-hint', 2000)
         }
     }, [userId, rolesLoaded, triggerTutorial])
-    // The shell those two chunks build is not rendered until roles resolve, and
-    // that resolution is a round trip of its own. Starting the fetch as soon as
-    // a session exists runs the two in parallel, so the chunk is normally in
-    // hand by the time there is something to render with it.
+    // Start loading that code as soon as there is a session, while roles are still loading.
     useEffect(() => {
         if (!userId) return
         importChunk(importNavigation).catch(() => {})

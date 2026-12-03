@@ -2,13 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Every animation a reader did not ask for, stopped in one place. These sit
-   outside @layer base on purpose: each is a utility, and a layered rule loses
-   to one whatever its specificity.
-
-   The spinner is deliberately absent. It is the only motion here that carries
-   meaning rather than decorating - a still spinner reads as a frozen screen -
-   so it keeps turning, and everything that merely announces arrival stops. */
+/* Stops decorative animation for reduced motion. Kept outside @layer so it beats utilities. The
+   spinner keeps turning, since a still spinner looks frozen. */
 @media (prefers-reduced-motion: reduce) {
     [class*='animate-pulse'],
     [class*='animate-shimmer'],
@@ -27,40 +22,11 @@
     }
 }
 
-/*
- * The app's only stylesheet. Everything here is something Tailwind cannot
- * express on its own:
- *   1. The Tailwind layer directives themselves.
- *   2. The @font-face rules for IBM Plex Sans, Sans Condensed and Mono,
- *      served from this origin out of public/fonts and cut to Latin.
- *   3. The theme tokens. Custom properties have no utility equivalent, and
- *      tailwind.config.js points its colors / fontFamily extensions at these
- *      var(--…) names, so the two files have to agree.
- *   4. @layer base resets for the native form elements preflight leaves
- *      alone — the <select> chevron above all.
- *   5. A shim repainting raw palette utilities (bg-white, bg-gray-*,
- *      bg-slate-*, text-gray-*, …) for the dark theme. Semantic
- *      tokens (bg-bg-primary, text-text-primary, …) already follow the
- *      theme and need no entry here.
- *   6. @layer components classes for the badges and cards used across
- *      enough views that @apply beats repeating the utility string.
- *
- * Animations live in tailwind.config.js and reach components as animate-*
- * utilities, so no keyframes belong here.
- */
+/* The app's only stylesheet, for what Tailwind can't do: fonts, theme variables (named in
+ * tailwind.config.js), form resets, dark-mode fixes and shared classes. Animations are in the config. */
 
-/* Faces
- *
- * IBM Plex, served from this origin out of public/fonts and cut to Latin:
- * Plex Sans for reading and controls, Plex Sans Condensed for headings and
- * the big numbers, Plex Mono for anything read digit by digit — truck
- * numbers, VINs, hours, counts. One family in three cuts, engineered rather
- * than decorative, which suits a fleet console read on a plant floor.
- * (Licence: public/fonts/IBM-Plex-LICENSE.txt, SIL OFL 1.1.)
- *
- * Arial stands in during the swap, sized to Plex's metrics so the line does
- * not jump when the web font lands.
- */
+/* IBM Plex fonts from public/fonts (licence: IBM-Plex-LICENSE.txt, SIL OFL 1.1). Arial fills in
+ * while they load, resized to match so text doesn't jump. */
 
 @font-face {
     font-family: 'IBM Plex Sans';
@@ -185,12 +151,8 @@
 /* Theme tokens */
 
 :root {
-    /* Tells browsers to render native form elements (checkboxes, radios,
-     * scrollbars, date pickers, dropdown chrome) using the light theme.
-     * Without this, native checkboxes in PlantDropdownModal etc. render
-     * with white fills + light borders and look misplaced inside a dark-
-     * themed dialog. The `html.dark` rule below flips this to `dark` so
-     * the same controls flip with the rest of the site. */
+    /* Draws built-in controls (checkboxes, scrollbars, date pickers) in the light theme;
+     * `html.dark` below switches them to dark. */
     color-scheme: light;
     --primary-color: #003896;
     --primary-hover: #002d76;
@@ -235,9 +197,7 @@
     --success: #198754;
     --on-accent: #ffffff;
     --video-scrim-start: #0a1929;
-    /* The veil behind a dialog or a full-screen cutout. Both stay dark in
-     * every theme — a light veil over a light page reads as a render bug —
-     * so neither is redefined in the dark or gray blocks. */
+    /* The dark layer behind dialogs. It stays dark in every theme. */
     --scrim: rgba(15, 23, 42, 0.65);
     --scrim-cutout: rgba(0, 0, 0, 0.6);
     --status-sold: #6b7280;
@@ -345,35 +305,25 @@
     --rating-star-wash: rgba(245, 158, 11, 0.1);
     --focus-ring: rgba(59, 130, 246, 0.1);
 
-    /* Control geometry. One padding and one height for anything a hand lands
-     * on — button, field, picker — so a control sitting next to a field lines
-     * up without either rule restating the numbers. The height is a floor, so
-     * a control with more inside it grows rather than clipping. */
+    /* One padding and minimum height for every button, field and picker, so they line up. */
     --control-padding: 0.5rem 0.75rem;
     --control-height: 2.25rem;
 
-    /* Rings. Every ring the app paints is written into --ring and applied as
-     * `box-shadow: var(--ring)`, so a rule names which ring it wants and
-     * never a second set of offsets. */
+    /* Focus rings, applied as `box-shadow: var(--ring)`. */
     --ring: none;
     --ring-focus: 0 0 0 3px var(--focus-ring);
     --ring-accent: 0 0 0 3px color-mix(in srgb, var(--dv-accent, var(--accent)) 12%, transparent);
     --ring-autofill: 0 0 0 1000px var(--bg-secondary) inset;
     --ring-light: 0 0 0 3px rgba(255, 255, 255, 0.08);
 
-    /* Elevation. Four steps, each named for what sits at it: a resting card,
-     * a bar or sticky strip, a dialog, and the halo on a live status dot.
-     * tailwind.config.js points shadow-card / shadow-raised / shadow-modal /
-     * shadow-glow at these, so the numbers live in one place. */
+    /* Shadows for cards, bars, dialogs and the live dot, used by the shadow-* classes. */
     --shadow-card: 0 1px 2px rgba(21, 23, 26, 0.04);
     --shadow-raised: 0 1px 3px rgba(21, 23, 26, 0.07);
     --shadow-modal: 0 18px 48px rgba(21, 23, 26, 0.2), 0 0 0 1px rgba(21, 23, 26, 0.06);
     --shadow-glow: 0 0 6px currentColor;
     --drop-shadow-glow: 0 0 6px rgba(255, 255, 255, 0.3);
 
-    /* Reading ramp. Every step is body copy or larger, so nothing here
-     * drops below 16px. Leading compresses and tracking tightens as the
-     * size grows. */
+    /* Text sizes for reading, 16px and up; bigger sizes get tighter spacing. */
     --text-body-size: 16px;
     --text-body-leading: 1.5;
     --text-body-weight: 400;
@@ -403,9 +353,7 @@
     --text-display-lg-weight: 700;
     --text-display-lg-tracking: -0.03em;
 
-    /* Label ramp. Control micro-labels, badges and table micro-headings.
-     * These sit below the reading ramp on purpose and are never used for
-     * a sentence a reader has to work through. */
+    /* Small text sizes for labels, badges and table headings, never for sentences. */
     --label-lg-size: 14px;
     --label-lg-leading: 1.36;
     --label-lg-weight: 500;
@@ -448,11 +396,8 @@
 
     --container-max: 1600px;
 
-    /* The app bar's height, in the two sizes it comes in. Sticky offsets and
-     * the scroll reserve below both read it from here, so a change to the bar
-     * cannot leave them behind. A section header's height is not fixed and is
-     * measured instead — useTopSectionHeight publishes it as
-     * --top-section-height while one is mounted. */
+    /* The app bar's two heights, used by sticky offsets. A section header's height is measured
+     * instead and set as --top-section-height by useTopSectionHeight. */
     --header-height: 68px;
     --header-height-compact: 56px;
     --top-section-height: 0px;
@@ -461,9 +406,7 @@
     --press-scale: 0.97;
     --focus-ring-width: 2px;
     --focus-ring-offset: 2px;
-    /* Selection is the accent mixed into the page's own surface rather than a
-     * fixed tint, so it lands the same distance from the background in every
-     * theme and survives an accent the reader picked themselves. */
+    /* Text selection colour: the accent mixed into the background, so it works in every theme. */
     --selection-bg: color-mix(in srgb, var(--accent) 30%, var(--bg-primary));
 
     --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
@@ -619,9 +562,7 @@ html.theme-transitioning *::after {
     body,
     #root {
         @apply m-0 h-full w-full overflow-hidden;
-        /* A single wide child otherwise scrolls the whole document sideways.
-           clip rather than hidden so it cannot become a scroll container and
-           strand a position: sticky descendant. */
+        /* Stops the page scrolling sideways. `clip`, not `hidden`, so sticky elements still work. */
         overflow-x: clip;
     }
 
@@ -636,9 +577,7 @@ html.theme-transitioning *::after {
         text-rendering: optimizeLegibility;
         -webkit-text-size-adjust: 100%;
         text-size-adjust: 100%;
-        /* Safari paints its own grey wash over a tapped control, on top of
-           whatever the accent already says. Suppressing it hands the feedback
-           back to the :active states the components define. */
+        /* Turns off Safari's grey tap flash; the :active styles show the tap instead. */
         -webkit-tap-highlight-color: transparent;
     }
 
@@ -667,13 +606,8 @@ html.theme-transitioning *::after {
         cursor: pointer;
     }
 
-    /* Keyboard focus answers on every control rather than per component, so a
-       control added later is reachable without anyone remembering to style it.
-       :focus-visible keeps the ring off a mouse press. The outline follows the
-       element's own corners, so it sets no radius: inheriting the parent's
-       squared off rounded buttons on focus. A control that draws its own ring
-       turns this off with `focus-visible:outline-none`; plain `outline-none`
-       loses to these selectors on specificity. */
+    /* A keyboard focus outline on every control. To draw a custom ring, use
+       `focus-visible:outline-none`; plain `outline-none` loses to these rules. */
     button:focus-visible,
     a:focus-visible,
     [role='button']:focus-visible,
@@ -690,9 +624,7 @@ html.theme-transitioning *::after {
         outline-offset: 2px;
     }
 
-    /* A press that moves nothing reads as a press that missed. The step is
-       small enough to feel like the surface giving rather than the layout
-       shifting, and a component setting its own scale wins over this. */
+    /* Buttons shrink slightly when pressed, so the press feels real. */
     button:not(:disabled):active,
     [role='button']:not([aria-disabled='true']):active {
         transform: scale(0.97);
@@ -728,9 +660,7 @@ html.theme-transitioning *::after {
         text-wrap: pretty;
     }
 
-    /* A scroll that reaches its end passes the rest to whatever is behind it,
-       so flicking a list inside a modal scrolls the page underneath and, on
-       iOS, can pull the whole document into its rubber band. */
+    /* Keeps scrolling inside a dialog from scrolling the page behind it. */
     [role='dialog'],
     dialog,
     .overflow-y-auto,
@@ -803,10 +733,8 @@ html.theme-transitioning *::after {
         cursor: not-allowed;
     }
 
-    /* Field text sits on the reading ramp at phone widths, whatever a denser
-       desktop rule asked for. It is also what stops iOS zooming the page in on
-       focus: the viewport meta deliberately permits pinch zoom (WCAG 2.1
-       SC 1.4.4), so the auto-zoom has to be headed off by the font-size. */
+    /* 16px field text on phones, which also stops iOS zooming in on focus while still
+       allowing pinch zoom. */
     @media (max-width: 768px) {
         input[type='text'],
         input[type='email'],
@@ -827,9 +755,7 @@ html.theme-transitioning *::after {
     }
 }
 
-/* @layer utilities — the type ramps and the stacking layers as classes.
- * Each type class sets all four of size, line-height, weight and tracking,
- * so a step can never be adopted piecemeal. */
+/* Text size classes (each sets size, line height, weight and spacing) and layer order classes. */
 
 @layer utilities {
     .type-body {
@@ -1012,11 +938,7 @@ html.theme-transitioning *::after {
         box-shadow: var(--ring);
     }
 
-    /* Badge text is theme-aware (black in light, white in dark).
-     * The tinted background carries the semantic meaning so the text
-     * doesn't need to repeat the color, and pinning text to the
-     * theme-aware token guarantees contrast at every theme without
-     * per-shade tuning. */
+    /* The background colour carries the meaning; the text follows the theme so it stays readable. */
     .allocation-pill-high {
         background-color: var(--badge-success-bg);
         color: var(--text-primary);
@@ -1067,13 +989,7 @@ html.theme-transitioning *::after {
         color: var(--text-primary);
     }
 
-    /*
-     * Add-view form scaffolding
-     * Composed via @apply where it maps cleanly to utilities; raw declarations
-     * for properties that have no Tailwind equivalent (background-image SVG
-     * chevrons, etc). Reaches every Add* form through the .add-view-form wrapper
-     * AddViewSection puts around them, so no add form styles its own fields.
-     */
+    /* Styles for every add form, through the .add-view-form wrapper from AddViewSection. */
     .add-view-form {
         @apply flex flex-col gap-1 overflow-hidden min-w-0;
     }
@@ -1127,11 +1043,8 @@ html.theme-transitioning *::after {
         color: var(--text-secondary);
     }
 
-    /* Fields are drawn exactly as DIALOG_INPUT and DIALOG_TEXTAREA in
-       ui/Dialog.jsx draw them, so an add form reads like every other dialog
-       form; change both together. They live here rather than on each field
-       because these selectors outrank utility classes, which is why a
-       `className` on an add form's select never took effect. */
+    /* Matches DIALOG_INPUT and DIALOG_TEXTAREA; change both together. These rules beat a
+       field's own `className`. */
     .add-view-form input[type='text'],
     .add-view-form input[type='tel'],
     .add-view-form input[type='number'],
@@ -1232,14 +1145,8 @@ html.theme-transitioning *::after {
         background: var(--border-medium);
     }
 
-    /*
-     * DetailViewSection shell — flat 1px borders, 6px radius, no shadows,
-     * dense padding. Used by DetailViewSection itself and by every
-     * *DetailView (MixerDetailView, TractorDetailView, …). The accent-coloured
-     * rules read --dv-accent, which DetailViewSection sets inline, so focus
-     * rings and button fills follow the user's accent preference; the literal
-     * fallback keeps them visible if the variable is ever absent.
-     */
+    /* Detail view styles. Accent colours come from --dv-accent, set by DetailViewSection, with a
+     * fixed colour as backup. */
     .detail-card {
         @apply mb-3 min-w-0 overflow-hidden rounded-md p-4;
         background: var(--bg-primary);
@@ -1281,10 +1188,7 @@ html.theme-transitioning *::after {
 
     .form-control {
         @apply box-border min-h-[36px] w-full max-w-full rounded-[4px] text-[13px];
-        /* Written as raw CSS, not a Tailwind arbitrary value, because
-         * Prettier re-inserts a space after the comma inside
-         * `transition-[border-color,box-shadow]` and Tailwind's JIT
-         * parser then rejects the class. Raw CSS sidesteps both. */
+        /* Plain CSS, because Prettier breaks `transition-[border-color,box-shadow]` for Tailwind. */
         transition:
             border-color 150ms,
             box-shadow 150ms;
@@ -1455,9 +1359,8 @@ html.theme-transitioning *::after {
         background: var(--bg-tertiary);
     }
 
-    /* Buttons. One shape for the whole app: 36px tall, 4px corners, 13px
-       medium label. Secondary sits on a surface with a mid-grey rule;
-       primary is the accent; danger is a red outline. */
+    /* Buttons: 36px tall, 4px corners. Secondary is grey-edged, primary is the accent, danger is
+       red-edged. */
     .btn-secondary,
     .btn-primary,
     .btn-danger {
@@ -1531,9 +1434,7 @@ html.theme-transitioning *::after {
         @apply text-[0.6875rem];
     }
 
-    /* The detail views' commit action. Save used to share the secondary
-       body with Delete beside it, so the two most consequential buttons on
-       the screen looked identical. */
+    /* The detail views' Save button, styled apart from Delete. */
     .global-button-primary {
         @apply inline-flex h-9 cursor-pointer items-center gap-2 rounded-[4px] px-3.5 text-[13px] font-medium;
         transition:
@@ -1677,9 +1578,7 @@ html.theme-transitioning *::after {
         background: var(--dv-accent, var(--accent));
     }
 
-    /* The knob rests at left-0.5 and sits at left-4 when checked. It travels
-     * that 14px as a transform rather than as `left`, so the switch composites
-     * the slide instead of laying the row out again on every frame of it. */
+    /* The knob slides 14px with a transform, not `left`, so the row isn't redrawn each frame. */
     .toggle-slider {
         @apply absolute left-0.5 top-0.5 h-3.5 w-3.5 rounded-full bg-white transition-transform duration-150;
     }
@@ -2094,16 +1993,8 @@ html.theme-transitioning *::after {
     }
 }
 
-/*
- * Dark-mode palette shim
- *
- * Raw Tailwind palette utilities (bg-white, bg-gray-*, bg-slate-*, text-*,
- * border-*, …) name a fixed colour and know nothing about the theme. Each
- * rule below repaints one of them for dark mode, so a component styled with
- * the raw palette still reads correctly. A component using the semantic
- * tokens (bg-bg-primary, text-text-primary, …) follows the theme on its own
- * and needs nothing here.
- */
+/* Dark-mode fixes for fixed Tailwind colours like bg-white and text-gray-*. Theme classes such as
+ * bg-bg-primary need nothing here. */
 
 html.dark .bg-white {
     background-color: var(--bg-primary);
@@ -2739,21 +2630,8 @@ html.dark .text-sky-700 {
     color: var(--tint-sky-ink);
 }
 
-/*
- * Site-wide badge text — theme-aware, never a fixed hue.
- *
- * Meaning lives in a badge's background (green = good, red = bad, amber =
- * warning, blue = info); the text only has to read against it. Pinning that
- * text to var(--text-primary) makes it flip with the theme and clear contrast
- * in both without per-badge tuning.
- *
- * Badges reach this rule two ways. Named classes (`.status-badge-*`,
- * `.allocation-pill-*`, `.trainer-badge`) are listed outright. The long tail
- * of pills styled inline is caught by shape — a `rounded-full` class or an
- * inline `border-radius: 999` — combined with an inline `color`, which is
- * exactly the case that needs overriding: `!important` is what beats the
- * element's own style attribute and replaces the hardcoded hue.
- */
+/* Badge text follows the theme; the background carries the meaning. Covers named badge classes
+ * and round pills with an inline colour (`!important` beats the inline style). */
 
 .rounded-full[style*='color: #'],
 .rounded-full[style*='color:#'],
@@ -2775,9 +2653,7 @@ html.dark .text-sky-700 {
     color: var(--text-primary) !important;
 }
 
-/* `.force-white-text` is deliberately empty. Badges render on a neutral,
- * theme-tracking body, so white text would be invisible in the light theme;
- * the class stays declared and inert so the callers still naming it get the
- * theme-aware colour above. Give it declarations and those badges break. */
+/* Left empty on purpose: badges using it get the theme colour above. White text would vanish in
+ * the light theme. */
 .force-white-text {
 }

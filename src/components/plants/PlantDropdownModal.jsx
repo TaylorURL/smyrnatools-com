@@ -38,7 +38,7 @@ const computeDistrictGroups = (plants) => {
 }
 
 /** Plant picker with search. One pick closes it; with `allowMultiple` rows are checkboxes. It can
- *  also offer "All plants", "My plants", districts, or regions (`regionGroups`).
+ *  also offer all plants, the user's own plants, districts, or regions (`regionGroups`).
  * @param {Object} props
  * @param {boolean} props.isOpen
  * @param {Function} props.onClose

@@ -2,9 +2,7 @@ import '@testing-library/jest-dom'
 
 import { vi } from 'vitest'
 
-// The suites call the Jest globals (`jest.fn()`, `jest.mock()`,
-// `jest.doMock()`, `jest.clearAllMocks()`). Vitest's `vi` exposes the same
-// surface, so aliasing it as `jest` lets those call sites run under Vitest.
+// The tests call `jest.*`; Vitest's `vi` has the same functions, so it stands in for `jest`.
 global.jest = vi
 
 // jsdom does not implement ResizeObserver, and components that measure

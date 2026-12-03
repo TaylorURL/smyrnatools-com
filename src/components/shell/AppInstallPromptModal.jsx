@@ -136,7 +136,7 @@ function DesktopContent() {
 }
 
 /** Asks signed-in non-guests to install the app, when it isn't installed and the server says it's
- *  due. Every way of closing saves a choice; Escape and the X mean "remind me later". */
+ *  due. Every way of closing saves a choice; Escape and the X snooze it until later. */
 function AppInstallPromptModal() {
     const [showModal, setShowModal] = useState(false)
     const [deviceType, setDeviceType] = useState('desktop')

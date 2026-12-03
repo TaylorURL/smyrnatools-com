@@ -9,9 +9,7 @@ import prerenderPlugin from './vite/prerender-plugin'
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), '')
 
-    // Browsers have no process.env, so every REACT_APP_* value is substituted
-    // at build time for code that reads it through process.env rather than
-    // import.meta.env.
+    // Browsers have no process.env, so REACT_APP_* values are filled in at build time.
     const processEnv = Object.fromEntries(
         Object.entries(env)
             .filter(([key]) => key.startsWith('REACT_APP_'))
@@ -60,12 +58,8 @@ export default defineConfig(({ mode }) => {
             sourcemap: mode === 'production' ? 'hidden' : false,
             rollupOptions: {
                 output: {
-                    // The four libraries below change on their own release
-                    // cadence, not on ours. Held in the entry chunk they are
-                    // re-downloaded on every deploy; held apart they survive
-                    // it, and Vite declares them as modulepreload in the
-                    // built HTML so the browser fetches the whole entry graph
-                    // at once rather than a level per round trip.
+                    // These libraries rarely change, so separate files stay cached across
+                    // deploys. Vite preloads them so they all download at once.
                     manualChunks: {
                         react: ['react', 'react-dom', 'react-dom/client', 'scheduler'],
                         router: ['react-router-dom'],

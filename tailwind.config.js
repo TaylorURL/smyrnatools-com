@@ -1,10 +1,5 @@
-/**
- * A theme colour that takes an opacity modifier (`ring-accent/30`,
- * `bg-status-danger/10`). Tailwind cannot put an alpha on a bare
- * `var(--accent)`, so every such utility built no rule at all: tints never
- * showed and focus rings fell back to Tailwind's default blue. Mixing with
- * transparent keeps the variable live, so both themes still apply.
- */
+/** A theme colour that works with opacity, like `ring-accent/30`. Tailwind can't add opacity to a
+ *  bare `var(--accent)`, so it is mixed with transparent instead. */
 const themeColor =
     (name) =>
     ({ opacityValue }) =>
@@ -126,9 +121,7 @@ module.exports = {
                     '0%, 100%': { opacity: '1' },
                     '50%': { opacity: '0.55' }
                 },
-                // TutorialPopup sets --tutorial-accent as an inline style, so
-                // the ring colour follows the user's accent at runtime rather
-                // than being baked in at build time.
+                // TutorialPopup sets --tutorial-accent inline, so the ring uses the user's accent.
                 tutorialPulse: {
                     '0%, 100%': {
                         boxShadow: '0 0 0 0 color-mix(in srgb, var(--tutorial-accent, var(--accent)) 40%, transparent)'
