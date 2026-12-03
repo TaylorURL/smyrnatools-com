@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { MIXER_CHIP_OVERDUE_DAYS } from '../../app/constants/mixerDetailConstants'
+import { MIXER_CHIP_OVERDUE_DAYS } from '../../constants/mixers/MixerDetailConstants'
 import AssetStatsUtility from '../../utils/AssetStatsUtility'
 import { DateUtility } from '../../utils/DateUtility'
 import DetailViewSection from '../sections/DetailViewSection'

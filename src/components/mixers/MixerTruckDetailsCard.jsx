@@ -5,7 +5,7 @@ import {
     MIXER_SHOP_STATUS_NOTES,
     MIXER_SHOP_STATUS_OPTIONS,
     MIXER_STATUS_OPTIONS
-} from '../../app/constants/mixerDetailConstants'
+} from '../../constants/mixers/MixerDetailConstants'
 import DetailViewSection from '../sections/DetailViewSection'
 
 /**

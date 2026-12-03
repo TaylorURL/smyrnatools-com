@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo } from 'react'
 
 import { buildMixerVerificationItems } from '../../../app/components/mixer/buildMixerVerificationItems'
-import { MIXER_CLEANLINESS_MIN_FOR_ACTIVE } from '../../../app/constants/mixerDetailConstants'
 import useMixerDetailActions from '../../../app/hooks/useMixerDetailActions'
 import useMixerDetailData from '../../../app/hooks/useMixerDetailData'
 import useMixerDetailEditState from '../../../app/hooks/useMixerDetailEditState'
@@ -17,6 +16,7 @@ import MixerTruckDetailsCard from '../../../components/mixers/MixerTruckDetailsC
 import MixerVehicleInfoCard from '../../../components/mixers/MixerVehicleInfoCard'
 import DetailViewSection from '../../../components/sections/DetailViewSection'
 import VerificationCardSection from '../../../components/sections/VerificationCardSection'
+import { MIXER_CLEANLINESS_MIN_FOR_ACTIVE } from '../../../constants/mixers/MixerDetailConstants'
 import { MixerService } from '../../../services/MixerService'
 
 /**

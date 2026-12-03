@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { MIXER_CLEANLINESS_LABELS } from '../../app/constants/mixerDetailConstants'
+import { MIXER_CLEANLINESS_LABELS } from '../../constants/mixers/MixerDetailConstants'
 import StarRating from '../ratings/StarRating'
 import DetailViewSection from '../sections/DetailViewSection'
 
