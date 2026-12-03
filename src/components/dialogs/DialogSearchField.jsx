@@ -2,14 +2,8 @@ import React from 'react'
 
 import { DIALOG_INPUT } from './Dialog'
 
-/**
- * The search box a picker puts in its dialog toolbar: a magnifier inside the
- * left edge and, once something is typed, a clear button inside the right.
- * `autoFocus` marks it for Dialog to focus when it opens (React's own
- * `autoFocus` would be undone by Dialog focusing its panel). A field that
- * appears after the dialog has opened takes `inputRef` and is focused by its
- * owner instead.
- */
+/** Search box for a picker's dialog toolbar. `autoFocus` marks it for Dialog to focus on open;
+ *  a field shown after opening is focused by its owner through `inputRef`. */
 export default function DialogSearchField({
     autoFocus = false,
     className = '',

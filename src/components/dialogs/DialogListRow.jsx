@@ -1,16 +1,7 @@
 import React from 'react'
 
-/**
- * One row of a picker list inside a dialog: a name, a line of detail under
- * it, and an optional figure on the right, ruled off from the next row. The
- * current pick is shaded and set in medium weight; a row that can't be
- * picked is dimmed and disabled.
- *
- * `leading` sits before the name (a checkbox, a code column). `indent` lines
- * the row up under an open group. Inside a `role="listbox"` pass
- * `role="option"`, and the current pick is announced as selected rather than
- * as current.
- */
+/** One row of a picker list in a dialog. `leading` goes before the name; inside a listbox pass
+ *  `role="option"` so the current pick is announced as selected. */
 export default function DialogListRow({
     aside,
     current = false,

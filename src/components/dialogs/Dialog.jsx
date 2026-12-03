@@ -18,32 +18,13 @@ const openStack = []
 const FOCUSABLE =
     'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-/** The header's close button and its icon, for the anchored popovers
- *  (messages, online users) that draw their own panel but should close the
- *  same way a dialog does. */
+/** The header's close button and icon, shared with popovers that draw their own panel. */
 export const DIALOG_CLOSE_BUTTON =
     'flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent text-text-secondary transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none'
 export const DIALOG_CLOSE_ICON = 'fas fa-times text-[14px]'
 
-/**
- * The one dialog shell. Every popup in the app sits in it, so they share a
- * scrim, a panel, a header and a footer:
- *
- *   - header: an optional small line above the title (`eyebrow`), the title
- *     in the heading face at 20px, an optional line of context below it, and
- *     a close button. No icon tile beside the title.
- *   - `toolbar`: search and filters, ruled off under the header, outside the
- *     scrolling area so they stay put while the list moves.
- *   - body: the only part that scrolls. `bodyClassName` sets its padding;
- *     lists that rule their own rows pass `p-0`.
- *   - `footer`: actions on the right, cancel before the primary action.
- *
- * Escape and the scrim close it (only the top one when dialogs are
- * stacked), Tab stays inside it, and the page behind it doesn't scroll.
- * Focus lands on the panel or a field marked `data-autofocus`, or stays on a
- * field that focused itself, and goes back to whatever opened the dialog
- * when it closes. `onClose` may be a new function on every render.
- */
+/** The dialog shell every popup uses: header, fixed `toolbar`, scrolling body, `footer`. Escape
+ *  and the scrim close only the top dialog, and focus returns to the opener on close. */
 export default function Dialog({
     bodyClassName = 'px-6 py-5',
     bodyRef,
@@ -134,10 +115,8 @@ export default function Dialog({
             }}
             style={{ background: 'var(--scrim)' }}
         >
-            {/* The panel takes focus only so Tab starts inside it; it is not a
-                control. `focus-visible:outline-none` outranks the base layer's
-                `div:focus-visible` ring, which plain `outline-none` does not,
-                so a key pressed inside no longer rings the whole dialog. */}
+            {/* Focusable only so Tab starts inside. `focus-visible:outline-none` beats the base
+                `div:focus-visible` ring, so the whole dialog never gets outlined. */}
             <div
                 ref={panelRef}
                 role="dialog"
@@ -209,12 +188,8 @@ export function DialogField({ children, hint, htmlFor, label }) {
     )
 }
 
-/** Input, select and textarea classes for fields inside a dialog. The accent
- *  border and a 2px ring of the accent at 30% are the focus mark, so
- *  `focus-visible:outline-none` turns off the base layer's
- *  `input:focus-visible` outline, which plain `outline-none` loses to on
- *  specificity. `.add-view-form` in index.css draws the add forms' fields
- *  the same way; change both together. */
+/** Field classes for inputs in a dialog; the accent border and ring are the focus mark. Keep
+ *  them in step with `.add-view-form` in index.css, which draws the add forms' fields. */
 export const DIALOG_INPUT =
     'w-full h-9 rounded-[4px] border border-border-medium bg-bg-primary px-3 text-[13px] text-text-primary placeholder:text-text-tertiary outline-none transition-colors duration-150 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 disabled:cursor-not-allowed disabled:bg-bg-tertiary disabled:text-text-tertiary'
 export const DIALOG_TEXTAREA =

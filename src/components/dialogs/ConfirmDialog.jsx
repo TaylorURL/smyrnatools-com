@@ -2,12 +2,7 @@ import React, { useCallback, useEffect, useRef } from 'react'
 
 import Dialog from './Dialog'
 
-/**
- * Confirm-button class per variant. A destructive prompt confirms with the
- * red outline; anything else confirms with the primary button. An
- * unrecognised variant falls back to `danger`, the safest default for a
- * dialog whose purpose is unclear.
- */
+/** Confirm button class per variant. An unknown variant falls back to `danger`, the safest choice. */
 const CONFIRM_BUTTON = {
     danger: 'btn-danger',
     default: 'btn-primary',
@@ -15,15 +10,8 @@ const CONFIRM_BUTTON = {
 }
 
 /**
- * Modal confirmation prompt on the shared dialog shell, stacked above every
- * other layer (`z-confirm`) so it can sit on top of an open dialog.
- *
- * Escape, the scrim and the close button cancel. While open, Enter confirms
- * from anywhere on the page except a focused control, which answers Enter
- * itself — so Enter on Cancel cancels, and Enter on Confirm confirms once.
- * This applies to the danger variant too; callers whose confirm action is
- * destructive and easy to trigger by accident should account for that.
- *
+ * Confirmation prompt that sits above any open dialog. Escape, the scrim and the close button
+ * cancel; Enter confirms unless a button has focus, even for the danger variant.
  * @param {boolean} isOpen - Whether the dialog is visible.
  * @param {Function} onConfirm - Called on the confirm button or Enter.
  * @param {Function} onCancel - Called on the cancel button, the scrim, the close button or Escape.
@@ -43,9 +31,7 @@ function ConfirmDialog({
     cancelLabel = 'Cancel',
     variant = 'danger'
 }) {
-    // Callers hand in inline handlers. The dialog re-runs its focus handling
-    // whenever `onClose` changes, so it gets one stable cancel that calls the
-    // latest prop.
+    // Dialog redoes its focus handling whenever `onClose` changes, so it gets one stable cancel.
     const onCancelRef = useRef(onCancel)
     useEffect(() => {
         onCancelRef.current = onCancel
