@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react'
 
-import OnlineUsersModal from '../../app/components/common/OnlineUsersModal'
 import { ADMIN_ITEMS, ASSET_ITEMS, PEOPLE_ITEMS, TOOLS_ITEMS } from '../../app/constants/navigationConstants'
 import { useSharedMessages } from '../../app/context/MessagesContext'
 import { usePreferences } from '../../app/context/PreferencesContext'
@@ -9,6 +8,7 @@ import { useIsMobile } from '../../app/hooks/useIsMobile'
 import { useOnlineUsersCount, usePermittedRegions, useVisibleMenuItems } from '../../app/hooks/useNavigationData'
 import { useIsTablet } from '../../app/hooks/useNavigationLayout'
 import NotificationsModal from '../messages/NotificationsModal'
+import OnlineUsersModal from '../presence/OnlineUsersModal'
 import NavigationMobile from './NavigationMobile'
 import NavigationSidebar from './NavigationSidebar'
 

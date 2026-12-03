@@ -2,10 +2,10 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import ReactDOM from 'react-dom'
 
-import { DIALOG_CLOSE_BUTTON, DIALOG_CLOSE_ICON } from '../../../components/dialogs/Dialog'
-import { UserPresenceService } from '../../../services/UserPresenceService'
-import { useUserAccents } from '../../hooks/useUserAccent'
-import UserAvatar from './UserAvatar'
+import UserAvatar from '../../app/components/common/UserAvatar'
+import { useUserAccents } from '../../app/hooks/useUserAccent'
+import { UserPresenceService } from '../../services/UserPresenceService'
+import { DIALOG_CLOSE_BUTTON, DIALOG_CLOSE_ICON } from '../dialogs/Dialog'
 
 const MILLISECONDS_PER_MINUTE = 60000
 const MILLISECONDS_PER_HOUR = 3600000
