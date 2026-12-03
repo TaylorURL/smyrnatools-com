@@ -3,13 +3,8 @@ import { useEffect, useState } from 'react'
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import { UserAccentService } from '../../services/themes/UserAccentService'
 
-/**
- * Returns the accent colour for any user. Falls back to the default
- * accent while the lookup is in flight or when the user has no stored
- * preference. Multiple components requesting the same id in the same
- * tick share a single batched edge-function call via
- * `UserAccentService`.
- */
+/** A user's accent colour, or the default while loading or if unset. `UserAccentService` batches
+ *  lookups made at the same moment. */
 export function useUserAccent(userId) {
     const initial = userId ? UserAccentService.get(userId) : DEFAULT_ACCENT_COLOR
     const [accentColor, setAccentColor] = useState(initial)

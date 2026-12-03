@@ -1,13 +1,7 @@
 import { useCallback, useState } from 'react'
 
-/**
- * Owns the verify-asset modal: its open state, its form fields, and the save.
- *
- * Verification is a claim that an asset's identity fields are correct, so the
- * modal doubles as an edit form — the save writes any field the user corrected
- * before stamping the asset verified. Retired assets are not verifiable and
- * cannot open the modal at all.
- */
+/** The verify dialog's state and save. Saving writes any corrected fields, then marks the asset
+ *  verified. Retired assets can't be verified. */
 export default function useAssetVerification({ config, items, setItems, allItems: _allItems, setAllItems }) {
     const [showVerifyModal, setShowVerifyModal] = useState(false)
     const [verifyItem, setVerifyItem] = useState(null)
@@ -39,9 +33,7 @@ export default function useAssetVerification({ config, items, setItems, allItems
         [items, config.verification]
     )
 
-    // Each field is compared against the item before being written, so a
-    // confirmation that changed nothing costs no update and leaves the
-    // asset's change history untouched.
+    // Write only fields that changed, so an unchanged confirm adds nothing to the history.
     const handleSaveAndVerify = useCallback(async () => {
         if (!verifyItem || !config.verification) return
         try {
@@ -82,9 +74,7 @@ export default function useAssetVerification({ config, items, setItems, allItems
             setVerifyItem(null)
         } catch (error) {
             console.error(`Failed to verify ${config.singularLabel}:`, error)
-            // Rethrow rather than swallow: the modal shows the real reason
-            // (session expired, network failure, server-side rejection), which
-            // a generic message would hide.
+            // Rethrow so the dialog shows the real reason.
             if (error instanceof Error) throw error
             throw new Error(String(error) || `Failed to verify ${config.singularLabel}. Please try again.`)
         }

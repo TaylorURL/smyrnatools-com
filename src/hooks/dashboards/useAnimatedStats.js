@@ -3,16 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { INITIAL_STATS } from '../../constants/dashboards/DashboardConstants'
 import { useReducedMotion } from '../motion/useReducedMotion'
 
-/**
- * Counts the dashboard's stats up from zero to their real values.
- *
- * The count-up runs once per region: switching regions replays it, and every
- * other stat update after it lands applies immediately, so ordinary refreshes
- * do not restart the animation. Until the region's plants are loaded there is
- * nothing meaningful to count toward, so the animation is held and the caller
- * gets the zeroed baseline. Under reduced motion the figures land at their
- * real values in one step and no frame loop starts.
- */
+/** Counts dashboard numbers up from zero, once per region, after the region's plants load. Later
+ *  updates apply at once; with reduced motion there is no animation. */
 export function useAnimatedStats(stats, regionPlantsLoaded, dashboardRegionCode) {
     const [animatedStats, setAnimatedStats] = useState(null)
     const animationRef = useRef(null)
@@ -22,10 +14,8 @@ export function useAnimatedStats(stats, regionPlantsLoaded, dashboardRegionCode)
     useEffect(() => {
         statsRef.current = stats
     }, [stats])
-    // Keyed on what should replay the count-up, never on `stats` itself: a
-    // refresh landing mid-run is picked up through statsRef by the frame that
-    // is already running, so restarting the loop would send the figures back
-    // to zero on every poll.
+    // Not keyed on `stats`: the running loop reads new values from statsRef, and restarting it
+    // would reset the numbers to zero on every refresh.
     useEffect(() => {
         const state = animationStateRef.current
         if (!regionPlantsLoaded) {
@@ -41,10 +31,8 @@ export function useAnimatedStats(stats, regionPlantsLoaded, dashboardRegionCode)
         state.hasAnimated = false
         const duration = 1200
         const startTime = performance.now()
-        // Scales every number anywhere in the stats tree by the eased progress,
-        // rebuilding the same nested shape so consumers can read the animated
-        // value at whatever path they already use. Arrays pass through
-        // untouched — they carry list contents, not countable figures.
+        // Scales every number in the stats object by the progress, keeping its shape. Arrays are
+        // lists, not counts, so they pass through.
         const animateFromZero = (target, eased) => {
             if (target === null || target === undefined) return target
             if (typeof target !== 'object') {

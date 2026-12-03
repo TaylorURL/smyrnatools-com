@@ -8,12 +8,8 @@ import { UserService } from '../../services/users/UserService'
 import { DateUtility } from '../../utils/dates/DateUtility'
 import { isResolvedComment } from '../../utils/notes/StaleNoteUtility'
 
-/**
- * Loads all backing data for the mixer detail view (mixer, operators, plants,
- * comments, issues, region-scoped plant filtering, current-region lookup, and
- * delete permission). Returns both raw state and setters so the parent view
- * can mutate as the user edits.
- */
+/** Loads everything the mixer page needs (mixer, operators, plants, comments, issues, region and
+ *  delete permission) and returns it with setters. */
 export default function useMixerDetailData(mixerId) {
     const { preferences } = usePreferences()
     const [mixer, setMixer] = useState(null)

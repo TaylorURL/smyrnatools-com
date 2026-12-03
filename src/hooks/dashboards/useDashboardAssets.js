@@ -9,19 +9,8 @@ import { TractorService } from '../../services/tractors/TractorService'
 import { TrailerService } from '../../services/trailers/TrailerService'
 import DashboardUtility from '../../utils/dashboards/DashboardUtility'
 
-/**
- * Loads every fleet asset the dashboard summarizes — mixers, tractors,
- * trailers, equipment, pickups, and operators — into the caller's refs.
- *
- * Each list is slimmed to the handful of fields the dashboard actually reads
- * before it is stored, which is what makes the whole fleet small enough to
- * hold in sessionStorage. A cache entry newer than the TTL is applied and
- * rendered right away while the network fetch runs behind it, so a returning
- * user sees the dashboard without waiting on six requests.
- *
- * Individual services fail independently: a service that errors contributes an
- * empty list rather than blanking the dashboard.
- */
+/** Loads all fleet assets for the dashboard, trimmed to the fields it uses and cached in
+ *  sessionStorage. A fresh cache shows at once while reloading; a failing service gives an empty list. */
 export function useDashboardAssets({
     allEquipmentRef,
     allMixersRef,
@@ -133,10 +122,7 @@ export function useDashboardAssets({
                 if (!cancelled) setError('Failed to load dashboard data')
             } finally {
                 if (!cancelled) {
-                    // `dataReady` gates the skeleton and the follow-on fetches
-                    // that read these refs, so it trails `loading` by a beat
-                    // rather than flipping in the same commit the refs are
-                    // filled in.
+                    // `dataReady` turns on a moment after `loading` turns off, once the refs are filled.
                     setLoading(false)
                     readyTimerId = setTimeout(() => setDataReady(true), 300)
                 }

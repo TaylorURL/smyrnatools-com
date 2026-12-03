@@ -3,9 +3,8 @@ import { useEffect } from 'react'
 const SITE = 'https://www.smyrnatools.com'
 const SITE_NAME = 'Smyrna Tools'
 
-/** Reads a meta or link element by its selector, creating it if the document
- *  carries none. The static head covers the entry document, so a route that
- *  sets its own is editing what is already there rather than adding a second. */
+/** Finds a meta or link tag, creating it if missing, so a page edits the existing tag instead of
+ *  adding a second. */
 function element(selector, create) {
     const found = document.head.querySelector(selector)
     if (found) return found
@@ -23,15 +22,8 @@ function setMeta(attribute, name, content) {
     node.setAttribute('content', content)
 }
 
-/**
- * Gives a route its own title, description, canonical and share card.
- *
- * A single-page app serves every route from one document, so without this each
- * one inherits the entry document's head and the whole site competes for a
- * ranking under one name and one URL. The values are restored on unmount, which
- * is what keeps a visit to a public page from leaving its title on the app the
- * reader returns to.
- */
+/** Gives a page its own title, description, canonical URL and share card, so search engines see
+ *  each page separately. The old values come back on unmount. */
 export function useDocumentHead({ title, description, path }) {
     useEffect(() => {
         const url = `${SITE}${path}`

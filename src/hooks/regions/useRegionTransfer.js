@@ -3,14 +3,8 @@ import { useEffect, useState } from 'react'
 import { UserService } from '../../services/users/UserService'
 import { importChunk } from '../../utils/network/ChunkRecoveryUtility'
 
-/**
- * Owns the region-transfer modal's state for an asset detail view: gates the
- * control behind the `detailview.regiontransfer` permission, lazy-loads
- * regions and the chosen region's plants once the modal opens, and validates
- * the destination (mixers cannot move to Aggregate regions; nothing moves to
- * Office) before delegating the actual move to the caller's
- * `onRegionTransfer`.
- */
+/** The region transfer dialog: needs `detailview.regiontransfer`, loads regions when opened, and
+ *  blocks Office (and Aggregate for mixers) before calling `onRegionTransfer`. */
 export function useRegionTransfer({ assetType, onRegionTransfer }) {
     const [showTransfer, setShowTransfer] = useState(false)
     const [hasTransferPerm, setHasTransferPerm] = useState(false)

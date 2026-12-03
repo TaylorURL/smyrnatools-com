@@ -1,12 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
-/**
- * Hides the analysis panel once the user has scrolled the attached container
- * past one of its own heights, and brings it back on the way up. Attach
- * `scrollContainerRef` to the scrolling element; the listener only runs while
- * the timeline tab is active, so `analysisVisible` holds its last value on
- * the other tabs.
- */
+/** Hides the analysis panel after scrolling down one screen and shows it on the way up, on the
+ *  timeline tab only. Attach `scrollContainerRef` to the scrolling element. */
 export default function useHistoryAnalysisScrollCollapse(activeTab) {
     const scrollContainerRef = useRef(null)
     const [analysisVisible, setAnalysisVisible] = useState(true)

@@ -1,10 +1,6 @@
 import { useCallback, useState } from 'react'
 
-/**
- * Manages the in-flight saving cell set + add/remove/paste callbacks for a
- * role permission grid. Centralizes the cellKey lifecycle so the view stays
- * focused on rendering.
- */
+/** Add, remove and paste for the role permission grid, and which cells are saving. */
 export const useRolePermissionHandlers = ({ hasITAccess, roles, updateRolePermissions, setError }) => {
     const [savingPerms, setSavingPerms] = useState(new Set())
 

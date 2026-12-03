@@ -6,12 +6,8 @@ import { TractorService } from '../../services/tractors/TractorService'
 import { UserService } from '../../services/users/UserService'
 import { isResolvedComment } from '../../utils/notes/StaleNoteUtility'
 
-/**
- * Loads everything the tractor detail view edits — the tractor itself,
- * reference lists, comments and issues, and the region-scoped plant options —
- * and tracks dirty state by comparing each field against its value as loaded
- * (`originalValues`), warning on page unload while changes are unsaved.
- *
+/** Loads everything the tractor page edits and tracks unsaved changes against `originalValues`,
+ *  warning before leaving the page with unsaved changes.
  * @param {string} tractorId
  * @param {object} preferences - From PreferencesContext, used for region scope.
  */

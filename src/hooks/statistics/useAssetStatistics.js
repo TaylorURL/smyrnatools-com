@@ -25,25 +25,8 @@ import { itemDisplayId, operatorNameLookup, plantNameLookup } from '../../utils/
 
 export { itemDisplayId }
 
-/**
- * Derives every metric the asset Statistics page renders from the items,
- * operators, and plants already loaded by `useAssetData`. Pure memoization —
- * no fetches, no side effects — so the hook stays cheap and the underlying
- * realtime stream from the list keeps every section live without extra
- * subscriptions.
- *
- * The hook is config-driven so the same code powers mixers, tractors,
- * trailers, equipment, and pickup trucks; per-asset feature flags
- * (cleanliness, service tracking, operator assignment) decide which sections
- * produce anything. The aggregator math lives in `AssetStatsAggregators.ts`,
- * which keeps every memo body here a single call — section-specific logic
- * belongs there, not in this hook.
- *
- * Everything downstream of `scopedItems` splits into operational and retired
- * sets: retired assets are excluded from every metric except the ones that
- * report on them, so a plant that retires a truck does not see its averages
- * move.
- */
+/** Every number on the asset Statistics page, computed from data `useAssetData` already loaded
+ *  (math in `AssetStatsAggregators.ts`). Retired assets count only where a metric is about them. */
 export default function useAssetStatistics({
     config,
     dateRange,

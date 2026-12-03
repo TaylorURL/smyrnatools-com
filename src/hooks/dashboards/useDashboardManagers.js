@@ -17,11 +17,7 @@ const classifyRole = (roleName) => {
     return null
 }
 
-/**
- * Fetches every user with roles + plant assignments and exposes counts of
- * managers scoped by the active plant set. Cheap to use: fetches once on
- * mount, then scoping is pure derived state.
- */
+/** Loads users with roles and plants once, then counts managers at the selected plants. */
 export function useDashboardManagers({ plantSet }) {
     const [users, setUsers] = useState([])
     const [loaded, setLoaded] = useState(false)

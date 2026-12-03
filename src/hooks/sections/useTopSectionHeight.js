@@ -1,8 +1,7 @@
 import { useLayoutEffect } from 'react'
 
-/** Publishes the TopSection's rendered height as `--top-section-height` on the
- *  document root so sticky elements below can offset accordingly. Re-measures
- *  via ResizeObserver while mounted. */
+/** Sets `--top-section-height` on the page to the TopSection's height, kept current, so sticky
+ *  elements below can sit under it. */
 export function useTopSectionHeight(forwardedRef) {
     useLayoutEffect(() => {
         if (!forwardedRef?.current) return

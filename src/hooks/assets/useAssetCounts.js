@@ -2,22 +2,13 @@ import { useMemo } from 'react'
 
 import AssetStatsUtility from '../../utils/statistics/AssetStatisticsUtility'
 
-/**
- * Computes the counts behind AssetView's header summary line: the status
- * breakdown of the listed assets, and — for asset types that carry operators —
- * how many active operators in scope are assigned versus unassigned.
- *
- * The counts honor the plant and region scope but ignore the status filter, so
- * choosing a status narrows the list without collapsing the summary it was
- * chosen from.
- */
+/** Counts for the asset page header: assets by status, and assigned versus unassigned operators.
+ *  They follow the plant and region but not the status filter, so the summary stays whole. */
 export default function useAssetCounts({ config, data, districtPlantCodes, filters }) {
     const { activeOperatorsCount, unassignedActiveOperatorsCount } = useMemo(() => {
         if (!config.operatorConfig) return { activeOperatorsCount: 0, unassignedActiveOperatorsCount: 0 }
 
-        // A district selection is not a plant code, so it cannot be matched
-        // against one. The expanded set of member plant codes stands in for it
-        // and the single-plant constraint is dropped.
+        // A district is not a plant code, so match on its list of plant codes instead.
         const effectivePlant = districtPlantCodes ? '' : filters.selectedPlant
         const effectiveRegionCodes = districtPlantCodes || data.regionPlantCodes
 

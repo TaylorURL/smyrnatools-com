@@ -2,21 +2,10 @@ import { useMemo } from 'react'
 
 import AssetStatsUtility from '../../utils/statistics/AssetStatisticsUtility'
 
-/**
- * Builds the filtered and sorted result set for an asset list.
- *
- * Items that match the search term but fail one of the active filters land in
- * `potentialMatches` instead of being discarded, so a search that appears to
- * find nothing can still show what the filters are hiding. Both buckets sort
- * with retired assets pinned last regardless of the chosen sort.
- *
- * Also resolves `districtPlantCodes`, which downstream scope calculations need
- * and which can only be derived here from the plant list.
- */
+/** Filters and sorts an asset list, retired assets last. Search matches hidden by a filter go in
+ *  `potentialMatches`. Also returns `districtPlantCodes`. */
 export default function useAssetFilteredResult({ config, data, exactMatch, filters }) {
-    // The plant selector holds either a plant code or a `DISTRICT:<name>`
-    // sentinel. A district expands to the set of plant codes belonging to it;
-    // a plain plant code yields null and the ordinary single-plant match runs.
+    // `DISTRICT:<name>` becomes that district's plant codes; a plain plant code gives null.
     const districtPlantCodes = useMemo(() => {
         if (!filters.selectedPlant?.startsWith('DISTRICT:')) return null
         const districtName = filters.selectedPlant.slice(9)

@@ -3,11 +3,8 @@ import { useEffect, useState } from 'react'
 import { Database } from '../../services/database/DatabaseService'
 import { isResolvedComment } from '../../utils/notes/StaleNoteUtility'
 
-/**
- * Loads the comments and maintenance issues belonging to the trailer. The data
- * feeds buildTrailerExportEmail; TrailerDetailView calls this without binding
- * the return value, so the fetch happens and the result goes nowhere.
- */
+/** Loads the trailer's comments and issues. TrailerDetailView ignores the result, so only the
+ *  requests happen. */
 export function useTrailerCommentsAndIssues(trailer, trailerId) {
     const [comments, setComments] = useState([])
     const [issues, setIssues] = useState([])

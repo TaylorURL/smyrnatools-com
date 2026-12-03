@@ -11,13 +11,10 @@ const byPlantCodeNumeric = (a, b) => {
 
 /**
  * @param {Object} args
- * @param {Object[]} [args.plants] - Plant records when the parent supplies them
- *                                   (Tractor/Trailer/Equipment Add views).
- * @param {boolean} [args.regionFilter=false] - When true, fetches the active
- *   region's plants and filters the input list accordingly (Mixer & Pickup).
- * @param {string}  [args.regionCode] - Active region code (from preferences).
- * @param {boolean} [args.loadAllPlants=false] - When true, fetches the full
- *   plant list itself instead of relying on `plants` (PickupTruck Add view).
+ * @param {Object[]} [args.plants] - Plants passed in by the parent.
+ * @param {boolean} [args.regionFilter=false] - Keep only plants in the current region.
+ * @param {string}  [args.regionCode] - Current region code (from preferences).
+ * @param {boolean} [args.loadAllPlants=false] - Load every plant instead of using `plants`.
  */
 export default function usePlantPicker({ plants, regionCode = '', regionFilter = false, loadAllPlants = false } = {}) {
     const [assignedPlant, setAssignedPlant] = useState('')

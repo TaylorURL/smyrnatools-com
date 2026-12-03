@@ -1,11 +1,7 @@
 import { useMemo } from 'react'
 
-/**
- * Catalogue of every Statistics sub-page available for a people roster
- * view. The `applies` predicate runs against the entity kind + the derived
- * summary so sections that have no data (e.g. rating for managers,
- * last-login for operators) never appear in the menu.
- */
+/** Every people Statistics section. `applies` hides ones with no data for this kind (like ratings
+ *  for managers). */
 const ALL_PERSON_STATS_SECTIONS = [
     {
         applies: () => true,

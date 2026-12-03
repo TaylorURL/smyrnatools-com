@@ -3,14 +3,8 @@ import { useCallback, useEffect } from 'react'
 import { isDarkLikeTheme, normalizeThemeMode } from '../../constants/themes/ThemeConstants'
 import { usePreferences } from '../../context/preferences/PreferencesContext'
 
-/**
- * Applies the user's theme mode (light / dark) by toggling the `dark` class
- * on `<html>`. Adds a brief transition class for smooth color animation
- * during switches.
- *
- * The `dark` class drives Tailwind's `dark:` variants AND the dark CSS
- * token block in `index.css`.
- */
+/** Applies light or dark mode by toggling `dark` on `<html>` (used by Tailwind and `index.css`),
+ *  with a short fade during the switch. */
 export function useThemeMode() {
     const { preferences, updatePreferences } = usePreferences()
     const themeMode = normalizeThemeMode(preferences.themeMode)

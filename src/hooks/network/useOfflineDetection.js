@@ -46,9 +46,8 @@ export function useOfflineDetection(setOfflineMode) {
             setOfflineMode(false)
         }
         const handleOffline = () => {
-            // The browser's offline event fires spuriously on mobile during
-            // radio handoffs, so only the polling streak can flip mobile
-            // offline; desktop trusts the event immediately.
+            // Phones fire false offline events when switching networks, so only polling marks a
+            // phone offline; desktop trusts the event.
             if (!isMobile) {
                 onlineStreakRef.current = 0
                 offlineStreakRef.current = OFFLINE_THRESHOLD

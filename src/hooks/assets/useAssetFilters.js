@@ -15,15 +15,8 @@ function debounce(fn, delay) {
     }
 }
 
-/**
- * Owns the filter, sort, and search state for AssetView. Applying it to the
- * data is useAssetFilteredResult's job.
- *
- * Filters seed from the user's persisted preferences, except when `embedded`:
- * an asset list rendered inside another view starts from a clean slate so it
- * shows the set its host asked for rather than whatever the user last left on
- * the standalone page. Sort state is per-visit either way.
- */
+/** Filter, sort and search state for AssetView. Filters start from saved preferences, except when
+ *  `embedded` in another page, which starts clean. Sort resets each visit. */
 export default function useAssetFilters({
     config,
     embedded,
@@ -62,18 +55,14 @@ export default function useAssetFilters({
     })
     const [viewMode, setViewMode] = useState(() => {
         if (embedded) return 'list'
-        // A phone opens on the cards. The list is a dozen columns wide and on
-        // a narrow screen can only be read by scrolling it sideways, so the
-        // saved preference, which the desktop sets, does not decide here.
+        // Phones always start on cards; the wide list needs sideways scrolling there.
         if (isPhoneViewport()) return 'grid'
         if (savedFilters?.viewMode != null) return savedFilters.viewMode
         if (preferences.defaultViewMode != null) return preferences.defaultViewMode
         return localStorage.getItem(config.viewModeStorageKey) || 'grid'
     })
 
-    // A search handed in by the host wins over the seeded state, and it can
-    // arrive after mount, so it is re-applied whenever it changes rather than
-    // only in the initializers above.
+    // A search passed in by the parent wins, and may arrive later, so apply it whenever it changes.
     useEffect(() => {
         if (!initialSearch) return
         const timer = setTimeout(() => {
@@ -83,9 +72,7 @@ export default function useAssetFilters({
         return () => clearTimeout(timer)
     }, [initialSearch])
 
-    // The debounced setter must keep its identity for the lifetime of the
-    // hook: the pending timer lives inside the closure, so rebuilding it would
-    // drop the keystroke that is still waiting to commit and persist.
+    // Keep one debounced setter; a new one would lose the keystroke still waiting to save.
     const debouncedSetSearchText = useMemo(
         () =>
             debounce((value) => {

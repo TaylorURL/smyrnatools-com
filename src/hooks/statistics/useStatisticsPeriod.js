@@ -3,22 +3,11 @@ import { useMemo, useState } from 'react'
 import { buildRange, PLAN_STATS_PERIODS } from '../../utils/plans/PlanStatisticsUtility'
 import { getTodayDate } from '../../utils/plans/PlanUtility'
 
-/** Master period catalogue for the asset / person statistics surfaces.
- *  Mirrors `PLAN_STATS_PERIODS` exactly so the visual selector + label
- *  helpers stay reusable, plus an `allTime` option for the inventory-style
- *  surfaces where "show everything" is the most common default. */
+/** Periods for the asset and people statistics: `PLAN_STATS_PERIODS` plus `allTime`. */
 export const STATISTICS_PERIODS = [{ id: 'allTime', label: 'All-time', span: null }, ...PLAN_STATS_PERIODS]
 
-/**
- * Period / anchor / custom-range state for an inventory statistics page.
- *
- * Returns a `range` object whose `current.start` and `current.end` ISO
- * strings consumers can pass to a date-filter predicate. When the period
- * is `allTime`, both are null so the consumer can skip filtering.
- *
- * Range boundaries come from `buildRange`, so Week is Mon-Sat of the anchor,
- * Month is the 1st through the last day, and Quarter is calendar-aligned.
- */
+/** The chosen period for a statistics page. `range.current` has ISO start and end dates from
+ *  `buildRange`, or nulls for `allTime`. */
 export default function useStatisticsPeriod(defaultPeriod = 'allTime') {
     const today = getTodayDate()
     const [period, setPeriod] = useState(defaultPeriod)

@@ -16,27 +16,8 @@ const safeSessionStorageSet = (key, value) => {
     } catch {}
 }
 
-/**
- * Mirrors every authentication transition into App.jsx's local session state.
- *
- * Three window events drive it:
- *   - `authSuccess`           — a sign-in or a restored session; adopt the user id
- *   - `authSignOut`           — the user chose to leave; clear state quietly
- *   - `SESSION_INVALID_EVENT` — the session stopped being accepted mid-use, which
- *                               APIUtility raises on a 401 from any non-public
- *                               endpoint and on its missing-credential pre-flight
- *
- * The last one is what keeps a dead session from lingering: AuthContext already
- * drops its own user, but App.jsx holds a separate `userId` that gates the
- * router. Left stale, the view tree keeps rendering and keeps calling
- * authenticated endpoints that can only 401, and a hard refresh is the only way
- * out.
- *
- * The two clearing paths differ in one respect: an invalidated session sets the
- * one-shot expired-session flag so the login screen explains the redirect, while
- * an explicit sign-out clears it so the user is not told a session expired that
- * they closed themselves.
- *
+/** Keeps App.jsx's sign-in state in step with `authSuccess`, `authSignOut` and
+ *  `SESSION_INVALID_EVENT`. Only an invalid session sets the "session expired" notice.
  * @param {Function} setSessionChecked - Called with `true` once the initial session restore attempt finishes.
  */
 export function useAuthSession(setUserId, setIsGuestOnly, setRolesLoaded, setSelectedView, setSessionChecked) {
@@ -71,9 +52,7 @@ export function useAuthSession(setUserId, setIsGuestOnly, setRolesLoaded, setSel
             setSelectedView({ initialStatusFilter: null, view: 'Dashboard' })
             setIsGuestOnly(false)
             setRolesLoaded(false)
-            // An invalidation can land before the initial restore resolves.
-            // Marking the check done sends App.jsx straight to the login
-            // screen rather than leaving it on its blank pre-check state.
+            // This can come before the first restore finishes; go straight to sign-in, not a blank page.
             setSessionChecked(true)
         }
         initSession()

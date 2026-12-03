@@ -2,11 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { UserAccentService } from '../../services/themes/UserAccentService'
 
-/**
- * Resolves accent colours for a list of users in one batch. Useful for
- * presence / online lists where many avatars render at once. Returns a
- * `{ userId: '#hex' }` map.
- */
+/** Accent colours for many users in one batch, as `{ userId: '#hex' }`. */
 export function useUserAccents(userIds) {
     const ids = Array.isArray(userIds) ? userIds : []
     const initial = {}

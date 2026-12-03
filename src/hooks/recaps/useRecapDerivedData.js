@@ -19,13 +19,8 @@ const computeOperatorsNet = (operatorHistory) => {
     return operatorsNet
 }
 
-/**
- * Net mixer movement for the plant scope: `downNet` counts In Shop entries
- * minus exits, `runnableNet` the mixers gained minus lost through plant
- * transfers, and `transfersNet` every transfer touching the scope. With all
- * plants in scope every transfer is internal, so transfers are counted but
- * `runnableNet` stays 0.
- */
+/** Net mixer changes: `downNet` (into minus out of In Shop), `runnableNet` (gained minus lost by
+ *  transfer, 0 for all plants) and `transfersNet` (all transfers touching these plants). */
 const computeMixerMetrics = (mixerHistory, plantCode, isAllPlants) => {
     let runnableNet = 0
     let downNet = 0
@@ -116,13 +111,8 @@ const resolveOperatorGroupName = (group, operatorLookup) => {
     group.status = 'Unknown'
 }
 
-/**
- * Derives memoized read models from raw mixer/operator history:
- * - net-change metrics (operators, runnable, down, transfers)
- * - per-asset grouped history sorted by recency
- * - filtered view based on search/type/field controls
- * - available field options for the dropdown filter
- */
+/** From mixer and operator history: net changes, history per asset (newest first), the filtered
+ *  list, and the field options for the filter. */
 export function useRecapDerivedData({
     mixerHistory,
     operatorHistory,

@@ -13,17 +13,8 @@ import {
     RETIRED_STATUSES
 } from '../../utils/statistics/PersonStatisticsUtility'
 
-/**
- * Statistics derivation for people roster views (operators, managers).
- * Keeps a parallel shape to `useAssetStatistics` so the visual surfaces can
- * reuse the same Panel / chart / table primitives. The `kind` discriminator
- * lets the hook tailor logic per entity:
- *   - 'operators' → status mix + position + rating + tenure
- *   - 'managers'  → role mix + plant + last-login + tenure
- *
- * All metrics are pure memoizations of the items already loaded by the
- * caller — no fetches happen here.
- */
+/** Statistics for operators or managers (`kind`), shaped like `useAssetStatistics` so the same
+ *  charts work. Computed only from the items passed in; nothing is fetched. */
 export default function usePersonStatistics({ dateRange, items, kind, plants, regionPlantCodes, selectedPlant }) {
     const isOperators = kind === 'operators'
 
@@ -36,10 +27,8 @@ export default function usePersonStatistics({ dateRange, items, kind, plants, re
         return map
     }, [plants])
 
-    /** Region + plant scope, no date filter. Used by snapshot lists (Pending
-     *  Starts, Currently in Training, Trainer Roster, etc.) so those tables
-     *  always show the live pipeline regardless of the selected time
-     *  range. */
+    /** Region and plant filter only, no dates, for lists that always show the current state (like
+     *  Pending Starts). */
     const regionPlantScopedItems = useMemo(() => {
         if (!Array.isArray(items)) return []
         const upper = (v) =>
@@ -76,12 +65,8 @@ export default function usePersonStatistics({ dateRange, items, kind, plants, re
         }
     }, [dateRangeEndTime, dateRangeStartTime])
 
-    /** Items in scope = region+plant-scoped items further narrowed by
-     *  activity time when a date range is active. Used by every section
-     *  that's interpreted as "activity in the period" (status, plants,
-     *  ratings, logins, etc.). Hiring & Training intentionally uses
-     *  `regionPlantScopedItems` plus its own period filters so the live
-     *  pipeline lists never disappear when the user scopes to a window. */
+    /** The items above, also filtered by the date range, for sections about activity in the
+     *  period. Hiring & Training uses the list above with its own date filters instead. */
     const scopedItems = useMemo(() => {
         if (!isWithinRange) return regionPlantScopedItems
         return regionPlantScopedItems.filter((person) => {
@@ -90,17 +75,8 @@ export default function usePersonStatistics({ dateRange, items, kind, plants, re
         })
     }, [isWithinRange, regionPlantScopedItems])
 
-    /** "Active" set per entity kind:
-     *   - Operators: drops Terminated / No Hire (status-driven)
-     *   - Managers: drops Guest / Terminated role names AND any record
-     *     without a plant assignment — those records shouldn't influence
-     *     coverage, role tiers, plant rollups, or any other general metric
-     *     unless a surface is specifically about them.
-     *
-     *  Surfaces that are intentionally about excluded records (e.g. the
-     *  operator Roster Status chart, the Hiring & Training "Terminated in
-     *  period" list) read from `scopedItems` directly so they still
-     *  surface those rows. */
+    /** Active people: operators minus Terminated and No Hire; managers minus Guest, Terminated and
+     *  anyone with no plant. Sections about the excluded ones read `scopedItems`. */
     const activeItems = useMemo(() => {
         if (isOperators) {
             return scopedItems.filter((person) => !RETIRED_STATUSES.includes(person.status))
@@ -108,20 +84,14 @@ export default function usePersonStatistics({ dateRange, items, kind, plants, re
         return scopedItems.filter((person) => !isExcludedManager(person))
     }, [isOperators, scopedItems])
 
-    /** Headline KPI surface — counts, missing-data, plant spread, and
-     *  entity-specific signals (rating for operators, login recency for
-     *  managers). Terminated / No-Hire operators are intentionally excluded
-     *  from every derived count except `retiredCount` itself — those
-     *  records show up only in surfaces that are specifically about them
-     *  (Roster Status chart, Hiring & Training period lists). */
+    /** Headline numbers: counts, missing data, plants, and rating or last login. Terminated and No
+     *  Hire operators count only in `retiredCount`. */
     const summary = useMemo(
         () => computePersonSummary({ activeItems, isOperators, scopedItemsLength: scopedItems.length }),
         [activeItems, isOperators, scopedItems.length]
     )
 
-    /** Status distribution — operators have rich statuses (Active, Light
-     *  Duty, Pending Start, Training, Terminated, No Hire). Managers don't
-     *  have a status field, so this collapses to an empty array there. */
+    /** Count per operator status. Managers have no status, so it is empty for them. */
     const statusDistribution = useMemo(() => {
         if (!isOperators) return []
         const counts = new Map()
@@ -132,9 +102,7 @@ export default function usePersonStatistics({ dateRange, items, kind, plants, re
         return [...counts.entries()].map(([label, count]) => ({ count, label })).sort((a, b) => b.count - a.count)
     }, [isOperators, scopedItems])
 
-    /** Position (operators) or role (managers) breakdown. Keyed by the
-     *  appropriate field. Excludes terminated / no-hire operators — their
-     *  position/role data isn't operationally meaningful. */
+    /** Count per position (operators) or role (managers), active people only. */
     const roleDistribution = useMemo(() => {
         const counts = new Map()
         activeItems.forEach((person) => {
@@ -144,9 +112,7 @@ export default function usePersonStatistics({ dateRange, items, kind, plants, re
         return [...counts.entries()].map(([label, count]) => ({ count, label })).sort((a, b) => b.count - a.count)
     }, [activeItems, isOperators])
 
-    /** Per-plant rollup — counts active roster only and (for operators)
-     *  trainer coverage. Terminated / no-hire records aren't part of any
-     *  plant's working roster, so they're excluded entirely. */
+    /** Active people per plant, plus trainers for operators. */
     const perPlant = useMemo(() => {
         const map = new Map()
         activeItems.forEach((person) => {
@@ -171,19 +137,14 @@ export default function usePersonStatistics({ dateRange, items, kind, plants, re
         return [...map.values()].sort((a, b) => b.active - a.active || a.code.localeCompare(b.code))
     }, [activeItems, isOperators, plantNames])
 
-    /** Hiring & training pipeline — operators-only. Snapshot lists always
-     *  read the full region+plant pool; period-bound counts / lists filter
-     *  by lifecycle event date against the active range. See
-     *  `computeHiringTraining` for the full breakdown. */
+    /** Operator hiring and training (see `computeHiringTraining`). Current lists ignore dates;
+     *  counts for the period filter by event date. */
     const hiringTraining = useMemo(
         () => (isOperators ? computeHiringTraining({ isWithinRange, perPlant, regionPlantScopedItems }) : null),
         [isOperators, isWithinRange, perPlant, regionPlantScopedItems]
     )
 
-    /** Operator rating distribution — rounds ratings to the nearest whole
-     *  star for binning. Excludes unrated operators (rating === 0 with no
-     *  signal) and terminated / no-hire records, since their ratings are
-     *  historical noise rather than a working signal. */
+    /** Operators per rating, rounded to whole stars. Unrated and inactive operators are left out. */
     const ratingDistribution = useMemo(
         () => (isOperators ? computeRatingDistribution(activeItems) : []),
         [activeItems, isOperators]
@@ -210,9 +171,8 @@ export default function usePersonStatistics({ dateRange, items, kind, plants, re
         [activeItems, isOperators]
     )
 
-    /** Manager-specific coverage / risk derivations — uncovered plants,
-     *  SPOF plants, role tiers, recent additions, login health, email-
-     *  domain mix. Returns null for operators. */
+    /** Manager coverage: plants with none or one, role tiers, new managers, logins and email
+     *  domains. Null for operators. */
     const managerCoverage = useMemo(
         () => (isOperators ? null : computeManagerCoverage({ activeItems, perPlant, plantNames, regionPlantCodes })),
         [activeItems, isOperators, perPlant, plantNames, regionPlantCodes]

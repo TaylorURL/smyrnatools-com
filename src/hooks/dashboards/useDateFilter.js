@@ -1,14 +1,7 @@
 import { useCallback, useState } from 'react'
 
-/**
- * Owns the date range for the status history chart.
- *
- * The range is held as two `YYYY-MM-DD` strings. Quick-select presets resolve
- * to a concrete range rather than a symbolic one, so the chart never has to
- * interpret a preset name. The `all` preset needs `oldestHistoryDate`, which
- * only the history fetch can supply; before it arrives, `all` collapses to
- * today.
- */
+/** Date range for the status history chart, as two `YYYY-MM-DD` strings. `all` needs
+ *  `oldestHistoryDate`; until it loads, `all` means today. */
 export function useDateFilter() {
     const [historyStartDate, setHistoryStartDate] = useState('')
     const [historyEndDate, setHistoryEndDate] = useState('')

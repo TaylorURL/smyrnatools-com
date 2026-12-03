@@ -3,11 +3,7 @@ import { useEffect } from 'react'
 import { createRealtimeChannel, Database } from '../../services/database/DatabaseService'
 import { applyOperatorUpdatePayload, mapOperatorInsertPayload } from '../../utils/operators/OperatorRealtimeUtility'
 
-/**
- * Applies INSERT/UPDATE/DELETE events to the list in place, so an edit made
- * elsewhere shows up without a refetch. `setOperators` is called with an
- * immutable updater.
- */
+/** Applies live inserts, updates and deletes to the operator list without reloading it. */
 export default function useOperatorsRealtime(setOperators) {
     useEffect(() => {
         const channel = createRealtimeChannel('operators-realtime-changes')

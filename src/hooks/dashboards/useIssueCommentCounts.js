@@ -3,16 +3,8 @@ import { useCallback, useRef, useState } from 'react'
 import { Database } from '../../services/database/DatabaseService'
 import GrammarUtility from '../../utils/text/GrammarUtility'
 
-/**
- * Collects open-issue and comment counts for every loaded asset, plus a flat
- * list of issue details the dashboard renders directly.
- *
- * Counts land in `countsRef` rather than state because they are read during
- * stat computation, which the caller drives; only the issue list, which is
- * rendered, is state. A maintenance record counts as an open issue until it
- * carries a completion time, but resolved records still appear in the detail
- * list so the dashboard can show recent activity alongside outstanding work.
- */
+/** Counts open issues and comments per asset into `countsRef`, and keeps the issue list as state.
+ *  An issue is open until it has a completion time; resolved ones stay in the list. */
 export function useIssueCommentCounts({
     allEquipmentRef,
     allMixersRef,

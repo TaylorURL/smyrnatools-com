@@ -2,15 +2,8 @@ import { useEffect, useState } from 'react'
 
 import { UserService } from '../../services/users/UserService'
 
-/**
- * Resolves whether the current user may edit a detail-view item based on
- * plant assignment. When `itemAssignedPlant` is undefined the caller's
- * `canEdit` / `restrictionWarning` pass through unchanged. Otherwise editing
- * requires the user's plant to match the item's, unless the user holds the
- * `detailview.bypass.plantrestriction` permission. Lookups fail open: a
- * missing user, missing plant, or thrown error grants edit rather than
- * locking the form.
- */
+/** Whether the user may edit an item: their plant must match its plant, unless they have
+ *  `detailview.bypass.plantrestriction`. If anything is missing or fails, editing is allowed. */
 export function usePlantPermissions({ itemAssignedPlant, canEdit, restrictionWarning, onCanEditChange }) {
     const [_canEdit, setCanEdit] = useState(canEdit)
     const [warning, setWarning] = useState(restrictionWarning)

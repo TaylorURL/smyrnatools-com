@@ -185,10 +185,8 @@ export default function useHistoryData(item, type) {
     const allStatusPeriodsData = useMemo(() => {
         const statusEntries = HistoryUtility.filterAndSortByFieldKey(history, (key) => key === 'status')
         const statusPeriods = []
-        // History records only transitions, so the stretch before the first
-        // recorded change has to be synthesized: the first entry's old value
-        // names that status, and the oldest timestamp anywhere in the
-        // history anchors when it began.
+        // History only has changes, so add the period before the first one: its old value, starting
+        // at the oldest time in the history.
         if (statusEntries.length > 0) {
             const firstEntry = statusEntries[0]
             const oldStatus = HistoryUtility.getEntryOldValue(firstEntry)

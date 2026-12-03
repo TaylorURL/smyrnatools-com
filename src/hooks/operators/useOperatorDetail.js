@@ -7,12 +7,8 @@ import { PlantService } from '../../services/plants/PlantService'
 import { TractorService } from '../../services/tractors/TractorService'
 import { UserService } from '../../services/users/UserService'
 
-/**
- * Whether one plant code sits inside a restriction. A null or undefined set is
- * the absence of a restriction and admits every code; an empty set is a
- * restriction that admits none. Comparison is trimmed and upper-cased, matching
- * how `PlantService` builds the set.
- */
+/** Whether a plant code is allowed. No set allows all; an empty set allows none. Codes are
+ *  trimmed and uppercased like `PlantService` does. */
 const isPlantCodeAllowed = (allowedPlantCodes, plantCode) =>
     !allowedPlantCodes ||
     allowedPlantCodes.has(
@@ -21,21 +17,8 @@ const isPlantCodeAllowed = (allowedPlantCodes, plantCode) =>
             .toUpperCase()
     )
 
-/**
- * Everything OperatorDetailView needs, so the view itself holds no state and
- * makes no calls.
- *
- * `allowedPlantCodes` is a restriction rather than a filter: it scopes the
- * plant picker and the trainer list, and clears a plant already chosen that
- * falls outside it, so a user whose access narrows mid-edit cannot save an
- * assignment they may no longer make. It carries `PlantService.getAllowedPlantCodes`'
- * own contract, where null means no scoping and an empty set scopes everything
- * out — so an absent set leaves both lists whole and an empty one leaves both
- * empty.
- *
- * Mounting marks `document.body` with `in-detail-view`, which the app's styles
- * key off to lock background scrolling.
- */
+/** All state and calls for OperatorDetailView. `allowedPlantCodes` limits the plant and trainer
+ *  lists and clears a plant outside it. Adds `in-detail-view` to the body to stop page scrolling. */
 export function useOperatorDetail({ operatorId, onClose, allowedPlantCodes }) {
     const [operator, setOperator] = useState(null)
     const [plants, setPlants] = useState([])
@@ -221,15 +204,8 @@ export function useOperatorDetail({ operatorId, onClose, allowedPlantCodes }) {
         if (onClose) onClose()
     }
 
-    /**
-     * A status leaving Active frees the operator's equipment, and that runs
-     * here because it is a rule about this form's status field.
-     *
-     * The matching rule for a plant change lives in
-     * OperatorService.updateOperator instead, so a region transfer gets it too.
-     * Both firing in one save is fine: the second pass finds nothing left
-     * Active to free.
-     */
+    /** Leaving Active frees the operator's equipment here. A plant change does the same in
+     *  OperatorService.updateOperator; doing both in one save is harmless. */
     const handleSave = async () => {
         setIsSaving(true)
         setMessage('')

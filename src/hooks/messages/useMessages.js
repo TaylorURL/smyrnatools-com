@@ -3,28 +3,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createRealtimeChannel, Database } from '../../services/database/DatabaseService'
 import MessageService from '../../services/messages/MessageService'
 
-/**
- * Manages message state with conversation-threaded inbox.
- * Groups all messages by the other participant into conversation threads.
- *
- * Uses two filtered database realtime channels (sender + recipient) so only
- * this user's messages trigger updates. Handles INSERT/UPDATE/DELETE granularly
- * instead of re-fetching everything on each change.
- */
+/** Messages grouped into threads by the other person. Two live channels (sent and received) apply
+ *  each insert, update and delete without reloading everything. */
 export function useMessages(userId) {
     const [allMessages, setAllMessages] = useState([])
     const [loading, setLoading] = useState(true)
     const [resolvedUserId, setResolvedUserId] = useState(null)
-    /** Map of otherUserId → { pinned, muted }. Drives the sidebar's Pinned
-     *  section + thread-level mute / pin toggles. Loaded once per session
-     *  and updated optimistically on every toggle. */
+    /** Pinned and muted flags per thread, by the other person's id. Loaded once, then updated
+     *  right away on each toggle. */
     const [conversationFlags, setConversationFlags] = useState({})
     const hasLoadedRef = useRef(false)
     const refreshSeqRef = useRef(0)
 
-    // The caller's `userId` may be a session id rather than a `users.id`, and
-    // every message row is keyed by the latter. Resolving it once here is what
-    // lets the subscriptions and the derived lists below compare ids directly.
+    // `userId` may be a session id; turn it into the `users.id` that messages use, once.
     useEffect(() => {
         if (!userId) return
         MessageService.resolveId(userId).then((id) => setResolvedUserId(id))
@@ -74,11 +65,8 @@ export function useMessages(userId) {
         refresh()
     }, [refresh])
 
-    /**
-     * Filtered database realtime subscriptions.
-     * Two channels: one for messages where user is recipient, one where user is sender.
-     * This avoids firing on messages between other users entirely.
-     */
+    /** Two live channels, one for messages to this user and one for messages from them, so other
+     *  people's messages never trigger updates. */
     useEffect(() => {
         if (!resolvedUserId) return
 
@@ -108,10 +96,8 @@ export function useMessages(userId) {
                     }
                 })
             )
-            // Deleting a message flags the row for one side rather than
-            // removing it, so a delete reaches this side as an UPDATE and it
-            // is here, not in the DELETE handler, that the message leaves the
-            // local list.
+            // A delete only flags the row for one side, so it arrives as an UPDATE and is removed
+            // here.
             if (
                 (row.deleted_by_recipient && row.recipient_id === resolvedUserId) ||
                 (row.deleted_by_sender && row.sender_id === resolvedUserId)
@@ -186,9 +172,7 @@ export function useMessages(userId) {
         }
     }, [resolvedUserId])
 
-    // The composers scattered around the app dispatch `messages-refresh` after
-    // a send, which is what pulls the new message into an inbox view that was
-    // already mounted.
+    // Composers fire `messages-refresh` after sending, so an open inbox picks up the message.
     useEffect(() => {
         const handleRefresh = () => refresh()
         window.addEventListener('messages-refresh', handleRefresh)
@@ -281,9 +265,8 @@ export function useMessages(userId) {
     const sendMessage = useCallback(
         async (recipientId, subject, body, attachment = null) => {
             if (!userId) throw new Error('Must be logged in to send messages')
-            // The thread shows the message while the send is still in flight,
-            // then the id below swaps in so the realtime insert for the same
-            // row is recognised as a duplicate rather than appended again.
+            // Show the message right away, then swap in the real id so the live insert isn't added
+            // twice.
             const optimisticId = `optimistic-${Date.now()}`
             const optimisticMessage = {
                 attachmentMeta: attachment?.meta || null,
@@ -305,12 +288,8 @@ export function useMessages(userId) {
         [userId, resolvedUserId]
     )
 
-    /**
-     * Optimistically flip a single flag (`pinned` or `muted`) on a
-     * conversation, then persist. On persistence failure the optimistic
-     * value remains — the row is re-fetched on next mount via the load
-     * effect above so the UI eventually reconciles.
-     */
+    /** Flips `pinned` or `muted` on a thread right away, then saves. If saving fails the next load
+     *  corrects it. */
     const setConversationFlag = useCallback(
         async (otherUserId, patch) => {
             if (!resolvedUserId || !otherUserId) return

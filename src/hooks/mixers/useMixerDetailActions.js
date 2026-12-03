@@ -20,12 +20,8 @@ import {
 import { ValidationUtility } from '../../utils/validations/ValidationUtility'
 import { buildOriginalValues } from './useMixerDetailEditState'
 
-/**
- * Encapsulates all mutating operations for the mixer detail view: save,
- * delete, verify, region transfer, and operator assignment refresh. Side
- * effects (messages, refetches) are wired through the parent's setters so
- * the UI stays in sync.
- */
+/** Save, delete, verify, region transfer and operator refresh for the mixer page, using the
+ *  parent's setters. */
 export default function useMixerDetailActions({
     editState,
     mixer,

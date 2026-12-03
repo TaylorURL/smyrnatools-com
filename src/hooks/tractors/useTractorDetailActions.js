@@ -142,9 +142,8 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
                 }
             }
 
-            // Status and operator are coupled: Active requires an operator
-            // (otherwise the tractor demotes to Spare), assigning one forces
-            // Active, and shop/down statuses release the operator.
+            // Active needs an operator (else Spare), an operator means Active, and shop or down
+            // statuses free the operator.
             if (!assignedOperatorValue && statusValue === 'Active') statusValue = 'Spare'
             if (assignedOperatorValue && statusValue !== 'Active') statusValue = 'Active'
             if (TRACTOR_STATUSES_FORCING_UNASSIGN.includes(statusValue) && assignedOperatorValue) {

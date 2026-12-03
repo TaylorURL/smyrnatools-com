@@ -2,19 +2,8 @@ import { useCallback, useEffect } from 'react'
 
 const ITEM_SELECTOR = '[role="menuitem"]:not([disabled]), [role="option"]:not([aria-disabled="true"])'
 
-/**
- * Keyboard handling for an open popup menu or listbox: Escape closes it and
- * hands focus back to the trigger, the arrow keys and Home/End move focus
- * between the items, and Tab closes it so focus never strands inside a menu
- * that is about to unmount.
- *
- * `containerRef` wraps both the trigger and the menu. The trigger is the
- * element carrying `aria-haspopup`; the items are found by role, so the hook
- * works for the nav dropdowns (`menuitem`) and the region picker (`option`).
- *
- * Returns `focusFirst`, which a trigger calls when the menu was opened from
- * the keyboard so the first item (or the selected option) takes focus.
- */
+/** Keyboard for an open menu: Escape and Tab close it, arrows and Home/End move between items.
+ *  `containerRef` wraps the button and menu; call `focusFirst` when opened by keyboard. */
 export function useMenuKeyboard(containerRef, isOpen, close) {
     const items = useCallback(
         () => Array.from(containerRef.current?.querySelectorAll(ITEM_SELECTOR) ?? []),

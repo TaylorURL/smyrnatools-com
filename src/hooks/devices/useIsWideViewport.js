@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react'
 
-/**
- * Tracks a `min-width` media query. Where `matchMedia` is unavailable the
- * result stays true, so layouts that gate rich desktop chrome on it degrade
- * to the full experience rather than the narrow one.
- *
+/** Whether the screen is at least `minWidth` wide. True when `matchMedia` is missing, so the
+ *  desktop layout is the fallback.
  * @param {number} [minWidth=1024] Pixel width that flips the result to true.
  * @returns {boolean}
  */

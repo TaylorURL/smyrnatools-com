@@ -1,14 +1,7 @@
 import { useMemo } from 'react'
 
-/**
- * Catalogue of every Statistics sub-page, in menu order. `applies` decides
- * whether a section is offered at all; it sees both the asset config and the
- * live derived summary, so a section is hidden either because the asset type
- * has no such concept (operator coverage on trailers) or because nothing in
- * the current scope carries the data (cleanliness, when no in-scope asset is
- * rated). Data-driven sections can therefore appear and disappear as the
- * plant filter and time range move.
- */
+/** Every Statistics section in menu order. `applies` hides one when the asset type lacks it or no
+ *  asset in view has the data, so sections can come and go as filters change. */
 const ALL_ASSET_STATS_SECTIONS = [
     {
         applies: () => true,
@@ -89,10 +82,8 @@ const ALL_ASSET_STATS_SECTIONS = [
     }
 ]
 
-/** The sections currently on offer. Feeds the desktop rail, the mobile tab
- *  bar, and the heading lookup in `AssetStatisticsView` — which also snaps
- *  the active section back into this list whenever it shrinks out from under
- *  the selection. */
+/** The sections shown right now, used for the side menu, the mobile tabs and the headings in
+ *  `AssetStatisticsView`. */
 export function useAssetStatisticsSections({ config, summary }) {
     return useMemo(
         () => ALL_ASSET_STATS_SECTIONS.filter((section) => section.applies({ config, summary })),

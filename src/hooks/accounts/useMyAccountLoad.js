@@ -7,17 +7,8 @@ import { UserService } from '../../services/users/UserService'
 import { getBrowserName, getDeviceType, getOSName } from '../../utils/devices/BrowserUtility'
 import APIUtility from '../../utils/network/APIUtility'
 
-/**
- * One-shot loader for the account view — pulls profile, role, permitted
- * regions, and the active sessions list (including dedup of duplicates and
- * registration of the current device). Owns the state that the orchestrator
- * needs to render but doesn't itself mutate post-load; the orchestrator can
- * patch individual fields via the returned setters.
- *
- * Side effect: when `regionsList` resolves, the user's stored selected
- * region is replaced with either their previous choice (if still permitted)
- * or the first permitted region. `updatePreferences` is invoked for this.
- */
+/** Loads the account page once: profile, role, allowed regions and sessions. Once regions load, it
+ *  saves the user's region again, or the first allowed one if theirs is no longer allowed. */
 export function useMyAccountLoad({ preferences, updatePreferences, userId }) {
     const [loading, setLoading] = useState(true)
     const [message, setMessage] = useState('')
@@ -107,12 +98,8 @@ export function useMyAccountLoad({ preferences, updatePreferences, userId }) {
                         await APIUtility.post(`${AUTH_FUNCTION}/delete-session`, { sessionId: dupId }).catch(() => {})
                     }
                 }
-                // Identify which row in users_sessions backs the caller's
-                // current cookie/session. We don't mint here — auth-service
-                // mints on sign-in. If device-fingerprint matches nothing
-                // (rare, but possible for a session that pre-dates the
-                // browser/os string format), fall back to the most-recently
-                // active row.
+                // Find this device's session row; if no device matches, use the most recently
+                // active one.
                 const currentSessId = matchingSession?.id || (existingSessions && existingSessions[0]?.id) || null
                 if (currentSessId) sessionStorage.setItem('sessionId', currentSessId)
                 if (cancelled) return

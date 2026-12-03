@@ -5,11 +5,7 @@ import { EquipmentService } from '../../services/equipment/EquipmentService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
 
-/**
- * Encapsulates all mutating operations for the equipment detail view: save,
- * delete, verify, and region transfer. Side effects (messages, refetches)
- * are wired through the parent's setters so the UI stays in sync.
- *
+/** Save, delete, verify and region transfer for the equipment page, using the parent's setters.
  * @param {object} state - Return value of {@link useEquipmentDetail}.
  * @param {string} equipmentId - Equipment ID being edited.
  * @param {Function} onClose - Closes the detail view.

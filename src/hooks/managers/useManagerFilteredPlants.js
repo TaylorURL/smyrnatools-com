@@ -1,10 +1,6 @@
 import { useMemo } from 'react'
 
-/**
- * Filters the global plant list by the user's active region. "Office" regions
- * see every plant; otherwise restricted to the region's plant codes. Always
- * sorted numerically by plant code.
- */
+/** Plants in the user's region (all plants for Office regions), sorted by plant number. */
 export function useManagerFilteredPlants(plants, regionPlantCodes, regionType) {
     return useMemo(() => {
         const sortByCode = (a, b) =>

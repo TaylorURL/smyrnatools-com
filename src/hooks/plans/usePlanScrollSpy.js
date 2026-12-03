@@ -3,17 +3,12 @@ import { useEffect, useState } from 'react'
 const ACTIVATION_OFFSET_PX = 120
 const REMEASURE_DELAYS_MS = [50, 300]
 
-/**
- * Scrollspy that highlights the last anchor whose top has crossed the
- * activation line (a fixed distance from the scroll container top).
- * Re-measures after layout settles so async content doesn't leave the
- * wrong section active on first paint.
- *
+/** Highlights the last section whose top has scrolled past a line near the top of the container,
+ *  measuring again after content loads.
  * @param {object} args
  * @param {React.RefObject} args.scrollContainerRef - container to watch
  * @param {Array<{id: string}>} args.sections - ordered list of sections
- * @param {Array<unknown>} args.deps - reactive deps that should re-run
- *   the spy (added/removed sections, content length changes, etc.)
+ * @param {Array<unknown>} args.deps - values that should re-run it (sections or content changing)
  * @returns {[string, (id: string) => void]} `[activeId, jumpTo]`
  */
 export function usePlanScrollSpy({ scrollContainerRef, sections, deps = [] }) {
@@ -27,9 +22,7 @@ export function usePlanScrollSpy({ scrollContainerRef, sections, deps = [] }) {
             const atBottom = root.scrollTop + root.clientHeight >= root.scrollHeight - 4
             let best = sections[0]?.id || ''
             if (atBottom) {
-                // When the container is at its scroll floor, the last rendered
-                // section's top may still be below the activation line —
-                // force-activate whichever nav section renders last.
+                // At the bottom, the last section may never reach the line, so select it anyway.
                 for (let i = sections.length - 1; i >= 0; i--) {
                     if (root.querySelector(`#${sections[i].id}`)) {
                         best = sections[i].id

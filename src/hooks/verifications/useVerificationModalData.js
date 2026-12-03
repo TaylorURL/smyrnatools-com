@@ -11,11 +11,8 @@ const INITIAL_SECTIONS_READY = {
     operator: false
 }
 
-/**
- * Loads operator, issues, and comments data for the verification modal and
- * orchestrates staggered "section ready" reveals after the modal opens.
- * Returns state, fetch helpers, and the section-ready map.
- */
+/** Loads the operator, issues and comments for the verify dialog and reveals its sections one
+ *  after another. */
 export default function useVerificationModalData({ assignedOperator, itemId, open, service }) {
     const [operatorData, setOperatorData] = useState(null)
     const [operatorPhone, setOperatorPhone] = useState('')

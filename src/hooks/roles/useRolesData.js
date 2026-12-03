@@ -21,14 +21,8 @@ const parsePermissionsText = (text) =>
         )
     ].sort((a, b) => a.localeCompare(b))
 const getPluralized = (count, singular, plural) => (count === 1 ? singular : plural)
-/**
- * The roles list and every write against it: creating a role, changing its
- * weight, and adding or removing permission nodes one role or many at a time.
- *
- * `hasITAccess` decides what the view offers, and is not what authorises a
- * write: each mutation re-reads the caller's roles first, so a stale flag in
- * the client cannot stand in for the permission.
- */
+/** The roles list and its changes (new role, weight, permissions). `hasITAccess` only shapes the
+ *  page; each change checks the user's roles again first. */
 export function useRolesData() {
     const [roles, setRoles] = useState([])
     const [isLoading, setIsLoading] = useState(true)

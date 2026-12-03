@@ -15,11 +15,8 @@ import { isPlantManagerRole, mergeStaleNotes, staleNoteCutoff } from '../../util
 /** Kept ids are capped so the list can't grow without bound on one device. */
 const KEPT_LIMIT = 1000
 
-/**
- * Every place a comment or an issue lives. `ref` names the dashboard's list
- * for that kind of record; operators keep comments but no issues, and are
- * keyed by employee id rather than row id.
- */
+/** Every table with comments or issues. `ref` is the dashboard's list for it; operators have only
+ *  comments, keyed by employee id. */
 const SOURCES = [
     {
         commentsTable: 'mixers_comments',
@@ -110,21 +107,14 @@ const markAsked = (uid) => {
     }
 }
 
-/**
- * The old comments and open issues on one kind of record. With `authorId` it
- * reads the ones that person wrote, on any of the records given; without it,
- * every one on those records. A failed query yields nothing rather than
- * failing the rest, and a note on a record the dashboard doesn't hold is left
- * out, since there is nothing to name it by.
- */
+/** Old notes on one kind of record, only `authorId`'s if given. A failed query returns nothing,
+ *  and notes on records the dashboard doesn't have are left out. */
 async function fetchSourceNotes(source, records, cutoff, authorId = null) {
     const idOf = source.idOf || ((a) => a.id)
     const byId = new Map(records.map((a) => [idOf(a), a]).filter(([id]) => id))
     const ids = [...byId.keys()]
     if (!ids.length) return []
-    // Scoped to the author, the records are a lookup rather than a filter: the
-    // author column narrows it enough, and a whole fleet of ids would not fit
-    // in the request.
+    // With an author, filter by author only; all the record ids wouldn't fit in the request.
     const scope = (query, authorColumn) => (authorId ? query.eq(authorColumn, authorId) : query.in(source.fk, ids))
     const [comments, issues] = await Promise.all([
         scope(Database.from(source.commentsTable).select(`id, ${source.fk}, text, author, created_at`), 'author')
@@ -176,15 +166,8 @@ async function fetchSourceNotes(source, records, cutoff, authorId = null) {
     ]
 }
 
-/**
- * Old comments and open issues for the dashboard to offer once per visit:
- * every one the signed-in user wrote, whatever their role or plant, and for a
- * plant manager also every one at their own plants. Nothing loads before the
- * dashboard's records are in, or after this visit has already asked.
- *
- * `remove` deletes a note for good, `keep` hides it from the prompt on this
- * device from now on, and `dismiss` stops asking until the next visit.
- */
+/** Old notes the user wrote (and for plant managers, all at their plants), offered once per visit.
+ *  `remove` deletes, `keep` hides on this device, `dismiss` waits until the next visit. */
 export function useStaleNotes({ dataReady, plantCodes, recordRefs }) {
     const [notes, setNotes] = useState([])
     const [asked, setAsked] = useState(false)

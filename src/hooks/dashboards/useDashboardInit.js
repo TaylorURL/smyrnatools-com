@@ -23,12 +23,8 @@ export function useDashboardInit({ plantSetRef, preferences }) {
     const [totalAggregateLocations, setTotalAggregateLocations] = useState(0)
     const [dashboardRegionCode, setDashboardRegionCode] = useState('')
     const [dashboardRegionName, setDashboardRegionName] = useState('')
-    /** When the user has Home Office selected the plant-filter modal needs
-     *  more than just `regionPlants` (which is empty for Office regions) —
-     *  it needs a list of every region the user can drill into plus that
-     *  region's plant codes so they can scope the dashboard by region /
-     *  district / plant. We pre-fetch the plants for each permitted region
-     *  on the first office-mode init and cache the result here. */
+    /** For Home Office, which has no plants of its own: each allowed region with its plant codes, so
+     *  the plant filter can offer regions, districts and plants. */
     const [regionGroups, setRegionGroups] = useState([])
     const [dashboardPlant, setDashboardPlant] = useState('')
     const [regionPlantsLoaded, setRegionPlantsLoaded] = useState(false)
@@ -97,11 +93,8 @@ export function useDashboardInit({ plantSetRef, preferences }) {
             })
         }
     }, [preferences.selectedRegion])
-    /** Build the region → plant-codes map the office-mode plant modal
-     *  needs. Filters out Office-type regions (they don't own plants
-     *  themselves) and any region with zero plants so the modal doesn't
-     *  render empty groups. Fires whenever the permitted-regions list
-     *  changes (initial load + permission/region churn). */
+    /** Builds the region groups above whenever the allowed regions change, leaving out Office
+     *  regions and regions with no plants. */
     useEffect(() => {
         let cancelled = false
         async function loadRegionGroups() {
@@ -119,11 +112,7 @@ export function useDashboardInit({ plantSetRef, preferences }) {
                         .map((p) => String(p.plantCode || p.plant_code || '').trim())
                         .filter(Boolean)
                     if (!plantCodes.length) return null
-                    // Roll up districts using the same plant→districts join
-                    // PlantService.fetchRegionPlants returns. We pre-compute
-                    // the (district → plant codes) map here so the office-mode
-                    // modal can render districts nested under each region
-                    // without re-walking the plants list every render.
+                    // District to plant codes, built once so the filter doesn't redo it each render.
                     const districtMap = new Map()
                     for (const plant of plants) {
                         const plantCode = String(plant.plantCode || plant.plant_code || '').trim()

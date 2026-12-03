@@ -8,13 +8,8 @@ async function fetchDeployedVersion() {
     if (!ok) throw new Error('Failed to fetch version')
     return version || null
 }
-/**
- * Polls the deployed `/release.json` once a minute and flags when the server
- * is running a newer build than the one this page loaded with. The first
- * successful fetch is taken as the loaded version, so a page opened after a
- * deploy never flags itself. Dismissal is per version: a later deploy raises
- * the flag again.
- *
+/** Checks `/release.json` every minute and flags a newer build than the first one seen. Dismissing
+ *  lasts until the next version.
  * @returns {{ hasUpdate: boolean, dismiss: () => void }}
  */
 export function useVersionCheck() {

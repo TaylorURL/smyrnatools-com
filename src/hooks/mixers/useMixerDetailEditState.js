@@ -5,11 +5,8 @@ import { parseLocalDateOrNull } from './useMixerDetailData'
 
 const formatDateForComparison = (date) => (date ? (date instanceof Date ? date.toISOString() : date) : '')
 
-/**
- * Owns the editable form state for the mixer detail view: hydrates from the
- * loaded mixer, tracks dirty state vs. the original snapshot, and warns the
- * user on tab close when unsaved changes exist.
- */
+/** The mixer page's form values: filled from the mixer, tracks unsaved changes, and warns before
+ *  closing the tab with unsaved changes. */
 export default function useMixerDetailEditState(initialMixer, isLoading) {
     const [truckNumber, setTruckNumber] = useState('')
     const [assignedOperator, setAssignedOperator] = useState('')
@@ -123,11 +120,8 @@ export default function useMixerDetailEditState(initialMixer, isLoading) {
     }
 }
 
-/**
- * Snapshot of the editable values used to detect unsaved changes. Dates are
- * stored as Date objects to match the form state, hours is a string for
- * input-stable comparison.
- */
+/** The starting values, to spot unsaved changes. Dates are Date objects and hours a string, to
+ *  match the form. */
 export function buildOriginalValues(mixer) {
     return {
         assignedOperator: mixer.assignedOperator || '',

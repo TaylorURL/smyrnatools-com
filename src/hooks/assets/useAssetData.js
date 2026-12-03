@@ -4,17 +4,8 @@ import { createRealtimeChannel, Database, subscribeRealtimeChannel } from '../..
 import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
 
-/**
- * Centralizes all data fetching, realtime subscriptions, and region-scoped
- * plant filtering for the unified AssetView component. The asset type is
- * supplied entirely by `config`, so this hook knows nothing about mixers,
- * tractors, trailers, or equipment beyond the fields that config declares.
- *
- * Asset types with VIN search keep two lists: `items` is what the view
- * renders and a VIN query replaces it wholesale with server-side results,
- * while `allItems` holds the region-scoped set to restore when the query
- * clears. Every other type leaves `allItems` empty and uses `items` alone.
- */
+/** Loads and live-updates the assets for AssetView; `config` says which type. With VIN search,
+ *  `items` may hold VIN results and `allItems` keeps the region's list to restore after. */
 export default function useAssetData({
     config,
     onResetSelectedPlant,
@@ -36,9 +27,7 @@ export default function useAssetData({
     const [regionPlantCodes, setRegionPlantCodes] = useState(null)
     const [tractors, setTractors] = useState([])
 
-    // Read through refs inside the fetch callbacks so a new operator list or a
-    // region change does not rebuild them and re-fire every effect that
-    // depends on their identity.
+    // Refs keep the fetch functions stable when operators or the region change.
     const operatorsRef = useRef(operators)
     operatorsRef.current = operators
     const regionCodeRef = useRef(preferences.selectedRegion?.code)
@@ -77,9 +66,7 @@ export default function useAssetData({
         [config.hasVinSearch, config.singularLabel, service]
     )
 
-    // Some asset types can detect and repair stale verification state as a
-    // side effect of loading. A repair invalidates the list that was just
-    // fetched, so the whole set is re-fetched rather than patched.
+    // Some types fix stale verification data while loading; if anything was fixed, load again.
     const runVerificationCheck = useCallback(
         async (itemsToCheck) => {
             if (!config.verification?.cleanupCheck || !itemsToCheck?.length) return
@@ -106,9 +93,7 @@ export default function useAssetData({
                 const rawItems = config.fetchItems ? await config.fetchItems(codes) : await service.fetchAll(codes)
                 const list = Array.isArray(rawItems) ? rawItems : []
 
-                // Cleanup rewrites rows (mixers and tractors normalize
-                // placeholder operator ids to null), so anything it repaired
-                // makes the list just fetched stale and forces a second read.
+                // Cleanup can change rows (placeholder operator ids become null), so reload after.
                 if (config.postFetchCleanup) {
                     const cleanupResult = await config.postFetchCleanup(list)
                     if (cleanupResult.fixed > 0) {
@@ -140,9 +125,7 @@ export default function useAssetData({
         [config, loadDetailCounts, runVerificationCheck, service]
     )
 
-    // Operators carry their own comment-count badge in the asset cards and
-    // rows, so the counts are folded onto each operator here rather than
-    // fetched again per rendered row.
+    // Add each operator's comment count here once instead of fetching it per row.
     const fetchOperators = useCallback(async () => {
         if (!config.hasOperatorAssignment) return
         try {
@@ -178,9 +161,7 @@ export default function useAssetData({
         try {
             const regionCode = regionCodeRef.current
             if (regionCode) {
-                // District membership only exists on the region-to-plant
-                // relation, so the region-scoped read is the only one that
-                // yields plants the district filter can group.
+                // Only the region's plant list includes districts, which the district filter needs.
                 const regionData = await PlantService.fetchRegionPlants(regionCode)
                 setPlants(Array.isArray(regionData) ? regionData : [])
             } else {
@@ -232,24 +213,17 @@ export default function useAssetData({
         [attachIsVerified, config.hasVinSearch, config.realtimeFieldMap, regionPlantCodes]
     )
 
-    // The handler is rebuilt whenever the region scope changes, so the
-    // subscription reads it through a ref. Depending on it directly would tear
-    // the channel down and rebuild it on every region change, dropping events
-    // in the gap.
+    // A ref, so a region change doesn't rebuild the channel and miss events meanwhile.
     const handleRealtimeUpdateRef = useRef(handleRealtimeUpdate)
     handleRealtimeUpdateRef.current = handleRealtimeUpdate
 
-    // A channel that drops and rejoins resumes the stream without replaying
-    // what it missed, so the list is re-read on recovery. It goes through a
-    // ref for the same reason the handler does: the fetch is rebuilt whenever
-    // the region scope changes, and depending on it would tear the channel
-    // down and rebuild it.
+    // A rejoined channel doesn't replay missed events, so reload the list then. A ref for the
+    // same reason as above.
     const refetchItemsRef = useRef(null)
     refetchItemsRef.current = () => fetchAllItems(regionPlantCodes)
 
-    // The list and the statistics dashboard both run this hook against the same
-    // asset config, and the shell swaps one for the other in a single commit, so
-    // the topic has to be unique per subscription rather than per asset type.
+    // The list and statistics pages can both run this for the same type at once, so each
+    // subscription needs its own topic.
     useEffect(() => {
         const channel = subscribeRealtimeChannel(
             createRealtimeChannel(config.channelName).on(
@@ -259,11 +233,8 @@ export default function useAssetData({
                     handleRealtimeUpdateRef.current(payload.eventType, { new: payload.new, old: payload.old })
                 }
             ),
-            // An interrupted channel rejoins by itself and the list is re-read
-            // behind it, so the console entry for one says what it is. The
-            // error is kept for the subscription the retries never bring back,
-            // which is the one that leaves the view reading rows nothing will
-            // correct.
+            // A channel that is reconnecting logs a note; an error is logged only when it
+            // never comes back.
             (reason, { recovering }) =>
                 recovering
                     ? console.warn(`${config.singularLabel} realtime updates interrupted, reconnecting: ${reason}`)
@@ -273,13 +244,8 @@ export default function useAssetData({
         return () => Database.removeChannel(channel)
     }, [config.channelName, config.singularLabel, config.tableName])
 
-    // Region scope is the only preference this load reads, and it is the only
-    // one it may depend on. One run re-fetches the whole item list, the
-    // plants, and where the asset type has them the operators and tractors, so
-    // widening the dependency to the preferences object puts that behind every
-    // write to any preference — a filter, a sort, a view mode, each of which
-    // rewrites it — and working the filters stacks whole-fleet reads on top of
-    // each other until one outlives its timeout and is aborted in flight.
+    // Depend only on the region. Each run reloads everything, so depending on all preferences
+    // would reload on every filter change and pile up requests until some time out.
     useEffect(() => {
         async function fetchAllData() {
             setIsLoading(true)
@@ -307,9 +273,7 @@ export default function useAssetData({
                 const codes = await PlantService.getAllowedPlantCodes(code)
                 if (cancelled) return
                 setRegionPlantCodes(codes)
-                // Switching regions can strand the selected plant outside the
-                // new scope, which would show an empty list with no visible
-                // cause. Clear the selection instead.
+                // Clear a selected plant that isn't in the new region, or the list would be empty.
                 const sel = String(selectedPlant || '')
                     .trim()
                     .toUpperCase()
@@ -330,11 +294,8 @@ export default function useAssetData({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [preferences.selectedRegion?.code])
 
-    // A full 17-character alphanumeric search term is treated as a VIN and
-    // queried server-side, because a VIN can identify an asset outside the
-    // region-scoped set already in memory. The result is still narrowed to
-    // the region so the scope selector keeps its meaning. Anything shorter
-    // falls back to the in-memory list and the ordinary text filters.
+    // A 17-character search is a VIN: look it up on the server, then keep only this region's
+    // results. Shorter searches filter the loaded list.
     useEffect(() => {
         if (!config.hasVinSearch || !config.vinSearchFn) return
 

@@ -8,14 +8,8 @@ function prefersReducedMotion() {
     return window.matchMedia(QUERY).matches
 }
 
-/**
- * Tracks the OS reduced-motion preference and re-renders when it changes.
- *
- * CSS animations answer to `motion-reduce:` utilities on their own; this
- * covers the loops driven from JavaScript, which the media query cannot
- * reach. A frame loop reading this stops requesting frames rather than
- * running invisibly.
- */
+/** The system's reduced-motion setting, for animations run from JavaScript (CSS ones use
+ *  `motion-reduce:`). */
 export function useReducedMotion() {
     const [reduced, setReduced] = useState(prefersReducedMotion)
     useEffect(() => {

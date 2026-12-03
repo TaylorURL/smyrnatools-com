@@ -80,13 +80,8 @@ const fetchOperatorData = async (opId) => {
     }
 }
 
-/**
- * Fetches mixer + operator history entries for the given asset ids within the
- * selected date window. Also lazily resolves display names for user ids
- * referenced in `changed_by` and operator ids referenced in
- * `assigned_operator` change values, caching the results across calls so
- * date-filter changes don't re-fetch names already on hand.
- */
+/** Loads mixer and operator history in the date range, and looks up names for the user and
+ *  operator ids in it, cached so changing dates doesn't fetch them again. */
 export function useRecapHistory({ mixerIds, operatorIds, dateFilter }) {
     const [isLoading, setIsLoading] = useState(false)
     const [mixerHistory, setMixerHistory] = useState([])

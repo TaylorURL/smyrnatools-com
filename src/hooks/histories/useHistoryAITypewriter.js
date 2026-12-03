@@ -2,12 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 
 import { AI_TYPEWRITER_CHARS_PER_TICK, AI_TYPEWRITER_TICK_MS } from '../../constants/histories/HistoryConstants'
 
-/**
- * Reveals an AI summary a few characters at a time, returning the visible
- * prefix and a flag for when the reveal has finished. A new `aiSummary`
- * restarts the reveal from empty; the same value re-supplied leaves the
- * in-progress reveal alone, so a re-render mid-animation does not rewind it.
- */
+/** Types out an AI summary a few characters at a time and says when it's done. Only a new
+ *  `aiSummary` restarts it. */
 export default function useHistoryAITypewriter(aiSummary) {
     const [displayText, setDisplayText] = useState('')
     const [isTypingComplete, setIsTypingComplete] = useState(false)
