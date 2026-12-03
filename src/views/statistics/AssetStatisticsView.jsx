@@ -6,6 +6,7 @@ import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import { usePreferences } from '../../context/preferences/PreferencesContext'
 import useAssetData from '../../hooks/assets/useAssetData'
 import useAssetStatistics from '../../hooks/statistics/useAssetStatistics'
+import { useAssetStatisticsSections } from '../../hooks/statistics/useAssetStatisticsSections'
 import useStatisticsPeriod from '../../hooks/statistics/useStatisticsPeriod'
 import AssetStatisticsAgingPage from './parts/AssetStatisticsAgingPage'
 import AssetStatisticsCleanlinessPage from './parts/AssetStatisticsCleanlinessPage'
@@ -19,11 +20,7 @@ import AssetStatisticsOverviewPage from './parts/AssetStatisticsOverviewPage'
 import AssetStatisticsPlantDistributionPage from './parts/AssetStatisticsPlantDistributionPage'
 import AssetStatisticsServicePage from './parts/AssetStatisticsServicePage'
 import AssetStatisticsShopPerformancePage from './parts/AssetStatisticsShopPerformancePage'
-import {
-    AssetStatisticsSectionTabs,
-    AssetStatisticsSidebar,
-    useAssetStatsSections
-} from './parts/AssetStatisticsSidebar'
+import { AssetStatisticsSectionTabs, AssetStatisticsSidebar } from './parts/AssetStatisticsSidebar'
 import AssetStatisticsVerificationPage from './parts/AssetStatisticsVerificationPage'
 
 /**
@@ -69,7 +66,7 @@ function AssetStatisticsView({ config, onSelectAsset }) {
         selectedPlant
     })
 
-    const sections = useAssetStatsSections({ config, summary: stats.summary })
+    const sections = useAssetStatisticsSections({ config, summary: stats.summary })
 
     // Sections come and go with the data — narrowing the plant filter can
     // drop the one the user is standing on. Fall back to the first available

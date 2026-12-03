@@ -5,6 +5,7 @@ import TabFadeIn from '../../components/layout/TabFadeIn'
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import { usePreferences } from '../../context/preferences/PreferencesContext'
 import usePersonStatistics from '../../hooks/statistics/usePersonStatistics'
+import { usePersonStatisticsSections } from '../../hooks/statistics/usePersonStatisticsSections'
 import useStatisticsPeriod from '../../hooks/statistics/useStatisticsPeriod'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
@@ -21,11 +22,7 @@ import {
     PersonStatisticsRolesPage,
     PersonStatisticsStatusPage
 } from './parts/PersonStatisticsPages'
-import {
-    PersonStatisticsSectionTabs,
-    PersonStatisticsSidebar,
-    usePersonStatsSections
-} from './parts/PersonStatisticsSidebar'
+import { PersonStatisticsSectionTabs, PersonStatisticsSidebar } from './parts/PersonStatisticsSidebar'
 
 /**
  * Statistics dashboard for an operator or manager roster. Owns its own
@@ -92,7 +89,7 @@ function PersonStatisticsView({ kind }) {
         selectedPlant
     })
 
-    const sections = usePersonStatsSections({ kind, summary: stats.summary })
+    const sections = usePersonStatisticsSections({ kind, summary: stats.summary })
 
     const safeActiveSection = useMemo(() => {
         if (sections.some((section) => section.id === activeSection)) return activeSection
