@@ -28,7 +28,7 @@ import LoginView from './views/common/login/LoginView'
 // is fetched when somebody signs in rather than on every visit to the login
 // screen. Both land in one chunk, since the navigation reads the provider.
 const importMessagesContext = () => import('./app/context/MessagesContext')
-const importNavigation = () => import('./app/components/common/Navigation')
+const importNavigation = () => import('./components/navigation/Navigation')
 const MessagesProvider = lazyWithRecovery(() =>
     importMessagesContext().then((module) => ({ default: module.MessagesProvider }))
 )

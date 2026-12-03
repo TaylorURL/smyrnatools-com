@@ -1,10 +1,10 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
-import CountBubble from '../../../../components/badges/CountBubble'
-import { SRM_LOGO_URL } from '../../../constants/assetUrls'
-import { ADMIN_ITEMS, ASSET_ITEMS, ICONS, PEOPLE_ITEMS, TOOLS_ITEMS } from '../../../constants/navigationConstants'
-import { useMenuKeyboard } from '../../../hooks/useMenuKeyboard'
+import { SRM_LOGO_URL } from '../../app/constants/assetUrls'
+import { ADMIN_ITEMS, ASSET_ITEMS, ICONS, PEOPLE_ITEMS, TOOLS_ITEMS } from '../../app/constants/navigationConstants'
+import { useMenuKeyboard } from '../../app/hooks/useMenuKeyboard'
+import CountBubble from '../badges/CountBubble'
 
 /** The rail takes the user's accent and sinks it almost to black, so the
  *  colour they picked still names the app without a saturated slab of it

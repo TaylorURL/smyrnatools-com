@@ -2,8 +2,8 @@
 import React, { useEffect } from 'react'
 import ReactDOM from 'react-dom'
 
-import CountBubble from '../../../../components/badges/CountBubble'
-import { SRM_LOGO_URL } from '../../../constants/assetUrls'
+import { SRM_LOGO_URL } from '../../app/constants/assetUrls'
+import CountBubble from '../badges/CountBubble'
 import { sidebarBackground, SidebarContent } from './NavigationSidebar'
 
 /** Phone shell: a slim bar in the rail's colour with the logo, messages and
