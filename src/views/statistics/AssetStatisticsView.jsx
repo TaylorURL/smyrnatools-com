@@ -1,26 +1,30 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
-import AssetListSkeleton from '../../../../components/assets/AssetListSkeleton'
-import TabFadeIn from '../../../../components/layout/TabFadeIn'
-import { DEFAULT_ACCENT_COLOR } from '../../../../constants/themes/ThemeConstants'
-import { usePreferences } from '../../../../context/preferences/PreferencesContext'
-import useAssetData from '../../../../hooks/assets/useAssetData'
-import useAssetStatistics from '../../../../hooks/statistics/useAssetStatistics'
-import useStatisticsPeriod from '../../../../hooks/statistics/useStatisticsPeriod'
-import { AssetStatisticsControls } from './AssetStatisticsControls'
-import { AssetStatisticsKpiStrip } from './AssetStatisticsKpiStrip'
-import { AssetStatisticsSectionTabs, AssetStatisticsSidebar, useAssetStatsSections } from './AssetStatisticsSidebar'
-import AssetStatisticsAgingPage from './pages/AssetStatisticsAgingPage'
-import AssetStatisticsCleanlinessPage from './pages/AssetStatisticsCleanlinessPage'
-import AssetStatisticsFleetStatusPage from './pages/AssetStatisticsFleetStatusPage'
-import AssetStatisticsHoursPage from './pages/AssetStatisticsHoursPage'
-import AssetStatisticsIssuesPage from './pages/AssetStatisticsIssuesPage'
-import AssetStatisticsOperatorsPage from './pages/AssetStatisticsOperatorsPage'
-import AssetStatisticsOverviewPage from './pages/AssetStatisticsOverviewPage'
-import AssetStatisticsPlantDistributionPage from './pages/AssetStatisticsPlantDistributionPage'
-import AssetStatisticsServicePage from './pages/AssetStatisticsServicePage'
-import AssetStatisticsShopPerformancePage from './pages/AssetStatisticsShopPerformancePage'
-import AssetStatisticsVerificationPage from './pages/AssetStatisticsVerificationPage'
+import {
+    AssetStatisticsSectionTabs,
+    AssetStatisticsSidebar,
+    useAssetStatsSections
+} from '../../app/components/assets/statistics/AssetStatisticsSidebar'
+import AssetStatisticsVerificationPage from '../../app/components/assets/statistics/pages/AssetStatisticsVerificationPage'
+import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
+import TabFadeIn from '../../components/layout/TabFadeIn'
+import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
+import { usePreferences } from '../../context/preferences/PreferencesContext'
+import useAssetData from '../../hooks/assets/useAssetData'
+import useAssetStatistics from '../../hooks/statistics/useAssetStatistics'
+import useStatisticsPeriod from '../../hooks/statistics/useStatisticsPeriod'
+import AssetStatisticsAgingPage from './parts/AssetStatisticsAgingPage'
+import AssetStatisticsCleanlinessPage from './parts/AssetStatisticsCleanlinessPage'
+import { AssetStatisticsControls } from './parts/AssetStatisticsControls'
+import AssetStatisticsFleetStatusPage from './parts/AssetStatisticsFleetStatusPage'
+import AssetStatisticsHoursPage from './parts/AssetStatisticsHoursPage'
+import AssetStatisticsIssuesPage from './parts/AssetStatisticsIssuesPage'
+import { AssetStatisticsKPIStrip } from './parts/AssetStatisticsKPIStrip'
+import AssetStatisticsOperatorsPage from './parts/AssetStatisticsOperatorsPage'
+import AssetStatisticsOverviewPage from './parts/AssetStatisticsOverviewPage'
+import AssetStatisticsPlantDistributionPage from './parts/AssetStatisticsPlantDistributionPage'
+import AssetStatisticsServicePage from './parts/AssetStatisticsServicePage'
+import AssetStatisticsShopPerformancePage from './parts/AssetStatisticsShopPerformancePage'
 
 /**
  * Statistics dashboard for any asset type, driven entirely by the asset
@@ -159,7 +163,7 @@ function AssetStatisticsView({ config, onSelectAsset }) {
                     />
                 </div>
 
-                <AssetStatisticsKpiStrip config={config} summary={stats.summary} />
+                <AssetStatisticsKPIStrip config={config} summary={stats.summary} />
 
                 <AssetStatisticsSectionTabs
                     activeSection={safeActiveSection}

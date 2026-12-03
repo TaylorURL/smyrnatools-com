@@ -3,7 +3,7 @@ import React from 'react'
 import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
 import { DEFAULT_ACCENT_COLOR } from '../../../../../constants/themes/ThemeConstants'
 import { fmtInt } from '../../../../../utils/plans/PlanStatisticsFormatUtility'
-import { CategoricalBarChart } from '../../../assets/statistics/AssetStatisticsCharts'
+import { CategoricalBarChart } from '../../../../../views/statistics/parts/AssetStatisticsCharts'
 
 /** Plant Distribution page for people statistics. `kind` selects the roster
  *  flavor: 'operators' adds the trainer spread stat and a Trainers column,

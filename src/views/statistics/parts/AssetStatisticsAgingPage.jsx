@@ -1,10 +1,10 @@
 import React, { useMemo } from 'react'
 
-import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
-import { DEFAULT_ACCENT_COLOR } from '../../../../../constants/themes/ThemeConstants'
-import { fmtInt } from '../../../../../utils/plans/PlanStatisticsFormatUtility'
-import { CategoricalBarChart } from '../AssetStatisticsCharts'
-import { AssetWatchlistTable } from '../AssetStatisticsTables'
+import { AssetWatchlistTable } from '../../../app/components/assets/statistics/AssetStatisticsTables'
+import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
+import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
+import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
+import { CategoricalBarChart } from './AssetStatisticsCharts'
 
 /**
  * Fleet Aging — model year distribution plus the oldest assets still in

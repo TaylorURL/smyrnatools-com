@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 
-import AssetStatisticsView from '../../app/components/assets/statistics/AssetStatisticsView'
 import AssetView from '../../views/assets/AssetView'
+import AssetStatisticsView from '../../views/statistics/AssetStatisticsView'
 import PageHeader from '../layout/PageHeader'
 import TabFadeIn from '../layout/TabFadeIn'
 

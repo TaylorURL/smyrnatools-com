@@ -3,7 +3,7 @@ import React from 'react'
 import { Panel } from '../../../../../components/layout/Panel'
 import StarRating from '../../../../../components/ratings/StarRating'
 import { fmtInt, fmtPct } from '../../../../../utils/plans/PlanStatisticsFormatUtility'
-import { StatusPieChart } from '../../../assets/statistics/AssetStatisticsCharts'
+import { StatusPieChart } from '../../../../../views/statistics/parts/AssetStatisticsCharts'
 import { HighlightRow, LaunchpadTile } from './personStatsShared'
 
 /**

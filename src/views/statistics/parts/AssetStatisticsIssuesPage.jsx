@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react'
 
-import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
-import { fmtInt } from '../../../../../utils/plans/PlanStatisticsFormatUtility'
-import { AssetWatchlistTable } from '../AssetStatisticsTables'
+import { AssetWatchlistTable } from '../../../app/components/assets/statistics/AssetStatisticsTables'
+import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
+import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 
 /**
  * Issues — open issues counted per asset and rolled up per plant. Every

@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useMemo, useState } from 'react'
 
-import { StatisticsTimeRange } from '../../../../components/statistics/StatisticsTimeRange'
+import { StatisticsTimeRange } from '../../../components/statistics/StatisticsTimeRange'
 
 /**
  * Plant filter for the Statistics page. Distinct from the list view's

@@ -1,7 +1,7 @@
 import React from 'react'
 
-import { Stat, StatGroup } from '../../../../components/layout/Panel'
-import { fmtFloat, fmtInt, fmtPct } from '../../../../utils/plans/PlanStatisticsFormatUtility'
+import { Stat, StatGroup } from '../../../components/layout/Panel'
+import { fmtFloat, fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
 
 /** Headline KPI strip, capped at five tiles. Values come from the same
  *  `summary` the rest of the page reads, so the strip tracks the plant
@@ -12,7 +12,7 @@ import { fmtFloat, fmtInt, fmtPct } from '../../../../utils/plans/PlanStatistics
  *  carries that concept, so a trailer or pickup truck sees fewer of them.
  *  Total fleet and open issues are unconditional; shop count and status
  *  tenure only fill slots the optional tiles left free. */
-export function AssetStatisticsKpiStrip({ config, summary }) {
+export function AssetStatisticsKPIStrip({ config, summary }) {
     const verifiedValue = summary.total > 0 ? fmtPct((summary.verifiedRate || 0) * 100) : '—'
     const overdueLabel = summary.hasService ? `${fmtInt(summary.overdueService)} past due` : 'service tracking off'
     const issuesLabel = summary.openIssues > 0 ? `${fmtInt(summary.assetsWithOpenIssues)} assets` : 'no open issues'
@@ -76,4 +76,4 @@ export function AssetStatisticsKpiStrip({ config, summary }) {
     )
 }
 
-export default AssetStatisticsKpiStrip
+export default AssetStatisticsKPIStrip

@@ -1,9 +1,9 @@
 import React from 'react'
 
-import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
-import { fmtInt, fmtPct } from '../../../../../utils/plans/PlanStatisticsFormatUtility'
-import { AssetStatsEmpty } from '../AssetStatisticsCharts'
-import { AssetWatchlistTable } from '../AssetStatisticsTables'
+import { AssetWatchlistTable } from '../../../app/components/assets/statistics/AssetStatisticsTables'
+import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
+import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
+import { AssetStatsEmpty } from './AssetStatisticsCharts'
 
 /**
  * Operator Coverage — offered only for asset types whose config declares

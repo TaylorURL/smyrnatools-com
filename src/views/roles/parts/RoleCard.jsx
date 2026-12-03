@@ -1,8 +1,8 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useState } from 'react'
 
-import Badge from '../../../../components/badges/Badge'
-import { getNamespace, NAMESPACE_ICONS } from '../../../../constants/roles/PermissionConstants'
+import Badge from '../../../components/badges/Badge'
+import { getNamespace, NAMESPACE_ICONS } from '../../../constants/roles/PermissionConstants'
 import PermissionRow from './PermissionRow'
 
 const PASTE_STATUS_TIMEOUT_MS = 2000

@@ -1,7 +1,6 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
-import PersonStatisticsView from '../../app/components/people/statistics/PersonStatisticsView'
 import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
 import Badge from '../../components/badges/Badge'
 import PageHeader from '../../components/layout/PageHeader'
@@ -15,6 +14,7 @@ import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
 import { formatCentralCalendarDate } from '../../utils/plans/PlanUtility'
 import { getRoleColor } from '../../utils/roles/RoleColorUtility'
+import PersonStatisticsView from '../statistics/PersonStatisticsView'
 import ManagerDetailView from './ManagerDetailView'
 import ManagerCard from './parts/ManagerCard'
 

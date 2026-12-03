@@ -5,7 +5,7 @@ import StarRating from '../../../../../components/ratings/StarRating'
 import { DEFAULT_ACCENT_COLOR } from '../../../../../constants/themes/ThemeConstants'
 import { fmtInt } from '../../../../../utils/plans/PlanStatisticsFormatUtility'
 import { starLabel } from '../../../../../utils/statistics/PersonStatisticsUtility'
-import { CategoricalBarChart } from '../../../assets/statistics/AssetStatisticsCharts'
+import { CategoricalBarChart } from '../../../../../views/statistics/parts/AssetStatisticsCharts'
 
 export function PersonRatingPage({ accentColor, stats }) {
     const accent = accentColor || DEFAULT_ACCENT_COLOR

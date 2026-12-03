@@ -14,8 +14,8 @@ import {
     YAxis
 } from 'recharts'
 
-import { fmtInt } from '../../../../utils/plans/PlanStatisticsFormatUtility'
-import { PLAN_STATS_CHART_TOOLTIP_STYLE } from '../../../../utils/plans/PlanStatisticsUtility'
+import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
+import { PLAN_STATS_CHART_TOOLTIP_STYLE } from '../../../utils/plans/PlanStatisticsUtility'
 
 /** Chart hues keyed by the `displayStatus` label, which flattens In-Shop
  *  assets into their shop sub-status (Down In Yard, Ready For Pickup, …).

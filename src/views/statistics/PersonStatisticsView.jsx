@@ -1,16 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
-import AssetListSkeleton from '../../../../components/assets/AssetListSkeleton'
-import TabFadeIn from '../../../../components/layout/TabFadeIn'
-import { DEFAULT_ACCENT_COLOR } from '../../../../constants/themes/ThemeConstants'
-import { usePreferences } from '../../../../context/preferences/PreferencesContext'
-import usePersonStatistics from '../../../../hooks/statistics/usePersonStatistics'
-import useStatisticsPeriod from '../../../../hooks/statistics/useStatisticsPeriod'
-import { OperatorService } from '../../../../services/operators/OperatorService'
-import { PlantService } from '../../../../services/plants/PlantService'
-import { UserService } from '../../../../services/users/UserService'
-import { PersonStatisticsControls } from './PersonStatisticsControls'
-import { PersonStatisticsKpiStrip } from './PersonStatisticsKpiStrip'
+import { PersonStatisticsControls } from '../../app/components/people/statistics/PersonStatisticsControls'
+import { PersonStatisticsKpiStrip } from '../../app/components/people/statistics/PersonStatisticsKpiStrip'
 import {
     PersonActivityPage,
     PersonCoveragePage,
@@ -20,8 +11,21 @@ import {
     PersonRatingPage,
     PersonRolesPage,
     PersonStatusPage
-} from './PersonStatisticsPages'
-import { PersonStatisticsSectionTabs, PersonStatisticsSidebar, usePersonStatsSections } from './PersonStatisticsSidebar'
+} from '../../app/components/people/statistics/PersonStatisticsPages'
+import {
+    PersonStatisticsSectionTabs,
+    PersonStatisticsSidebar,
+    usePersonStatsSections
+} from '../../app/components/people/statistics/PersonStatisticsSidebar'
+import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
+import TabFadeIn from '../../components/layout/TabFadeIn'
+import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
+import { usePreferences } from '../../context/preferences/PreferencesContext'
+import usePersonStatistics from '../../hooks/statistics/usePersonStatistics'
+import useStatisticsPeriod from '../../hooks/statistics/useStatisticsPeriod'
+import { OperatorService } from '../../services/operators/OperatorService'
+import { PlantService } from '../../services/plants/PlantService'
+import { UserService } from '../../services/users/UserService'
 
 /**
  * Statistics dashboard for an operator or manager roster. Owns its own

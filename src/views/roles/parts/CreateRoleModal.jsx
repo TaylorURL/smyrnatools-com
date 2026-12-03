@@ -5,7 +5,7 @@ import RoleModal, {
     RoleModalBody,
     RoleModalFooter,
     RoleTextInput
-} from '../../../../components/roles/RoleModal'
+} from '../../../components/roles/RoleModal'
 
 const DEFAULT_WEIGHT = 10
 

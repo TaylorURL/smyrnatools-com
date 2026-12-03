@@ -1,12 +1,15 @@
 import React from 'react'
 
-import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
-import StarRating from '../../../../../components/ratings/StarRating'
-import { DEFAULT_ACCENT_COLOR } from '../../../../../constants/themes/ThemeConstants'
-import { fmtFloat, fmtInt, fmtPct } from '../../../../../utils/plans/PlanStatisticsFormatUtility'
-import { starLabel } from '../../../../../utils/statistics/PersonStatisticsUtility'
-import { CategoricalBarChart } from '../AssetStatisticsCharts'
-import { AssetWatchlistTable, CleanlinessPlantList } from '../AssetStatisticsTables'
+import {
+    AssetWatchlistTable,
+    CleanlinessPlantList
+} from '../../../app/components/assets/statistics/AssetStatisticsTables'
+import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
+import StarRating from '../../../components/ratings/StarRating'
+import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
+import { fmtFloat, fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
+import { starLabel } from '../../../utils/statistics/PersonStatisticsUtility'
+import { CategoricalBarChart } from './AssetStatisticsCharts'
 
 function StarStrip({ rating }) {
     return <StarRating value={rating} tone="warning" size="sm" />
