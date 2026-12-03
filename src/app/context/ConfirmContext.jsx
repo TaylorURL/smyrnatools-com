@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useRef, useState } from 'react'
 
-import ConfirmDialog from '../components/common/ConfirmDialog'
+import ConfirmDialog from '../../components/dialogs/ConfirmDialog'
 
 const ConfirmContext = createContext(null)
 

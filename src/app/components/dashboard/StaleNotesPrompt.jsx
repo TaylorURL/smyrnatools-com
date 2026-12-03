@@ -2,11 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import ReactDOM from 'react-dom'
 
 import Badge from '../../../components/badges/Badge'
+import ConfirmDialog from '../../../components/dialogs/ConfirmDialog'
+import Dialog from '../../../components/dialogs/Dialog'
 import { noteAgeInDays, STALE_NOTE_DAYS, staleNotesHeading } from '../../../utils/StaleNoteUtility'
 import { SEVERITY_TO_TONE } from '../../constants/issueModalConstants'
-import ConfirmDialog from '../common/ConfirmDialog'
 import ErrorMessage from '../common/ErrorMessage'
-import Dialog from '../ui/Dialog'
 import TabButton from '../ui/TabButton'
 
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`

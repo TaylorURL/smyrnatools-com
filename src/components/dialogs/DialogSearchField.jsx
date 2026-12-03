@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { DIALOG_INPUT } from '../ui/Dialog'
+import { DIALOG_INPUT } from './Dialog'
 
 /**
  * The search box a picker puts in its dialog toolbar: a magnifier inside the

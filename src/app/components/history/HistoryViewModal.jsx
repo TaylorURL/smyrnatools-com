@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react'
 
-import Dialog from '../ui/Dialog'
+import Dialog from '../../../components/dialogs/Dialog'
 import TabButton from '../ui/TabButton'
 
 /**

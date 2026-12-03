@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useId, useRef } from 'react'
 
-import Dialog, { DIALOG_INPUT, DialogField } from './Dialog'
+import Dialog, { DIALOG_INPUT, DialogField } from '../../../components/dialogs/Dialog'
 
 /** Older callers sized the panel with a Tailwind max width; map those onto
  *  the dialog's sizes. */

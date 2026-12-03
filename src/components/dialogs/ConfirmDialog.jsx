@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef } from 'react'
 
-import Dialog from '../ui/Dialog'
+import Dialog from './Dialog'
 
 /**
  * Confirm-button class per variant. A destructive prompt confirms with the

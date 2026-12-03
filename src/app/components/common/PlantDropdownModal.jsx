@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
-import Dialog from '../ui/Dialog'
-import DialogListRow from './DialogListRow'
-import DialogSearchField from './DialogSearchField'
+import Dialog from '../../../components/dialogs/Dialog'
+import DialogListRow from '../../../components/dialogs/DialogListRow'
+import DialogSearchField from '../../../components/dialogs/DialogSearchField'
 import useDialogClose from './useDialogClose'
 
 const plantCodeOf = (plant) => plant.plantCode || plant.plant_code || ''

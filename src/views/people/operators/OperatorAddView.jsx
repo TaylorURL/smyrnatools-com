@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react'
 
-import ConfirmDialog from '../../../app/components/common/ConfirmDialog'
 import PlantPickerField from '../../../app/components/common/PlantPickerField'
 import AddViewSection, { AddViewActions } from '../../../app/components/sections/AddViewSection'
 import { usePreferences } from '../../../app/context/PreferencesContext'
+import ConfirmDialog from '../../../components/dialogs/ConfirmDialog'
 import { OperatorService } from '../../../services/OperatorService'
 import { PlantService } from '../../../services/PlantService'
 import { getSessionUserId } from '../../../services/SessionService'

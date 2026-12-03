@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
+import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../../../components/dialogs/Dialog'
+import DialogListRow from '../../../components/dialogs/DialogListRow'
+import DialogSearchField from '../../../components/dialogs/DialogSearchField'
 import MessageService from '../../../services/MessageService'
 import { UserService } from '../../../services/UserService'
 import { usePreferences } from '../../context/PreferencesContext'
-import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../ui/Dialog'
-import DialogListRow from './DialogListRow'
-import DialogSearchField from './DialogSearchField'
 import ErrorMessage from './ErrorMessage'
 import Skeleton, { SkeletonStack } from './Skeleton'
 

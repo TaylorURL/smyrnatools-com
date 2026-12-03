@@ -1,6 +1,8 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useEffect, useMemo, useState } from 'react'
 
+import ConfirmDialog from '../../../components/dialogs/ConfirmDialog'
+import Dialog from '../../../components/dialogs/Dialog'
 import { UserService } from '../../../services/UserService'
 import APIUtility from '../../../utils/APIUtility'
 import ErrorReporterUtility from '../../../utils/ErrorReporterUtility'
@@ -8,12 +10,10 @@ import GrammarUtility from '../../../utils/GrammarUtility'
 import { ValidationUtility } from '../../../utils/ValidationUtility'
 import { useAccentColor } from '../../hooks/useAccentColor'
 import useVerificationModalData from '../../hooks/useVerificationModalData'
-import Dialog from '../ui/Dialog'
 import VerificationChecklistSection, { parseHoursValue } from '../verification/VerificationChecklistSection'
 import VerificationCommentsSection from '../verification/VerificationCommentsSection'
 import VerificationIssuesSection from '../verification/VerificationIssuesSection'
 import VerificationOperatorSection from '../verification/VerificationOperatorSection'
-import ConfirmDialog from './ConfirmDialog'
 import useDialogClose from './useDialogClose'
 
 /**

@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { DIALOG_INPUT, DialogField } from '../ui/Dialog'
+import { DIALOG_INPUT, DialogField } from '../../../components/dialogs/Dialog'
 import PlantDropdownModal from './PlantDropdownModal'
 
 /**

@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
+import Dialog from '../../../components/dialogs/Dialog'
 import { getSessionUserId } from '../../../services/SessionService'
 import { UserPreferencesService } from '../../../services/UserPreferencesService'
 import { importChunk } from '../../../utils/ChunkRecovery'
-import Dialog from '../ui/Dialog'
 
 // This modal is mounted beside the whole app rather than behind the session it
 // serves, so it is on the path a signed-out visitor pays for. The roles lookup
