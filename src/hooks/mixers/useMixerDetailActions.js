@@ -17,7 +17,7 @@ import {
     resolveSaveInputs,
     resolveShopStatusForSave
 } from '../../utils/mixers/MixerSaveUtility'
-import { ValidationUtility } from '../../utils/ValidationUtility'
+import { ValidationUtility } from '../../utils/validations/ValidationUtility'
 import { buildOriginalValues } from './useMixerDetailEditState'
 
 /**

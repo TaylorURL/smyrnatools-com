@@ -2,7 +2,7 @@ import { Mixer } from '../../models/mixers/Mixer'
 import { MixerComment } from '../../models/mixers/MixerComment'
 import { MixerHistory } from '../../models/mixers/MixerHistory'
 import CleanupUtility from '../../utils/assets/CleanupUtility'
-import VerifiedUtility from '../../utils/VerifiedUtility'
+import VerifiedUtility from '../../utils/verifications/VerifiedUtility'
 import { createAssetService } from '../assets/BaseAssetService'
 
 const SERVICE_PREFIX = '/mixer-service'

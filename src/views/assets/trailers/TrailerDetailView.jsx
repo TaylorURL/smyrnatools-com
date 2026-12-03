@@ -15,12 +15,12 @@ import { PlantService } from '../../../services/plants/PlantService'
 import { TractorService } from '../../../services/tractors/TractorService'
 import { TrailerService } from '../../../services/trailers/TrailerService'
 import { UserService } from '../../../services/users/UserService'
+import { getTractorName } from '../../../utils/trailers/TrailerDetailUtility'
+import { applyTrailerToFormState, saveTrailerWithOverrides } from '../../../utils/trailers/TrailerStateUtility'
 import TrailerAssignmentCard from './detail/TrailerAssignmentCard'
 import TrailerBasicInfoCard from './detail/TrailerBasicInfoCard'
 import TrailerCleanlinessCard from './detail/TrailerCleanlinessCard'
-import { getTractorName } from './detail/trailerDetailHelpers'
 import TrailerDetailModals from './detail/TrailerDetailModals'
-import { applyTrailerToFormState, saveTrailerWithOverrides } from './detail/trailerStateHelpers'
 
 /**
  * Detail and edit view for one trailer. The list hands over the whole trailer

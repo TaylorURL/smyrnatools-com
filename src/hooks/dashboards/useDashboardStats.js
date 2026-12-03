@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from 'react'
 import { INITIAL_STATS } from '../../constants/dashboards/DashboardConstants'
 import { PlantService } from '../../services/plants/PlantService'
 import AssetStatsUtility from '../../utils/statistics/AssetStatisticsUtility'
-import VerifiedUtility from '../../utils/VerifiedUtility'
+import VerifiedUtility from '../../utils/verifications/VerifiedUtility'
 
 const CALC_PERCENT = (numerator, denominator) => (denominator ? Math.round((numerator / denominator) * 100) : 0)
 const createBaseTotals = () => ({

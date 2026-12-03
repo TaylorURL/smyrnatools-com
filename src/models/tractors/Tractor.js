@@ -1,6 +1,6 @@
 import { DateUtility } from '../../utils/dates/DateUtility'
 import { formatCentralDate } from '../../utils/plans/PlanUtility'
-import VerifiedUtility from '../../utils/VerifiedUtility'
+import VerifiedUtility from '../../utils/verifications/VerifiedUtility'
 
 /**
  * Tractor domain model. Maps snake_case API data to camelCase properties,

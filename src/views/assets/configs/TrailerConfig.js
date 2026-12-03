@@ -2,12 +2,12 @@ import { TractorService } from '../../../services/tractors/TractorService'
 import { TrailerService } from '../../../services/trailers/TrailerService'
 import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
-import { ValidationUtility } from '../../../utils/ValidationUtility'
+import { ValidationUtility } from '../../../utils/validations/ValidationUtility'
 import TrailerAddView from '../trailers/TrailerAddView'
 import TrailerCard from '../trailers/TrailerCard'
 import TrailerDetailView from '../trailers/TrailerDetailView'
 
-const trailerConfig = {
+const TrailerConfig = {
     AddView: TrailerAddView,
     CardComponent: TrailerCard,
     DetailView: TrailerDetailView,
@@ -217,4 +217,4 @@ const trailerConfig = {
     viewModeStorageKey: 'trailers_last_view_mode'
 }
 
-export default trailerConfig
+export default TrailerConfig

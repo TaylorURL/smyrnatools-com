@@ -5,7 +5,7 @@ import StarRating from '../../../components/ratings/StarRating'
 import CardSection from '../../../components/sections/CardSection'
 import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
-import VerifiedUtility from '../../../utils/VerifiedUtility'
+import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
 
 /** Maps mixer status to card accent color. Shop sub-statuses handled separately. */
 const STATUS_COLORS = {

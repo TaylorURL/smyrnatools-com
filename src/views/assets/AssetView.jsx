@@ -14,10 +14,10 @@ import { exportAssetDataSheet } from '../../services/exports/AssetDataExportServ
 import { exportAssetIssuesSheet } from '../../services/exports/AssetIssuesExportService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
-import AssetListRow from './AssetListRow'
-import AssetModals from './AssetModals'
-import { getAssetExportColumns } from './configs/assetExportColumns'
+import { getAssetExportColumns } from './configs/AssetExportColumnsConfig'
+import AssetListRow from './parts/AssetListRow'
 import AssetMainContent from './parts/AssetMainContent'
+import AssetModals from './parts/AssetModals'
 import AssetSidePanel from './parts/AssetSidePanel'
 import AssetTopSection from './parts/AssetTopSection'
 

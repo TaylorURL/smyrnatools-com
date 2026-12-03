@@ -39,7 +39,7 @@ const EquipmentsView = lazyWithRecovery(() => import('./views/assets/equipment/E
 const ManagersView = lazyWithRecovery(() => import('./views/people/managers/ManagersView'))
 const MixerDetailView = lazyWithRecovery(() => import('./views/assets/mixers/MixerDetailView'))
 const MixersView = lazyWithRecovery(() => import('./views/assets/mixers/MixersView'))
-const MyAccountView = lazyWithRecovery(() => import('./views/common/myaccount/MyAccountView'))
+const MyAccountView = lazyWithRecovery(() => import('./views/accounts/MyAccountView'))
 const OperatorsView = lazyWithRecovery(() => import('./views/people/operators/OperatorsView'))
 const PickupTrucksView = lazyWithRecovery(() => import('./views/assets/pickup-trucks/PickupTrucksView'))
 const PlantsView = lazyWithRecovery(() => import('./views/admin/plants/PlantsView'))

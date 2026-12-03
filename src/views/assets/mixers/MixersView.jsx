@@ -1,7 +1,7 @@
 import React from 'react'
 
 import AssetViewShell from '../../../components/assets/AssetViewShell'
-import mixerConfig from '../configs/mixerConfig'
+import MixerConfig from '../configs/MixerConfig'
 
 function MixersView({
     title = 'Mixer Fleet',
@@ -13,7 +13,7 @@ function MixersView({
 }) {
     return (
         <AssetViewShell
-            config={mixerConfig}
+            config={MixerConfig}
             embedded={embedded}
             exactMatch={exactMatch}
             initialSearch={initialSearch}

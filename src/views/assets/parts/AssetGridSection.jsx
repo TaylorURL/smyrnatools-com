@@ -1,6 +1,6 @@
 import React from 'react'
 
-import AssetGridCard from '../AssetGridCard'
+import AssetGridCard from './AssetGridCard'
 
 const BASE_DELAY_MS = 80
 const MIN_DELAY_MS = BASE_DELAY_MS / 2

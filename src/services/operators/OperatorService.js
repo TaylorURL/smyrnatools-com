@@ -9,7 +9,7 @@ import {
     filterByRegionCodes,
     getDuplicateFieldValues
 } from '../../utils/assets/BaseAssetUtility'
-import ValidationUtility from '../../utils/ValidationUtility'
+import ValidationUtility from '../../utils/validations/ValidationUtility'
 import { Database } from '../database/DatabaseService'
 import { MixerService } from '../mixers/MixerService'
 import { TractorService } from '../tractors/TractorService'

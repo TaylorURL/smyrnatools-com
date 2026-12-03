@@ -1,7 +1,7 @@
 import React from 'react'
 
 import AssetViewShell from '../../../components/assets/AssetViewShell'
-import tractorConfig from '../configs/tractorConfig'
+import TractorConfig from '../configs/TractorConfig'
 
 function TractorsView({
     title = 'Tractor Fleet',
@@ -12,7 +12,7 @@ function TractorsView({
 }) {
     return (
         <AssetViewShell
-            config={tractorConfig}
+            config={TractorConfig}
             embedded={embedded}
             exactMatch={exactMatch}
             initialSearch={initialSearch}

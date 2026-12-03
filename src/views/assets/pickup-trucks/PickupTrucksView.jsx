@@ -1,10 +1,10 @@
 import React from 'react'
 
 import AssetViewShell from '../../../components/assets/AssetViewShell'
-import pickupTruckConfig from '../configs/pickupTruckConfig'
+import PickupTruckConfig from '../configs/PickupTruckConfig'
 
 function PickupTrucksView({ title = 'Pickup Trucks' }) {
-    return <AssetViewShell config={pickupTruckConfig} title={title} />
+    return <AssetViewShell config={PickupTruckConfig} title={title} />
 }
 
 export default PickupTrucksView

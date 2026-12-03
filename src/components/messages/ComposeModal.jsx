@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
 
 import { usePreferences } from '../../context/preferences/PreferencesContext'
 import MessageService from '../../services/messages/MessageService'
-import UserUtility from '../../utils/UserUtility'
+import UserUtility from '../../utils/users/UserUtility'
 import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../dialogs/Dialog'
 import UserAvatar from '../users/UserAvatar'
 

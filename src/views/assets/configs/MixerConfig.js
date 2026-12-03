@@ -1,21 +1,28 @@
-import { TractorService } from '../../../services/tractors/TractorService'
+import { MixerService } from '../../../services/mixers/MixerService'
 import CleanupUtility from '../../../utils/assets/CleanupUtility'
 import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
-import { ValidationUtility } from '../../../utils/ValidationUtility'
-import VerifiedUtility from '../../../utils/VerifiedUtility'
-import TractorAddView from '../tractors/TractorAddView'
-import TractorCard from '../tractors/TractorCard'
-import TractorDetailView from '../tractors/TractorDetailView'
+import { ValidationUtility } from '../../../utils/validations/ValidationUtility'
+import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
+import MixerAddView from '../mixers/MixerAddView'
+import MixerCard from '../mixers/MixerCard'
+import MixerDetailView from '../mixers/MixerDetailView'
 
-const tractorConfig = {
-    AddView: TractorAddView,
-    CardComponent: TractorCard,
-    DetailView: TractorDetailView,
-    addButtonLabel: 'Add Tractor',
-    addViewCallbackProp: 'onTractorAdded',
+const MixerConfig = {
+    AddView: MixerAddView,
+
+    CardComponent: MixerCard,
+
+    DetailView: MixerDetailView,
+
+    addButtonLabel: 'Add Mixer',
+
+    addViewCallbackProp: 'onMixerAdded',
+
     addViewPassesOperators: true,
+
     addViewPassesPlants: true,
+
     attachIsVerified: (obj) => {
         if (!obj) return obj
         obj.isVerified = function () {
@@ -23,8 +30,11 @@ const tractorConfig = {
         }
         return obj
     },
-    cardItemPropName: 'tractor',
-    channelName: 'tractors-realtime-changes',
+
+    cardItemPropName: 'mixer',
+
+    channelName: 'mixers-realtime-changes',
+
     customSortComparators: {
         Operator: (a, b, { operators }) => {
             const aVal = operators?.find((op) => op.employeeId === a.assignedOperator)?.name || ''
@@ -36,6 +46,40 @@ const tractorConfig = {
             const bVal = plants?.find((p) => p.code === b.assignedPlant)?.name || b.assignedPlant
             return String(aVal).localeCompare(String(bVal))
         },
+        Status: (a, b) => {
+            // Statuses sort in operational order: on the road first, then the
+            // shop queue by sub-status, Retired last.
+            const getStatusOrder = (item) => {
+                if (item.status === 'Active') return 1
+                if (item.status === 'Spare') return 2
+                if (item.status === 'In Shop') {
+                    if (item.shopStatus === 'ready_for_pickup') return 3
+                    if (item.shopStatus === 'in_shop' || !item.shopStatus) return 4
+                    if (item.shopStatus === 'waiting_for_shop') return 5
+                    if (item.shopStatus === 'down_in_yard') return 6
+                    if (item.shopStatus === 'third_party') return 7
+                }
+                if (item.status === 'Retired') return 8
+                return 8
+            }
+            const aOrder = getStatusOrder(a)
+            const bOrder = getStatusOrder(b)
+            if (aOrder !== bOrder) return aOrder - bOrder
+            // Within a status, longest-serving last: a truck that changed
+            // status today sorts above one that has sat in it for a month.
+            // Retired is left unordered, since days there mean nothing.
+            if (
+                ['Active', 'In Shop', 'Spare'].includes(a.status) &&
+                ['Active', 'In Shop', 'Spare'].includes(b.status)
+            ) {
+                const aDate = a.statusChangedAt || a.createdAt
+                const bDate = b.statusChangedAt || b.createdAt
+                const aDays = aDate ? Math.floor((Date.now() - new Date(aDate).getTime()) / 86400000) : 0
+                const bDays = bDate ? Math.floor((Date.now() - new Date(bDate).getTime()) / 86400000) : 0
+                return aDays - bDays
+            }
+            return 0
+        },
         'Truck #': (a, b) => (parseFloat(a.truckNumber) || 0) - (parseFloat(b.truckNumber) || 0),
         VIN: (a, b) => ValidationUtility.compareVINs(a.vinNumber, b.vinNumber),
         Verified: (a, b) => {
@@ -44,25 +88,31 @@ const tractorConfig = {
             return aVal - bVal
         }
     },
+
     defaultSortFields: { numberField: 'truckNumber', statusField: 'status' },
 
-    detailIdProp: 'tractorId',
+    detailIdProp: 'mixerId',
 
     duplicateChecks: [],
 
-    emptyState: { addLabel: 'Add Tractor', icon: 'fa-tractor', title: 'No Tractors Found' },
-    exportConfig: { assetType: 'Tractor', identifierField: 'truckNumber' },
-    fetchItems: (codes) => TractorService.fetchTractorsWithDetails(codes),
-
-    filterPersistence: {
-        filterKey: 'tractorFilters',
-        resetFnKey: 'resetTractorFilters',
-        updateFnKey: 'updateTractorFilter'
+    emptyState: {
+        addLabel: 'Add Mixer',
+        icon: 'fa-truck',
+        title: 'No Mixers Found'
     },
 
-    // Tractors are the only type filtered by freight, so TopSection shows this
-    // third dropdown here and nowhere else.
-    freightOptions: ['All Freight', 'Cement', 'Aggregate', 'Dump Truck'],
+    exportConfig: {
+        assetType: 'Mixer',
+        identifierField: 'truckNumber'
+    },
+
+    fetchItems: (codes) => MixerService.fetchMixersWithDetails(codes),
+
+    filterPersistence: {
+        filterKey: 'mixerFilters',
+        resetFnKey: 'resetMixerFilters',
+        updateFnKey: 'updateMixerFilter'
+    },
 
     getModalIdentifier: (item) => item.truckNumber || 'Unknown',
 
@@ -73,9 +123,15 @@ const tractorConfig = {
             isOverdue: (item) => AssetStatsUtility.isServiceOverdue(item.lastServiceDate),
             label: 'Last Service'
         },
-        { getValue: (item) => (item.hasBlower ? 'Yes' : 'No'), label: 'Has Blower' },
+        {
+            getValue: (item) => (item.lastChipDate ? formatCentralDate(item.lastChipDate) : 'Unknown'),
+            isOverdue: (item) => AssetStatsUtility.isServiceOverdue(item.lastChipDate, 90),
+            label: 'Last Chip'
+        },
         {
             getValue: (item) => item.cleanlinessRating || 0,
+            getWarning: (item) =>
+                item.cleanlinessRating && item.cleanlinessRating < 3 && item.status !== 'Retired' ? 'Dirty' : null,
             label: 'Cleanliness',
             type: 'stars'
         },
@@ -96,9 +152,9 @@ const tractorConfig = {
 
     hasPotentialMatches: true,
 
-    hasRecap: false,
+    hasRecap: true,
 
-    hasShopSubStatuses: false,
+    hasShopSubStatuses: true,
 
     hasTractorAssignment: false,
 
@@ -106,20 +162,41 @@ const tractorConfig = {
 
     hasVinSearch: true,
 
-    historyType: 'tractor',
+    historyType: 'mixer',
 
-    icon: 'fa-tractor',
+    icon: 'fa-truck',
 
-    itemTypeLabel: 'Tractor',
+    itemTypeLabel: 'Mixer',
 
-    key: 'tractor',
+    key: 'mixer',
 
     listConfig: {
         colWidths: ['9%', '11%', '11%', '15%', '11%', '8%', '14%', '11%', '10%'],
         columns: [
             { key: 'assignedPlant', label: 'Plant', type: 'plant', width: '9%' },
             { copyTitle: 'Copy truck number', key: 'truckNumber', label: 'Truck #', type: 'truckNumber', width: '11%' },
-            { key: 'status', label: 'Status', type: 'status', width: '11%' },
+            {
+                getDisplayStatus: (item) => {
+                    if (item.status !== 'In Shop') return item.status
+                    switch (item.shopStatus) {
+                        case 'down_in_yard':
+                            return 'Down In Yard'
+                        case 'waiting_for_shop':
+                            return 'Waiting For Shop'
+                        case 'third_party':
+                            return 'Third Party Work'
+                        case 'ready_for_pickup':
+                            return 'Ready For Pickup'
+                        case 'in_shop':
+                        default:
+                            return 'In Shop'
+                    }
+                },
+                key: 'status',
+                label: 'Status',
+                type: 'status',
+                width: '11%'
+            },
             {
                 key: 'assignedOperator',
                 label: 'Operator',
@@ -128,8 +205,10 @@ const tractorConfig = {
                 width: '15%'
             },
             {
+                dirtyWarning: true,
                 key: 'cleanlinessRating',
                 label: 'Cleanliness',
+                naForRetired: true,
                 ratingField: 'cleanlinessRating',
                 type: 'stars',
                 width: '11%'
@@ -142,7 +221,13 @@ const tractorConfig = {
                 type: 'number',
                 width: '8%'
             },
-            { getValue: (item) => item.vinNumber || item.vin, key: 'vin', label: 'VIN', type: 'vin', width: '14%' },
+            {
+                getValue: (item) => item.vinNumber || item.vin,
+                key: 'vin',
+                label: 'VIN',
+                type: 'vin',
+                width: '14%'
+            },
             { key: 'verified', label: 'Verified', type: 'verified', width: '11%' },
             { key: '_actions', label: 'More', type: 'actions', width: '10%' }
         ],
@@ -151,13 +236,13 @@ const tractorConfig = {
 
     operatorConfig: {
         assignedField: 'assignedOperator',
-        position: 'Tractor Operator',
-        positionLabel: 'Tractor'
+        position: 'Mixer Operator',
+        positionLabel: 'Mixer'
     },
 
-    pluralLabel: 'Tractors',
+    pluralLabel: 'Mixers',
 
-    postFetchCleanup: (items) => TractorService.cleanupNullOperators(items),
+    postFetchCleanup: (items) => MixerService.cleanupNullOperators(items),
 
     primaryField: 'truckNumber',
 
@@ -167,12 +252,12 @@ const tractorConfig = {
         assigned_operator: 'assignedOperator',
         assigned_plant: 'assignedPlant',
         cleanliness_rating: 'cleanlinessRating',
-        freight: 'freight',
-        has_blower: 'hasBlower',
         hours: 'hours',
+        last_chip_date: 'lastChipDate',
         last_service_date: 'lastServiceDate',
         make: 'make',
         model: 'model',
+        shop_status: 'shopStatus',
         status: 'status',
         truck_number: 'truckNumber',
         updated_at: 'updatedAt',
@@ -182,11 +267,15 @@ const tractorConfig = {
         year: 'year'
     },
 
-    refetchOnDetailClose: true,
+    recapConfig: {
+        operatorPosition: 'Mixer Operator'
+    },
 
     searchFields: (item, query, { operators, exactMatch }) => {
         const normalizedSearch = query.replace(/\s+/g, '')
-        if (exactMatch) return (item.truckNumber || '').toLowerCase() === normalizedSearch
+        if (exactMatch) {
+            return (item.truckNumber || '').toLowerCase() === normalizedSearch
+        }
         const truckMatch = (item.truckNumber || '').toLowerCase().includes(normalizedSearch)
         const operatorMatch =
             item.assignedOperator &&
@@ -204,9 +293,9 @@ const tractorConfig = {
 
     selectsFullObject: false,
 
-    service: TractorService,
+    service: MixerService,
 
-    singularLabel: 'Tractor',
+    singularLabel: 'Mixer',
 
     sortMappings: {
         Cleanliness: 'cleanlinessRating',
@@ -221,10 +310,15 @@ const tractorConfig = {
     },
 
     specialStatusFilters: {
+        'Down In Yard': (item) => item.status === 'In Shop' && item.shopStatus === 'down_in_yard',
+        'In Shop': (item) => item.status === 'In Shop' && (item.shopStatus === 'in_shop' || !item.shopStatus),
         'Not Verified': (item) => !item.isVerified?.() && item.status !== 'Retired',
         'Open Issues': (item) => Number(item.openIssuesCount || 0) > 0,
         'Past Due Service': (item) => AssetStatsUtility.isServiceOverdue(item.lastServiceDate),
-        Verified: (item) => item.isVerified?.()
+        'Ready For Pickup': (item) => item.status === 'In Shop' && item.shopStatus === 'ready_for_pickup',
+        'Third Party Work': (item) => item.status === 'In Shop' && item.shopStatus === 'third_party',
+        Verified: (item) => item.isVerified?.(),
+        'Waiting For Shop': (item) => item.status === 'In Shop' && item.shopStatus === 'waiting_for_shop'
     },
 
     statusOptions: [
@@ -232,6 +326,10 @@ const tractorConfig = {
         'Active',
         'Spare',
         'In Shop',
+        'Waiting For Shop',
+        'Down In Yard',
+        'Third Party Work',
+        'Ready For Pickup',
         'Retired',
         'Past Due Service',
         'Verified',
@@ -239,13 +337,14 @@ const tractorConfig = {
         'Open Issues'
     ],
 
-    tableName: 'tractors',
+    tableName: 'mixers',
 
     verification: {
         cleanupCheck: (items, operators) =>
-            CleanupUtility.verificationCheck(items, TractorService.updateTractor, 'tractor', operators),
+            CleanupUtility.verificationCheck(items, MixerService.updateMixer, 'mixer', operators),
         getFieldValues: (item) => ({
             hours: item.hours != null ? String(item.hours) : '',
+            lastChipDate: item.lastChipDate || null,
             lastServiceDate: item.lastServiceDate || null,
             make: item.make || '',
             model: item.model || '',
@@ -259,18 +358,18 @@ const tractorConfig = {
             ...(!item.year ? ['Year'] : [])
         ],
         hasHours: true,
-        hasLastChipDate: false,
+        hasLastChipDate: true,
         isServiceOverdueFn: AssetStatsUtility.isServiceOverdue,
-        itemType: 'tractor',
-        updateFn: (id, updates) => TractorService.updateTractor(id, updates),
-        verifyFn: (id) => TractorService.verifyTractor(id)
+        itemType: 'mixer',
+        updateFn: (id, updates) => MixerService.updateMixer(id, updates),
+        verifyFn: (id) => MixerService.verifyMixer(id)
     },
 
-    viewClassName: 'tractors-view',
+    viewClassName: 'mixers-view',
 
-    viewModeStorageKey: 'tractors_last_view_mode',
+    viewModeStorageKey: 'mixers_last_view_mode',
 
-    vinSearchFn: (query) => TractorService.searchTractorsByVinProcessed(query)
+    vinSearchFn: (query) => MixerService.searchMixersByVinProcessed(query)
 }
 
-export default tractorConfig
+export default MixerConfig

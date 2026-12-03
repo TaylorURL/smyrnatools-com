@@ -1,7 +1,7 @@
 import React from 'react'
 
 import AssetViewShell from '../../../components/assets/AssetViewShell'
-import equipmentConfig from '../configs/equipmentConfig'
+import EquipmentConfig from '../configs/EquipmentConfig'
 
 function EquipmentsView({
     title = 'Equipment Fleet',
@@ -12,7 +12,7 @@ function EquipmentsView({
 }) {
     return (
         <AssetViewShell
-            config={equipmentConfig}
+            config={EquipmentConfig}
             embedded={embedded}
             exactMatch={exactMatch}
             initialSearch={initialSearch}

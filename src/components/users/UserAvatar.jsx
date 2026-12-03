@@ -3,7 +3,7 @@ import React from 'react'
 
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import { useUserAccent } from '../../hooks/themes/useUserAccent'
-import UserUtility from '../../utils/UserUtility'
+import UserUtility from '../../utils/users/UserUtility'
 
 /**
  * Size presets — diameter (and matching font size) for the most common

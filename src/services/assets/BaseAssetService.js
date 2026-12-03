@@ -11,7 +11,7 @@ import {
     toSnakeCase,
     uppercaseVin as uppercaseVinHelper
 } from '../../utils/assets/BaseAssetUtility'
-import { ValidationUtility } from '../../utils/ValidationUtility'
+import { ValidationUtility } from '../../utils/validations/ValidationUtility'
 
 /** Leaves rows in their raw API shape when no parser is configured. */
 const identity = (row) => row

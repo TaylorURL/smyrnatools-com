@@ -3,7 +3,7 @@ import React, { memo, Suspense, useCallback, useEffect, useRef, useState } from 
 import { SESSION_STORAGE_KEYS } from '../../../constants/auth/AuthConstants'
 import { useAuth } from '../../../context/auth/AuthContext'
 import { lazyWithRecovery } from '../../../utils/network/ChunkRecoveryUtility'
-import ValidationUtility from '../../../utils/ValidationUtility'
+import ValidationUtility from '../../../utils/validations/ValidationUtility'
 
 const PasswordRecoveryView = lazyWithRecovery(() => import('./PasswordRecoveryView'))
 

@@ -1,9 +1,9 @@
-import Trailer from '../../../../models/trailers/Trailer'
-import { Database } from '../../../../services/database/DatabaseService'
-import { TrailerService } from '../../../../services/trailers/TrailerService'
-import { UserService } from '../../../../services/users/UserService'
-import { formatCentralDateTime } from '../../../../utils/plans/PlanUtility'
-import { getPlantName, getTractorName } from './trailerDetailHelpers'
+import Trailer from '../../models/trailers/Trailer'
+import { Database } from '../../services/database/DatabaseService'
+import { TrailerService } from '../../services/trailers/TrailerService'
+import { UserService } from '../../services/users/UserService'
+import { formatCentralDateTime } from '../plans/PlanUtility'
+import { getPlantName, getTractorName } from './TrailerDetailUtility'
 
 const VALID_TRAILER_TYPES = ['Cement', 'End Dump']
 

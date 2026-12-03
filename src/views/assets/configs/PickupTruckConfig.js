@@ -1,5 +1,5 @@
 import { PickupTruckService } from '../../../services/pickup-trucks/PickupTruckService'
-import { ValidationUtility } from '../../../utils/ValidationUtility'
+import { ValidationUtility } from '../../../utils/validations/ValidationUtility'
 import PickupTrucksAddView from '../pickup-trucks/PickupTrucksAddView'
 import PickupTrucksDetailView from '../pickup-trucks/PickupTrucksDetailView'
 
@@ -14,7 +14,7 @@ const SORT_MAPPINGS = {
     Year: 'year'
 }
 
-const pickupTruckConfig = {
+const PickupTruckConfig = {
     AddView: PickupTrucksAddView,
 
     DetailView: PickupTrucksDetailView,
@@ -254,4 +254,4 @@ const pickupTruckConfig = {
     viewModeStorageKey: 'pickup_trucks_last_view_mode'
 }
 
-export default pickupTruckConfig
+export default PickupTruckConfig

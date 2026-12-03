@@ -2,7 +2,7 @@ import { EquipmentService } from '../../../services/equipment/EquipmentService'
 import CleanupUtility from '../../../utils/assets/CleanupUtility'
 import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
-import VerifiedUtility from '../../../utils/VerifiedUtility'
+import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
 import EquipmentAddView from '../equipment/EquipmentAddView'
 import EquipmentCard from '../equipment/EquipmentCard'
 import EquipmentDetailView from '../equipment/EquipmentDetailView'
@@ -33,7 +33,7 @@ const EQUIPMENT_TYPE_OPTIONS = [
     'Unknown'
 ]
 
-const equipmentConfig = {
+const EquipmentConfig = {
     AddView: EquipmentAddView,
     CardComponent: EquipmentCard,
     DetailView: EquipmentDetailView,
@@ -315,4 +315,4 @@ const equipmentConfig = {
     viewModeStorageKey: 'equipments_last_view_mode'
 }
 
-export default equipmentConfig
+export default EquipmentConfig

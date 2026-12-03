@@ -1,7 +1,7 @@
 import React from 'react'
 
 import AssetViewShell from '../../../components/assets/AssetViewShell'
-import trailerConfig from '../configs/trailerConfig'
+import TrailerConfig from '../configs/TrailerConfig'
 
 function TrailersView({
     title = 'Trailer Fleet',
@@ -12,7 +12,7 @@ function TrailersView({
 }) {
     return (
         <AssetViewShell
-            config={trailerConfig}
+            config={TrailerConfig}
             embedded={embedded}
             exactMatch={exactMatch}
             initialSearch={initialSearch}

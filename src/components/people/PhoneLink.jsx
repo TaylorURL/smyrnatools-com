@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { GrammarUtility } from '../../utils/GrammarUtility'
+import { GrammarUtility } from '../../utils/text/GrammarUtility'
 
 const MIN_DIALABLE_DIGITS = 7
 const stripToDigits = (phone) => String(phone || '').replace(/\D/g, '')

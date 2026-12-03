@@ -1,4 +1,4 @@
-import VerifiedUtility from '../../../utils/VerifiedUtility'
+import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
 
 /**
  * Single source of truth for the data-export column layout of every asset

@@ -9,7 +9,7 @@ import { PickupTruckService } from '../../services/pickup-trucks/PickupTruckServ
 import { TractorService } from '../../services/tractors/TractorService'
 import { TrailerService } from '../../services/trailers/TrailerService'
 import DashboardUtility from '../../utils/dashboards/DashboardUtility'
-import GrammarUtility from '../../utils/GrammarUtility'
+import GrammarUtility from '../../utils/text/GrammarUtility'
 
 /**
  * Loads every fleet asset the dashboard summarizes — mixers, tractors,

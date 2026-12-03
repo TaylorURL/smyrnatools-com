@@ -1,5 +1,5 @@
 import { formatCentralDate } from '../../utils/plans/PlanUtility'
-import VerifiedUtility from '../../utils/VerifiedUtility'
+import VerifiedUtility from '../../utils/verifications/VerifiedUtility'
 /**
  * Equipment domain model with heuristic field resolution.
  * Maps snake_case API fields to camelCase properties and applies
