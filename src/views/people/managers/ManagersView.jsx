@@ -1,7 +1,6 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
-import { PERSON_TABS } from '../../../app/components/people/PersonViewTabBar'
 import PersonStatisticsView from '../../../app/components/people/statistics/PersonStatisticsView'
 import GridViewModeSection from '../../../app/components/sections/GridViewModeSection'
 import ListViewModeSection from '../../../app/components/sections/ListViewModeSection'
@@ -11,6 +10,7 @@ import AssetListSkeleton from '../../../components/assets/AssetListSkeleton'
 import Badge from '../../../components/badges/Badge'
 import PageHeader from '../../../components/layout/PageHeader'
 import TabFadeIn from '../../../components/layout/TabFadeIn'
+import { PERSON_TABS } from '../../../components/people/PersonViewTabBar'
 import { PlantService } from '../../../services/PlantService'
 import { UserService } from '../../../services/UserService'
 import { formatCentralCalendarDate } from '../../../utils/PlanUtility'
