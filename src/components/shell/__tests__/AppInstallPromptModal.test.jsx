@@ -32,7 +32,7 @@ vi.mock('../../../services/UserService', () => ({
     UserService: { getUserRoles: (id) => getUserRoles(id) }
 }))
 
-vi.mock('../../../app/hooks/useAccentColor', () => ({ useAccentColor: () => '#000000' }))
+vi.mock('../../../hooks/themes/useAccentColor', () => ({ useAccentColor: () => '#000000' }))
 
 const AppInstallPromptModal = (await import('../AppInstallPromptModal')).default
 

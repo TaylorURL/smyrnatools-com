@@ -1,5 +1,5 @@
+import { Mixer } from '../../../models/mixers/Mixer'
 import { formatCentralDateTime } from '../../../utils/PlanUtility'
-import { Mixer } from '../../models/mixers/Mixer'
 
 /**
  * Builds the verification items list for the mixer detail

@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import ReactDOM from 'react-dom'
 
-import { useUserAccents } from '../../app/hooks/useUserAccent'
+import { useUserAccents } from '../../hooks/themes/useUserAccent'
 import { UserPresenceService } from '../../services/UserPresenceService'
 import { DIALOG_CLOSE_BUTTON, DIALOG_CLOSE_ICON } from '../dialogs/Dialog'
 import UserAvatar from '../users/UserAvatar'

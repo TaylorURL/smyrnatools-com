@@ -9,7 +9,7 @@
  * @param {string} config.foreignKeyColumn - snake_case DB column (e.g. 'mixer_id')
  * @returns A class exposing a constructor, static fromRow(), and toRow().
  */
-export function createAssetComment({ foreignKey, foreignKeyColumn }) {
+export function AssetComment({ foreignKey, foreignKeyColumn }) {
     class AssetComment {
         constructor(data = {}) {
             this.id = data.id ?? null

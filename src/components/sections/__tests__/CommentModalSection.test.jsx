@@ -11,7 +11,7 @@ vi.mock('../../../services/UserService', () => ({
     }
 }))
 
-vi.mock('../../../app/hooks/useUserAccent', () => ({ useUserAccent: () => null }))
+vi.mock('../../../hooks/themes/useUserAccent', () => ({ useUserAccent: () => null }))
 
 const daysAgo = (days) => new Date(Date.now() - days * 86400000).toISOString()
 

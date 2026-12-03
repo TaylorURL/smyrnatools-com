@@ -1,6 +1,6 @@
 import SplitRail from '@taylorurl/split-rail'
 
-import { useVersion } from '../../app/hooks/useVersion'
+import { useVersion } from '../../hooks/versions/useVersion'
 
 /** Per-surface palette. The app shell follows the theme tokens so the bar
  *  reads in the light and dark themes alike; the login portal sits on

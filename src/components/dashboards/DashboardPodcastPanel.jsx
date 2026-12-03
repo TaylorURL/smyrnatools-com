@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
-import { useAccentColor } from '../../app/hooks/useAccentColor'
+import { useAccentColor } from '../../hooks/themes/useAccentColor'
 import { formatCentralDate } from '../../utils/PlanUtility'
 
 const SHOW_ID = '705426'

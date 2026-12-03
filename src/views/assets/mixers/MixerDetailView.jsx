@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo } from 'react'
 
 import { buildMixerVerificationItems } from '../../../app/components/mixer/buildMixerVerificationItems'
-import { Mixer } from '../../../app/models/mixers/Mixer'
 import MixerAssignmentCard from '../../../components/mixers/MixerAssignmentCard'
 import MixerCleanlinessRatingCard from '../../../components/mixers/MixerCleanlinessRatingCard'
 import MixerDetailModals from '../../../components/mixers/MixerDetailModals'
@@ -17,6 +16,7 @@ import useMixerDetailData from '../../../hooks/mixers/useMixerDetailData'
 import useMixerDetailEditState from '../../../hooks/mixers/useMixerDetailEditState'
 import useMixerDetailModalsState from '../../../hooks/mixers/useMixerDetailModalsState'
 import useMixerOperatorsModal from '../../../hooks/mixers/useMixerOperatorsModal'
+import { Mixer } from '../../../models/mixers/Mixer'
 import { MixerService } from '../../../services/MixerService'
 
 /**

@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react'
 
-import { Mixer } from '../../../app/models/mixers/Mixer'
 import { DialogField } from '../../../components/dialogs/Dialog'
 import PlantPickerField from '../../../components/plants/PlantPickerField'
 import AddViewSection, { AddViewActions } from '../../../components/sections/AddViewSection'
 import { usePreferences } from '../../../context/preferences/PreferencesContext'
 import usePlantPicker from '../../../hooks/plants/usePlantPicker'
+import { Mixer } from '../../../models/mixers/Mixer'
 import { MixerService } from '../../../services/MixerService'
 import { getSessionUserId } from '../../../services/SessionService'
 import DateUtility from '../../../utils/DateUtility'

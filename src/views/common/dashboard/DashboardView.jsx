@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 
-import { useAccentColor } from '../../../app/hooks/useAccentColor'
 import DashboardAlertsPanel from '../../../components/dashboards/DashboardAlertsPanel'
 import { DashboardAtAGlance } from '../../../components/dashboards/DashboardAtAGlance'
 import DashboardHeader from '../../../components/dashboards/DashboardHeader'
@@ -21,6 +20,7 @@ import { useIsMobile } from '../../../hooks/devices/useIsMobile'
 import { useStatusHistory } from '../../../hooks/histories/useStatusHistory'
 import { useStaleNotes } from '../../../hooks/notes/useStaleNotes'
 import { usePlantNotifications } from '../../../hooks/plants/usePlantNotifications'
+import { useAccentColor } from '../../../hooks/themes/useAccentColor'
 import { PlantService } from '../../../services/PlantService'
 
 /**

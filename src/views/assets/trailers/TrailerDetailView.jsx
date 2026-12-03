@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react'
 
+import DetailViewSection from '../../../components/sections/DetailViewSection'
+import { usePreferences } from '../../../context/preferences/PreferencesContext'
 import {
     loadInitialTrailerDetailData,
     useBeforeUnloadGuard,
@@ -8,9 +10,7 @@ import {
     useFilteredPlants,
     useRegionPlantCodes,
     useTrailerCommentsAndIssues
-} from '../../../app/hooks/useTrailerDetailData'
-import DetailViewSection from '../../../components/sections/DetailViewSection'
-import { usePreferences } from '../../../context/preferences/PreferencesContext'
+} from '../../../hooks/trailers/useTrailerDetailData'
 import { PlantService } from '../../../services/PlantService'
 import { TractorService } from '../../../services/TractorService'
 import { TrailerService } from '../../../services/TrailerService'

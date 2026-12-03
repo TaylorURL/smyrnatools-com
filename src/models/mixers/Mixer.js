@@ -1,6 +1,6 @@
-import { DateUtility } from '../../../utils/DateUtility'
-import { formatCentralDate } from '../../../utils/PlanUtility'
-import VerifiedUtility from '../../../utils/VerifiedUtility'
+import { DateUtility } from '../../utils/DateUtility'
+import { formatCentralDate } from '../../utils/PlanUtility'
+import VerifiedUtility from '../../utils/VerifiedUtility'
 
 /**
  * Mixer domain model. Maps snake_case API data to camelCase properties,

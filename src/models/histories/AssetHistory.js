@@ -19,7 +19,7 @@
  * @param {string} config.foreignKeyColumn - snake_case DB column (e.g. 'trailer_id')
  * @param {string[]} [config.dateFields=[]] - Field names whose timestamps are stripped to a YYYY-MM-DD string
  */
-export function createAssetHistory({ foreignKey, foreignKeyColumn, dateFields = [] }) {
+export function AssetHistory({ foreignKey, foreignKeyColumn, dateFields = [] }) {
     const dateFieldSet = new Set(dateFields)
 
     class AssetHistory {
