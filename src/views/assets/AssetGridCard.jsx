@@ -1,9 +1,9 @@
 import React from 'react'
 
-import { getStatusTone } from '../../app/constants/statusPalette'
 import Badge from '../../components/badges/Badge'
 import CountBubble from '../../components/badges/CountBubble'
 import StarRating from '../../components/ratings/StarRating'
+import { getStatusTone } from '../../constants/statuses/StatusPaletteConstants'
 
 /** Text action along the card's footer; a count follows the label in the
  *  status colour it belongs to. */

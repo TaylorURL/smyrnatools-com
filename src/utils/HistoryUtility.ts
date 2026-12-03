@@ -1,5 +1,5 @@
 import { DAYS_IN_MS, MILEAGE_MILESTONES } from '../constants/histories/HistoryConstants'
-import { getStatusColor as getPaletteStatusColor } from '../app/constants/statusPalette'
+import { getStatusColor as getPaletteStatusColor } from '../constants/statuses/StatusPaletteConstants'
 import { DateUtility } from './DateUtility'
 
 interface HistoryEntry {
