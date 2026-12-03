@@ -2,9 +2,8 @@ import React from 'react'
 
 import CountBubble from '../badges/CountBubble'
 
-/** Account page header: the title and the user's region, messages and sign
- *  out on the right, and the account's sections as underline tabs along the
- *  bottom rule — the same header every top-level page opens with. */
+/** Account page header: title, then region, messages and sign out on the right, and the
+ *  account's sections as underline tabs along the bottom. */
 export default function CockpitHeader({
     activeTab,
     isMobile,

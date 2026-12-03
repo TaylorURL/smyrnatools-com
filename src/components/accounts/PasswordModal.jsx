@@ -2,9 +2,8 @@ import React, { useCallback, useEffect, useId, useRef } from 'react'
 
 import Dialog, { DIALOG_INPUT, DialogField } from '../dialogs/Dialog'
 
-/** Modal that captures the current password + new password + confirm and
- *  submits them to the orchestrator's `onSubmit`. Validation lives in the
- *  parent so the modal can stay presentational. */
+/** Collects the current, new and confirmed password and hands them to `onSubmit`. The parent
+ *  validates them; this modal only shows the fields. */
 export default function PasswordModal({
     confirmPassword,
     currentPassword,
@@ -22,10 +21,8 @@ export default function PasswordModal({
     const newId = useId()
     const confirmId = useId()
 
-    // The fields are controlled from the parent, so every keystroke hands
-    // this a fresh `onClose`. The dialog re-runs its focus handling whenever
-    // that identity changes, so it gets one stable close that always calls
-    // the latest prop.
+    // Every keystroke brings a new `onClose`, and Dialog redoes its focus handling when that
+    // changes, so it gets one stable close that calls the latest prop.
     const onCloseRef = useRef(onClose)
     useEffect(() => {
         onCloseRef.current = onClose

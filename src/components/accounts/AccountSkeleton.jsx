@@ -6,9 +6,8 @@ function Bar({ className = '', style }) {
     )
 }
 
-/** Loading state shown until the account profile + sessions resolve. Mirrors
- *  the header, stat strip, side nav, card stack, and at-a-glance rail of the
- *  real layout so the swap from skeleton to real content doesn't jolt. */
+/** Shown until the account profile and sessions load. It copies the real layout's shape so
+ *  nothing jumps when the content swaps in. */
 export default function AccountSkeleton() {
     return (
         <div

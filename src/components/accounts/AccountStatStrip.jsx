@@ -3,10 +3,8 @@ import React from 'react'
 import { formatAccountAge, formatJoinedDate, formatRelativeTime } from '../../constants/accounts/MyAccountConstants'
 import { StatCell } from './MyAccountAtoms'
 
-/** 6-cell snapshot of the user's account that lives just under the header.
- *  Hints are reserved for genuinely useful context (a date the value alone
- *  can't convey, a device fingerprint, a count of related items). Cells with
- *  nothing helpful to add show no third line at all. */
+/** Six-cell snapshot of the account under the header. A cell shows a hint line only when it
+ *  adds something the value can't say, such as a date or a device. */
 export default function AccountStatStrip({ additionalPlants, joinedAt, plantCode, regionName, role, sessions }) {
     const currentSession = sessions.find((s) => s.isCurrent) || sessions[0]
     const sessionDeviceCounts = sessions.reduce(

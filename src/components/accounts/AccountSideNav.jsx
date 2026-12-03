@@ -1,8 +1,7 @@
 import React from 'react'
 
-/** Sticky scrollspy nav for the account page's left column. Each entry
- *  scrolls its section into view; the section in view reads darker and
- *  sits on a filled row, the same way the rail marks the page you're on. */
+/** Sticky nav for the account page's left column. Each entry scrolls to its section, and the
+ *  section in view sits on a filled row, the way the rail marks the current page. */
 export default function AccountSideNav({ activeId, onJump, sections }) {
     return (
         <aside className="hidden lg:block sticky top-0 self-start py-6 overflow-y-auto w-[180px] shrink-0 max-h-screen supports-[height:1dvh]:max-h-[100dvh]">
