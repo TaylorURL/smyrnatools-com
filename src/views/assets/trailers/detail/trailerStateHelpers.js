@@ -1,4 +1,4 @@
-import Trailer from '../../../../app/models/trailers/Trailer'
+import Trailer from '../../../../models/trailers/Trailer'
 import { Database } from '../../../../services/DatabaseService'
 import { TrailerService } from '../../../../services/TrailerService'
 import { UserService } from '../../../../services/UserService'

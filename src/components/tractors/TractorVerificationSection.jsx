@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { Tractor } from '../../app/models/tractors/Tractor'
+import { Tractor } from '../../models/tractors/Tractor'
 import { formatCentralDateTime } from '../../utils/PlanUtility'
 import DetailViewSection from '../sections/DetailViewSection'
 import VerificationCardSection from '../sections/VerificationCardSection'

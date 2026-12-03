@@ -1,4 +1,4 @@
-import HistoryDisplayUtility from '../../../utils/HistoryDisplayUtility'
+import HistoryDisplayUtility from '../../utils/HistoryDisplayUtility'
 
 /**
  * Tractor field-change history entry. Strips time components from service date fields

@@ -1,7 +1,7 @@
-import Trailer from '../app/models/trailers/Trailer'
-import { TrailerComment } from '../app/models/trailers/TrailerComment'
-import { TrailerHistory } from '../app/models/trailers/TrailerHistory'
-import { createAssetService } from './BaseAssetService'
+import Trailer from '../models/trailers/Trailer'
+import { TrailerComment } from '../models/trailers/TrailerComment'
+import { TrailerHistory } from '../models/trailers/TrailerHistory'
+import { createAssetService } from './assets/BaseAssetService'
 
 const base = createAssetService({
     commentModelFn: TrailerComment.fromRow,

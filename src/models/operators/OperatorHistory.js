@@ -1,4 +1,4 @@
-import HistoryDisplayUtility from '../../../utils/HistoryDisplayUtility'
+import HistoryDisplayUtility from '../../utils/HistoryDisplayUtility'
 
 /** Operator field-change history entry with snake_case API mapping. */
 export class OperatorHistory {

@@ -10,8 +10,8 @@ import {
     resolveUserIdOrAnonymous,
     toSnakeCase,
     uppercaseVin as uppercaseVinHelper
-} from '../utils/BaseAssetUtility'
-import { ValidationUtility } from '../utils/ValidationUtility'
+} from '../../utils/BaseAssetUtility'
+import { ValidationUtility } from '../../utils/ValidationUtility'
 
 /** Leaves rows in their raw API shape when no parser is configured. */
 const identity = (row) => row

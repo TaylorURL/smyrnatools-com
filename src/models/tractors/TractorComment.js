@@ -1,4 +1,4 @@
-import { AssetComment } from '../../../models/comments/AssetComment'
+import { AssetComment } from '../comments/AssetComment'
 
 /** Tractor comment record with snake_case API mapping. */
 export const TractorComment = AssetComment({

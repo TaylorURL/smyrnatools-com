@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 
-import { AIService } from '../../services/AIService'
+import { AIService } from '../../services/ai/AIService'
 import {
     buildAIHistoryContext,
     clearAISummaryCache,

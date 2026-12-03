@@ -1,5 +1,5 @@
-import { Plant } from '../app/models/plants/Plant'
-import Region from '../app/models/regions/Region'
+import { Plant } from '../models/plants/Plant'
+import Region from '../models/regions/Region'
 import APIUtility from '../utils/APIUtility'
 import CacheUtility from '../utils/CacheUtility'
 import { UserService } from './UserService'
