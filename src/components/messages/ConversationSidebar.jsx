@@ -21,9 +21,8 @@ function SidebarSection({ badge, children, label }) {
 function ConversationRow({ active, conversation, displayName, muted = false, onSelect, pinned = false }) {
     const latest = conversation.lastMessage
     const hasUnread = conversation.unread > 0 && !muted
-    /** Most recent attachment in the thread — surfaced as a chip on the row
-     *  so the operator can see "this thread has the M-247 mixer attached"
-     *  without opening it. */
+    /** The thread's latest attachment, shown as a chip on the row so it is visible without
+     *  opening the thread. */
     const lastAttachment = useMemo(
         () => (conversation.messages || []).find((m) => m.attachmentType && m.attachmentMeta) || null,
         [conversation.messages]
@@ -120,10 +119,8 @@ function SidebarSkeleton() {
     )
 }
 
-/** Left rail — fixed-width on desktop, full-width on mobile. Splits the
- *  conversation list into Pinned / Unread / Recent so high-priority threads
- *  bubble to the top regardless of recency. Filter pills above the sections
- *  apply on top of the search box. */
+/** Thread list on the left, split into Pinned, Unread and Recent. The filter pills narrow it
+ *  further on top of the search box. */
 export default function ConversationSidebar({
     activeConversationId,
     activeFilter = 'all',

@@ -11,9 +11,8 @@ function recipientMeta(recipient) {
     return `${recipient.roleName || ''}${recipient.plantCode ? ` · ${recipient.plantCode}` : ''}`
 }
 
-/** Modal for composing a brand new message thread. Loads the regional
- *  recipient list on mount, supports search, and shows a confirmation
- *  state after the message sends successfully. */
+/** Dialog for starting a new thread: loads the region's recipients, lets you search them, and
+ *  confirms once the message is sent. */
 export default function ComposeModal({ onClose, onSend }) {
     const { preferences } = usePreferences()
     const regionCode = preferences?.selectedRegion?.code || ''
@@ -32,9 +31,8 @@ export default function ComposeModal({ onClose, onSend }) {
     const subjectId = useId()
     const bodyId = useId()
 
-    // The parent hands this a fresh `onClose` whenever it re-renders (a new
-    // message arriving is enough), and the dialog re-runs its focus handling
-    // on every new identity. One stable close keeps focus where the writer is.
+    // The parent passes a new `onClose` on every re-render, which would make the dialog reset
+    // focus. A stable close keeps focus where the writer is typing.
     const onCloseRef = useRef(onClose)
     useEffect(() => {
         onCloseRef.current = onClose

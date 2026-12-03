@@ -43,10 +43,8 @@ export default function ReplyBar({ accentColor, onSend, otherName }) {
                 className="flex-1 px-3 py-1.5 rounded text-[12.5px] outline-none focus-visible:outline-none resize-none bg-bg-secondary border border-border-light text-text-primary placeholder:text-text-tertiary transition-colors duration-150 focus-visible:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-accent/40"
                 style={{ fontFamily: 'inherit', maxHeight: '100px' }}
                 onInput={(e) => {
-                    // Measuring the grown height means resetting it first, so
-                    // the pair is deferred to the frame that is about to paint
-                    // the keystroke rather than run inside the handler, where
-                    // it forces a layout the typed character then waits on.
+                    // Resizing runs in the next frame, not in the handler, so it doesn't force
+                    // a layout that delays the typed character.
                     const field = e.target
                     requestAnimationFrame(() => {
                         field.style.height = 'auto'

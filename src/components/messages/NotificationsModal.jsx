@@ -9,9 +9,8 @@ import UserAvatar from '../users/UserAvatar'
 
 const SECTION_LABEL = 'px-4 pb-1 pt-3 text-[12px] font-medium text-text-tertiary'
 
-/** Single conversation row in the messages popup: the other person, when the
- *  latest message arrived, and a one-line preview. Unread conversations are
- *  set in a heavier weight and say how many messages are new. */
+/** One thread in the messages popup: who, when, and a one-line preview. Unread threads are bold
+ *  and show how many messages are new. */
 function ConversationRow({ conversation, displayName, onSelectConversation, onViewAll }) {
     const latest = conversation.lastMessage
     const hasUnread = conversation.unread > 0

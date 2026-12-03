@@ -29,9 +29,8 @@ function ChatHeaderIconButton({ accentColor, active = false, danger = false, ico
     )
 }
 
-/** Active-thread header — partner avatar, name, message count, and pin /
- *  mute / delete toggles. On mobile a back-arrow appears at the leading
- *  edge so the user can pop back to the sidebar. */
+/** Header of the open thread: the other person, message count, and pin, mute and delete buttons.
+ *  On mobile a back arrow returns to the list. */
 export default function ChatHeader({
     accentColor,
     conversation,

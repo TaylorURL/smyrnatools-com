@@ -75,11 +75,8 @@ function ContextActionButton({ accentColor, active = false, danger = false, icon
     )
 }
 
-/** Right-side context rail — appears next to the active thread on wide
- *  viewports. Shows the partner's profile, every shared asset across the
- *  thread, derived activity stats, and quick-action toggles for pin / mute /
- *  delete. Hidden under `xl` (the rail is supplementary; the chat header
- *  exposes the same toggles for narrower screens). */
+/** Right-hand panel beside the open thread on wide screens: profile, shared assets, activity and
+ *  pin, mute and delete. Hidden below `xl`, where the chat header has the same buttons. */
 export default function ConversationContextRail({
     accentColor,
     conversation,
@@ -95,9 +92,7 @@ export default function ConversationContextRail({
     /** Memo'd to keep `[]` referentially stable for the derivations below. */
     const messages = useMemo(() => conversation.messages || [], [conversation.messages])
 
-    /** Unique list of attachments referenced anywhere in the thread. Keyed
-     *  by `type:itemNumber` so the same asset doesn't render twice when
-     *  it's been mentioned across multiple messages. */
+    /** Every asset attached in the thread, once each (keyed by `type:itemNumber`). */
     const sharedAssets = useMemo(() => {
         const seen = new Map()
         messages.forEach((msg) => {
@@ -109,8 +104,7 @@ export default function ConversationContextRail({
         return [...seen.values()]
     }, [messages])
 
-    /** Lightweight stats — sent vs received message counts, last activity
-     *  relative time, and total attachments. Drives the right rail's
+    /** Sent and received counts, time since the last message, and attachment count for the
      *  "Activity" card. */
     const stats = useMemo(() => {
         let sent = 0

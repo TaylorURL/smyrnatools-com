@@ -7,11 +7,8 @@ import {
 } from '../../constants/sections/DetailFormConstants'
 import DetailViewSection from '../sections/DetailViewSection'
 
-/**
- * Renders the Assigned Plant and Assigned Operator selectors with their
- * inline unassign/undo controls. Disabling rules are passed in so the parent
- * controls the cleanliness gate.
- */
+/** The Assigned Plant and Assigned Operator pickers with unassign and undo. The parent decides
+ *  when they are disabled. */
 export default function MixerAssignmentCard({
     assignedOperator,
     canEditMixer,

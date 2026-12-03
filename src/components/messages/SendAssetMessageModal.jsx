@@ -11,12 +11,8 @@ import ErrorMessage from '../shell/ErrorMessage'
 
 const recipientMeta = (mgr) => [mgr.roleName, mgr.plantCode].filter(Boolean).join(' · ')
 
-/**
- * Sends one asset to a teammate as a message with an `asset` attachment, so the
- * recipient can open the record from their inbox. Recipients are the message
- * recipients for the viewer's currently selected region, and a successful send
- * dispatches a `messages-refresh` window event so open inbox views update.
- *
+/** Sends one asset to someone in the selected region as a message attachment. A successful send
+ *  fires a `messages-refresh` window event so open inboxes update.
  * @param {object} props.item - The asset item being sent; `id` and `status` go into the attachment.
  * @param {string} props.itemNumber - Display identifier (truck #, trailer #, etc.)
  * @param {string} props.itemType - Asset type label ("Tractor", "Trailer", etc.)
@@ -39,9 +35,8 @@ export default function SendAssetMessageModal({ item, itemNumber, itemType, onCl
     const { preferences } = usePreferences()
     const regionCode = preferences?.selectedRegion?.code || ''
 
-    // The Dialog's close handler stays the same function for its whole life:
-    // a new one from a parent re-render would re-run its open effect and pull
-    // focus out of whatever field is being typed in.
+    // A stable close handler: a new one on each parent re-render would make the Dialog pull
+    // focus out of the field being typed in.
     const onCloseRef = useRef(onClose)
     useEffect(() => {
         onCloseRef.current = onClose

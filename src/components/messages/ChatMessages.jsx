@@ -5,9 +5,8 @@ import Badge from '../badges/Badge'
 import UserAvatar from '../users/UserAvatar'
 import AttachmentPreview from './AttachmentPreview'
 
-/** Scrollable chat messages area. Groups messages by date, collapses
- *  consecutive bubbles from the same sender, and auto-scrolls to the bottom
- *  whenever a new message arrives. */
+/** Scrolling message list: grouped by date, back-to-back bubbles from one sender merged, and it
+ *  scrolls to the bottom when a new message arrives. */
 export default function ChatMessages({ accentColor, conversation, onAttachmentClick, resolvedUserId, userNames }) {
     const scrollRef = useRef(null)
     const otherName = userNames[conversation.otherId] || ''

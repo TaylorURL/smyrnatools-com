@@ -8,11 +8,8 @@ import {
 import { DETAIL_SELECT_CLS } from '../../constants/sections/DetailFormConstants'
 import DetailViewSection from '../sections/DetailViewSection'
 
-/**
- * Truck Number, Status, and (when In Shop) Shop Status sub-selector. Status
- * change is async because moving away from Active while an operator is
- * assigned triggers an immediate save + unassign elsewhere.
- */
+/** Truck number, status, and shop status when In Shop. Changing status is async because leaving
+ *  Active with an operator assigned saves and unassigns right away. */
 export default function MixerTruckDetailsCard({
     canEditMixer,
     isCleanlinessBlocking,
