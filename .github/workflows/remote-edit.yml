@@ -23,7 +23,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: develop
+          ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup Node.js
@@ -68,7 +68,7 @@ jobs:
             echo "has_changes=false" >> $GITHUB_OUTPUT
           fi
 
-      - name: Open a pull request against develop
+      - name: Open a pull request against main
         if: steps.changes.outputs.has_changes == 'true'
         id: pr
         env:
@@ -83,7 +83,7 @@ jobs:
           git add -A
           git commit -m "$ISSUE_TITLE" -m "Closes #${ISSUE_NUMBER}"
           git push origin "$branch"
-          url=$(gh pr create --base develop --head "$branch" \
+          url=$(gh pr create --base main --head "$branch" \
             --title "$ISSUE_TITLE" --body "Closes #${ISSUE_NUMBER}")
           echo "url=$url" >> $GITHUB_OUTPUT
           gh pr merge "$branch" --auto --squash
@@ -97,7 +97,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body: 'Opened ${{ steps.pr.outputs.url }} against `develop` with auto-merge enabled. It will land once CI passes.'
+              body: 'Opened ${{ steps.pr.outputs.url }} against `main` with auto-merge enabled. It will land once CI passes.'
             });
 
       - name: Comment on no changes
