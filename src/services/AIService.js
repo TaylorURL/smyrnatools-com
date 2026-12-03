@@ -1,4 +1,4 @@
-import { PROMPTS } from '../app/ai'
+import { PROMPTS } from '../constants/ai/AIPromptConstants'
 import APIUtility from '../utils/APIUtility'
 import { formatCentralDate } from '../utils/PlanUtility'
 
