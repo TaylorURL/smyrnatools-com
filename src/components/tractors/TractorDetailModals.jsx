@@ -1,6 +1,5 @@
 import React from 'react'
 
-import VerificationRequirementsModal from '../../app/components/common/VerificationRequirementsModal'
 import { TractorService } from '../../services/TractorService'
 import AssetStatsUtility from '../../utils/AssetStatsUtility'
 import OperatorSelectModal from '../../views/assets/mixers/OperatorSelectModal'
@@ -8,6 +7,7 @@ import PlantDropdownModal from '../plants/PlantDropdownModal'
 import CommentModalSection from '../sections/CommentModalSection'
 import HistoryViewSection from '../sections/HistoryViewSection'
 import IssueModalSection from '../sections/IssueModalSection'
+import VerificationRequirementsModal from '../verifications/VerificationRequirementsModal'
 
 /**
  * Modals rendered as direct siblings of <DetailViewSection> (above it in the
