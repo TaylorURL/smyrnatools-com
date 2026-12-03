@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import AssetListSkeleton from '../../../../components/assets/AssetListSkeleton'
 import TabFadeIn from '../../../../components/layout/TabFadeIn'
-import { DEFAULT_ACCENT_COLOR } from '../../../constants/themeConstants'
+import { DEFAULT_ACCENT_COLOR } from '../../../../constants/themes/ThemeConstants'
 import { usePreferences } from '../../../context/PreferencesContext'
 import useAssetData from '../../../hooks/useAssetData'
 import useAssetStatistics from '../../../hooks/useAssetStatistics'

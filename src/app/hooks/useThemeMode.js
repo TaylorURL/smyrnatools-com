@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react'
 
-import { isDarkLikeTheme, normalizeThemeMode } from '../constants/themeConstants'
+import { isDarkLikeTheme, normalizeThemeMode } from '../../constants/themes/ThemeConstants'
 import { usePreferences } from '../context/PreferencesContext'
 
 /**

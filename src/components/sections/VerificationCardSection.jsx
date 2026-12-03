@@ -1,8 +1,8 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useEffect, useState } from 'react'
 
-import { DEFAULT_ACCENT_COLOR } from '../../app/constants/themeConstants'
 import { usePreferences } from '../../app/context/PreferencesContext'
+import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import { Database } from '../../services/DatabaseService'
 import { formatCentralDate } from '../../utils/PlanUtility'
 

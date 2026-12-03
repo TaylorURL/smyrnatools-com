@@ -2,8 +2,8 @@
 import React, { useContext, useEffect } from 'react'
 
 import { DetailViewContext } from '../../../app/components/sections/detail-view/DetailViewContext'
-import { DEFAULT_ACCENT_COLOR } from '../../../app/constants/themeConstants'
 import { usePreferences } from '../../../app/context/PreferencesContext'
+import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import StarRating from '../../ratings/StarRating'
 
 /**

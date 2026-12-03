@@ -2,9 +2,9 @@ import React from 'react'
 
 import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
 import StarRating from '../../../../../components/ratings/StarRating'
+import { DEFAULT_ACCENT_COLOR } from '../../../../../constants/themes/ThemeConstants'
 import { starLabel } from '../../../../../utils/PersonStatsUtility'
 import { fmtFloat, fmtInt, fmtPct } from '../../../../../utils/PlanStatisticsFormatUtility'
-import { DEFAULT_ACCENT_COLOR } from '../../../../constants/themeConstants'
 import { CategoricalBarChart } from '../AssetStatisticsCharts'
 import { AssetWatchlistTable, CleanlinessPlantList } from '../AssetStatisticsTables'
 

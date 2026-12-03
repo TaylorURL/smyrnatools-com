@@ -1,4 +1,4 @@
-import { DEFAULT_ACCENT_COLOR } from '../app/constants/themeConstants'
+import { DEFAULT_ACCENT_COLOR } from '../constants/themes/ThemeConstants'
 import { UserPreferencesService } from './UserPreferencesService'
 
 /**

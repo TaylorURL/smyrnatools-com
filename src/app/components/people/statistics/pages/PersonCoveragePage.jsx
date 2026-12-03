@@ -3,8 +3,8 @@ import React from 'react'
 
 import Badge from '../../../../../components/badges/Badge'
 import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
+import { DEFAULT_ACCENT_COLOR } from '../../../../../constants/themes/ThemeConstants'
 import { fmtInt } from '../../../../../utils/PlanStatisticsFormatUtility'
-import { DEFAULT_ACCENT_COLOR } from '../../../../constants/themeConstants'
 import { TIER_META, TierTile } from './personStatsShared'
 
 /**

@@ -1,8 +1,8 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { DEFAULT_ACCENT_COLOR } from '../../app/constants/themeConstants'
 import { useUserAccent } from '../../app/hooks/useUserAccent'
+import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import UserUtility from '../../utils/UserUtility'
 
 /**

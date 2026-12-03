@@ -2,8 +2,8 @@
 import React from 'react'
 
 import { Panel } from '../../../../../components/layout/Panel'
+import { DEFAULT_ACCENT_COLOR } from '../../../../../constants/themes/ThemeConstants'
 import { fmtFloat, fmtInt, fmtPct } from '../../../../../utils/PlanStatisticsFormatUtility'
-import { DEFAULT_ACCENT_COLOR } from '../../../../constants/themeConstants'
 
 /** Tile carrying one teaser metric for a sub-page; clicking it switches the
  *  view to `section`. */
