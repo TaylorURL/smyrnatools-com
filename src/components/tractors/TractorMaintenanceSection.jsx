@@ -1,7 +1,7 @@
 import React from 'react'
 
-import { CLEANLINESS_RATING_LABELS } from '../../app/constants/tractorDetailConstants'
 import { DETAIL_SELECT_CLS } from '../../constants/sections/DetailFormConstants'
+import { CLEANLINESS_RATING_LABELS } from '../../constants/tractors/TractorDetailConstants'
 import AssetStatsUtility from '../../utils/AssetStatsUtility'
 import DateUtility from '../../utils/DateUtility'
 import StarRating from '../ratings/StarRating'
