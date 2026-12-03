@@ -1,13 +1,13 @@
 import React from 'react'
 
-import PlantDropdownModal from '../../../components/plants/PlantDropdownModal'
-import CommentModalSection from '../../../components/sections/CommentModalSection'
-import HistoryViewSection from '../../../components/sections/HistoryViewSection'
-import IssueModalSection from '../../../components/sections/IssueModalSection'
-import { TractorService } from '../../../services/TractorService'
-import AssetStatsUtility from '../../../utils/AssetStatsUtility'
-import OperatorSelectModal from '../../../views/assets/mixers/OperatorSelectModal'
-import VerificationRequirementsModal from '../common/VerificationRequirementsModal'
+import VerificationRequirementsModal from '../../app/components/common/VerificationRequirementsModal'
+import { TractorService } from '../../services/TractorService'
+import AssetStatsUtility from '../../utils/AssetStatsUtility'
+import OperatorSelectModal from '../../views/assets/mixers/OperatorSelectModal'
+import PlantDropdownModal from '../plants/PlantDropdownModal'
+import CommentModalSection from '../sections/CommentModalSection'
+import HistoryViewSection from '../sections/HistoryViewSection'
+import IssueModalSection from '../sections/IssueModalSection'
 
 /**
  * Modals rendered as direct siblings of <DetailViewSection> (above it in the

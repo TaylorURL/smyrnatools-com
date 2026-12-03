@@ -1,13 +1,13 @@
 import React, { useState } from 'react'
 
-import TractorBasicInfoSection from '../../../app/components/tractor/TractorBasicInfoSection'
-import { TractorInlineModals, TractorOverlayModals } from '../../../app/components/tractor/TractorDetailModals'
-import TractorMaintenanceSection from '../../../app/components/tractor/TractorMaintenanceSection'
-import TractorVerificationSection from '../../../app/components/tractor/TractorVerificationSection'
 import { usePreferences } from '../../../app/context/PreferencesContext'
 import useTractorDetail from '../../../app/hooks/useTractorDetail'
 import useTractorDetailActions from '../../../app/hooks/useTractorDetailActions'
 import DetailViewSection from '../../../components/sections/DetailViewSection'
+import TractorBasicInfoSection from '../../../components/tractors/TractorBasicInfoSection'
+import { TractorInlineModals, TractorOverlayModals } from '../../../components/tractors/TractorDetailModals'
+import TractorMaintenanceSection from '../../../components/tractors/TractorMaintenanceSection'
+import TractorVerificationSection from '../../../components/tractors/TractorVerificationSection'
 import { OperatorService } from '../../../services/OperatorService'
 
 /**

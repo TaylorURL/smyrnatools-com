@@ -1,11 +1,11 @@
 import React from 'react'
 
-import StarRating from '../../../components/ratings/StarRating'
-import DetailViewSection from '../../../components/sections/DetailViewSection'
-import AssetStatsUtility from '../../../utils/AssetStatsUtility'
-import DateUtility from '../../../utils/DateUtility'
-import { DETAIL_SELECT_CLS } from '../../constants/detailFormClasses'
-import { CLEANLINESS_RATING_LABELS } from '../../constants/tractorDetailConstants'
+import { DETAIL_SELECT_CLS } from '../../app/constants/detailFormClasses'
+import { CLEANLINESS_RATING_LABELS } from '../../app/constants/tractorDetailConstants'
+import AssetStatsUtility from '../../utils/AssetStatsUtility'
+import DateUtility from '../../utils/DateUtility'
+import StarRating from '../ratings/StarRating'
+import DetailViewSection from '../sections/DetailViewSection'
 
 /** Formats a Date instance into YYYY-MM-DD for the `<input type="date">` value. */
 function formatIsoDate(date) {

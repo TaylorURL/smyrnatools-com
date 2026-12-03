@@ -1,11 +1,11 @@
 import React from 'react'
 
-import { TractorService } from '../../../services/TractorService'
 import {
     DETAIL_UNASSIGN_BUTTON_CLS,
     DETAIL_UNDO_BUTTON_CLS,
     detailFieldButtonCls
-} from '../../constants/detailFormClasses'
+} from '../../app/constants/detailFormClasses'
+import { TractorService } from '../../services/TractorService'
 
 /**
  * Plant and operator assignment block on the tractor detail. Unassigning
