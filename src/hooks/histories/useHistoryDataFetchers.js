@@ -4,8 +4,8 @@ import { HISTORY_SERVICE_MAP, HISTORY_TABLE_MAP, ISSUE_SERVICE_MAP } from '../..
 import { Database } from '../../services/database/DatabaseService'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { UserService } from '../../services/users/UserService'
-import { filterEquivalentEntries } from '../../utils/HistoryDataUtility'
-import { HistoryUtility } from '../../utils/HistoryUtility'
+import { filterEquivalentEntries } from '../../utils/histories/HistoryDataUtility'
+import { HistoryUtility } from '../../utils/histories/HistoryUtility'
 
 const resolveIssueIdField = (type) => (type === 'pickup-truck' ? 'truck_id' : `${type}_id`)
 

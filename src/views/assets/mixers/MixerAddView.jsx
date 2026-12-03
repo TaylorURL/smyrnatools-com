@@ -8,7 +8,7 @@ import usePlantPicker from '../../../hooks/plants/usePlantPicker'
 import { Mixer } from '../../../models/mixers/Mixer'
 import { getSessionUserId } from '../../../services/auth/SessionService'
 import { MixerService } from '../../../services/mixers/MixerService'
-import DateUtility from '../../../utils/DateUtility'
+import DateUtility from '../../../utils/dates/DateUtility'
 
 /**
  * Slide-in form for creating a new mixer (concrete truck) record. Requires

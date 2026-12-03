@@ -1,7 +1,7 @@
 import { MixerService } from '../../services/mixers/MixerService'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { UserService } from '../../services/users/UserService'
-import { DateUtility } from '../../utils/DateUtility'
+import { DateUtility } from '../../utils/dates/DateUtility'
 import { ValidationUtility } from '../../utils/ValidationUtility'
 
 /**

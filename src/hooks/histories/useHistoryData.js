@@ -6,8 +6,8 @@ import {
     clearAISummaryCache,
     getAISummaryFromCache,
     setAISummaryToCache
-} from '../../utils/HistoryDataUtility'
-import { HistoryUtility } from '../../utils/HistoryUtility'
+} from '../../utils/histories/HistoryDataUtility'
+import { HistoryUtility } from '../../utils/histories/HistoryUtility'
 import { useHistoryDataFetchers } from './useHistoryDataFetchers'
 
 /**

@@ -4,7 +4,7 @@ import Badge from '../../../components/badges/Badge'
 import PhoneLink from '../../../components/people/PhoneLink'
 import StarRating from '../../../components/ratings/StarRating'
 import CardSection from '../../../components/sections/CardSection'
-import DateUtility from '../../../utils/DateUtility'
+import DateUtility from '../../../utils/dates/DateUtility'
 
 const STATUS_COLORS = {
     active: 'var(--status-active)',

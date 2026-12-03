@@ -11,7 +11,7 @@ import {
     updateSession
 } from '../../services/auth/SessionService'
 import APIUtility, { SESSION_INVALID_EVENT } from '../../utils/APIUtility'
-import { getBrowserMetadata } from '../../utils/BrowserUtility'
+import { getBrowserMetadata } from '../../utils/devices/BrowserUtility'
 
 const AUTH_FUNCTION = '/auth-service'
 

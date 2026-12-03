@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Database } from '../../services/database/DatabaseService'
 import { PlantService } from '../../services/plants/PlantService'
-import DashboardUtility from '../../utils/DashboardUtility'
+import DashboardUtility from '../../utils/dashboards/DashboardUtility'
 
 const HISTORY_TABLES = [
     { idField: 'mixer_id', key: 'mixers', table: 'mixers_history' },

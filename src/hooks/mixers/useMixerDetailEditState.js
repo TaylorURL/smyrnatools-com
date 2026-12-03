@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { DateUtility } from '../../utils/DateUtility'
+import { DateUtility } from '../../utils/dates/DateUtility'
 import { parseLocalDateOrNull } from './useMixerDetailData'
 
 const formatDateForComparison = (date) => (date ? (date instanceof Date ? date.toISOString() : date) : '')

@@ -2,7 +2,7 @@
 import React from 'react'
 
 import { FIELD_STYLE } from '../../constants/verifications/VerificationModalConstants'
-import DateUtility from '../../utils/DateUtility'
+import DateUtility from '../../utils/dates/DateUtility'
 import { Banner, FieldLabel, Hint, Section, SimpleField, StatusMarker } from './VerificationAtoms'
 
 function checklistStatus({ requiredFieldsOk, serviceOverdue }) {

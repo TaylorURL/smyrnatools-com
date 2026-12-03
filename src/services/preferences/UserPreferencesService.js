@@ -1,6 +1,6 @@
 import APIUtility from '../../utils/APIUtility'
 import { CacheUtility } from '../../utils/caches/CacheUtility'
-import { detectPlatformType } from '../../utils/DeviceUtility'
+import { detectPlatformType } from '../../utils/devices/DeviceUtility'
 import { fetchRelease } from '../../utils/NetworkUtility'
 import { getSessionUserId } from '../auth/SessionService'
 

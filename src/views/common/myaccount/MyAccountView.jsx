@@ -22,7 +22,7 @@ import { getSessionUserId } from '../../../services/auth/SessionService'
 import { UserService } from '../../../services/users/UserService'
 import APIUtility from '../../../utils/APIUtility'
 import { CacheUtility } from '../../../utils/caches/CacheUtility'
-import DashboardUtility from '../../../utils/DashboardUtility'
+import DashboardUtility from '../../../utils/dashboards/DashboardUtility'
 
 /**
  * Top-level user account view — profile, security, preferences, notifications.

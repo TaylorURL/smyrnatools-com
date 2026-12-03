@@ -1,6 +1,6 @@
-import { DAYS_IN_MS, MILEAGE_MILESTONES } from '../constants/histories/HistoryConstants'
-import { getStatusColor as getPaletteStatusColor } from '../constants/statuses/StatusPaletteConstants'
-import { DateUtility } from './DateUtility'
+import { DAYS_IN_MS, MILEAGE_MILESTONES } from '../../constants/histories/HistoryConstants'
+import { getStatusColor as getPaletteStatusColor } from '../../constants/statuses/StatusPaletteConstants'
+import { DateUtility } from '../dates/DateUtility'
 
 interface HistoryEntry {
     changedAt?: string
@@ -345,12 +345,12 @@ function getStatusColor(status: string): string {
 // relative to the built chunk under /assets/, producing a URL like
 // /services/OperatorService that does not exist in the deployed output.
 const SERVICE_IMPORTERS: Record<string, () => Promise<Record<string, unknown>>> = {
-    EquipmentService: () => import('../services/equipment/EquipmentService'),
-    MixerService: () => import('../services/mixers/MixerService'),
-    OperatorService: () => import('../services/operators/OperatorService'),
-    PickupTruckService: () => import('../services/pickup-trucks/PickupTruckService'),
-    TractorService: () => import('../services/tractors/TractorService'),
-    TrailerService: () => import('../services/trailers/TrailerService')
+    EquipmentService: () => import('../../services/equipment/EquipmentService'),
+    MixerService: () => import('../../services/mixers/MixerService'),
+    OperatorService: () => import('../../services/operators/OperatorService'),
+    PickupTruckService: () => import('../../services/pickup-trucks/PickupTruckService'),
+    TractorService: () => import('../../services/tractors/TractorService'),
+    TrailerService: () => import('../../services/trailers/TrailerService')
 }
 
 async function loadServiceModule(serviceName: string): Promise<unknown> {

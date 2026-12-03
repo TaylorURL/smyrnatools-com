@@ -1,7 +1,7 @@
 import React from 'react'
 
-import { DateUtility } from '../../utils/DateUtility'
-import { HistoryUtility } from '../../utils/HistoryUtility'
+import { DateUtility } from '../../utils/dates/DateUtility'
+import { HistoryUtility } from '../../utils/histories/HistoryUtility'
 import Badge from '../badges/Badge'
 import StatCard from '../statistics/StatCard'
 import StatCardGrid from '../statistics/StatCardGrid'

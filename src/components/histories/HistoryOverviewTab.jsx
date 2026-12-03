@@ -1,8 +1,8 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { DateUtility } from '../../utils/DateUtility'
-import { HistoryUtility } from '../../utils/HistoryUtility'
+import { DateUtility } from '../../utils/dates/DateUtility'
+import { HistoryUtility } from '../../utils/histories/HistoryUtility'
 import StatCard from '../statistics/StatCard'
 import StatCardGrid from '../statistics/StatCardGrid'
 import UserLabel from '../users/UserLabel'

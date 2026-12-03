@@ -1,7 +1,7 @@
 import React from 'react'
 
 import { RATING_LABELS } from '../../constants/histories/HistoryConstants'
-import { DateUtility } from '../../utils/DateUtility'
+import { DateUtility } from '../../utils/dates/DateUtility'
 import StarRating from '../ratings/StarRating'
 import StatCard from '../statistics/StatCard'
 import StatCardGrid from '../statistics/StatCardGrid'

@@ -5,7 +5,7 @@ import { getSessionUserId } from '../../services/auth/SessionService'
 import { Database } from '../../services/database/DatabaseService'
 import { UserService } from '../../services/users/UserService'
 import APIUtility from '../../utils/APIUtility'
-import { getBrowserName, getDeviceType, getOSName } from '../../utils/BrowserUtility'
+import { getBrowserName, getDeviceType, getOSName } from '../../utils/devices/BrowserUtility'
 
 /**
  * One-shot loader for the account view — pulls profile, role, permitted

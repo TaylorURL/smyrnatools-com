@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { HistoryUtility } from '../../utils/HistoryUtility'
+import { HistoryUtility } from '../../utils/histories/HistoryUtility'
 import UserLabel from '../users/UserLabel'
 import HistoryAISummary from './HistoryAISummary'
 import HistoryEmptyState from './HistoryEmptyState'

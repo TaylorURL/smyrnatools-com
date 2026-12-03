@@ -1,4 +1,4 @@
-import { detectDeviceType } from './DeviceUtility'
+import { detectDeviceType } from './devices/DeviceUtility'
 import { getRoleColor } from './RoleColorUtility'
 
 /** Time (ms) after which a presence record / active-device entry is considered stale. */

@@ -8,7 +8,7 @@ import { OperatorService } from '../../services/operators/OperatorService'
 import { PickupTruckService } from '../../services/pickup-trucks/PickupTruckService'
 import { TractorService } from '../../services/tractors/TractorService'
 import { TrailerService } from '../../services/trailers/TrailerService'
-import DashboardUtility from '../../utils/DashboardUtility'
+import DashboardUtility from '../../utils/dashboards/DashboardUtility'
 import GrammarUtility from '../../utils/GrammarUtility'
 
 /**
