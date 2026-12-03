@@ -1,6 +1,6 @@
 /// <reference types="vitest" />
-import react from '@vitejs/plugin-react'
 import { sentryVitePlugin } from '@sentry/vite-plugin'
+import react from '@vitejs/plugin-react'
 import { visualizer } from 'rollup-plugin-visualizer'
 import { defineConfig, loadEnv } from 'vite'
 
@@ -78,7 +78,7 @@ export default defineConfig(({ mode }) => {
         test: {
             globals: true,
             environment: 'jsdom',
-            setupFiles: ['./src/setupTests.js'],
+            setupFiles: ['./vitest.setup.js'],
             css: false,
             exclude: ['**/node_modules/**', '**/build/**', '**/.intelligence/**']
         }

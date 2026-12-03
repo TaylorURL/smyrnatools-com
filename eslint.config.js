@@ -94,7 +94,7 @@ module.exports = [
         }
     },
     {
-        files: ['src/**/__tests__/**/*.{js,jsx}', 'src/**/*.test.{js,jsx}', 'src/setupTests.js'],
+        files: ['src/**/__tests__/**/*.{js,jsx}', 'src/**/*.test.{js,jsx}', 'vitest.setup.js'],
         languageOptions: {
             globals: {
                 ...globals.jest,
