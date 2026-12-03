@@ -1,9 +1,9 @@
 import React from 'react'
 
-import CardSection from '../../../app/components/sections/CardSection'
 import Badge from '../../../components/badges/Badge'
 import PhoneLink from '../../../components/people/PhoneLink'
 import StarRating from '../../../components/ratings/StarRating'
+import CardSection from '../../../components/sections/CardSection'
 import DateUtility from '../../../utils/DateUtility'
 
 const STATUS_COLORS = {

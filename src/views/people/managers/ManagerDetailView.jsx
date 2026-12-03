@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react'
 
-import DetailViewSection from '../../../app/components/sections/DetailViewSection'
 import { useAuth } from '../../../app/context/AuthContext'
 import { usePreferences } from '../../../app/context/PreferencesContext'
 import {
@@ -11,6 +10,7 @@ import {
     usePlants,
     useRegionPlantCodes
 } from '../../../app/hooks/useManagerDetailData'
+import DetailViewSection from '../../../components/sections/DetailViewSection'
 import { Database } from '../../../services/DatabaseService'
 import { UserService } from '../../../services/UserService'
 import APIUtility from '../../../utils/APIUtility'

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef } from 'react'
 
-import Dialog, { DialogField } from '../../../../components/dialogs/Dialog'
-import { DETAIL_SELECT_CLS } from '../../../constants/detailFormClasses'
+import { DETAIL_SELECT_CLS } from '../../../app/constants/detailFormClasses'
+import Dialog, { DialogField } from '../../dialogs/Dialog'
 
 /**
  * Moves the open asset to a plant in another region: pick the region, then

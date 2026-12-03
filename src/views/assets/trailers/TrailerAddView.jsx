@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react'
 
-import AddViewSection, { AddViewActions } from '../../../app/components/sections/AddViewSection'
 import usePlantPicker from '../../../app/hooks/usePlantPicker'
 import Trailer from '../../../app/models/trailers/Trailer'
 import { DialogField } from '../../../components/dialogs/Dialog'
 import PlantPickerField from '../../../components/plants/PlantPickerField'
+import AddViewSection, { AddViewActions } from '../../../components/sections/AddViewSection'
 import { getSessionUserId } from '../../../services/SessionService'
 import { TrailerService } from '../../../services/TrailerService'
 import DateUtility from '../../../utils/DateUtility'

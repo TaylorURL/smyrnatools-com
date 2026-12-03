@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import CommentModalSection from '../sections/CommentModalSection'
+import CommentModalSection from '../CommentModalSection'
 
 vi.mock('../../../services/UserService', () => ({
     UserService: {
@@ -11,7 +11,7 @@ vi.mock('../../../services/UserService', () => ({
     }
 }))
 
-vi.mock('../../hooks/useUserAccent', () => ({ useUserAccent: () => null }))
+vi.mock('../../../app/hooks/useUserAccent', () => ({ useUserAccent: () => null }))
 
 const daysAgo = (days) => new Date(Date.now() - days * 86400000).toISOString()
 

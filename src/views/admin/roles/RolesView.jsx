@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
-import TopSection from '../../../app/components/sections/TopSection'
 import { useAccentColor } from '../../../app/hooks/useAccentColor'
 import { useRolePermissionHandlers } from '../../../app/hooks/useRolePermissionHandlers'
 import { useRolesData } from '../../../app/hooks/useRolesData'
 import Badge from '../../../components/badges/Badge'
+import TopSection from '../../../components/sections/TopSection'
 import BulkAddModal from './parts/BulkAddModal'
 import CreateRoleModal from './parts/CreateRoleModal'
 import EditWeightModal from './parts/EditWeightModal'

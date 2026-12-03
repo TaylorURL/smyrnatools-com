@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { useIsMobile } from '../../hooks/useIsMobile'
+import { useIsMobile } from '../../app/hooks/useIsMobile'
 
 /**
  * Grid view mode for assets — flat container, no shadow. Cards arrange in a

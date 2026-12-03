@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 
+import AddViewSection, { AddViewActions } from '../../../components/sections/AddViewSection'
 import { PlantService } from '../../../services/PlantService'
-import AddViewSection, { AddViewActions } from '../sections/AddViewSection'
 
 /**
  * @param {Object} props

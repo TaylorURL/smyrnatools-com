@@ -1,6 +1,6 @@
 import React from 'react'
 
-import DetailViewSection from '../../../../app/components/sections/DetailViewSection'
+import DetailViewSection from '../../../../components/sections/DetailViewSection'
 import { PASSWORD_REQUIREMENT } from '../../../../utils/ValidationUtility'
 
 const PASSWORD_ERROR_ID = 'manager-password-error'

@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
-import Dialog from '../../../components/dialogs/Dialog'
-import { useRecapDerivedData } from '../../hooks/useRecapDerivedData'
-import { useRecapHistory } from '../../hooks/useRecapHistory'
-import RecapChangeTable from './recap/RecapChangeTable'
-import RecapFiltersToolbar from './recap/RecapFiltersToolbar'
+import RecapChangeTable from '../../app/components/sections/recap/RecapChangeTable'
+import RecapFiltersToolbar from '../../app/components/sections/recap/RecapFiltersToolbar'
+import { useRecapDerivedData } from '../../app/hooks/useRecapDerivedData'
+import { useRecapHistory } from '../../app/hooks/useRecapHistory'
+import Dialog from '../dialogs/Dialog'
 
 /**
  * Recent mixer and operator changes for one plant, or for every plant when

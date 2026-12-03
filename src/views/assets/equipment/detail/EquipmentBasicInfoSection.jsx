@@ -1,7 +1,7 @@
 import React from 'react'
 
-import DetailViewSection from '../../../../app/components/sections/DetailViewSection'
 import { DETAIL_SELECT_CLS, detailFieldButtonCls } from '../../../../app/constants/detailFormClasses'
+import DetailViewSection from '../../../../components/sections/DetailViewSection'
 import { EQUIPMENT_TYPE_OPTIONS, STATUS_OPTIONS } from './equipmentTypeOptions'
 
 /**

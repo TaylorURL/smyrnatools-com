@@ -1,7 +1,7 @@
 import React from 'react'
 
-import DetailViewSection from '../../../../app/components/sections/DetailViewSection'
 import StarRating from '../../../../components/ratings/StarRating'
+import DetailViewSection from '../../../../components/sections/DetailViewSection'
 import AssetStatsUtility from '../../../../utils/AssetStatsUtility'
 import DateUtility from '../../../../utils/DateUtility'
 import { RATING_LABELS } from './equipmentTypeOptions'

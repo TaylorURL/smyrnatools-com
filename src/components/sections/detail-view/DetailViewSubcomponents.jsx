@@ -1,10 +1,10 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useContext, useEffect } from 'react'
 
-import StarRating from '../../../../components/ratings/StarRating'
-import { DEFAULT_ACCENT_COLOR } from '../../../constants/themeConstants'
-import { usePreferences } from '../../../context/PreferencesContext'
-import { DetailViewContext } from './DetailViewContext'
+import { DetailViewContext } from '../../../app/components/sections/detail-view/DetailViewContext'
+import { DEFAULT_ACCENT_COLOR } from '../../../app/constants/themeConstants'
+import { usePreferences } from '../../../app/context/PreferencesContext'
+import StarRating from '../../ratings/StarRating'
 
 /**
  * The atoms every detail view is built from. Sizes and spacing here are held

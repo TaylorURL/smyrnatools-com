@@ -1,8 +1,8 @@
 import React from 'react'
 
-import DetailViewSection from '../../../../app/components/sections/DetailViewSection'
-import VerificationCardSection from '../../../../app/components/sections/VerificationCardSection'
 import { Equipment } from '../../../../app/models/equipment/Equipment'
+import DetailViewSection from '../../../../components/sections/DetailViewSection'
+import VerificationCardSection from '../../../../components/sections/VerificationCardSection'
 import { formatCentralDateTime } from '../../../../utils/PlanUtility'
 
 /**

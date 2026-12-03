@@ -1,10 +1,10 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useEffect, useState } from 'react'
 
-import { Database } from '../../../services/DatabaseService'
-import { formatCentralDate } from '../../../utils/PlanUtility'
-import { DEFAULT_ACCENT_COLOR } from '../../constants/themeConstants'
-import { usePreferences } from '../../context/PreferencesContext'
+import { DEFAULT_ACCENT_COLOR } from '../../app/constants/themeConstants'
+import { usePreferences } from '../../app/context/PreferencesContext'
+import { Database } from '../../services/DatabaseService'
+import { formatCentralDate } from '../../utils/PlanUtility'
 
 /**
  * Verification status card for asset detail views: current state, the verify

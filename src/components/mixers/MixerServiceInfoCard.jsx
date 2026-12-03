@@ -1,9 +1,9 @@
 import React from 'react'
 
-import DetailViewSection from '../../app/components/sections/DetailViewSection'
 import { MIXER_CHIP_OVERDUE_DAYS } from '../../app/constants/mixerDetailConstants'
 import AssetStatsUtility from '../../utils/AssetStatsUtility'
 import { DateUtility } from '../../utils/DateUtility'
+import DetailViewSection from '../sections/DetailViewSection'
 
 const formatDate = (date) => (date ? DateUtility.toLocalDateString(date) : '')
 

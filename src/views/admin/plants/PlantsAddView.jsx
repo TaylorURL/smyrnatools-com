@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 
-import AddViewSection, { ADD_VIEW_ERROR_ID, AddViewActions } from '../../../app/components/sections/AddViewSection'
+import AddViewSection, { ADD_VIEW_ERROR_ID, AddViewActions } from '../../../components/sections/AddViewSection'
 import { PlantService } from '../../../services/PlantService'
 
 /** Slide-in form for creating a new plant record with a unique plant code and name. */

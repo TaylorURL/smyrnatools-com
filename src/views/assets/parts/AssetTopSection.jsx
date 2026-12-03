@@ -1,6 +1,6 @@
 import React from 'react'
 
-import TopSection from '../../../app/components/sections/TopSection'
+import TopSection from '../../../components/sections/TopSection'
 import AssetExtraTypeFilter from './AssetExtraTypeFilter'
 import AssetTopActions from './AssetTopActions'
 

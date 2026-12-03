@@ -1,11 +1,11 @@
 import React, { forwardRef, useCallback, useImperativeHandle, useState } from 'react'
 
 import VerificationRequirementsModal from '../../app/components/common/VerificationRequirementsModal'
-import CommentModalSection from '../../app/components/sections/CommentModalSection'
-import HistoryViewSection from '../../app/components/sections/HistoryViewSection'
-import IssueModalSection from '../../app/components/sections/IssueModalSection'
-import RecapModalSection from '../../app/components/sections/RecapModalSection'
 import SendAssetMessageModal from '../../components/messages/SendAssetMessageModal'
+import CommentModalSection from '../../components/sections/CommentModalSection'
+import HistoryViewSection from '../../components/sections/HistoryViewSection'
+import IssueModalSection from '../../components/sections/IssueModalSection'
+import RecapModalSection from '../../components/sections/RecapModalSection'
 import { OperatorService } from '../../services/OperatorService'
 
 const INITIAL_MODAL_STATE = {

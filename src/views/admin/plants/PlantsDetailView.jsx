@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
-import DetailViewSection from '../../../app/components/sections/DetailViewSection'
 import PlantColocationEditor from '../../../components/plants/PlantColocationEditor'
 import PlantManagersEditor from '../../../components/plants/PlantManagersEditor'
+import DetailViewSection from '../../../components/sections/DetailViewSection'
 import { PlantService } from '../../../services/PlantService'
 
 const getInitialManagerIds = (plant) => {

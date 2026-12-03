@@ -1,9 +1,9 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import Badge from '../../../components/badges/Badge'
-import StarRating from '../../../components/ratings/StarRating'
-import { useIsMobile } from '../../hooks/useIsMobile'
+import { useIsMobile } from '../../app/hooks/useIsMobile'
+import Badge from '../badges/Badge'
+import StarRating from '../ratings/StarRating'
 
 const BASE_ROW_DELAY_MS = 80
 const MIN_ROW_DELAY_MS = 6

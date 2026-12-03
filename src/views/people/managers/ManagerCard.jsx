@@ -1,7 +1,7 @@
 import React from 'react'
 
-import CardSection from '../../../app/components/sections/CardSection'
 import Badge from '../../../components/badges/Badge'
+import CardSection from '../../../components/sections/CardSection'
 import { formatCentralCalendarDate } from '../../../utils/PlanUtility'
 import { getRoleColor } from '../../../utils/RoleColorUtility'
 

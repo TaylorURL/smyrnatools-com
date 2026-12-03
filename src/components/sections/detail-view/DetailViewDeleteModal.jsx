@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef } from 'react'
 
-import Dialog from '../../../../components/dialogs/Dialog'
+import Dialog from '../../dialogs/Dialog'
 
 const ASK_PATTERN = /^are you sure you want to delete (.+?)\?\s*(.*)$/is
 

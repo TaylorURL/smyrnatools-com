@@ -1,9 +1,9 @@
 import React from 'react'
 
-import CommentModalSection from '../../../../app/components/sections/CommentModalSection'
-import HistoryViewSection from '../../../../app/components/sections/HistoryViewSection'
-import IssueModalSection from '../../../../app/components/sections/IssueModalSection'
 import PlantDropdownModal from '../../../../components/plants/PlantDropdownModal'
+import CommentModalSection from '../../../../components/sections/CommentModalSection'
+import HistoryViewSection from '../../../../components/sections/HistoryViewSection'
+import IssueModalSection from '../../../../components/sections/IssueModalSection'
 import { TrailerService } from '../../../../services/TrailerService'
 import TractorSelectModal from '../TractorSelectModal'
 

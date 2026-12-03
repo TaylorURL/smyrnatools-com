@@ -10,7 +10,7 @@ import ManagerDetailView from '../ManagerDetailView'
  * the pre-flight refusal, the untouched record behind it, and an honest
  * message when the server refuses a password the client accepted. */
 
-vi.mock('../../../../app/components/sections/DetailViewSection', async () => {
+vi.mock('../../../../components/sections/DetailViewSection', async () => {
     const react = await import('react')
     const R = react.default
     function DetailViewSection({ children, footerActions, message, onCanEditChange }) {

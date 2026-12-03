@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 
-import DetailViewSection from '../../../app/components/sections/DetailViewSection'
 import TractorBasicInfoSection from '../../../app/components/tractor/TractorBasicInfoSection'
 import { TractorInlineModals, TractorOverlayModals } from '../../../app/components/tractor/TractorDetailModals'
 import TractorMaintenanceSection from '../../../app/components/tractor/TractorMaintenanceSection'
@@ -8,6 +7,7 @@ import TractorVerificationSection from '../../../app/components/tractor/TractorV
 import { usePreferences } from '../../../app/context/PreferencesContext'
 import useTractorDetail from '../../../app/hooks/useTractorDetail'
 import useTractorDetailActions from '../../../app/hooks/useTractorDetailActions'
+import DetailViewSection from '../../../components/sections/DetailViewSection'
 import { OperatorService } from '../../../services/OperatorService'
 
 /**

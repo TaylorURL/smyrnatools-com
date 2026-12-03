@@ -1,6 +1,6 @@
 import React from 'react'
 
-import DetailViewSection from '../../../../app/components/sections/DetailViewSection'
+import DetailViewSection from '../../../../components/sections/DetailViewSection'
 
 /**
  * "Vehicle Information" card containing VIN, make, model, year, and comments.

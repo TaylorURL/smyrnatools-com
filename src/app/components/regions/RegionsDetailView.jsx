@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 
+import DetailViewSection from '../../../components/sections/DetailViewSection'
 import { PlantService } from '../../../services/PlantService'
-import DetailViewSection from '../sections/DetailViewSection'
 
 /**
  * @param {Object} props

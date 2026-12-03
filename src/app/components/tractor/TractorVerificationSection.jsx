@@ -1,9 +1,9 @@
 import React from 'react'
 
+import DetailViewSection from '../../../components/sections/DetailViewSection'
+import VerificationCardSection from '../../../components/sections/VerificationCardSection'
 import { formatCentralDateTime } from '../../../utils/PlanUtility'
 import { Tractor } from '../../models/tractors/Tractor'
-import DetailViewSection from '../sections/DetailViewSection'
-import VerificationCardSection from '../sections/VerificationCardSection'
 
 /** Builds the two-row "Verified" + "Verified By" items rendered under the verification card. */
 function buildVerificationItems(tractor, updatedByEmail) {

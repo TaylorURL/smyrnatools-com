@@ -1,6 +1,6 @@
 import React from 'react'
 
-import ListViewModeSection from '../../../app/components/sections/ListViewModeSection'
+import ListViewModeSection from '../../../components/sections/ListViewModeSection'
 import AssetEmptyState from './AssetEmptyState'
 import AssetGridSection from './AssetGridSection'
 import AssetPotentialMatches from './AssetPotentialMatches'

@@ -1,7 +1,7 @@
 import React from 'react'
 
-import CommentModalSection from '../../../app/components/sections/CommentModalSection'
-import IssueModalSection from '../../../app/components/sections/IssueModalSection'
+import CommentModalSection from '../../../components/sections/CommentModalSection'
+import IssueModalSection from '../../../components/sections/IssueModalSection'
 import { OperatorService } from '../../../services/OperatorService'
 
 /**

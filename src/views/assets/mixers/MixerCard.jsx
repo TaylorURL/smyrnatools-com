@@ -1,8 +1,8 @@
 import React from 'react'
 
-import CardSection from '../../../app/components/sections/CardSection'
 import Badge from '../../../components/badges/Badge'
 import StarRating from '../../../components/ratings/StarRating'
+import CardSection from '../../../components/sections/CardSection'
 import AssetStatsUtility from '../../../utils/AssetStatsUtility'
 import { formatCentralDate } from '../../../utils/PlanUtility'
 import VerifiedUtility from '../../../utils/VerifiedUtility'
