@@ -1,10 +1,7 @@
 import { useEffect } from 'react'
 
 import { createRealtimeChannel, Database } from '../../services/database/DatabaseService'
-import {
-    applyOperatorUpdatePayload,
-    mapOperatorInsertPayload
-} from '../../views/people/operators/list/operatorRealtimeMapper'
+import { applyOperatorUpdatePayload, mapOperatorInsertPayload } from '../../utils/operators/OperatorRealtimeUtility'
 
 /**
  * Applies INSERT/UPDATE/DELETE events to the list in place, so an edit made

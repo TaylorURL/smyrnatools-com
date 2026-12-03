@@ -1,5 +1,5 @@
 // @ts-ignore
-import { getSessionCredentialFields } from '../services/auth/SessionService'
+import { getSessionCredentialFields } from '../../services/auth/SessionService'
 
 // @ts-ignore
 const EDGE_FUNCTIONS_URL = import.meta.env.REACT_APP_EDGE_FUNCTIONS_URL

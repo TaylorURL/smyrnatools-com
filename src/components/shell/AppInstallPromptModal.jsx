@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { getSessionUserId } from '../../services/auth/SessionService'
 import { UserPreferencesService } from '../../services/preferences/UserPreferencesService'
-import { importChunk } from '../../utils/ChunkRecovery'
+import { importChunk } from '../../utils/network/ChunkRecoveryUtility'
 import Dialog from '../dialogs/Dialog'
 
 // This modal is mounted beside the whole app rather than behind the session it

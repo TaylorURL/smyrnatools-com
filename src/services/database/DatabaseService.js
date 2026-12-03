@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 
-import APIUtility from '../../utils/APIUtility'
+import APIUtility from '../../utils/network/APIUtility'
 import { ensureFreshJwt, getSessionJwt, refreshRejectedJwt, registerRealtimeAuthApplier } from '../auth/SessionService'
 
 const databaseUrl = import.meta.env.REACT_APP_SUPABASE_URL

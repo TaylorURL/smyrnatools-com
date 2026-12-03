@@ -1,5 +1,5 @@
-import APIUtility, { SESSION_INVALID_EVENT } from '../../utils/APIUtility'
 import { detectDeviceType } from '../../utils/devices/DeviceUtility'
+import APIUtility, { SESSION_INVALID_EVENT } from '../../utils/network/APIUtility'
 import { getCentralDay } from '../../utils/PlanUtility'
 import {
     ACTIVITY_THROTTLE_MS,

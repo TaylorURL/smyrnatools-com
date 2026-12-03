@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { STALE_NOTE_DAYS } from '../../utils/StaleNoteUtility'
+import { STALE_NOTE_DAYS } from '../../utils/notes/StaleNoteUtility'
 import Badge from '../badges/Badge'
 
 /** The marker on a comment or open issue older than `STALE_NOTE_DAYS`: it is

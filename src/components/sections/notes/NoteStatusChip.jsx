@@ -1,7 +1,7 @@
 import React from 'react'
 
+import { isStaleNote, NOTE_EXPIRY_MONTHS, noteExpiresAt } from '../../../utils/notes/StaleNoteUtility'
 import { formatCentralDate } from '../../../utils/PlanUtility'
-import { isStaleNote, NOTE_EXPIRY_MONTHS, noteExpiresAt } from '../../../utils/StaleNoteUtility'
 import Badge from '../../badges/Badge'
 import StaleNoteFlag from '../../notes/StaleNoteFlag'
 

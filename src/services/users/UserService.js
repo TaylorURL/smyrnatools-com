@@ -1,5 +1,5 @@
-import APIUtility from '../../utils/APIUtility'
 import { requireEntityId, resolveEntityId } from '../../utils/assets/BaseAssetUtility'
+import APIUtility from '../../utils/network/APIUtility'
 import { getSessionUserId } from '../auth/SessionService'
 import { Database } from '../database/DatabaseService'
 import { PlantService } from '../plants/PlantService'

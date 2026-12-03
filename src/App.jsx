@@ -18,8 +18,8 @@ import { useOfflineDetection } from './hooks/network/useOfflineDetection'
 import { useThemeMode } from './hooks/themes/useThemeMode'
 import { useVersionCheck } from './hooks/versions/useVersionCheck'
 import { getSessionUserId } from './services/auth/SessionService'
-import { importChunk, lazyWithRecovery } from './utils/ChunkRecovery'
-import { NetworkUtility } from './utils/NetworkUtility'
+import { importChunk, lazyWithRecovery } from './utils/network/ChunkRecoveryUtility'
+import { NetworkUtility } from './utils/network/NetworkUtility'
 import LoginView from './views/common/login/LoginView'
 
 // The navigation bar and the messages provider are mounted only behind a

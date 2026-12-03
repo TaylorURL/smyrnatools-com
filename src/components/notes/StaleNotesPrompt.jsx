@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import ReactDOM from 'react-dom'
 
 import { SEVERITY_TO_TONE } from '../../constants/issues/IssueModalConstants'
-import { noteAgeInDays, STALE_NOTE_DAYS, staleNotesHeading } from '../../utils/StaleNoteUtility'
+import { noteAgeInDays, STALE_NOTE_DAYS, staleNotesHeading } from '../../utils/notes/StaleNoteUtility'
 import Badge from '../badges/Badge'
 import ConfirmDialog from '../dialogs/ConfirmDialog'
 import Dialog from '../dialogs/Dialog'

@@ -1,4 +1,4 @@
-import { importChunk, recoverStaleDocument } from '../ChunkRecovery'
+import { importChunk, recoverStaleDocument } from '../ChunkRecoveryUtility'
 
 describe('recoverStaleDocument', () => {
     afterEach(() => {

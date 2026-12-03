@@ -85,7 +85,7 @@ vi.mock('../../../../services/users/UserService', () => ({
 }))
 
 const post = vi.fn(() => Promise.resolve({ json: { success: true }, res: { ok: true } }))
-vi.mock('../../../../utils/APIUtility', () => ({
+vi.mock('../../../../utils/network/APIUtility', () => ({
     default: { post: (...args) => post(...args) }
 }))
 

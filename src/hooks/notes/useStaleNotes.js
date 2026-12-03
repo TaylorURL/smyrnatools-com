@@ -10,7 +10,7 @@ import { PickupTruckService } from '../../services/pickup-trucks/PickupTruckServ
 import { TractorService } from '../../services/tractors/TractorService'
 import { TrailerService } from '../../services/trailers/TrailerService'
 import { UserService } from '../../services/users/UserService'
-import { isPlantManagerRole, mergeStaleNotes, staleNoteCutoff } from '../../utils/StaleNoteUtility'
+import { isPlantManagerRole, mergeStaleNotes, staleNoteCutoff } from '../../utils/notes/StaleNoteUtility'
 
 /** Kept ids are capped so the list can't grow without bound on one device. */
 const KEPT_LIMIT = 1000

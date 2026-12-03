@@ -13,7 +13,7 @@ import {
 } from '../../../hooks/managers/useManagerDetailData'
 import { Database } from '../../../services/database/DatabaseService'
 import { UserService } from '../../../services/users/UserService'
-import APIUtility from '../../../utils/APIUtility'
+import APIUtility from '../../../utils/network/APIUtility'
 import { PASSWORD_REQUIREMENT, ValidationUtility } from '../../../utils/ValidationUtility'
 import ManagerAssignmentCard from './detail/ManagerAssignmentCard'
 import ManagerBasicInfoCard from './detail/ManagerBasicInfoCard'

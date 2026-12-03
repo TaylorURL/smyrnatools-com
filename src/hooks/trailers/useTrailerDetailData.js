@@ -5,7 +5,7 @@ import { PlantService } from '../../services/plants/PlantService'
 import { TractorService } from '../../services/tractors/TractorService'
 import { TrailerService } from '../../services/trailers/TrailerService'
 import { UserService } from '../../services/users/UserService'
-import { isResolvedComment } from '../../utils/StaleNoteUtility'
+import { isResolvedComment } from '../../utils/notes/StaleNoteUtility'
 
 /**
  * Resolves the active region code: prefers the user's selected region, then

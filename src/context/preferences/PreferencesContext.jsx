@@ -3,9 +3,9 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { DEFAULT_ACCENT_COLOR, normalizeThemeMode } from '../../constants/themes/ThemeConstants'
 import { getSessionUserId } from '../../services/auth/SessionService'
 import { UserPreferencesService } from '../../services/preferences/UserPreferencesService'
-import APIUtility from '../../utils/APIUtility'
-import { importChunk } from '../../utils/ChunkRecovery'
 import { logDatabaseError } from '../../utils/database/DatabaseErrorUtility'
+import APIUtility from '../../utils/network/APIUtility'
+import { importChunk } from '../../utils/network/ChunkRecoveryUtility'
 
 const PREFS_FUNCTION = '/user-preferences-service'
 // Region derivation is the only thing here that reaches the database, and the

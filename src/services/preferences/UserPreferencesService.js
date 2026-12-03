@@ -1,7 +1,7 @@
-import APIUtility from '../../utils/APIUtility'
 import { CacheUtility } from '../../utils/caches/CacheUtility'
 import { detectPlatformType } from '../../utils/devices/DeviceUtility'
-import { fetchRelease } from '../../utils/NetworkUtility'
+import APIUtility from '../../utils/network/APIUtility'
+import { fetchRelease } from '../../utils/network/NetworkUtility'
 import { getSessionUserId } from '../auth/SessionService'
 
 const PREFS_FUNCTION = '/user-preferences-service'

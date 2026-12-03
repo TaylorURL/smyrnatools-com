@@ -12,7 +12,7 @@ import { ConfirmProvider } from './context/dialogs/ConfirmContext'
 import { PreferencesProvider } from './context/preferences/PreferencesContext'
 import { TutorialProvider } from './context/tutorials/TutorialContext'
 import { getSessionUserId } from './services/auth/SessionService'
-import { importChunk, lazyWithRecovery } from './utils/ChunkRecovery'
+import { importChunk, lazyWithRecovery } from './utils/network/ChunkRecoveryUtility'
 
 // The three public pages are the only routes the app declares; every other
 // path is the operations shell, which picks its own screen from state rather
@@ -138,7 +138,7 @@ const runWhenIdle = (callback) => {
 // it where it happened. Only the import is answered, so an error the module
 // itself throws still reaches the page's handlers.
 runWhenIdle(() => {
-    importChunk(() => import('./utils/VitalsUtility')).then(
+    importChunk(() => import('./utils/monitoring/VitalsUtility')).then(
         (module) => {
             module.default()
         },

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { Database } from '../../services/database/DatabaseService'
 import { UserService } from '../../services/users/UserService'
-import { isResolvedComment } from '../../utils/StaleNoteUtility'
+import { isResolvedComment } from '../../utils/notes/StaleNoteUtility'
 
 const INITIAL_SECTIONS_READY = {
     checklist: false,

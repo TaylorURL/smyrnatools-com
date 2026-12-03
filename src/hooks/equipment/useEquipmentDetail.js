@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { EquipmentService } from '../../services/equipment/EquipmentService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
-import { isResolvedComment } from '../../utils/StaleNoteUtility'
+import { isResolvedComment } from '../../utils/notes/StaleNoteUtility'
 
 /**
  * @param {string} equipmentId - Equipment ID to load.

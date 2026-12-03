@@ -10,8 +10,8 @@ import {
     registerJwtRefresher,
     updateSession
 } from '../../services/auth/SessionService'
-import APIUtility, { SESSION_INVALID_EVENT } from '../../utils/APIUtility'
 import { getBrowserMetadata } from '../../utils/devices/BrowserUtility'
+import APIUtility, { SESSION_INVALID_EVENT } from '../../utils/network/APIUtility'
 
 const AUTH_FUNCTION = '/auth-service'
 

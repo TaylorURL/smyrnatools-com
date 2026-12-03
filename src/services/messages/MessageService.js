@@ -1,5 +1,5 @@
-import APIUtility from '../../utils/APIUtility'
-import { importChunk } from '../../utils/ChunkRecovery'
+import APIUtility from '../../utils/network/APIUtility'
+import { importChunk } from '../../utils/network/ChunkRecoveryUtility'
 import { Database } from '../database/DatabaseService'
 import { UserService } from '../users/UserService'
 

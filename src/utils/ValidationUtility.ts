@@ -1,4 +1,4 @@
-import APIUtility from './APIUtility'
+import APIUtility from './network/APIUtility'
 /**
  * Input validation primitives: VIN format checking with detailed error explanations,
  * natural VIN sorting, UUID validation, string/ID requirement guards, positive-integer

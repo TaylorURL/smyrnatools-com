@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-import { NetworkUtility } from '../../utils/NetworkUtility'
+import { NetworkUtility } from '../../utils/network/NetworkUtility'
 
 /**
  * Detects offline state using periodic network checks with streak-based thresholds.

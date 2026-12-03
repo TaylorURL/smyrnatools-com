@@ -12,7 +12,7 @@
 
 import { Database } from '../../services/database/DatabaseService'
 import { UserService } from '../../services/users/UserService'
-import APIUtility, { type APIResponse } from '../APIUtility'
+import APIUtility, { type APIResponse } from '../network/APIUtility'
 
 interface EntityWithId {
     id: string

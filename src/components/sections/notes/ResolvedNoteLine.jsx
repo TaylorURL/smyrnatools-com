@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { NOTE_EXPIRY_MONTHS } from '../../../utils/StaleNoteUtility'
+import { NOTE_EXPIRY_MONTHS } from '../../../utils/notes/StaleNoteUtility'
 import Badge from '../../badges/Badge'
 
 /**

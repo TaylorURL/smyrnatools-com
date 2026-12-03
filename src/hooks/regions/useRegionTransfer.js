@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { UserService } from '../../services/users/UserService'
-import { importChunk } from '../../utils/ChunkRecovery'
+import { importChunk } from '../../utils/network/ChunkRecoveryUtility'
 
 /**
  * Owns the region-transfer modal's state for an asset detail view: gates the

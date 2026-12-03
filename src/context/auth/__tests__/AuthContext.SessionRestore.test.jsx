@@ -38,7 +38,7 @@ vi.mock('../../../services/auth/SessionService', () => ({
 const SESSION_INVALID_EVENT = 'auth:session-invalid'
 const post = vi.fn()
 
-vi.mock('../../../utils/APIUtility', () => ({
+vi.mock('../../../utils/network/APIUtility', () => ({
     default: { beacon: () => true, post: (...args) => post(...args) },
     SESSION_INVALID_EVENT
 }))

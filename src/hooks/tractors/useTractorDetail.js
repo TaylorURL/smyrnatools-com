@@ -4,7 +4,7 @@ import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
 import { TractorService } from '../../services/tractors/TractorService'
 import { UserService } from '../../services/users/UserService'
-import { isResolvedComment } from '../../utils/StaleNoteUtility'
+import { isResolvedComment } from '../../utils/notes/StaleNoteUtility'
 
 /**
  * Loads everything the tractor detail view edits — the tractor itself,
