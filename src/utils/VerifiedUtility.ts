@@ -3,7 +3,7 @@
  * the last verification timestamp is more recent than the most recent
  * Monday at 5 PM CST and that no updates occurred after verification.
  */
-import { PLAN_TIME_ZONE } from '../app/constants/planConstants'
+import { PLAN_TIME_ZONE } from '../constants/plans/PlanConstants'
 
 const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const CENTRAL_TIME_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {

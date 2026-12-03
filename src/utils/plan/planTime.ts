@@ -1,4 +1,4 @@
-import { PLAN_TIME_ZONE } from '../../app/constants/planConstants'
+import { PLAN_TIME_ZONE } from '../../constants/plans/PlanConstants'
 
 // Smyrna's operations run on Central time regardless of where the dispatcher
 // (or developer) is sitting, so "today" is always resolved in CST.

@@ -1,6 +1,6 @@
 import { parseIsoLocal } from './PlanStatisticsFormatUtility'
 
-import { ONE_DAY_MS } from './PlanStatisticsConstants'
+import { ONE_DAY_MS } from '../constants/plans/PlanStatisticsConstants'
 
 export const isoDate = (date: Date | string | number) => {
     const d = date instanceof Date ? date : new Date(date)
