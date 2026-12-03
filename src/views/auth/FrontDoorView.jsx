@@ -1,7 +1,7 @@
 import React from 'react'
 
-import AppFooter from '../components/shell/AppFooter'
-import LoginView from '../views/common/login/LoginView'
+import AppFooter from '../../components/shell/AppFooter'
+import LoginView from './LoginView'
 
 /**
  * The signed-out front door: the sign-in screen with the footer under it, in
@@ -14,7 +14,7 @@ import LoginView from '../views/common/login/LoginView'
  * keeping it out of App.jsx is what keeps the operations shell's imports out of
  * the render the build performs.
  */
-export default function FrontDoor() {
+export default function FrontDoorView() {
     return (
         <div className="relative z-base flex h-screen w-full flex-col overflow-hidden bg-transparent font-sans">
             <LoginView />

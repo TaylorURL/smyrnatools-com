@@ -5,7 +5,7 @@ import { useAuth } from '../../../context/auth/AuthContext'
 import { lazyWithRecovery } from '../../../utils/network/ChunkRecoveryUtility'
 import ValidationUtility from '../../../utils/validations/ValidationUtility'
 
-const PasswordRecoveryView = lazyWithRecovery(() => import('./PasswordRecoveryView'))
+const PasswordRecoveryView = lazyWithRecovery(() => import('../PasswordRecoveryView'))
 
 const STRENGTH_DEBOUNCE_MS = 300
 const SUBMIT_TIMEOUT_MS = 10000

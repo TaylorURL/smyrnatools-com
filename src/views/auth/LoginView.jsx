@@ -1,9 +1,9 @@
 import React, { useCallback, useRef, useState } from 'react'
 
-import VideoBackground from '../../../components/shell/VideoBackground'
-import { SRM_LOGO_URL } from '../../../constants/media/MediaURLConstants'
-import LoginForm from './LoginForm'
-import PortalDestinationCard from './PortalDestinationCard'
+import VideoBackground from '../../components/shell/VideoBackground'
+import { SRM_LOGO_URL } from '../../constants/media/MediaURLConstants'
+import LoginForm from './parts/LoginForm'
+import PortalDestinationCard from './parts/PortalDestinationCard'
 
 const READY_MIX_URL = 'https://smyrnareadymix.com'
 const SAMSARA_URL = 'https://samsara.com'

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import APIUtility from '../../../utils/network/APIUtility'
+import APIUtility from '../../utils/network/APIUtility'
 
 const RECOVERY_ERROR_ID = 'recovery-error'
 

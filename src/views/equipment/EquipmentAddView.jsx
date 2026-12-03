@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
 
-import { DialogField } from '../../../components/dialogs/Dialog'
-import PlantPickerField from '../../../components/plants/PlantPickerField'
-import AddViewSection, { AddViewActions } from '../../../components/sections/AddViewSection'
-import usePlantPicker from '../../../hooks/plants/usePlantPicker'
-import { getSessionUserId } from '../../../services/auth/SessionService'
-import { EquipmentService } from '../../../services/equipment/EquipmentService'
+import { DialogField } from '../../components/dialogs/Dialog'
+import PlantPickerField from '../../components/plants/PlantPickerField'
+import AddViewSection, { AddViewActions } from '../../components/sections/AddViewSection'
+import usePlantPicker from '../../hooks/plants/usePlantPicker'
+import { getSessionUserId } from '../../services/auth/SessionService'
+import { EquipmentService } from '../../services/equipment/EquipmentService'
 
 const EQUIPMENT_TYPES = [
     'Front-End Loader',

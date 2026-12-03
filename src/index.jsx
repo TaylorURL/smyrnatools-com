@@ -18,9 +18,9 @@ import { importChunk, lazyWithRecovery } from './utils/network/ChunkRecoveryUtil
 // path is the operations shell, which picks its own screen from state rather
 // than from the URL. Loading them lazily keeps their prose out of the bundle
 // the signed-in app pays for on every visit.
-const ContactView = lazyWithRecovery(() => import('./views/common/legal/ContactView'))
-const PrivacyView = lazyWithRecovery(() => import('./views/common/legal/PrivacyView'))
-const TermsView = lazyWithRecovery(() => import('./views/common/legal/TermsView'))
+const ContactView = lazyWithRecovery(() => import('./views/legal/ContactView'))
+const PrivacyView = lazyWithRecovery(() => import('./views/legal/PrivacyView'))
+const TermsView = lazyWithRecovery(() => import('./views/legal/TermsView'))
 
 const SENTRY_DSN = import.meta.env.REACT_APP_SENTRY_DSN
 

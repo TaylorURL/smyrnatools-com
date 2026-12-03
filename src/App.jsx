@@ -2,7 +2,6 @@ import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 
-import FrontDoor from './app/FrontDoor'
 import AppFooter from './components/shell/AppFooter'
 import LockedOverlay from './components/shell/LockedOverlay'
 import OfflineOverlay from './components/shell/OfflineOverlay'
@@ -20,7 +19,8 @@ import { useVersionCheck } from './hooks/versions/useVersionCheck'
 import { getSessionUserId } from './services/auth/SessionService'
 import { importChunk, lazyWithRecovery } from './utils/network/ChunkRecoveryUtility'
 import { NetworkUtility } from './utils/network/NetworkUtility'
-import LoginView from './views/common/login/LoginView'
+import FrontDoorView from './views/auth/FrontDoorView'
+import LoginView from './views/auth/LoginView'
 
 // The navigation bar and the messages provider are mounted only behind a
 // session, and between them they reach every service that talks to the
@@ -34,8 +34,8 @@ const MessagesProvider = lazyWithRecovery(() =>
 )
 const Navigation = lazyWithRecovery(importNavigation)
 const AppInstallPromptModal = lazyWithRecovery(() => import('./components/shell/AppInstallPromptModal'))
-const DashboardView = lazyWithRecovery(() => import('./views/common/dashboard/DashboardView'))
-const EquipmentsView = lazyWithRecovery(() => import('./views/assets/equipment/EquipmentsView'))
+const DashboardView = lazyWithRecovery(() => import('./views/dashboards/DashboardView'))
+const EquipmentsView = lazyWithRecovery(() => import('./views/equipment/EquipmentsView'))
 const ManagersView = lazyWithRecovery(() => import('./views/people/managers/ManagersView'))
 const MixerDetailView = lazyWithRecovery(() => import('./views/assets/mixers/MixerDetailView'))
 const MixersView = lazyWithRecovery(() => import('./views/assets/mixers/MixersView'))
@@ -322,7 +322,7 @@ function AppContent() {
     }
     if (terminatedMode) return <TerminatedOverlay />
     if (!sessionChecked) return null
-    if (!userId) return <FrontDoor />
+    if (!userId) return <FrontDoorView />
     if (!rolesLoaded) return null
     return (
         <div className="relative z-base flex h-screen w-full flex-col overflow-hidden bg-transparent font-sans">

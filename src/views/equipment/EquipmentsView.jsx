@@ -1,7 +1,7 @@
 import React from 'react'
 
-import AssetViewShell from '../../../components/assets/AssetViewShell'
-import EquipmentConfig from '../configs/EquipmentConfig'
+import AssetViewShell from '../../components/assets/AssetViewShell'
+import EquipmentConfig from '../assets/configs/EquipmentConfig'
 
 function EquipmentsView({
     title = 'Equipment Fleet',

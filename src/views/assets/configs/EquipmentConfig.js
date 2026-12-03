@@ -3,9 +3,9 @@ import CleanupUtility from '../../../utils/assets/CleanupUtility'
 import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
 import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
-import EquipmentAddView from '../equipment/EquipmentAddView'
-import EquipmentCard from '../equipment/EquipmentCard'
-import EquipmentDetailView from '../equipment/EquipmentDetailView'
+import EquipmentAddView from '../../equipment/EquipmentAddView'
+import EquipmentDetailView from '../../equipment/EquipmentDetailView'
+import EquipmentCard from '../../equipment/parts/EquipmentCard'
 
 const EQUIPMENT_TYPE_OPTIONS = [
     'Front-End Loader',

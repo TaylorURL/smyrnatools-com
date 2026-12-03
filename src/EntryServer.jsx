@@ -2,8 +2,8 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 
-import FrontDoor from './app/FrontDoor'
 import { PreferencesProvider } from './context/preferences/PreferencesContext'
+import FrontDoorView from './views/auth/FrontDoorView'
 
 export { BACKGROUND_VIDEO_URLS } from './constants/media/MediaURLConstants'
 
@@ -22,7 +22,7 @@ export function render() {
     return renderToString(
         <MemoryRouter initialEntries={['/']}>
             <PreferencesProvider>
-                <FrontDoor />
+                <FrontDoorView />
             </PreferencesProvider>
         </MemoryRouter>
     )

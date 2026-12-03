@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useRef } from 'react'
 
-import EquipmentsView from '../../views/assets/equipment/EquipmentsView'
 import MixersView from '../../views/assets/mixers/MixersView'
 import TractorsView from '../../views/assets/tractors/TractorsView'
 import TrailersView from '../../views/assets/trailers/TrailersView'
+import EquipmentsView from '../../views/equipment/EquipmentsView'
 import OperatorsView from '../../views/people/operators/OperatorsView'
 import Dialog from '../dialogs/Dialog'
 
