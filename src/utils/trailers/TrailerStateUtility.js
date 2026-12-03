@@ -7,11 +7,7 @@ import { getPlantName, getTractorName } from './TrailerDetailUtility'
 
 const VALID_TRAILER_TYPES = ['Cement', 'End Dump']
 
-/**
- * Reset-style snapshot of the user-editable trailer fields, used by the
- * detail view's "originalValues" tracking and applied after any successful
- * save / re-fetch.
- */
+/** The editable trailer fields as saved, used by the detail view to spot unsaved changes. */
 function buildOriginalValuesFromTrailer(updatedTrailer) {
     return {
         assignedPlant: updatedTrailer.assignedPlant,
@@ -37,20 +33,13 @@ export function applyTrailerToFormState(updatedTrailer, setters) {
     setters.setOriginalValues(buildOriginalValuesFromTrailer(updatedTrailer))
 }
 
-/**
- * Resolves the override-or-current value for a save call. An own-property
- * check rather than `??` so an explicit null or undefined override still
- * wins over the current value.
- */
+/** The override value if the key is set (even to null), otherwise the current value. */
 function pickOverride(overrideValues, key, fallback) {
     return Object.prototype.hasOwnProperty.call(overrideValues, key) ? overrideValues[key] : fallback
 }
 
-/**
- * Computes the effective status for a save, honoring the override map and the
- * business rules: "Active without tractor" downgrades to Spare, assigning a
- * tractor promotes to Active, but an explicit override always wins.
- */
+/** Status to save: Active with no tractor becomes Spare, adding a tractor makes it Active, and an
+ *  override always wins. */
 function resolveStatusForSave(overrideValues, currentStatus, currentAssignedTractor) {
     let statusValue = pickOverride(overrideValues, 'status', currentStatus)
     const assignedTractorValue = pickOverride(overrideValues, 'assignedTractor', currentAssignedTractor)
@@ -156,11 +145,7 @@ export async function saveTrailerWithOverrides({ trailer, current, overrideValue
     }
 }
 
-/**
- * Builds a mailto: payload summarizing the trailer + comments + open issues.
- * Nothing renders it today — it is kept as the ready-made export for whichever
- * surface wires up a "send this trailer" action.
- */
+/** Builds an email summary of a trailer with its comments and open issues. */
 export function buildTrailerExportEmail(trailer, plants, tractors, comments, issues) {
     if (!trailer) return null
     const hasComments = comments && comments.length > 0

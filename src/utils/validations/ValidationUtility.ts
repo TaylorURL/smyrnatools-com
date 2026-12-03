@@ -1,11 +1,6 @@
 import APIUtility from '../network/APIUtility'
-/**
- * Input validation primitives: VIN format checking with detailed error explanations,
- * natural VIN sorting, UUID validation, string/ID requirement guards, positive-integer
- * parsing, allowlist-based object property sanitization, edge-function-backed authentication
- * helpers (password strength, name normalization), and server-side
- * UUID operations (generation, format validation, sanitization).
- */
+/** Input checks: VINs, UUIDs, required values, whole numbers, allowed object keys, names and
+ *  password strength. */
 const USER_UTILITY_FUNCTION = '/user-utility'
 
 interface VINPart {
@@ -110,16 +105,8 @@ async function isValidUUID(uuid: string): Promise<boolean> {
     return res.ok && typeof json.isValid === 'boolean' ? json.isValid : false
 }
 
-/** Title-cases the first character, lowercases the rest, after a basic
- *  trim. Mirrors `normalizeName` on the server (`auth-helpers.ts`) so the
- *  values sent to `/auth-service/sign-up` match what the server validates.
- *
- *  Kept local rather than calling `/auth-service/normalize-name`: any
- *  failure there (preflight, transient 5xx, network blip) yields an empty
- *  string, and the sign-up call below then rejects with "All fields are
- *  required" for a name the user typed correctly. The server enforces the
- *  same shape on the sign-up request itself, so nothing is lost by not
- *  asking it twice. */
+/** Trims, capitalises the first letter and lowercases the rest, the same as the server's
+ *  `normalizeName`. Done here so a failed network call can't blank the name. */
 function normalizeName(name: string): string {
     const trimmed = String(name || '').trim()
     if (!trimmed) return ''
@@ -130,35 +117,16 @@ function optionalString(v: unknown): string | typeof v {
     return typeof v === 'string' ? v.trim() : v
 }
 
-/** The symbols the server counts as a special character. This is
- *  `SPECIAL_CHAR_REGEX` in `auth-helpers.ts` character for character, and it
- *  is NARROWER than "anything not a letter or digit": `-`, `_`, `+`, `=`,
- *  `[`, `]`, `/`, `\`, `'`, `;` and `~` all score nothing on the server.
- *  Scoring them here is what let a password the server refuses read as
- *  medium or strong on the client — `Abcdefghij-` scores 4 against
- *  `[^A-Za-z0-9]` and 3 against the rule the server actually applies, so the
- *  meter said medium and `/auth-service/*` answered 400 'Password is too
- *  weak'. */
+/** The symbols the server counts as special, copied exactly. Others such as `-`, `_` and `+` don't
+ *  count, so the meter must not count them either. */
 const PASSWORD_SPECIAL_CHARS = /[!@#$%^&*(),.?":{}|<>]/
 
-/** What a password has to satisfy, in the words the rule below enforces.
- *  Displayed wherever a password is set, so the requirement is readable
- *  before a submit rather than inferred from a refusal afterwards. */
+/** The password rule in words, shown wherever a password is set. */
 export const PASSWORD_REQUIREMENT =
     'Use at least 12 characters with a mix of upper case, lower case, numbers and symbols (!@#$%^&*(),.?":{}|<>). 16 characters or more is accepted on length alone.'
 
-/** Returns 'weak' | 'medium' | 'strong' for the supplied password. Mirrors
- *  the server-side `validatePasswordStrength` (`auth-helpers.ts`) so the
- *  client-side strength meter reads the same scale the server uses to
- *  accept or reject the password on the actual sign-up request.
- *
- *  Kept local rather than calling `/auth-service/password-strength`: any
- *  failure there (preflight, anon-key, transient 5xx) yields 'weak', which
- *  pins the meter at weak even for a genuinely strong password. The server
- *  re-validates on submit.
- *
- *  Scoring keeps the server's exact thresholds:
- *    score < 4 → weak, score 4 → medium, score >= 5 → strong. */
+/** 'weak' (score under 4), 'medium' (4) or 'strong' (5 or more), scored like the server. Done here
+ *  so a failed network call can't pin the meter at weak; the server checks again on submit. */
 function passwordStrength(password: string): string {
     const value = String(password || '')
     if (!value || value.length < 10) return 'weak'

@@ -1,20 +1,14 @@
 import { Mixer } from '../../models/mixers/Mixer'
 import { formatCentralDateTime } from '../plans/PlanUtility'
 
-/**
- * Builds the verification items list for the mixer detail
- * VerificationCardSection, centralizing the verified/outdated/changed
- * color logic away from the orchestrating JSX.
- */
+/** The rows for the mixer page's verification card, with their colours. */
 export function buildMixerVerificationItems(mixer, updatedByEmail) {
     const instance = Mixer.ensureInstance(mixer)
     const isVerified = instance.isVerified()
     const hasUpdatedLast = Boolean(mixer.updatedLast)
     const changesAfterVerification = hasUpdatedLast && new Date(mixer.updatedAt) > new Date(mixer.updatedLast)
 
-    // Color encodes the verification state: green when verified and current,
-    // amber when a new week has started without re-verification, red when
-    // edits landed after the last verification or there is no record at all.
+    // Green: verified this week. Amber: due again this week. Red: edited since, or never verified.
     const verifiedColor = hasUpdatedLast
         ? isVerified
             ? 'var(--success)'

@@ -13,14 +13,8 @@ import {
 import type { ExcelWorkbook, ExcelWorksheet } from './ExportWorkbookUtility'
 import { formatCentralDate } from '../plans/PlanUtility'
 
-/**
- * Worksheet layout builders: section titles, table headers, data rows, and
- * the report-header band.
- *
- * A builder that advances down the sheet takes the worksheet and the row it
- * starts on and returns the next free row, so callers chain them
- * top-to-bottom without tracking the row count themselves.
- */
+/** Writes titles, headers and rows into a sheet. Each takes a start row and returns the next free
+ *  row. */
 
 /** A data cell given as a value plus its presentation, rather than as a bare
  *  value that takes the row's default styling. */

@@ -7,11 +7,7 @@ export const STALE_THRESHOLD = 5 * 60 * 1000
 /** Interval (ms) between heartbeat pings for the current user. */
 export const HEARTBEAT_INTERVAL_MS = 30000
 
-/**
- * How long (ms) a heartbeat is given before it is abandoned. Kept well inside
- * HEARTBEAT_INTERVAL_MS so a stalled ping is dropped before the next one is due
- * and only one is ever on the wire for a user.
- */
+/** Ms before a heartbeat is dropped; well under HEARTBEAT_INTERVAL_MS, so only one is ever pending. */
 export const HEARTBEAT_TIMEOUT_MS = 10000
 
 /** Throttle window (ms) so user-activity events don't spam the server. */
@@ -20,11 +16,7 @@ export const ACTIVITY_THROTTLE_MS = 30000
 /** Interval (ms) for stale-record cleanup + listener refresh. */
 export const CLEANUP_INTERVAL_MS = 60000
 
-/**
- * Build a `{ lower-cased role name → colour }` map. Colours come from
- * `getRoleColor`, so a role reads the same in the online-users list as it does
- * on any role badge and follows the theme. Returns an empty object for no roles.
- */
+/** Lowercase role name to colour, from `getRoleColor` so it matches role badges. */
 export function buildRoleColorMap(roles) {
     if (!roles?.length) return {}
     return Object.fromEntries(

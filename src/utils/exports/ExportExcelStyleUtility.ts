@@ -1,10 +1,7 @@
 import { COLORS, FONT_CALIBRI } from '../../constants/exports/ExportConstants'
 
-/**
- * Reusable ExcelJS style builders — fonts, fills, alignments, borders, and
- * the header helper. All visual style decisions for exported workbooks flow
- * through this module so palette or typeface changes happen in one place.
- */
+/** Every font, fill, alignment and border used in exported spreadsheets, so styles change in one
+ *  place. */
 
 /** The weight, slant, and underline flags a caller may ask for on top of the
  *  size and color every font carries. */

@@ -67,14 +67,8 @@ interface MileageMilestone {
     threshold: number
 }
 
-/**
- * Whether an old/new history pair changed only its representation, not its
- * meaning, so history views can drop the entry as noise. Both values are
- * normalized by what the field name implies before comparing: date-like
- * fields collapse to a YYYY-MM-DD day whatever format they arrived in,
- * rating/hours/mileage/year fields compare as numbers, boolean-ish flags as
- * booleans, and a `0` in an assignment or id field counts as unassigned.
- */
+/** True when old and new mean the same thing in a different form, so the entry can be hidden.
+ *  Dates, numbers and flags are compared by meaning; `0` in an id field means none. */
 function areEquivalent(fieldName: string, oldValue: unknown, newValue: unknown): boolean {
     const toIsoDay = (date: Date): string => date.toISOString().split('T')[0]
     const parseMonth = (name: string): number | null => {
@@ -150,11 +144,7 @@ function areEquivalent(fieldName: string, oldValue: unknown, newValue: unknown):
     return a === b
 }
 
-/**
- * Diffs `newObj` against `currentObj` over the given field configs and
- * returns one insertable history row per field whose value actually changed,
- * with both sides coerced per the config's `type` before comparison.
- */
+/** One history row for each configured field that really changed between `currentObj` and `newObj`. */
 function buildChanges(
     entityId: string,
     fields: FieldConfig[],
@@ -194,11 +184,8 @@ function buildChanges(
     }, [])
 }
 
-/**
- * Collapses a chronological entry list into periods: consecutive entries
- * with the same value merge into one entry carrying its day count, and the
- * final period is marked current and runs through today.
- */
+/** Merges back-to-back entries with the same value into periods with day counts; the last one runs
+ *  to today. */
 function buildConsolidatedTimeline(
     data: TimelineEntry[],
     valueKey: string,
@@ -339,11 +326,8 @@ function getStatusColor(status: string): string {
     return getPaletteStatusColor(status)
 }
 
-// Static import map so Vite can resolve each chunk at build time.
-// A template-literal dynamic import (import(`../services/${name}`)) is not
-// reliably transformed by Vite/Rollup: the browser resolves the bare path
-// relative to the built chunk under /assets/, producing a URL like
-// /services/OperatorService that does not exist in the deployed output.
+// Listed one by one so Vite can find each file at build time; a template-string import
+// would point at paths that don't exist after the build.
 const SERVICE_IMPORTERS: Record<string, () => Promise<Record<string, unknown>>> = {
     EquipmentService: () => import('../../services/equipment/EquipmentService'),
     MixerService: () => import('../../services/mixers/MixerService'),

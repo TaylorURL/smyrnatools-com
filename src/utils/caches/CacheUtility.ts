@@ -3,16 +3,8 @@ interface CacheEntry<T> {
     value: T
 }
 
-/**
- * In-memory key-value cache with per-entry expiry.
- *
- * Entries live in a plain object for the lifetime of the page, and expiry is
- * lazy: a stale entry is only dropped when something reads it. A `ttlMs` of zero
- * or less stores the value with no expiry at all.
- *
- * `get` cannot distinguish an absent key from a stored null, and `has` is
- * defined in terms of `get`, so null is not a storable value here.
- */
+/** In-memory cache where each entry expires (checked when read; `ttlMs` of 0 or less never
+ *  expires). Null can't be stored, since `get` returns null for a missing key. */
 const CacheUtility = {
     caches: {} as Record<string, CacheEntry<unknown>>,
     clear() {

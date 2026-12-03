@@ -1,14 +1,5 @@
-/**
- * Statistics primitives shared by every asset type — mixers, tractors,
- * equipment, trailers, and pickup trucks. Covers the date and bucket helpers the
- * histograms are built from, the display resolvers that turn a raw row into
- * something a chart or table can label, the plant/status/service tallies, and
- * fleet ordering.
- *
- * Nothing here knows which asset type it is looking at: type-specific rules
- * arrive as arguments (field names, thresholds, asset config), which is what
- * lets one implementation back all of them.
- */
+/** Statistics helpers shared by every asset type: dates, buckets, labels, counts and sorting.
+ *  Rules for a given type come in as arguments. */
 
 export const MILLIS_PER_DAY = 1000 * 60 * 60 * 24
 
@@ -79,9 +70,7 @@ interface NamedPlant {
     name?: string | null
 }
 
-/** Days between an ISO timestamp and "now"; null when the date is missing
- *  or unparsable. Used for status-tenure, service-age, and verification-age
- *  derivations across every statistics section. */
+/** Days from an ISO timestamp to now, or null for a missing or bad date. */
 export const daysSince = (iso: string | null | undefined): number | null => {
     if (!iso) return null
     const time = new Date(iso).getTime()
@@ -89,9 +78,8 @@ export const daysSince = (iso: string | null | undefined): number | null => {
     return Math.max(0, Math.floor((Date.now() - time) / MILLIS_PER_DAY))
 }
 
-/** Build the bucket key for a status-tenure histogram. Tighter buckets at
- *  the front (where most of the fleet lives) and a long tail bucket so
- *  ancient assets don't blow up the chart. */
+/** Time-in-status bucket: narrow at the start, where most assets are, with one bucket for the
+ *  oldest. */
 export const tenureBucket = (days: number | null | undefined): string | null => {
     if (days == null) return null
     if (days <= 7) return '0–7d'
@@ -102,9 +90,7 @@ export const tenureBucket = (days: number | null | undefined): string | null => 
     return '> 1 year'
 }
 
-/** Age bucket for a model year, per `AGE_BUCKET_ORDER`. Null for a missing or
- *  unparsable year and for any year before 1980, which callers fold into an
- *  "Unknown" bucket rather than charting. */
+/** Age bucket for a model year. Null for a missing, bad or pre-1980 year (shown as "Unknown"). */
 export const ageBucket = (year: number | string | null | undefined, currentYear: number): string | null => {
     const numeric = Number(year)
     if (!Number.isFinite(numeric) || numeric < 1980) return null
@@ -131,14 +117,8 @@ export const itemYear = (item: YearItem): number | null => {
     return Number.isFinite(numeric) ? numeric : null
 }
 
-/** Identifier shown in statistics tables. The asset config's declared primary
- *  field wins (truckNumber for mixers, `assigned` for pickup trucks,
- *  identifyingNumber for equipment); otherwise the known asset-number fields are
- *  tried in turn, then the last six of the VIN, then an em dash.
- *
- *  Only fields a person would recognize on the yard are eligible — never the
- *  row's UUID — so an unidentifiable asset reads as blank rather than as a
- *  number nobody can act on. */
+/** The asset's name in statistics tables: the config's main field, then other number fields, then
+ *  the VIN's last six, then a dash. Never the database ID. */
 export const itemDisplayId = (
     item: AssetIdentifierItem | null | undefined,
     config: AssetIdentifierConfig | null | undefined
@@ -158,10 +138,8 @@ export const itemDisplayId = (
     return '—'
 }
 
-/** Operator display names keyed by employeeId — the id an asset's
- *  `assignedOperator` holds. Operators without an employeeId are skipped, and a
- *  nameless operator falls back to its id so a lookup never resolves to an
- *  empty label. */
+/** Operator names by employeeId (what `assignedOperator` holds). An operator with no name shows
+ *  the ID instead. */
 export const operatorNameLookup = (operators: NamedOperator[] | null | undefined): Map<string, string> => {
     const map = new Map<string, string>()
     operators?.forEach((op) => {
@@ -301,16 +279,8 @@ function countActiveOperatorsInScope(
     }).length
 }
 
-/**
- * True when `serviceDate` is more than `thresholdDays` in the past. A missing
- * date is never overdue — an asset that has never been serviced is a data gap,
- * not a maintenance breach.
- *
- * The interval belongs to the caller: mixers, tractors, and equipment run on the
- * 180-day default, while trailer service and mixer chip checks pass 90. A call
- * site that forgets the argument silently gets the slower rule, so the shorter
- * intervals must be spelled out at every one of them.
- */
+/** True when `serviceDate` is over `thresholdDays` ago; a missing date is never overdue. The
+ *  default is 180; trailer service and mixer chip checks must pass 90. */
 function isServiceOverdue(serviceDate: string | null | undefined, thresholdDays = 180): boolean {
     if (!serviceDate) return false
     try {
@@ -343,15 +313,8 @@ function getPlantCounts(items: AssetRow[], plantField = 'assignedPlant'): Record
     }, {})
 }
 
-/**
- * Counts items per status, reporting only Active, In Shop, Retired, and Spare;
- * any other status is counted in none of them.
- *
- * `Total` deliberately disagrees with the sum of those buckets: it excludes
- * retired and terminated assets so fleet headlines and every rate derived from
- * them describe the operational fleet, while the Retired bucket stays available
- * for views that want it.
- */
+/** Counts of Active, In Shop, Retired and Spare. `Total` leaves out retired and terminated assets,
+ *  so it won't match the sum. */
 function getStatusCounts(items: AssetRow[], statusField = 'status'): Record<string, number> {
     if (!Array.isArray(items)) return {}
     const operationalItems = items.filter((item) => !RETIRED_STATUSES.includes(item?.[statusField] as string))
@@ -369,9 +332,7 @@ function getStatusCounts(items: AssetRow[], statusField = 'status'): Record<stri
     return counts
 }
 
-/** Trailer-specific counts by trailer type. Retired and terminated trailers are
- *  dropped before counting, so `Total` and both type buckets describe the
- *  operational fleet the way `getStatusCounts` does. */
+/** Trailer counts by type, leaving out retired and terminated trailers. */
 function getTrailerStatusCounts(trailers: TrailerRow[]): Record<string, number> {
     if (!Array.isArray(trailers)) return {}
     const operational = trailers.filter((t) => !RETIRED_STATUSES.includes(t?.status as string))
@@ -382,14 +343,8 @@ function getTrailerStatusCounts(trailers: TrailerRow[]): Record<string, number> 
     return counts
 }
 
-/**
- * Trailer verification, which expires weekly: a trailer counts as verified only
- * while the verification is the newest thing that happened to it and was made
- * during the current week, which starts Sunday at local midnight.
- *
- * Any edit or history entry after the verification invalidates it, so a trailer
- * changed after being checked has to be checked again.
- */
+/** A trailer is verified if it was checked this week (from Sunday midnight) and nothing changed
+ *  after the check. */
 function isTrailerVerified(
     updatedLast: string | null | undefined,
     updatedAt: string,

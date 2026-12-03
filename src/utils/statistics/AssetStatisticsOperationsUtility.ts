@@ -1,12 +1,5 @@
-/**
- * Operations-side aggregators: operator coverage (active assets against the
- * active operators in scope), the hours-utilization rollup, and the
- * shop-performance rollup. Each takes the operational item list already
- * narrowed by `AssetStatsScope`, whose plant-code helpers it reuses.
- *
- * The bucket boundaries and ordering constants stay private here; only the
- * three compute functions are part of the section's surface.
- */
+/** Operations totals: operator coverage, hours use and shop performance. Input is the list already
+ *  filtered by the scope module. */
 
 import AssetStatsUtility, {
     daysSince,
@@ -17,13 +10,8 @@ import AssetStatsUtility, {
 } from './AssetStatisticsUtility'
 import { finiteHours, plantCodeOrUnassigned, upperCode } from './AssetStatisticsScopeUtility'
 
-/** Both sides of the operator-to-asset match: active operators with no asset
- *  and active assets with no operator, each capped at 20 rows for display.
- *  Operators are scoped by the same region and plant filter as the assets, and
- *  by the position the asset config expects to drive them.
- *
- *  Null when the asset type carries no operator assignment at all, which the
- *  page reads as "drop this section". */
+/** Active operators with no asset and active assets with no operator, up to 20 each. Null when
+ *  the asset type has no operators, which hides the section. */
 export const computeOperatorCoverage = (
     operationalItems: any[],
     operators: any[] | null | undefined,
@@ -79,17 +67,8 @@ const HOURS_BUCKETS: { label: string; max: number }[] = [
     { label: '> 25k', max: Infinity }
 ]
 
-/** Hours-utilization rollup: distribution, per-plant averages, the highest-hour
- *  assets, and an hours-per-year leaderboard that normalizes for age.
- *
- *  Only assets with a finite, non-negative hours reading take part; the rest are
- *  reported as `hoursUnrecorded` so a low average is never mistaken for a fleet
- *  that barely runs. Hours-per-year additionally needs hours above zero and a
- *  known model year at least a year old, since dividing by a zero age is
- *  meaningless.
- *
- *  Returns a bare `{ hasHours: false }` when the asset type does not track
- *  hours, which the page reads as "drop this section". */
+/** Hours totals. Assets with no valid reading count as `hoursUnrecorded`; hours per year needs a
+ *  model year at least a year old. `{ hasHours: false }` hides the section. */
 export const computeHoursStats = (
     operationalItems: any[],
     operatorNames: Map<string, string>,
@@ -247,17 +226,8 @@ const mapShopAssetRow = (item: any, operatorNames: Map<string, string>, config: 
     status: displayStatus(item)
 })
 
-/** Shop-performance rollup over the In-Shop assets: sub-status distribution,
- *  per-plant load, a tenure histogram, and the stuck / ready-for-pickup
- *  watchlists. Time in shop is measured from the last status change, falling
- *  back to creation.
- *
- *  Asset types without shop sub-statuses still get the counts and tenure
- *  figures; the sub-status distribution and pickup queue come back empty and
- *  every asset is counted as plainly In Shop.
- *
- *  `summaryTotal` is the operational total from `computeSummary`, passed in so
- *  `shopRate` matches the denominator the headline KPI strip uses. */
+/** Totals for In Shop assets, timed from the last status change. `summaryTotal` comes from
+ *  `computeSummary` so `shopRate` uses the same base as the headline numbers. */
 export const computeShopPerformance = (
     operationalItems: any[],
     operatorNames: Map<string, string>,

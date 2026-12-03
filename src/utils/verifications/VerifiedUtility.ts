@@ -1,8 +1,4 @@
-/**
- * Determines whether an asset is currently verified by checking that
- * the last verification timestamp is more recent than the most recent
- * Monday at 5 PM CST and that no updates occurred after verification.
- */
+/** An asset is verified if it was checked after the last Monday 5 PM Central and not changed since. */
 import { PLAN_TIME_ZONE } from '../../constants/plans/PlanConstants'
 
 const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']

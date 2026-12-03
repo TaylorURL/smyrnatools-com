@@ -1,18 +1,5 @@
-/**
- * Browser connectivity detection and the deployed release identity.
- *
- * Reachability is measured against this origin, not the wider internet: the
- * offline banner exists to say whether the app can talk to its own server, and
- * `/release.json` is the cheapest static file that answers that. A probe of a
- * third-party host would report success while this origin was unreachable,
- * which is the one case the banner has to catch.
- *
- * The same file names the deployed version, so the connectivity probe, the
- * update poll, and the footer's version read all want the same bytes and ask
- * for them within a few milliseconds of each other on boot. One request is
- * held open at a time and every caller arriving while it is open joins it, so
- * the three of them cost one round trip rather than three.
- */
+/** Online checks and the live version, both from this site's `/release.json`, since another site
+ *  could be up while this one is down. Callers at the same moment share one request. */
 interface ReleaseProbe {
     /** Whether the origin answered with a successful response. */
     ok: boolean
@@ -26,13 +13,7 @@ const isMobileDevice = (): boolean => {
 // get a wider window before a slow response counts as unreachable.
 const PING_TIMEOUT = isMobileDevice() ? 15000 : 5000
 let inFlightRelease: Promise<ReleaseProbe> | null = null
-/**
- * Reads `/release.json` past every cache, sharing one request between
- * concurrent callers. Never rejects: the outcome is read from `ok`, so a
- * caller that only wants reachability and a caller that only wants the version
- * can sit on the same promise without either one's failure handling standing
- * in for the other's.
- */
+/** Reads `/release.json` with no caching, one request shared by callers. Never throws; check `ok`. */
 const fetchRelease = (): Promise<ReleaseProbe> => {
     if (inFlightRelease) return inFlightRelease
     const controller = new AbortController()

@@ -1,8 +1,5 @@
-/**
- * Shared display formatting for asset history values.
- * Centralizes date localization, rating labels, null-operator normalization,
- * and date comparison logic used across Mixer, Tractor, and Operator history models.
- */
+/** Formats history values for display (dates, ratings, empty operators) for mixer, tractor and
+ *  operator history. */
 import { formatCentralCalendarDate, formatCentralDate, getCentralDay } from '../plans/PlanUtility'
 
 const CLEANLINESS_LABELS: Record<number, string> = {

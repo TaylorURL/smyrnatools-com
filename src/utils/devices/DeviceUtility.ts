@@ -10,11 +10,8 @@ interface NavigatorWithStandalone extends Navigator {
     standalone?: boolean
 }
 
-/**
- * Detects whether the user is on a mobile or desktop device.
- * Checks user-agent, touch points, media queries, and standalone mode
- * to handle edge cases like iPadOS reporting as Macintosh.
- */
+/** Mobile or desktop, from the user agent, touch, screen size and install mode (an iPad can claim
+ *  to be a Mac). */
 export function detectDeviceType(): DeviceType {
     if (typeof navigator === 'undefined') return 'desktop'
     const ua = navigator.userAgent || ''

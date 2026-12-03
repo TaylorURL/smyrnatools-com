@@ -1,14 +1,5 @@
-/**
- * Shared building blocks for the per-asset fleet services (Mixer, Tractor,
- * Trailer, Equipment, Pickup Truck). Each of those services owns its own tables
- * and endpoints; everything they do identically lives here — acting user
- * resolution, edge-function call wrappers, issue and comment counting, status
- * history, region filtering, severity normalization, and duplicate detection.
- *
- * Table and column names are always parameters, never constants, because the
- * asset tables differ only in naming. Counting and history helpers take the full
- * id list and issue one query rather than one per entity.
- */
+/** Helpers every asset service shares. Table and column names are passed in, since asset tables
+ *  differ only in names; count and history helpers make one query for the whole id list. */
 
 import { Database } from '../../services/database/DatabaseService'
 import { UserService } from '../../services/users/UserService'
@@ -72,9 +63,7 @@ const DEFAULT_SEVERITY: Severity = 'Medium'
 
 export { resolveEntityId }
 
-/** Uses the caller-supplied user id, falling back to whoever is signed in.
- *  Every write path goes through this so callers may pass the acting user
- *  explicitly without each one having to fetch the current one. */
+/** The user id given, or the signed-in user if none. */
 async function resolveUserId(userId?: string | null): Promise<string | null> {
     if (userId) return userId
     const user = await UserService.getCurrentUser()
@@ -91,9 +80,7 @@ export async function resolveUserIdOrAnonymous(userId?: string | null): Promise<
     return (await resolveUserId(userId)) || ANONYMOUS_USER_ID
 }
 
-/** Normalizes a VIN to upper case before it is written, so duplicate detection
- *  and lookups compare like with like. Mutates the entity in place and returns
- *  the same object. */
+/** Uppercases the VIN in place so lookups match, and returns the same object. */
 export function uppercaseVin<T extends Record<string, unknown>>(entity: T): T {
     if (entity && typeof entity === 'object' && 'vin' in entity && entity.vin) {
         ;(entity as Record<string, unknown>).vin = (entity.vin as string).toUpperCase()
@@ -101,11 +88,8 @@ export function uppercaseVin<T extends Record<string, unknown>>(entity: T): T {
     return entity
 }
 
-// Three call shapes sit on top of APIUtility, differing only in how hard they
-// insist on success: `apiPost` hands the raw result back, `apiPostOrThrow`
-// demands an HTTP-level success, and `apiPostRequireSuccess` additionally
-// demands the body's own `success` flag, which the edge functions set for
-// operations whose result is reported in the body rather than the status.
+// `apiPost` returns the raw result, `apiPostOrThrow` throws on an HTTP error, and
+// `apiPostRequireSuccess` also throws unless the body says `success`.
 export async function apiPost(endpoint: string, payload: Record<string, unknown> = {}): Promise<ApiPostResult> {
     const { json, res } = await APIUtility.post(endpoint, payload)
     return { json, res }
@@ -131,10 +115,8 @@ export async function apiPostRequireSuccess(
     return true
 }
 
-/** Rows per entity in a child table, as one query over the whole id list.
- *  On success every requested id is present with an explicit zero, so callers
- *  need no guard for missing keys. A query error yields an empty map instead,
- *  which reads downstream as "no counts" rather than failing the load. */
+/** Rows per id in a child table, in one query; every id gets a number, even 0. On error, an
+ *  empty map. */
 export async function fetchAllCountsFromTable(
     tableName: string,
     idColumnName: string,
@@ -157,9 +139,7 @@ export async function fetchAllCountsFromTable(
     return counts
 }
 
-/** Open-issue counts for a set of entities. An issue is open until
- *  `time_completed` is stamped, so completion is what closes it, not a status
- *  column. Shares the zero-filling and error behavior of the count helper
+/** Open issues per id (open until `time_completed` is set), filled and failing like the helper
  *  above. */
 export async function fetchAllOpenIssueCountsFromTable(
     tableName: string,
@@ -183,10 +163,8 @@ export async function fetchAllOpenIssueCountsFromTable(
     return counts
 }
 
-/** Most recent status change per entity, as an ISO timestamp. The query orders
- *  newest first and only the first row seen per entity is kept, so the ordering
- *  is what makes the result the latest change rather than an arbitrary one.
- *  Entities that never changed status are absent from the map. */
+/** Latest status change per id as an ISO time (rows come newest first; the first per id wins).
+ *  Ids that never changed status are missing. */
 export async function fetchStatusHistoryMap(
     historyTableName: string,
     idColumnName: string,
@@ -222,9 +200,7 @@ function ensureDefaultCounts(item: Record<string, unknown>): ItemWithCounts {
     }
 }
 
-/** Keeps only items whose plant belongs to the region. A null `regionCodes`
- *  means the caller is not region-scoped and everything passes; an empty set
- *  means a region with no plants, and correctly keeps nothing. */
+/** Keeps items whose plant is in `regionCodes`. Null keeps all; an empty set keeps none. */
 export function filterByRegionCodes<T extends Record<string, unknown>>(
     items: T[],
     regionCodes: Set<string> | null | undefined,
@@ -240,13 +216,8 @@ export function filterByRegionCodes<T extends Record<string, unknown>>(
     )
 }
 
-/** The list-view load every asset service shares: fetch the rows, stamp each one
- *  with `statusChangedAt` (falling back to creation, so tenure math always has a
- *  date), guarantee the comment and issue counters exist, run the service's own
- *  `enrichFn`, then cut the result down to the caller's region.
- *
- *  A failed fetch degrades to an empty list rather than rejecting, so one broken
- *  asset type cannot take down a page that loads several. */
+/** The shared list load: rows with `statusChangedAt` (or creation time), counts, `enrichFn`, then
+ *  the region filter. A failed fetch gives an empty list so other asset types still load. */
 export async function fetchWithDetailsBase({
     enrichFn = null,
     fetchAllFn,
@@ -269,9 +240,7 @@ export async function fetchWithDetailsBase({
     return filterByRegionCodes(processed, regionCodes, plantField)
 }
 
-/** Converts a camelCase model field to the snake_case column name. Names that
- *  already contain an underscore are passed through untouched, so a column name
- *  can be handed in directly. */
+/** camelCase field to snake_case column. Names that already have an underscore are kept. */
 export function toSnakeCase(fieldName: string): string {
     return fieldName.includes('_') ? fieldName : fieldName.replace(/([A-Z])/g, '_$1').toLowerCase()
 }
@@ -282,9 +251,7 @@ export function normalizeSeverity(severity: string): Severity {
     return (VALID_SEVERITIES as readonly string[]).includes(severity) ? (severity as Severity) : DEFAULT_SEVERITY
 }
 
-/** The field values that occur more than once, for flagging duplicate truck
- *  numbers or VINs in a list. Values the extractor reports as empty are ignored,
- *  since several blanks are not a collision. */
+/** Values that appear more than once (like duplicate truck numbers or VINs), ignoring blanks. */
 export function getDuplicateFieldValues<T>(items: T[], fieldExtractor: (item: T) => string | null): Set<string> {
     const counts = new Map<string, number>()
     for (const item of items) {
@@ -299,10 +266,8 @@ export function getDuplicateFieldValues<T>(items: T[], fieldExtractor: (item: T)
     return duplicates
 }
 
-/** True when the item has no usable operator assignment. Unassignment reaches
- *  the client as several different sentinels — absent, the string or number
- *  zero, the string "null" — so every check has to go through here rather than
- *  testing the field directly. */
+/** True when there is no operator. "None" comes as missing, 0, "0" or "null", so always check
+ *  through here. */
 export function hasNoOperator(item: FleetItem): boolean {
     return (
         !item.assignedOperator ||

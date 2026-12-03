@@ -4,11 +4,7 @@ import { UserService } from '../../services/users/UserService'
 import { DateUtility } from '../dates/DateUtility'
 import { ValidationUtility } from '../validations/ValidationUtility'
 
-/**
- * Keys the save flow reads off `overrideValues` to control how the save runs
- * rather than what it writes. They carry no field data, so they must not make
- * an otherwise empty override map look like a pending edit.
- */
+/** Keys in `overrideValues` that control the save but aren't field edits. */
 const SAVE_META_KEYS = ['silent', 'prevAssignedOperator']
 
 /** True when `overrideValues` carries at least one real field change. */
@@ -21,12 +17,8 @@ function pickOverride(overrideValues, key, fallback) {
     return Object.prototype.hasOwnProperty.call(overrideValues, key) ? overrideValues[key] : fallback
 }
 
-/**
- * Applies the business rules that reconcile (operator, status):
- *  - Moving from Active -> non-Active drops the assigned operator
- *  - Any assigned operator forces status back to Active
- *  - No operator + Active falls back to Spare
- */
+/** Keeps operator and status consistent: leaving Active drops the operator, an operator means
+ *  Active, and Active with no operator becomes Spare. */
 export function reconcileOperatorAndStatus({ assignedOperatorValue, originalStatus, statusValue }) {
     let nextOperator = assignedOperatorValue
     let nextStatus = statusValue
@@ -89,22 +81,14 @@ export function buildUpdatedMixerPayload({
     }
 }
 
-/**
- * Returns the `shopStatus` value to persist. The field only carries meaning
- * while the mixer is In Shop, so every other status clears it to null rather
- * than leaving a stale shop stage attached to a working truck.
- */
+/** The `shopStatus` to save: kept only while In Shop, otherwise null. */
 export function resolveShopStatusForSave(statusValue, overrideValues, currentShopStatus) {
     if (statusValue !== 'In Shop') return null
     return overrideValues.shopStatus ?? currentShopStatus ?? 'in_shop'
 }
 
-/**
- * Records the assignment change as `assigned_mixer` history on each operator
- * it touches: the outgoing operator gets an entry losing the truck number, the
- * incoming one gets an entry gaining it. History lives on the operator, not the
- * mixer, so an unchanged assignment writes nothing.
- */
+/** Writes `assigned_mixer` history on the old operator (losing the truck) and the new one (gaining
+ *  it). No change writes nothing. */
 async function recordAssignmentHistory({ mixerForHistory, updatedMixer, userId }) {
     if (mixerForHistory.assignedOperator === updatedMixer.assignedOperator) return
     if (mixerForHistory.assignedOperator) {
@@ -127,11 +111,7 @@ async function recordAssignmentHistory({ mixerForHistory, updatedMixer, userId }
     }
 }
 
-/**
- * Turns a save failure into text worth showing a user. Only the truck-number
- * unique violation gets a rewrite, because it is the one failure a user can
- * actually act on; everything else surfaces the raw message.
- */
+/** A save error to show the user: a clear message for a taken truck number, else the raw message. */
 export function formatSaveError(error) {
     if (!error?.message || typeof error.message !== 'string') return 'Unknown error'
     if (error.message.includes('duplicate key') && error.message.includes('mixers_truck_number_key')) {
@@ -146,11 +126,7 @@ export async function fetchCurrentUserId() {
     return typeof userObj === 'object' && userObj !== null ? userObj.id : userObj
 }
 
-/**
- * Resolves the two fields the operator/status reconciliation runs on. Presence
- * decides, not truthiness, so a caller can override the assigned operator to
- * null to mean "unassign" rather than "leave the form value alone".
- */
+/** The operator and status to save. An override of null means "unassign", not "use the form". */
 export function resolveSaveInputs({ formState, overrideValues }) {
     return {
         assignedOperatorValue: pickOverride(overrideValues, 'assignedOperator', formState.assignedOperator),
@@ -158,12 +134,8 @@ export function resolveSaveInputs({ formState, overrideValues }) {
     }
 }
 
-/**
- * Produces the "before" mixer that history and the service layer diff the save
- * against. A `prevAssignedOperator` override lets the caller name the outgoing
- * operator explicitly, for assignment changes where the loaded mixer record is
- * not a reliable witness to who held the truck.
- */
+/** The "before" mixer to compare the save against. `prevAssignedOperator` can name the old
+ *  operator when the loaded record may be wrong. */
 export function buildHistoryMixer(mixer, overrideValues) {
     return {
         ...mixer,
@@ -171,12 +143,8 @@ export function buildHistoryMixer(mixer, overrideValues) {
     }
 }
 
-/**
- * Gates verification on the identity fields a verified mixer must carry: a
- * valid VIN, non-blank make/model/year, and a non-negative engine hours
- * reading. `errorMessage` names the specific failure for VIN and hours and
- * otherwise falls back to a generic prompt.
- */
+/** What a mixer needs to be verified: a valid VIN, make, model, year and hours of 0 or more.
+ *  `errorMessage` names a VIN or hours problem. */
 export function computeVerificationRequirements({ hours, make, mixer: _mixer, model, vin, year }) {
     const vinOk = ValidationUtility.isVIN(vin)
     const makeOk = !!String(make ?? '').trim()
@@ -197,13 +165,8 @@ function isValidHoursValue(value) {
     return Number.isFinite(num) && num >= 0
 }
 
-/**
- * Builds the override map that the verification save runs with: trimmed
- * VIN/make/model/year, plus hours and service/chip dates only where they
- * differ from what is already persisted. Verification is a confirmation
- * rather than an edit, so the map is marked `silent` to suppress the
- * "changes saved" notice.
- */
+/** Values for the verify save: trimmed VIN, make, model and year, plus hours and dates that
+ *  changed. Marked `silent` so no "changes saved" notice shows. */
 export function buildVerificationOverrides({ hours, lastChipDate, lastServiceDate, make, mixer, model, vin, year }) {
     const overrides = { silent: true }
     if (vin && vin.trim()) overrides.vin = String(vin).trim().toUpperCase()
@@ -234,11 +197,7 @@ export function buildVerificationOverrides({ hours, lastChipDate, lastServiceDat
     return overrides
 }
 
-/**
- * Writes the mixer and then its operator-side assignment history. The history
- * write is deliberately second: a failed update must not leave history claiming
- * an assignment that never landed.
- */
+/** Saves the mixer, then the operator history, so a failed save leaves no false history. */
 export async function persistMixerUpdate({ mixerForHistory, updatedMixer, userId }) {
     await MixerService.updateMixer(updatedMixer.id, updatedMixer, undefined, mixerForHistory)
     await recordAssignmentHistory({ mixerForHistory, updatedMixer, userId })

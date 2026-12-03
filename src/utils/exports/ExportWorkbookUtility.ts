@@ -1,13 +1,8 @@
 import { WORKBOOK_CREATOR } from '../../constants/exports/ExportConstants'
 import type { ExcelCell } from './ExportExcelStyleUtility'
 
-/**
- * Workbook lifecycle helpers — logo loading, ExcelJS workbook creation, blob
- * download, and the default landscape/fit-to-page setup applied to every
- * worksheet. ExcelJS is loaded lazily so the ~700KB library stays out of the
- * main bundle until an export is actually triggered. The workbook, worksheet,
- * row, and column shapes the export builders drive live here too.
- */
+/** Creates, sets up and downloads spreadsheets. ExcelJS (about 700KB) loads only when someone
+ *  exports. */
 
 /** The page margins a worksheet prints with, in inches. */
 interface PageMargins {

@@ -1,10 +1,5 @@
-/**
- * Fleet-shape aggregators: status distribution, the per-plant scorecard, the
- * tenure and age histograms, and the longest-in-status / oldest-asset
- * watchlists. Each takes the operational item list already narrowed by
- * `AssetStatsScope`, whose plant-code and verification helpers it reuses so
- * every section groups plants the same way.
- */
+/** Fleet totals: status counts, per-plant scorecard, time-in-status and age charts, and the
+ *  longest-in-status and oldest lists. Input is the list already filtered by the scope module. */
 
 import AssetStatsUtility, {
     AGE_BUCKET_ORDER,
@@ -29,11 +24,8 @@ export const computeStatusDistribution = (operationalItems: any[]): { count: num
     return [...totals.entries()].map(([label, count]) => ({ count, label })).sort((a, b) => b.count - a.count)
 }
 
-/** Per-plant scorecard: status split, verification, open issues, and — where
- *  the asset type supports them — unassigned active assets and overdue service.
- *  `hasService` and the config flags gate those columns so plants are not shown
- *  a zero for something the asset type never tracks. Rows are ordered by size,
- *  ties broken by plant code, and feed the plant tables on several pages. */
+/** Per-plant scorecard. Columns the asset type doesn't track are left out instead of showing zero.
+ *  Rows are sorted by size, then plant code. */
 export const computePerPlant = (
     operationalItems: any[],
     plantNames: Map<string, string>,
@@ -74,9 +66,8 @@ export const computePerPlant = (
     return [...map.values()].sort((a, b) => b.total - a.total || a.code.localeCompare(b.code))
 }
 
-/** Histogram of how long assets have held their current status, measured from
- *  the last status change or, failing that, creation. Every bucket is emitted
- *  in `TENURE_BUCKET_ORDER` even when empty so the bars keep a stable order. */
+/** How long assets have held their status (since the last change, or creation). Every bucket is
+ *  returned, even empty ones, so the bars keep their order. */
 export const computeTenureBuckets = (operationalItems: any[]): { count: number; label: string }[] => {
     const map = new Map<string, number>(TENURE_BUCKET_ORDER.map((label) => [label, 0]))
     operationalItems.forEach((item) => {
@@ -123,9 +114,7 @@ export const computeAgeDistribution = (operationalItems: any[]): { count: number
     return rows
 }
 
-/** The 12 oldest assets by model year, hours breaking ties so the harder-worked
- *  unit of a given year ranks first. Rows without a year are dropped rather
- *  than sorted as year zero. */
+/** The 12 oldest assets by model year, more hours first on a tie. Assets with no year are left out. */
 export const computeOldestAssets = (operationalItems: any[], config: any): any[] => {
     const currentYear = new Date().getFullYear()
     return operationalItems

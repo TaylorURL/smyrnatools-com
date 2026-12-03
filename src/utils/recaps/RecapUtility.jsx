@@ -8,12 +8,8 @@ export const formatFieldName = (fieldName) => {
     return FIELD_NAME_LABELS[fieldName] || fieldName.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
 }
 
-/**
- * Renders a change-log value for display. The change log stores values as
- * text whatever their real type, so 'null', '0', and 'true' are matched as
- * strings before any parsing. Terminated operators come back as JSX — a
- * struck-through name with a badge — rather than plain text.
- */
+/** Shows a change-log value. Values are stored as text, so 'null', '0' and 'true' are matched as
+ *  strings; a terminated operator comes back as a struck-through name with a badge. */
 export const formatValue = (value, fieldName, operatorNames) => {
     if (value === null || value === undefined || value === '' || value === 'null') return 'None'
     if (fieldName === 'assigned_operator') {

@@ -1,13 +1,5 @@
-/**
- * Derives browser, OS, and device type from a user-agent string. Sign-in records
- * these on the session row, and the account page recomputes them to tell the
- * user which of their listed sessions is the one they are looking at.
- *
- * The checks are ordered so that user agents which impersonate another browser
- * resolve correctly — Edge and Opera both claim to be Chrome, and every
- * Chromium browser claims to be Safari — so a more specific match must be tested
- * before the family it borrows from.
- */
+/** Browser, OS and device type from a user agent. Order matters: Edge and Opera claim to be Chrome,
+ *  and Chrome claims to be Safari, so test the specific ones first. */
 
 type BrowserName = 'Firefox' | 'Edge' | 'Opera' | 'Chrome' | 'Safari' | 'Unknown Browser'
 type OSName = 'Windows' | 'macOS' | 'Android' | 'iOS' | 'Linux' | 'Unknown OS'

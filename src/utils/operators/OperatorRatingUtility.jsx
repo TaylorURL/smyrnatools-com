@@ -4,10 +4,7 @@ import StarRating from '../../components/ratings/StarRating'
 
 const RATING_ELIGIBLE_STATUSES = ['Active', 'Light Duty', 'Training']
 
-/** Renders the 5-star rating block via the centralized StarRating component
- *  (handles "Not Rated" fallback internally for null / 0 values). Sized to
- *  match the canonical asset list row star (xs = 10px) so operator and asset
- *  list views render at the same row height. */
+/** The star rating at the asset list's size (xs), so operator and asset rows are the same height. */
 export const renderStars = (val) => <StarRating value={Number(val) || 0} tone="warning" size="xs" />
 
 /** Shows stars only for statuses where rating is meaningful; everyone else gets N/A. */

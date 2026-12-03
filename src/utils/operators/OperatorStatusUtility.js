@@ -1,8 +1,4 @@
-/**
- * Maps an operator lifecycle status to a Badge tone so the unified `<Badge />`
- * component renders the correct themed palette across light/dark/gray modes.
- * Returns 'neutral' for unknown statuses so the badge still renders sensibly.
- */
+/** Badge colour for each operator status; unknown statuses are 'neutral'. */
 const STATUS_TONE_MAP = {
     Active: 'success',
     'Light Duty': 'warning',

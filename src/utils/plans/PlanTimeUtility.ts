@@ -24,9 +24,7 @@ export const getTodayDate = () => {
     return `${year}-${month}-${day}`
 }
 
-/** The CST calendar date an instant fell on, in `YYYY-MM-DD`. The key every
- *  day bucket is built on: taken from a UTC date instead, an afternoon in the
- *  yard lands under tomorrow. */
+/** The Central-time date of a moment, as `YYYY-MM-DD`. UTC would put an afternoon under tomorrow. */
 export const getCentralDay = (value: Date | string | number = new Date()) => {
     const at = value instanceof Date ? value : new Date(value)
     if (Number.isNaN(at.getTime())) return ''
@@ -34,9 +32,7 @@ export const getCentralDay = (value: Date | string | number = new Date()) => {
     return `${year}-${month}-${day}`
 }
 
-/** A stored `YYYY-MM-DD`, which is a square on a calendar rather than a moment.
- *  Read and written out of UTC so it prints the square it came from; moved into
- *  a zone it renders as the day before. */
+/** Formats a stored `YYYY-MM-DD` date in UTC, so a time zone can't show it as the day before. */
 export const formatCentralCalendarDate = (
     value: string,
     options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }

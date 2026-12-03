@@ -1,13 +1,5 @@
-/**
- * Computation behind the plant dashboard: the slim asset mappers, the
- * status-distribution reconstruction, the plant AI summary cache, long-term shop
- * detection, and the plant-set filtering the whole page scopes by.
- *
- * The slim mappers exist because the dashboard holds every asset of every type
- * in memory and mirrors them into session storage. They keep only the fields the
- * dashboard reads and, in doing so, absorb the camelCase/snake_case split in the
- * incoming rows, so nothing downstream has to check both spellings.
- */
+/** Dashboard math. The slim mappers keep only the fields the dashboard reads, since it stores every
+ *  asset in sessionStorage, and accept camelCase or snake_case so nothing later has to. */
 
 interface BaseAsset {
     assignedPlant?: string
@@ -178,10 +170,8 @@ const slimOperator = (operator: OperatorRecord) => ({
     status: operator.status
 })
 
-/** Turns a `YYYY-MM-DD` filter value into a UTC instant at either end of that
- *  day. Building it from the parts rather than parsing the string keeps the
- *  boundary on the day the user picked instead of shifting it by the viewer's
- *  offset. */
+/** Turns `YYYY-MM-DD` into the start or end of that day in UTC, built from parts so the time zone
+ *  can't shift the day. */
 const normalizeDate = (dateStr: string | null | undefined, endOfDay = false): Date | null => {
     if (!dateStr) return null
     const parts = dateStr.split('-')
@@ -192,9 +182,7 @@ const normalizeDate = (dateStr: string | null | undefined, endOfDay = false): Da
     return new Date(Date.UTC(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]), 0, 0, 0, 0))
 }
 
-// Each asset type's history table names its foreign key after itself, and the
-// dashboard pools history from all of them, so a row is matched to its asset by
-// trying every one of these columns.
+// Each history table names its asset column differently, so try them all.
 const ASSET_ID_FIELDS = ['mixer_id', 'tractor_id', 'trailer_id', 'equipment_id', 'truck_id'] as const
 
 const daysBetween = (start: Date, end: Date): number => Math.round((end.getTime() - start.getTime()) / MS_PER_DAY)
@@ -204,10 +192,8 @@ const getAssetStatusHistory = (historyRecords: HistoryRecord[], assetId: string)
         .filter((h) => ASSET_ID_FIELDS.some((field) => h[field] === assetId) && h.field_name === 'status')
         .sort((a, b) => new Date(a.changed_at).getTime() - new Date(b.changed_at).getTime())
 
-/** The status an asset held at `cutoffDate`, given its status history sorted
- *  oldest first. The newest change at or before the cutoff decides it; if the
- *  cutoff predates all recorded changes, the earliest change's `old_value`
- *  describes the state before it. */
+/** An asset's status at `cutoffDate` from its history (oldest first). Before any change, it is the
+ *  first change's `old_value`. */
 const resolveStatusAtDate = (sortedHistory: HistoryRecord[], cutoffDate: Date, fallbackStatus: string): string => {
     if (!sortedHistory.length) return fallbackStatus
     const recordsBefore = sortedHistory.filter((h) => new Date(h.changed_at) <= cutoffDate)
@@ -223,27 +209,8 @@ const accumulateStatusDays = (statusDaysMap: Record<string, number>, status: str
     return days
 }
 
-/**
- * How the fleet's time was spent across a window, as asset-days per status.
- *
- * This is not a snapshot count: each asset's status history is replayed to
- * accumulate the days it actually held each status inside the window, so a truck
- * that spent a fortnight in the shop weighs that much more than one that passed
- * through for a day. An asset with no changes in the window contributes its
- * whole span to whatever status it held entering it, floored at one day so it is
- * never invisible.
- *
- * Each asset's contribution starts at the latest of the window start, its
- * creation, and its first history entry, so no time is attributed before the
- * data can support a claim about it. Assets that did not yet exist by the window
- * end are skipped, as are assets with no status history at all whenever the
- * window ends in the past — their current status says nothing about where they
- * were then. A window ending before any recorded data yields nothing.
- *
- * Retired days are accumulated but the Retired row is dropped from the result;
- * the percentages that remain are then topped up on the smallest slice so they
- * still total 100.
- */
+/** Asset-days per status in a window, replaying each asset's history from when data exists (at
+ *  least one day each). Retired is left out and the smallest slice is adjusted to total 100%. */
 const calculateStatusDistribution = (
     assets: BaseAsset[],
     historyRecords: HistoryRecord[],
@@ -337,9 +304,7 @@ const calculateStatusDistribution = (
     return entries
 }
 
-// Generated plant summaries are cached in localStorage for a day and keyed by
-// plant, so revisiting a plant does not pay for another generation. Every entry
-// point tolerates unreadable or malformed storage by behaving as a cache miss.
+// Plant summaries are cached in localStorage for a day; bad storage counts as a miss.
 const getAISummaryFromCache = (plantCode: string): string | null => {
     try {
         const cached = localStorage.getItem(AI_CACHE_KEY)
@@ -400,11 +365,8 @@ interface ShopHistory {
     new_value?: string
 }
 
-/** In-shop assets that have been there longer than `daysThreshold`, for the
- *  dashboard's attention list. Entry into the shop is taken from the newest
- *  history row that moved the asset to In Shop; without one, the asset's last
- *  update stands in, which is the closest evidence available. Assets whose entry
- *  date cannot be established at all are excluded rather than assumed old. */
+/** Assets In Shop longer than `daysThreshold`, timed from the latest move to In Shop (else the
+ *  last update). Assets with no known date are left out. */
 const getLongTermShopAssets = (
     assets: ShopAsset[],
     history: ShopHistory[],
@@ -449,9 +411,7 @@ const addPlantCodesToSet = (plants: PlantRecord[], plantSet: Set<string>): void 
     }
 }
 
-/** The plant codes the dashboard is currently looking at, in precedence order:
- *  an Office region sees every plant, otherwise an explicitly chosen plant wins,
- *  and failing both the user's region defines the set. */
+/** The dashboard's plant codes: every plant for Office, else the chosen plant, else the region's. */
 const buildPlantSet = (
     region: RegionRecord | null | undefined,
     allPlants: PlantRecord[],

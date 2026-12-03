@@ -18,13 +18,8 @@ import {
  *  that show every record regardless of date. */
 type PeriodRange = { current: { end: string | null; start: string | null } }
 
-/**
- * Build the period range (current + comparison) given the selector state.
- * Periods are CALENDAR-aligned, not rolling: Week is Mon–Sat of the anchor's
- * week, Month is the 1st through the last day of the anchor's month, etc.
- * Comparisons hop to the previous calendar period (or same calendar slot
- * one year prior) so deltas always compare like-for-like windows.
- */
+/** The current and comparison ranges, on calendar lines (Week is Mon to Sat, Month is 1st to last).
+ *  The comparison is the previous period, or the same one a year earlier. */
 export const buildRange = (
     period: string,
     anchorIso: string | null | undefined,
@@ -114,11 +109,7 @@ export const buildRange = (
     }
 }
 
-/**
- * Calendar-aware label for the current period — "April 2026", "Q2 2026",
- * the Mon–Sat range for weeks, or a single date for a single day. Falls
- * back to a date range for custom selections.
- */
+/** A label for the period, like "April 2026", "Q2 2026", a week's dates, or a single date. */
 export const formatPeriodLabel = (period: string, range: PeriodRange) => {
     const sd = parseIsoLocal(range.current.start)
     const ed = parseIsoLocal(range.current.end)
@@ -138,13 +129,8 @@ export const formatPeriodLabel = (period: string, range: PeriodRange) => {
     return fmtRange(range.current.start, range.current.end)
 }
 
-/**
- * Advance / rewind an anchor ISO date by one calendar unit of `period`.
- * Day = ±1 day, Week = ±7 days (lands on the previous/next Monday since
- * the anchor maps to the same week regardless of weekday), Month = the
- * same day-of-month in the next/previous calendar month, Quarter = the
- * same day-of-month three calendar months away.
- */
+/** Moves an ISO date forward or back one `period`: a day, 7 days, a month, or three months (same
+ *  day of the month). */
 export const shiftAnchor = (anchorIso: string | null | undefined, period: string, direction: number) => {
     // CST anchor for "no anchorIso supplied" — same reasoning as
     // `buildRange` above; defer to Smyrna's wall clock, not the browser.

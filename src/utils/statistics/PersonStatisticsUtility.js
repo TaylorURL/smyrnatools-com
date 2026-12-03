@@ -2,15 +2,10 @@ export const MILLIS_PER_DAY = 1000 * 60 * 60 * 24
 
 export const RETIRED_STATUSES = ['Terminated', 'No Hire']
 
-/** Role names that disqualify a manager from "active" metrics. Matched
- *  case-insensitively. Guests and terminated accounts shouldn't contribute
- *  to coverage / role-tier / plant-distribution counts — only to surfaces
- *  that are specifically about them. */
+/** Role names (any case) that leave a manager out of the general counts. */
 const EXCLUDED_MANAGER_ROLE_NAMES = new Set(['guest', 'terminated', 'no hire'])
 
-/** Whole-star axis and bucket label, e.g. `1 Star` / `4 Stars`. Chart axes and
- *  the KPI strips key off the returned string, so every producer and every
- *  lookup goes through here. */
+/** Star label like `1 Star` or `4 Stars`. Charts match on this text, so always build it here. */
 export const starLabel = (count) => `${count} ${count === 1 ? 'Star' : 'Stars'}`
 
 const RATING_BUCKETS = [0, 1, 2, 3, 4, 5].map((max) => ({ label: starLabel(max), max }))
@@ -23,11 +18,7 @@ const LAST_LOGIN_BUCKETS = [
     { label: '> 180 d', max: Infinity }
 ]
 
-/** Returns true when a manager record should be excluded from general
- *  metrics: guest / terminated role, or no plant assigned. Plant
- *  assignment is treated as a hard requirement because every other
- *  metric (coverage gaps, per-plant rollups, role tiers in scope) keys
- *  off it. */
+/** True when a manager is left out of general counts: a guest or terminated role, or no plant. */
 export const isExcludedManager = (person) => {
     if (!person) return true
     const role = String(person.roleName || '')
@@ -59,10 +50,8 @@ const upperTrim = (value) =>
         .trim()
         .toUpperCase()
 
-/** Headline KPI rollup — counts, missing-data, plant spread, and
- *  entity-specific signals (rating for operators, login recency for
- *  managers). Terminated / no-hire operators are excluded from every
- *  derived count except `retiredCount`. */
+/** Headline numbers for operators or managers. Terminated and no-hire operators count only in
+ *  `retiredCount`. */
 export const computePersonSummary = ({ activeItems, isOperators, scopedItemsLength }) => {
     const total = activeItems.length
     const retired = scopedItemsLength - activeItems.length
@@ -115,9 +104,7 @@ export const computePersonSummary = ({ activeItems, isOperators, scopedItemsLeng
     }
 }
 
-/** Operator rating distribution — rounds ratings to nearest whole star,
- *  bins by `RATING_BUCKETS`. Unrated (rating === 0 / non-finite) collected
- *  into a leading "Unrated" row when present. */
+/** Operators per whole-star rating, with an "Unrated" row first when any have no rating. */
 export const computeRatingDistribution = (activeItems) => {
     const counts = new Map(RATING_BUCKETS.map((b) => [b.label, 0]))
     let unrated = 0
@@ -139,9 +126,7 @@ export const computeRatingDistribution = (activeItems) => {
     return rows
 }
 
-/** Manager last-login histogram — bins recency of last login using
- *  `LAST_LOGIN_BUCKETS`. Never-logged-in collected into a trailing
- *  "Never" row when present. */
+/** Managers by time since last login, with a "Never" row last when any never logged in. */
 export const computeLastLoginDistribution = (activeItems) => {
     const counts = new Map(LAST_LOGIN_BUCKETS.map((b) => [b.label, 0]))
     let never = 0
@@ -284,10 +269,8 @@ const personRow = (person, extras = {}) => ({
     ...extras
 })
 
-/** Hiring & training pipeline — operators-only. Snapshot lists (pending
- *  starts, in-training, trainer roster, plants missing trainers) always
- *  read the full region+plant pool; period-bound counts / lists filter by
- *  lifecycle event date against `isWithinRange`. */
+/** Operator hiring and training. Current lists use everyone in the region and plant; counts for a
+ *  period filter by event date with `isWithinRange`. */
 export const computeHiringTraining = ({ isWithinRange, perPlant, regionPlantScopedItems }) => {
     /* Snapshot lists: region+plant scope, no date filter. */
 
@@ -375,12 +358,8 @@ export const computeHiringTraining = ({ isWithinRange, perPlant, regionPlantScop
     const terminatedInPeriod = buildPeriodList((person) => person.status === 'Terminated', 'statusChangedAt')
     const noHireInPeriod = buildPeriodList((person) => person.status === 'No Hire', 'statusChangedAt')
 
-    /* Retention rate — of the operators hired inside the active window
-       (or lifetime when no window is set), the share whose CURRENT status
-       is still on the working roster (not Terminated / No Hire). 'No Hire'
-       is already excluded from the denominator by `hiresInPeriod`, but
-       checking RETIRED_STATUSES keeps the numerator self-evidently correct
-       if that filter ever loosens. */
+    /* Retention: of operators hired in the period (or ever, with no period), the share not now
+       Terminated or No Hire. */
     const hiredRetained = hiresInPeriod.filter((row) => !RETIRED_STATUSES.includes(row.status)).length
     const retentionRate = hiresInPeriod.length > 0 ? hiredRetained / hiresInPeriod.length : null
 

@@ -26,10 +26,7 @@ const readCache = () => {
     return cached ? JSON.parse(cached) : {}
 }
 
-/**
- * Returns a previously-generated AI history summary if it's still fresh
- * and the underlying history hasn't grown since the cache was written.
- */
+/** The cached AI history summary, if it is still fresh and the history length still matches. */
 export const getAISummaryFromCache = (assetCacheKey, historyLength) => {
     try {
         const cacheData = readCache()

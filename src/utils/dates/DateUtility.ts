@@ -1,9 +1,4 @@
-/**
- * Date parsing, formatting, and comparison helpers.
- * Provides ISO week calculation, database timestamp formatting,
- * staleness checks, timezone-safe local date handling,
- * and human-readable display formatting with ordinal suffixes.
- */
+/** Date helpers: parsing, formatting for the database and for display, ISO weeks, and age checks. */
 import { formatCentralDate, formatCentralDateTime, getCentralDay } from '../plans/PlanUtility'
 
 type DateInput = Date | string | number | null | undefined

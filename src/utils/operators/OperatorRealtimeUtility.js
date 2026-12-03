@@ -1,9 +1,4 @@
-/**
- * Maps raw database realtime payloads into the camelCase shape used by the
- * operators list state. Realtime rows arrive as the table's own snake_case
- * columns rather than through the service layer, so they need converting before
- * they can sit alongside rows the list already holds.
- */
+/** Converts live-update rows (snake_case) to the camelCase shape the operator list uses. */
 
 const nowIso = () => new Date().toISOString()
 

@@ -1,9 +1,5 @@
-/**
- * Pure derivation: filter the operators list by search/plant/region/status/
- * position, then sort with a manual default ordering or by the chosen column.
- * Kept free of component state so a realtime row arriving mid-session re-derives
- * the same order it would have had on a cold load.
- */
+/** Filters operators by search, plant, region, status and position, then sorts. No state, so a
+ *  live update sorts the same as a fresh load. */
 
 const STATUS_VALUES = ['Active', 'Light Duty', 'Pending Start', 'Training', 'Terminated', 'No Hire']
 const TERMINATED_STATUSES = ['Terminated', 'No Hire']
@@ -100,11 +96,7 @@ const buildSortComparator = ({ sortKey, sortDirection, trainers }) => {
     }
 }
 
-/**
- * Builds the set of operator IDs already assigned to active equipment under the
- * current position + plant filters. Used to back the "Unassigned Active"
- * status pseudo-filter.
- */
+/** IDs of operators on active equipment under the current filters, for "Unassigned Active". */
 export const buildAssignedOperatorsSet = ({ mixers, tractors, positionFilter, selectedPlant }) => {
     const assigned = new Set()
     let equipment = []

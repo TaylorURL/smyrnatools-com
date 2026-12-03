@@ -1,19 +1,9 @@
-/**
- * Scope and summary aggregators for the asset Statistics page. Owns the
- * top-level "what is in scope" filtering (region, plant, date range), the split
- * between operational and retired assets, and the headline KPI rollup the
- * Overview launchpad renders.
- *
- * The plant-code and value-coercion helpers here are the ones the other section
- * files (`AssetStatsFleet`, `AssetStatsService`, `AssetStatsOperations`) reuse,
- * so every section keys its per-plant grouping off the same normalized code.
- */
+/** Filters assets by region, plant and dates, splits out retired ones, and builds the headline
+ *  numbers. Its plant-code helpers are shared so every section groups plants the same way. */
 
 import AssetStatsUtility, { daysSince, itemYear, RETIRED_STATUSES } from './AssetStatisticsUtility'
 
-/** Grouping key for assets with no plant assignment. Sections that roll up by
- *  plant use it so unassigned assets stay visible as their own row rather than
- *  collapsing into a blank code. */
+/** Plant code for assets with no plant, so they show as their own row. */
 const UNASSIGNED_PLANT_CODE = 'UNASSIGNED'
 
 export const upperCode = (value: unknown): string =>
@@ -23,9 +13,7 @@ export const upperCode = (value: unknown): string =>
 
 export const plantCodeOrUnassigned = (value: unknown): string => upperCode(value) || UNASSIGNED_PLANT_CODE
 
-/** Verification state as of right now, read from the asset model's own rule.
- *  Plain rows that never went through a model class carry no `isVerified`
- *  method and count as unverified. */
+/** Whether the asset is verified now, by its model's rule. Rows with no `isVerified` count as not. */
 export const verifiedNow = (item: { isVerified?: () => boolean }): boolean =>
     typeof item.isVerified === 'function' ? item.isVerified() : false
 
@@ -34,11 +22,8 @@ export const finiteHours = (value: unknown): number | null => {
     return Number.isFinite(numeric) ? numeric : null
 }
 
-/** Narrow the raw `items` list to what the Statistics page should see: the
- *  active region, the page-local plant filter (which is independent of the list
- *  view's filter), and the date range, matched against the most recent activity
- *  timestamp the row carries. A non-array input yields an empty list so
- *  downstream memos always receive an array. */
+/** Filters `items` by region, this page's own plant filter, and the date of last activity.
+ *  Anything that isn't an array gives an empty list. */
 export const computeScopedItems = (
     items: any[] | null | undefined,
     {
@@ -70,15 +55,8 @@ export const computeScopedItems = (
     })
 }
 
-/** Headline KPI surface for the Overview launchpad: a single pass over the
- *  operational items rolling up verification, service, issues, cleanliness,
- *  data completeness, fleet year, hours, and status tenure.
- *
- *  Rates divide by the operational total from `scopedItems`, so retired assets
- *  never dilute them, while `retiredCount` reports the retired set separately.
- *  The `hasService` / `hasChip` / `hasCleanliness` flags travel with the result
- *  so the page can drop sections the asset type does not track instead of
- *  rendering zeros. */
+/** Headline numbers for the Overview. Rates leave out retired assets (counted in `retiredCount`);
+ *  the `has...` flags let the page hide sections the asset type doesn't track. */
 export const computeSummary = (
     scopedItems: any[],
     operationalItems: any[],

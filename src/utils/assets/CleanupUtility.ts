@@ -3,9 +3,7 @@ import { hasNoOperator } from './BaseAssetUtility'
 import ValidationUtility from '../validations/ValidationUtility'
 import VerifiedUtility from '../verifications/VerifiedUtility'
 
-/** A fleet record as the sweeps read it. The named fields are the ones these
- *  checks look at; the index signature carries the rest of the row, whose
- *  columns differ from one asset type to the next. */
+/** An asset row with the fields these checks read; other columns vary by type. */
 interface FleetItem {
     [column: string]: unknown
     assignedOperator?: string | number | null
@@ -40,9 +38,7 @@ interface RosterOperator {
  *  acting user. */
 type UpdateItemFn = (id: string, updates: Record<string, unknown>, userId: string) => Promise<unknown>
 
-/** Reads make, model, or year off an asset regardless of which asset type it is.
- *  Each type names these columns after itself, so the completeness checks below
- *  have to try every spelling before calling a field missing. */
+/** Reads make, model or year, trying each asset type's column name. */
 function getFieldValue(item: FleetItem, fieldType: 'make' | 'model' | 'year') {
     switch (fieldType) {
         case 'make':
@@ -56,20 +52,10 @@ function getFieldValue(item: FleetItem, fieldType: 'make' | 'model' | 'year') {
     }
 }
 
-/**
- * Data-integrity sweeps over a fleet list. Both entries here find records whose
- * stored state contradicts the rules the rest of the app assumes, and repair
- * them through the caller's own update function, so the writes go through the
- * normal service path and are recorded in history like any other edit.
- *
- * Failures are absorbed per record: each sweep reports how many of the records
- * it identified were actually fixed, and one rejected update never abandons the
- * rest.
- */
+/** Fixes asset rows that break the app's rules, using the caller's update function so history
+ *  records it. Returns how many were fixed; one failure doesn't stop the rest. */
 class CleanupUtility {
-    /** Clears the "0" placeholder some rows carry in place of a real operator.
-     *  An Active asset with no operator is not a valid state, so those are
-     *  dropped to Spare in the same write. */
+    /** Clears a "0" operator, and sets Active assets with no operator to Spare. */
     static async cleanupNullOperators(
         items: FleetItem[] | null,
         updateItemFn: UpdateItemFn,
@@ -109,12 +95,8 @@ class CleanupUtility {
             total: itemsWithNullOperators.length
         }
     }
-    /** Revokes verification from assets that are verified but no longer satisfy
-     *  the requirements for it. Verification is expressed as a recent
-     *  `updatedLast`, so it is revoked by backdating that stamp a week, which
-     *  puts the asset outside every "verified this week" window without needing
-     *  a separate flag. Assets that were not verified to begin with are left
-     *  alone. */
+    /** Un-verifies verified assets that no longer qualify, by moving `updatedLast` back a week
+     *  (verified means a recent `updatedLast`). */
     static async verificationCheck(
         items: FleetItem[] | null,
         updateItemFn: UpdateItemFn,
@@ -167,11 +149,8 @@ class CleanupUtility {
             total: invalidItems.length
         }
     }
-    /** Everything disqualifying an asset from being verified, as display-ready
-     *  strings. The rules vary by type: equipment has no VIN to validate, and
-     *  only mixers and tractors require an operator, which must also still exist
-     *  in the roster the caller passes in. An empty list means the asset may
-     *  hold its verification. */
+    /** Why an asset can't be verified, as messages; empty means it can. Equipment has no VIN, and
+     *  only mixers and tractors need an operator on the roster. */
     static _getVerificationIssues(item: FleetItem, assetType: string, operators: RosterOperator[] = []) {
         const issues = []
         if (item.status === 'Retired') {
