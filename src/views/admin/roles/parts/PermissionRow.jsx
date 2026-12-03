@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { getNamespace, NAMESPACE_COLORS, NAMESPACE_ICONS } from './permissionMeta'
+import { getNamespace, NAMESPACE_COLORS, NAMESPACE_ICONS } from '../../../../constants/roles/PermissionConstants'
 
 const PermissionRow = ({ permission, onRemove, hasITAccess, isSaving }) => {
     const ns = getNamespace(permission)
