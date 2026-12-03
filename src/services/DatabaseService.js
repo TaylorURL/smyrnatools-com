@@ -263,12 +263,6 @@ const ALLOWED_TABLES = new Set([
     'users_pinned_conversations'
 ])
 /**
- * Exact migration statements `executeMigration` will run. Matching is on the
- * lowercased, trimmed string, so a statement must appear here character for
- * character to be accepted.
- */
-const ALLOWED_MIGRATIONS = new Set(['alter table public.operators add column if not exists phone text'])
-/**
  * Strips everything but `[a-z0-9_]` from a lowercased table name, then checks
  * the result against the allowlist. Returns null when it does not match, so a
  * name that only passes after having characters removed is still rejected
@@ -280,22 +274,12 @@ const sanitizeTableName = (tableName) => {
     return ALLOWED_TABLES.has(cleaned) ? cleaned : null
 }
 /**
- * Schema-level operations — migrations, existence checks, whole-table reads —
- * routed through the database-service edge function. Every method that names a
- * table or a statement checks it against an allowlist first; these are the
- * only calls in the app that put a caller-chosen identifier into a query.
+ * Schema-level operations (existence checks, whole-table reads) routed through
+ * the database-service edge function. Every method that names a table checks it
+ * against an allowlist first; these are the only calls in the app that put a
+ * caller-chosen identifier into a query.
  */
 export class DatabaseService {
-    /** Runs one of the `ALLOWED_MIGRATIONS`. Throws for anything else. */
-    static async executeMigration(sql) {
-        const normalizedSql = sql.toLowerCase().trim()
-        if (!ALLOWED_MIGRATIONS.has(normalizedSql)) {
-            throw new Error('Migration not allowed')
-        }
-        const { res, json } = await APIUtility.post('/database-service/execute-migration', { migration: normalizedSql })
-        if (!res.ok) throw new Error(json?.error || 'Failed to execute migration')
-        return json?.data ?? []
-    }
     /** Checks whether an allowlisted table exists. False on any request failure. */
     static async tableExists(tableName) {
         const sanitized = sanitizeTableName(tableName)
