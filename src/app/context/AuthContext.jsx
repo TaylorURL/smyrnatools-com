@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 
+import { SESSION_STORAGE_KEYS } from '../../constants/auth/AuthConstants'
 import {
     clearSession,
     getJwtExpiresAt,
@@ -11,7 +12,6 @@ import {
 } from '../../services/SessionService'
 import APIUtility, { SESSION_INVALID_EVENT } from '../../utils/APIUtility'
 import { getBrowserMetadata } from '../../utils/BrowserUtility'
-import { SESSION_STORAGE_KEYS } from '../constants/authConstants'
 
 const AUTH_FUNCTION = '/auth-service'
 

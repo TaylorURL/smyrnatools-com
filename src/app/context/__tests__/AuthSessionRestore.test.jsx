@@ -2,7 +2,7 @@ import { act, render, waitFor } from '@testing-library/react'
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { SESSION_STORAGE_KEYS } from '../../constants/authConstants'
+import { SESSION_STORAGE_KEYS } from '../../../constants/auth/AuthConstants'
 
 // The session restore is the one path that decides, on boot, whether the
 // reader is still signed in. It has exactly one piece of evidence — what the
