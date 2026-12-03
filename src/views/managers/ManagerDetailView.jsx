@@ -3,15 +3,13 @@ import React, { useCallback, useEffect, useState } from 'react'
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import { useAuth } from '../../context/auth/AuthContext'
 import { usePreferences } from '../../context/preferences/PreferencesContext'
-import {
-    fetchManagerRecord,
-    useAvailableRoles,
-    useCurrentUserRoleWeight,
-    useFilteredPlants,
-    usePlants,
-    useRegionPlantCodes
-} from '../../hooks/managers/useManagerDetailData'
+import { useManagerFilteredPlants } from '../../hooks/managers/useManagerFilteredPlants'
+import { useManagerRegionPlantCodes } from '../../hooks/managers/useManagerRegionPlantCodes'
+import { usePlants } from '../../hooks/plants/usePlants'
+import { useAvailableRoles } from '../../hooks/roles/useAvailableRoles'
+import { useCurrentUserRoleWeight } from '../../hooks/roles/useCurrentUserRoleWeight'
 import { Database } from '../../services/database/DatabaseService'
+import { fetchManagerRecord } from '../../services/managers/ManagerDetailService'
 import { UserService } from '../../services/users/UserService'
 import APIUtility from '../../utils/network/APIUtility'
 import { PASSWORD_REQUIREMENT, ValidationUtility } from '../../utils/validations/ValidationUtility'
@@ -166,8 +164,8 @@ function ManagerDetailView({ managerId, onClose }) {
         }
     }, [availableRoles, manager, roleName, originalValues.roleName])
 
-    const regionPlantCodes = useRegionPlantCodes(preferences.selectedRegion?.code, plantCode, setPlantCode)
-    const filteredPlants = useFilteredPlants(plants, regionPlantCodes, preferences.selectedRegion?.type)
+    const regionPlantCodes = useManagerRegionPlantCodes(preferences.selectedRegion?.code, plantCode, setPlantCode)
+    const filteredPlants = useManagerFilteredPlants(plants, regionPlantCodes, preferences.selectedRegion?.type)
 
     /** Saves the manager. Returns true only when everything asked for was
      *  written, so a caller that navigates away afterwards can tell a

@@ -51,19 +51,29 @@ const MANAGER = {
     roleWeight: 10
 }
 
-vi.mock('../../../hooks/managers/useManagerDetailData', () => ({
-    fetchManagerRecord: vi.fn(() => Promise.resolve({ ...MANAGER })),
+vi.mock('../../../services/managers/ManagerDetailService', () => ({
+    fetchManagerRecord: vi.fn(() => Promise.resolve({ ...MANAGER }))
+}))
+vi.mock('../../../hooks/roles/useAvailableRoles', () => ({
     useAvailableRoles: () => ({
         availableRoles: [{ id: 'role-1', name: 'Manager', weight: 10 }],
         fetchRoles: vi.fn(() => Promise.resolve())
-    }),
-    useCurrentUserRoleWeight: () => ({ currentUserRoleWeight: 100, fetchCurrentUserRole: vi.fn() }),
-    useFilteredPlants: () => [{ plant_code: 'P1', plant_name: 'Plant One' }],
+    })
+}))
+vi.mock('../../../hooks/roles/useCurrentUserRoleWeight', () => ({
+    useCurrentUserRoleWeight: () => ({ currentUserRoleWeight: 100, fetchCurrentUserRole: vi.fn() })
+}))
+vi.mock('../../../hooks/managers/useManagerFilteredPlants', () => ({
+    useManagerFilteredPlants: () => [{ plant_code: 'P1', plant_name: 'Plant One' }]
+}))
+vi.mock('../../../hooks/plants/usePlants', () => ({
     usePlants: () => ({
         fetchPlants: vi.fn(() => Promise.resolve()),
         plants: [{ plant_code: 'P1', plant_name: 'Plant One' }]
-    }),
-    useRegionPlantCodes: () => new Set(['P1'])
+    })
+}))
+vi.mock('../../../hooks/managers/useManagerRegionPlantCodes', () => ({
+    useManagerRegionPlantCodes: () => new Set(['P1'])
 }))
 
 vi.mock('../../../services/database/DatabaseService', () => ({
