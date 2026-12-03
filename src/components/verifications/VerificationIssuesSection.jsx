@@ -6,7 +6,7 @@ import {
     formatVerificationDate,
     getSeverityPalette,
     PILL_BASE
-} from '../../app/constants/verificationModalConstants'
+} from '../../constants/verifications/VerificationModalConstants'
 import Skeleton, { SkeletonStack } from '../layout/Skeleton'
 import { Banner, IconButton, Section, StatusMarker } from './VerificationAtoms'
 

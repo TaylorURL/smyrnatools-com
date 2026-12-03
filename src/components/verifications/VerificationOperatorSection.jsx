@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { FIELD_STYLE, RATING_LABELS } from '../../app/constants/verificationModalConstants'
+import { FIELD_STYLE, RATING_LABELS } from '../../constants/verifications/VerificationModalConstants'
 import Skeleton, { SkeletonStack } from '../layout/Skeleton'
 import StarRating from '../ratings/StarRating'
 import { OperatorRow, RequiredHint, Section, StatusMarker } from './VerificationAtoms'

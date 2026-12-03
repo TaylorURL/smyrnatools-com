@@ -6,7 +6,7 @@ import {
     FIELD_STYLE,
     SECTION_SUBTITLE_CLASS,
     SECTION_TITLE_CLASS
-} from '../../app/constants/verificationModalConstants'
+} from '../../constants/verifications/VerificationModalConstants'
 import Badge from '../badges/Badge'
 
 const STATUS_TO_TONE = {

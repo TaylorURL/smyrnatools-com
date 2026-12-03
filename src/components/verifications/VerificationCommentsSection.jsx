@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useState } from 'react'
 
-import { FIELD_STYLE, formatVerificationDate } from '../../app/constants/verificationModalConstants'
+import { FIELD_STYLE, formatVerificationDate } from '../../constants/verifications/VerificationModalConstants'
 import Skeleton, { SkeletonStack } from '../layout/Skeleton'
 import { IconButton, Section, StatusMarker } from './VerificationAtoms'
 

@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { FIELD_STYLE } from '../../app/constants/verificationModalConstants'
+import { FIELD_STYLE } from '../../constants/verifications/VerificationModalConstants'
 import DateUtility from '../../utils/DateUtility'
 import { Banner, FieldLabel, Hint, Section, SimpleField, StatusMarker } from './VerificationAtoms'
 
