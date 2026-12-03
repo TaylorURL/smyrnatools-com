@@ -3,7 +3,7 @@ import React from 'react'
 import DetailViewSection from '../../../../components/sections/DetailViewSection'
 import VerificationCardSection from '../../../../components/sections/VerificationCardSection'
 import { Equipment } from '../../../../models/equipment/Equipment'
-import { formatCentralDateTime } from '../../../../utils/PlanUtility'
+import { formatCentralDateTime } from '../../../../utils/plans/PlanUtility'
 
 /**
  * @param {object} equipment - Equipment record.

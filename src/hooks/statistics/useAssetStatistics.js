@@ -20,8 +20,8 @@ import {
     computeTopIssueAssets,
     filterOperational,
     filterRetired
-} from '../../utils/AssetStatsAggregators'
-import { itemDisplayId, operatorNameLookup, plantNameLookup } from '../../utils/AssetStatsUtility'
+} from '../../utils/statistics/AssetStatisticsAggregatorUtility'
+import { itemDisplayId, operatorNameLookup, plantNameLookup } from '../../utils/statistics/AssetStatisticsUtility'
 
 export { itemDisplayId }
 

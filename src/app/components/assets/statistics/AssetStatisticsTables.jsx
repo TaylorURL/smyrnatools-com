@@ -2,7 +2,7 @@
 import React from 'react'
 
 import Badge from '../../../../components/badges/Badge'
-import { fmtInt, fmtPct } from '../../../../utils/PlanStatisticsFormatUtility'
+import { fmtInt, fmtPct } from '../../../../utils/plans/PlanStatisticsFormatUtility'
 
 /** Badge tone per `displayStatus` label, including the In-Shop sub-statuses.
  *  Anything unmapped reads as neutral. */

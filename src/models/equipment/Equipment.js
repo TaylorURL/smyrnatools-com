@@ -1,4 +1,4 @@
-import { formatCentralDate } from '../../utils/PlanUtility'
+import { formatCentralDate } from '../../utils/plans/PlanUtility'
 import VerifiedUtility from '../../utils/VerifiedUtility'
 /**
  * Equipment domain model with heuristic field resolution.

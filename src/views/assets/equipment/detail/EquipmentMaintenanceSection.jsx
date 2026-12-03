@@ -3,8 +3,8 @@ import React from 'react'
 import StarRating from '../../../../components/ratings/StarRating'
 import DetailViewSection from '../../../../components/sections/DetailViewSection'
 import { RATING_LABELS } from '../../../../constants/equipment/EquipmentTypeConstants'
-import AssetStatsUtility from '../../../../utils/AssetStatsUtility'
 import DateUtility from '../../../../utils/dates/DateUtility'
+import AssetStatsUtility from '../../../../utils/statistics/AssetStatisticsUtility'
 
 /** Shared cleanliness + condition picker. Renders the centralized StarRating
  *  plus an optional textual label readout. */

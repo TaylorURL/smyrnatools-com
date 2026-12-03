@@ -1,6 +1,6 @@
 import { PROMPTS } from '../../constants/ai/AIPromptConstants'
 import APIUtility from '../../utils/network/APIUtility'
-import { formatCentralDate } from '../../utils/PlanUtility'
+import { formatCentralDate } from '../../utils/plans/PlanUtility'
 
 const DEFAULT_MODEL = 'grok-4'
 const FAST_MODEL = 'grok-3-mini-fast'

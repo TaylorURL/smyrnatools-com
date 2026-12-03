@@ -1,5 +1,5 @@
 import { DateUtility } from '../../utils/dates/DateUtility'
-import { formatCentralDate } from '../../utils/PlanUtility'
+import { formatCentralDate } from '../../utils/plans/PlanUtility'
 import VerifiedUtility from '../../utils/VerifiedUtility'
 
 /**

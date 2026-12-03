@@ -1,7 +1,7 @@
 import React from 'react'
 
 import { TractorService } from '../../services/tractors/TractorService'
-import AssetStatsUtility from '../../utils/AssetStatsUtility'
+import AssetStatsUtility from '../../utils/statistics/AssetStatisticsUtility'
 import OperatorSelectModal from '../../views/assets/mixers/OperatorSelectModal'
 import PlantDropdownModal from '../plants/PlantDropdownModal'
 import CommentModalSection from '../sections/CommentModalSection'

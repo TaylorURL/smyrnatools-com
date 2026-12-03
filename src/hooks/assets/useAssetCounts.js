@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import AssetStatsUtility from '../../utils/AssetStatsUtility'
+import AssetStatsUtility from '../../utils/statistics/AssetStatisticsUtility'
 
 /**
  * Computes the counts behind AssetView's header summary line: the status

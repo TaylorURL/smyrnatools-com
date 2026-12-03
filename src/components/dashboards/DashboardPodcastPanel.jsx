@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import { useAccentColor } from '../../hooks/themes/useAccentColor'
-import { formatCentralDate } from '../../utils/PlanUtility'
+import { formatCentralDate } from '../../utils/plans/PlanUtility'
 
 const SHOW_ID = '705426'
 /* Cap the episode list at the 10 most recent so the side rail stays a

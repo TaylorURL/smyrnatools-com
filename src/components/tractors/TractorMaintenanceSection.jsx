@@ -2,8 +2,8 @@ import React from 'react'
 
 import { DETAIL_SELECT_CLS } from '../../constants/sections/DetailFormConstants'
 import { CLEANLINESS_RATING_LABELS } from '../../constants/tractors/TractorDetailConstants'
-import AssetStatsUtility from '../../utils/AssetStatsUtility'
 import DateUtility from '../../utils/dates/DateUtility'
+import AssetStatsUtility from '../../utils/statistics/AssetStatisticsUtility'
 import StarRating from '../ratings/StarRating'
 import DetailViewSection from '../sections/DetailViewSection'
 

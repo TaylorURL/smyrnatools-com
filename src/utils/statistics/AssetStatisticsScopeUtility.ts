@@ -9,7 +9,7 @@
  * so every section keys its per-plant grouping off the same normalized code.
  */
 
-import AssetStatsUtility, { daysSince, itemYear, RETIRED_STATUSES } from './AssetStatsUtility'
+import AssetStatsUtility, { daysSince, itemYear, RETIRED_STATUSES } from './AssetStatisticsUtility'
 
 /** Grouping key for assets with no plant assignment. Sections that roll up by
  *  plant use it so unassigned assets stay visible as their own row rather than

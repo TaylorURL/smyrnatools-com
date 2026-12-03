@@ -1,7 +1,7 @@
 import React from 'react'
 
 import { Stat, StatGroup } from '../../../../components/layout/Panel'
-import { fmtFloat, fmtInt } from '../../../../utils/PlanStatisticsFormatUtility'
+import { fmtFloat, fmtInt } from '../../../../utils/plans/PlanStatisticsFormatUtility'
 
 /** Compact KPI strip — five tiles tailored to whether we're rendering
  *  operators or managers. Avg rating + trainer count surface for operators;

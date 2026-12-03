@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 
-import { buildRange, PLAN_STATS_PERIODS } from '../../utils/PlanStatisticsUtility'
-import { getTodayDate } from '../../utils/PlanUtility'
+import { buildRange, PLAN_STATS_PERIODS } from '../../utils/plans/PlanStatisticsUtility'
+import { getTodayDate } from '../../utils/plans/PlanUtility'
 
 /** Master period catalogue for the asset / person statistics surfaces.
  *  Mirrors `PLAN_STATS_PERIODS` exactly so the visual selector + label

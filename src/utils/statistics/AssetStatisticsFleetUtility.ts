@@ -15,8 +15,8 @@ import AssetStatsUtility, {
     itemYear,
     TENURE_BUCKET_ORDER,
     tenureBucket
-} from './AssetStatsUtility'
-import { finiteHours, plantCodeOrUnassigned, verifiedNow } from './AssetStatsScope'
+} from './AssetStatisticsUtility'
+import { finiteHours, plantCodeOrUnassigned, verifiedNow } from './AssetStatisticsScopeUtility'
 
 /** Status distribution, largest slice first. In-Shop assets are split by shop
  *  sub-status so the chart reads the same way the list view labels them. */

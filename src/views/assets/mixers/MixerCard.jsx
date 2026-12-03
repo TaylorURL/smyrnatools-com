@@ -3,8 +3,8 @@ import React from 'react'
 import Badge from '../../../components/badges/Badge'
 import StarRating from '../../../components/ratings/StarRating'
 import CardSection from '../../../components/sections/CardSection'
-import AssetStatsUtility from '../../../utils/AssetStatsUtility'
-import { formatCentralDate } from '../../../utils/PlanUtility'
+import { formatCentralDate } from '../../../utils/plans/PlanUtility'
+import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
 import VerifiedUtility from '../../../utils/VerifiedUtility'
 
 /** Maps mixer status to card accent color. Shop sub-statuses handled separately. */

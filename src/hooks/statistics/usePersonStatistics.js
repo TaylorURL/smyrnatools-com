@@ -11,7 +11,7 @@ import {
     computeStaleManagers,
     isExcludedManager,
     RETIRED_STATUSES
-} from '../../utils/PersonStatsUtility'
+} from '../../utils/statistics/PersonStatisticsUtility'
 
 /**
  * Statistics derivation for people roster views (operators, managers).

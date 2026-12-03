@@ -1,8 +1,8 @@
 import React from 'react'
 
 import { MIXER_CHIP_OVERDUE_DAYS } from '../../constants/mixers/MixerDetailConstants'
-import AssetStatsUtility from '../../utils/AssetStatsUtility'
 import { DateUtility } from '../../utils/dates/DateUtility'
+import AssetStatsUtility from '../../utils/statistics/AssetStatisticsUtility'
 import DetailViewSection from '../sections/DetailViewSection'
 
 const formatDate = (date) => (date ? DateUtility.toLocalDateString(date) : '')

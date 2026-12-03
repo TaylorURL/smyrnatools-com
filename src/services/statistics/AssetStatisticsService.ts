@@ -8,8 +8,12 @@
  * and 0 or a missing rating means "never rated" rather than "filthy".
  */
 
-import AssetStatsUtility, { daysSince, displayStatus, itemDisplayId } from '../../utils/AssetStatsUtility'
-import { finiteHours, plantCodeOrUnassigned } from '../../utils/AssetStatsScope'
+import AssetStatsUtility, {
+    daysSince,
+    displayStatus,
+    itemDisplayId
+} from '../../utils/statistics/AssetStatisticsUtility'
+import { finiteHours, plantCodeOrUnassigned } from '../../utils/statistics/AssetStatisticsScopeUtility'
 
 /** The 15 assets carrying the most open issues. Equal counts put Active assets
  *  ahead of parked ones, since an issue on a truck in service matters more. */

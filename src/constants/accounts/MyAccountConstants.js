@@ -1,4 +1,4 @@
-import { formatCentralDate } from '../../utils/PlanUtility'
+import { formatCentralDate } from '../../utils/plans/PlanUtility'
 export const AUTH_FUNCTION = '/auth-service'
 
 export const FIELD_LABEL_CLASS = 'block text-[12px] font-medium mb-1.5'

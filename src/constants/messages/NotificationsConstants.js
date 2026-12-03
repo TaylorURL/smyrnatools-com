@@ -1,4 +1,4 @@
-import { formatCentralDate, formatCentralTime } from '../../utils/PlanUtility'
+import { formatCentralDate, formatCentralTime } from '../../utils/plans/PlanUtility'
 export const SECTION_LABEL_CLASS = 'text-[12px] font-medium'
 
 /** Hours-and-minutes formatter shared by the chat thread and the row preview. */

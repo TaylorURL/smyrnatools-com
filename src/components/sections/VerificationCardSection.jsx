@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import { usePreferences } from '../../context/preferences/PreferencesContext'
 import { Database } from '../../services/database/DatabaseService'
-import { formatCentralDate } from '../../utils/PlanUtility'
+import { formatCentralDate } from '../../utils/plans/PlanUtility'
 
 /**
  * Verification status card for asset detail views: current state, the verify

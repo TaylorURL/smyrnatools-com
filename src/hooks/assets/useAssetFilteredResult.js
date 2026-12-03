@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import AssetStatsUtility from '../../utils/AssetStatsUtility'
+import AssetStatsUtility from '../../utils/statistics/AssetStatisticsUtility'
 
 /**
  * Builds the filtered and sorted result set for an asset list.

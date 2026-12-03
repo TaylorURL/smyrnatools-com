@@ -2,8 +2,8 @@ import React from 'react'
 
 import Badge from '../../../components/badges/Badge'
 import CardSection from '../../../components/sections/CardSection'
-import { formatCentralCalendarDate } from '../../../utils/PlanUtility'
-import { getRoleColor } from '../../../utils/RoleColorUtility'
+import { formatCentralCalendarDate } from '../../../utils/plans/PlanUtility'
+import { getRoleColor } from '../../../utils/roles/RoleColorUtility'
 
 function ManagerCard({ manager, plantName, onSelect }) {
     const roleColor = getRoleColor(manager)

@@ -2,7 +2,7 @@ import React from 'react'
 
 import { CHART_HEIGHT, CHART_PADDING, CHART_WIDTH, MAX_STAR_RATING } from '../../constants/histories/HistoryConstants'
 import { DateUtility } from '../../utils/dates/DateUtility'
-import { starLabel } from '../../utils/PersonStatsUtility'
+import { starLabel } from '../../utils/statistics/PersonStatisticsUtility'
 import HistoryEmptyState from '../histories/HistoryEmptyState'
 import { TimelineSectionTitle } from '../histories/TimelineItem'
 import StatCard from '../statistics/StatCard'

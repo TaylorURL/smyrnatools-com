@@ -14,8 +14,8 @@ import AssetStatsUtility, {
     itemDisplayId,
     itemYear,
     SHOP_SUB_LABELS
-} from './AssetStatsUtility'
-import { finiteHours, plantCodeOrUnassigned, upperCode } from './AssetStatsScope'
+} from './AssetStatisticsUtility'
+import { finiteHours, plantCodeOrUnassigned, upperCode } from './AssetStatisticsScopeUtility'
 
 /** Both sides of the operator-to-asset match: active operators with no asset
  *  and active assets with no operator, each capped at 20 rows for display.

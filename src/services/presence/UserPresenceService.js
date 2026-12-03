@@ -1,6 +1,6 @@
 import { detectDeviceType } from '../../utils/devices/DeviceUtility'
 import APIUtility, { SESSION_INVALID_EVENT } from '../../utils/network/APIUtility'
-import { getCentralDay } from '../../utils/PlanUtility'
+import { getCentralDay } from '../../utils/plans/PlanUtility'
 import {
     ACTIVITY_THROTTLE_MS,
     buildRoleColorMap,
@@ -11,7 +11,7 @@ import {
     HEARTBEAT_INTERVAL_MS,
     HEARTBEAT_TIMEOUT_MS,
     STALE_THRESHOLD
-} from '../../utils/UserPresenceUtility'
+} from '../../utils/presence/UserPresenceUtility'
 import { Database } from '../database/DatabaseService'
 import { PlantService } from '../plants/PlantService'
 import { UserService } from '../users/UserService'

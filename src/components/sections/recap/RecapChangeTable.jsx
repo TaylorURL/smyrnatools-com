@@ -1,11 +1,6 @@
 import React from 'react'
 
-import {
-    formatDate,
-    formatFieldName,
-    formatValue,
-    isTerminatedGroup
-} from '../../../app/components/sections/recap/recapHelpers'
+import { formatDate, formatFieldName, formatValue, isTerminatedGroup } from '../../../utils/recaps/RecapUtility'
 
 /** Column widths shared by the header and every row, from the md breakpoint up. */
 const COLUMNS = 'md:grid-cols-[88px_minmax(120px,1.1fr)_minmax(110px,0.9fr)_minmax(180px,2fr)_minmax(110px,1fr)]'

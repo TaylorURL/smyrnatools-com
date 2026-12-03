@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 
 import { INITIAL_PLANT_NOTIFICATIONS } from '../../constants/dashboards/DashboardConstants'
-import AssetStatsUtility from '../../utils/AssetStatsUtility'
 import DashboardUtility from '../../utils/dashboards/DashboardUtility'
+import AssetStatsUtility from '../../utils/statistics/AssetStatisticsUtility'
 import VerifiedUtility from '../../utils/VerifiedUtility'
 
 const filterByPlantSet = (operators, plantSet, plantField, trainerField = null) =>

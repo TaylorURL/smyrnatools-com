@@ -2,8 +2,8 @@
 import React from 'react'
 
 import { STATISTICS_PERIODS } from '../../hooks/statistics/useStatisticsPeriod'
-import { formatPeriodLabel, shiftAnchor } from '../../utils/PlanStatisticsUtility'
-import { getTodayDate } from '../../utils/PlanUtility'
+import { formatPeriodLabel, shiftAnchor } from '../../utils/plans/PlanStatisticsUtility'
+import { getTodayDate } from '../../utils/plans/PlanUtility'
 
 /** Period row — joined buttons; the chosen period is pressed in (darker
  *  fill, darker text), the same as every other switcher in the app. */

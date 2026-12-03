@@ -9,7 +9,7 @@
  * between sections without touching an import site.
  */
 
-export * from './AssetStatsFleet'
-export * from './AssetStatsOperations'
-export * from './AssetStatsScope'
-export * from '../services/statistics/AssetStatisticsService'
+export * from './AssetStatisticsFleetUtility'
+export * from './AssetStatisticsOperationsUtility'
+export * from './AssetStatisticsScopeUtility'
+export * from '../../services/statistics/AssetStatisticsService'

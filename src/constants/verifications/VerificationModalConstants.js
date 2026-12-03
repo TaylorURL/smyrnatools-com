@@ -1,4 +1,4 @@
-import { formatCentralDateTime } from '../../utils/PlanUtility'
+import { formatCentralDateTime } from '../../utils/plans/PlanUtility'
 export const SECTION_TITLE_CLASS = 'text-[13.5px] font-semibold leading-tight text-text-primary'
 
 export const SECTION_SUBTITLE_CLASS = 'text-[11.5px] leading-tight text-text-tertiary mt-0.5'

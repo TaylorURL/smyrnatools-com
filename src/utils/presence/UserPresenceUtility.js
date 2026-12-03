@@ -1,5 +1,5 @@
-import { detectDeviceType } from './devices/DeviceUtility'
-import { getRoleColor } from './RoleColorUtility'
+import { detectDeviceType } from '../devices/DeviceUtility'
+import { getRoleColor } from '../roles/RoleColorUtility'
 
 /** Time (ms) after which a presence record / active-device entry is considered stale. */
 export const STALE_THRESHOLD = 5 * 60 * 1000

@@ -1,7 +1,7 @@
 import React from 'react'
 
 import { Panel } from '../../../../../components/layout/Panel'
-import { fmtInt } from '../../../../../utils/PlanStatisticsFormatUtility'
+import { fmtInt } from '../../../../../utils/plans/PlanStatisticsFormatUtility'
 
 /**
  * Roster tables sitting under the hiring pipeline: operators who joined in

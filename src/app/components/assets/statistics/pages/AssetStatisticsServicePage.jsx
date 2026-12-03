@@ -2,8 +2,8 @@ import React, { useMemo } from 'react'
 
 import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
 import { DEFAULT_ACCENT_COLOR } from '../../../../../constants/themes/ThemeConstants'
-import { fmtInt, fmtPct } from '../../../../../utils/PlanStatisticsFormatUtility'
-import { formatCentralDate } from '../../../../../utils/PlanUtility'
+import { fmtInt, fmtPct } from '../../../../../utils/plans/PlanStatisticsFormatUtility'
+import { formatCentralDate } from '../../../../../utils/plans/PlanUtility'
 import { CategoricalBarChart } from '../AssetStatisticsCharts'
 import { AssetWatchlistTable } from '../AssetStatisticsTables'
 

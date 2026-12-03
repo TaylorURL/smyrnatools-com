@@ -1,9 +1,9 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { formatFieldName } from '../../../app/components/sections/recap/recapHelpers'
 import { DATE_OPTIONS, TYPE_OPTIONS } from '../../../constants/recaps/RecapConstants'
 import { DETAIL_SELECT_CLS } from '../../../constants/sections/DetailFormConstants'
+import { formatFieldName } from '../../../utils/recaps/RecapUtility'
 import RecapFilterPill from './RecapFilterPill'
 
 const PERIOD_LABELS = { all: 'All time', day: '24 hours', month: '30 days', week: '7 days' }
