@@ -17,9 +17,7 @@ const SUB_STATUS_PALETTE = {
     'Waiting For Shop': 'var(--status-waiting)'
 }
 
-/** One shop sub-status: how many assets sit in it and how long they have
- *  been there on average, so volume and aging read together. `days` is null
- *  when no asset in the bucket has a usable status-change timestamp. */
+/** One shop sub-status: how many assets and their average days there (null if no dates). */
 function SubStatusTile({ accent, count, days, label, share }) {
     const color = SUB_STATUS_PALETTE[label] || accent
     return (
@@ -41,21 +39,8 @@ function SubStatusTile({ accent, count, days, label, share }) {
     )
 }
 
-/**
- * Shop Performance — the state of the shop queue right now.
- *
- * Every figure is derived from the assets currently sitting at status "In
- * Shop"; nothing is read from a repair history, so this measures the
- * standing queue, not throughput. Days in shop run from the last change to
- * the asset's top-level status, so moving between shop sub-statuses does not
- * restart the clock — the count is time in the shop overall, not time in the
- * current sub-status.
- *
- * Asset types declaring `hasShopSubStatuses` — mixers alone — get the queue
- * broken out into the five sub-status buckets, the per-plant table gains a
- * column each, and the ready-for-pickup queue appears. Everything else
- * collapses to a single "In Shop" rollup.
- */
+/** Shop Performance: assets in the shop right now, and days since they went In Shop. Types with
+ *  `hasShopSubStatuses` (mixers) are also split by sub-status. */
 export function AssetStatisticsShopPerformancePage({ accentColor, onSelectAsset, stats }) {
     const accent = accentColor || DEFAULT_ACCENT_COLOR
     const { shopPerformance, summary } = stats

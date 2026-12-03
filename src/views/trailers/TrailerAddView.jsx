@@ -9,11 +9,7 @@ import { getSessionUserId } from '../../services/auth/SessionService'
 import { TrailerService } from '../../services/trailers/TrailerService'
 import DateUtility from '../../utils/dates/DateUtility'
 
-/**
- * Slide-in form for creating a new trailer record. Requires trailer number
- * and plant assignment. Supports type selection (Cement/End Dump) and an
- * initial cleanliness rating.
- */
+/** Form to add a trailer. Needs a number and plant; also takes a type and cleanliness rating. */
 function TrailerAddView({ plants, onClose, onTrailerAdded }) {
     const [trailerNumber, setTrailerNumber] = useState('')
     const [trailerType, setTrailerType] = useState('Cement')

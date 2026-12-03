@@ -15,9 +15,7 @@ const TrailerConfig = {
     addViewCallbackProp: 'onTrailerAdded',
     addViewPassesOperators: false,
     addViewPassesPlants: true,
-    // Verification is week-scoped: the trailer counts as verified only when
-    // its verification stamp (`updatedLast`) falls on or after this week's
-    // Sunday and no edit or history entry postdates the stamp.
+    // Verified only if `updatedLast` is on or after this Sunday and nothing changed after it.
     attachIsVerified: (obj) => {
         if (!obj) return obj
         obj.isVerified = function (latestHistoryDate = null) {

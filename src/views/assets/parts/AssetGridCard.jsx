@@ -49,12 +49,8 @@ function AssignmentIconButton({ ariaLabel, count, icon, onActivate }) {
     )
 }
 
-/**
- * The grid card every asset type renders through. What appears comes from the
- * config rather than from the type: the assignment bar, the verification pill
- * and the body fields are all present only where the config asks for them, so
- * a new asset type is a config entry and not a new card.
- */
+/** The grid card for every asset type. The config decides which parts show, so a new type needs
+ *  only a config entry. */
 function AssetGridCard({
     item,
     config,

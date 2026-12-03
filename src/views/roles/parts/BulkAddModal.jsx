@@ -5,9 +5,7 @@ import RoleModal, { RoleFormField, RoleModalFooter, RoleTextInput } from '../../
 const LINK_BUTTON =
     'cursor-pointer border-none bg-transparent p-0 text-[12px] font-medium text-text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent'
 
-/** Adds one permission node to any number of roles at once. The node goes
- *  in the field above the list; a role that already carries it is shown
- *  greyed and cannot be selected. */
+/** Adds one permission to many roles at once. Roles that already have it are greyed out. */
 const BulkAddModal = ({ isOpen, onClose, roles, onBulkAdd, accentColor: _accentColor }) => {
     const [permission, setPermission] = useState('')
     const [selectedRoleIds, setSelectedRoleIds] = useState(new Set())

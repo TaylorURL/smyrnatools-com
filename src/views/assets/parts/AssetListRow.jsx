@@ -17,11 +17,7 @@ const OPERATOR_ACTION_CLASS =
 const CELL_BASE_CLASS = 'px-3 py-2.5 text-[13px] align-middle text-text-primary'
 const CELL_BOLD_CLASS = `${CELL_BASE_CLASS} font-semibold`
 
-/**
- * One row of the asset list. The cells come from the asset config's column
- * list, each carrying a `type` this file knows how to render, so adding a
- * column to a type is a config change rather than a change here.
- */
+/** One row of the asset list. Cells come from the config's columns, each drawn by its `type`. */
 export default function AssetListRow({
     className,
     config,
@@ -42,9 +38,8 @@ export default function AssetListRow({
 }) {
     const { columns } = config.listConfig
 
-    /** Copies text and flips the button's icon to a tick for a moment. The
-     *  swap is written straight onto the icon's className rather than held in
-     *  state, so confirming one row's copy does not re-render the table. */
+    /** Copies text and briefly shows a tick. The icon class is set directly, not through state, so
+     *  the table doesn't re-render. */
     const handleCopy = (event, text) => {
         event.stopPropagation()
         navigator.clipboard.writeText(text)

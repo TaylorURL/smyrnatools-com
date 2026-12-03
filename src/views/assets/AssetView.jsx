@@ -23,18 +23,8 @@ import AssetTopSection from './parts/AssetTopSection'
 
 const SIDE_PANEL_MIN_WIDTH = 1800
 
-/**
- * The list and grid view every asset type is served from; what differs
- * between types lives in the config it is handed, not here.
- *
- * Selecting an item swaps the whole view for that type's detail component
- * rather than opening a modal, and on a wide viewport in list mode the
- * comment and issue surfaces open as a right-hand panel instead of over the
- * table.
- *
- * `hideSectionTitle` drops the heading over the list controls, for a host
- * (AssetViewShell) whose own header already names the page.
- */
+/** The list and grid for every asset type; differences come from the config. On wide screens in
+ *  list mode, comments and issues open in a side panel. */
 function AssetView({
     config,
     title,
@@ -101,9 +91,7 @@ function AssetView({
     const [isExportingData, setIsExportingData] = useState(false)
     const [embeddedModal, setEmbeddedModal] = useState(null)
 
-    // The rail takes 440px from the list. Below this width that squeezes the
-    // table until its right-hand columns clip, so narrower screens get the
-    // same comment and issue views as a dialog instead.
+    // The side panel is 440px wide; on narrower screens it would clip the table, so use a dialog.
     const isWideViewport = useIsWideViewport(SIDE_PANEL_MIN_WIDTH)
     const [sidePanel, setSidePanel] = useState(null)
     const useSidePanel = !embedded && filters.viewMode === 'list' && isWideViewport
@@ -121,9 +109,7 @@ function AssetView({
         setItems: data.setItems
     })
 
-    // Rehydrates persisted filters. Keyed to `preferences` alone on purpose:
-    // every run resets the controls to the saved values, so re-running on
-    // `filters` identity changes would clobber in-progress filter edits.
+    // Restores saved filters. Runs on `preferences` only, so it can't wipe filters being edited.
     useEffect(() => {
         if (embedded || !savedFilters) return
         filters.setSearchText(savedFilters.searchText || '')

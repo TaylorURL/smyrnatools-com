@@ -5,15 +5,8 @@ import { PASSWORD_REQUIREMENT } from '../../../utils/validations/ValidationUtili
 
 const PASSWORD_ERROR_ID = 'manager-password-error'
 
-/**
- * Sets a new password for the manager, in place rather than through a modal.
- * There is no permission check here: ManagerDetailView decides whether to
- * mount it at all.
- *
- * The requirement is stated beside the field rather than left to be learned
- * from a refusal, and `passwordError` carries the field-level message for a
- * password the rule turns down.
- */
+/** Sets a manager's new password, with the rule shown beside the field. ManagerDetailView decides
+ *  whether to show it. */
 export default function ManagerSecuritySection({
     showPasswordField,
     onShowPasswordField,

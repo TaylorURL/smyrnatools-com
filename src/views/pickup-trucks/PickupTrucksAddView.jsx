@@ -8,11 +8,7 @@ import usePlantPicker from '../../hooks/plants/usePlantPicker'
 import { getSessionUserId } from '../../services/auth/SessionService'
 import { PickupTruckService } from '../../services/pickup-trucks/PickupTruckService'
 
-/**
- * Slide-in form for creating a new pickup truck record. Supports VIN
- * (with I/O/Q letter stripping), make/model/year, assignee, mileage,
- * comments, region-scoped plant assignment, and status selection.
- */
+/** Form to add a pickup truck. Letters a VIN can't contain are removed as they are typed. */
 function PickupTrucksAddView({ onClose, onAdded }) {
     const { preferences } = usePreferences()
     const [vin, setVin] = useState('')

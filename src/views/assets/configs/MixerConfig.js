@@ -65,9 +65,7 @@ const MixerConfig = {
             const aOrder = getStatusOrder(a)
             const bOrder = getStatusOrder(b)
             if (aOrder !== bOrder) return aOrder - bOrder
-            // Within a status, longest-serving last: a truck that changed
-            // status today sorts above one that has sat in it for a month.
-            // Retired is left unordered, since days there mean nothing.
+            // Within a status, the newest change sorts first. Retired trucks aren't sorted by days.
             if (
                 ['Active', 'In Shop', 'Spare'].includes(a.status) &&
                 ['Active', 'In Shop', 'Spare'].includes(b.status)

@@ -17,9 +17,7 @@ import {
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { PLAN_STATS_CHART_TOOLTIP_STYLE } from '../../../utils/plans/PlanStatisticsUtility'
 
-/** Chart hues keyed by the `displayStatus` label, which flattens In-Shop
- *  assets into their shop sub-status (Down In Yard, Ready For Pickup, …).
- *  Labels with no entry rotate through `fallbackColors` instead. */
+/** Chart colours by `displayStatus`, which includes shop sub-statuses. Others use `fallbackColors`. */
 const STATUS_PALETTE = {
     Active: 'var(--status-active)',
     'Down In Yard': 'var(--status-down-yard)',
@@ -81,10 +79,8 @@ export function StatusPieChart({ data }) {
     )
 }
 
-/** Bar chart over a bucketed series — tenure, age, hours, service, and
- *  cleanliness distributions all render through it. `xKey` and `valueKey`
- *  point at the label and count fields, but the axis and tooltip always
- *  read the value as an asset count. */
+/** Bar chart for bucketed counts. `xKey` and `valueKey` name the label and count fields; the value
+ *  is always shown as a number of assets. */
 export function CategoricalBarChart({ accent, data, height = 220, valueKey = 'count', xKey = 'label' }) {
     if (!data?.length) {
         return (

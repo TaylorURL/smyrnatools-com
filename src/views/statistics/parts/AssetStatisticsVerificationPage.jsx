@@ -19,10 +19,7 @@ const displayStatus = (item) => {
     return map[item.shopStatus] || 'In Shop'
 }
 
-/** Whole days since the asset was last touched — its verification stamp
- *  (`updatedLast`) if it has ever been verified, otherwise the last edit.
- *  Returns null when neither timestamp is usable, which the watchlist
- *  renders as "Never". */
+/** Days since the last check (`updatedLast`), or else the last edit. Null shows as "Never". */
 const daysSinceVerifiedSignal = (item) => {
     const ts = item.updatedLast || item.updatedAt
     if (!ts) return null
@@ -31,27 +28,12 @@ const daysSinceVerifiedSignal = (item) => {
     return Math.max(0, Math.floor((Date.now() - time) / (1000 * 60 * 60 * 24)))
 }
 
-/**
- * Verification & Data Quality — two adjacent questions on one page: is the
- * fleet being verified each week, and is its identification data (VIN, make,
- * model, year) actually filled in?
- *
- * Verification runs on a weekly cycle that resets Monday at 5 PM Central, so
- * an asset counts as verified only while its verification stamp is newer
- * than the last reset and no edit has landed since. Every asset falls out of
- * verification once a week by design; a high unverified count early in the
- * week is the normal state, not a backlog.
- *
- * Both watchlists build from `scopedItems`, which is the plant and
- * time-range scope before the operational filter, so each drops retired and
- * terminated assets itself to keep out records nobody is expected to verify.
- */
+/** Verification and missing data. Checks reset every Monday at 5 PM Central, so many unverified
+ *  assets early in the week is normal. Retired and terminated assets are left out. */
 export function AssetStatisticsVerificationPage({ config, onSelectAsset, stats }) {
     const { operatorNames, scopedItems, summary } = stats
 
-    // Assets currently failing the weekly check, longest-untouched first.
-    // Rows with no usable timestamp sort ahead of everything else, putting
-    // the records that have never been verified or edited at the very top.
+    // Unverified assets, longest untouched first; those with no date at all come first.
     const unverifiedAssets = useMemo(() => {
         const enriched = scopedItems
             .filter((item) => !['Retired', 'Terminated'].includes(item.status))
@@ -68,9 +50,7 @@ export function AssetStatisticsVerificationPage({ config, onSelectAsset, stats }
         return enriched.slice(0, 20)
     }, [config, operatorNames, scopedItems])
 
-    // Assets with at least one identification field blank, worst first. VIN
-    // is read from either `vinNumber` or `vin` because asset types disagree
-    // on which column carries it.
+    // Assets missing VIN, make, model or year, worst first. The VIN is `vinNumber` or `vin`.
     const missingDataAssets = useMemo(() => {
         const enriched = scopedItems
             .filter((item) => !['Retired', 'Terminated'].includes(item.status))

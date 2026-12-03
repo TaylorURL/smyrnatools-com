@@ -5,18 +5,8 @@ import DialogListRow from '../../../components/dialogs/DialogListRow'
 import DialogSearchField from '../../../components/dialogs/DialogSearchField'
 import useDialogClose from '../../../hooks/dialogs/useDialogClose'
 
-/**
- * Tractor picker for a trailer. The list is whatever the caller passes;
- * `assignedPlant` is shown as a caption above it and narrows nothing.
- *
- * A tractor already pulling another trailer is left out entirely, so a double
- * assignment cannot be made here. This trailer is excluded from that test, so
- * the tractor already on it stays selectable when the picker is reopened.
- * Read-only mode drops the exclusion and shows the whole roster. As in the
- * operator picker, a status other than Active is part of the row's detail
- * line, and unassigning is the detail card's Unassign button (which also sets
- * the status and offers an undo), so there is no "None" row.
- */
+/** Picks a tractor for a trailer. Tractors on another trailer are hidden (except in read-only mode).
+ *  There is no "None" row; use Unassign. */
 function TractorSelectModal({
     isOpen,
     onClose,

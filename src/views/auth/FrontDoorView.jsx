@@ -3,17 +3,8 @@ import React from 'react'
 import AppFooter from '../../components/shell/AppFooter'
 import LoginView from './LoginView'
 
-/**
- * The signed-out front door: the sign-in screen with the footer under it, in
- * the shell every screen shares.
- *
- * It sits in a module of its own because the build renders it into index.html
- * and App.jsx renders it in the browser. A visitor is shown the drawn screen
- * before the bundle has arrived, and what React mounts a moment later has to be
- * that same screen; one component is how the two stay the same screen, and
- * keeping it out of App.jsx is what keeps the operations shell's imports out of
- * the render the build performs.
- */
+/** The signed-out sign-in screen and footer. The build draws it into index.html and the browser
+ *  mounts the same component, so it lives apart from App.jsx and its imports. */
 export default function FrontDoorView() {
     return (
         <div className="relative z-base flex h-screen w-full flex-col overflow-hidden bg-transparent font-sans">

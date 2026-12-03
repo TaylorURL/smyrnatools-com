@@ -16,11 +16,8 @@ const formatCoordinate = (value) => {
     return String(value)
 }
 
-/** Detail and edit view for one plant: name, address, coordinates, the
- *  managers attached to it, and the plants it shares a site with. Save writes
- *  those three groups through three separate service calls but reports once,
- *  so a failure part-way leaves the earlier groups already persisted. A save
- *  that gets all the way through calls `onUpdate` with the plant code. */
+/** View and edit one plant, its managers and the plants sharing its site. Save makes three calls,
+ *  so a failure can leave earlier parts saved; a full save calls `onUpdate`. */
 function PlantsDetailView({ plant, onClose, onDelete, onUpdate }) {
     const plantCode = plant.plant_code || plant.plantCode || ''
     const [plantName, setPlantName] = useState(plant.plant_name || plant.plantName || '')
@@ -28,25 +25,15 @@ function PlantsDetailView({ plant, onClose, onDelete, onUpdate }) {
     const [latitudeInput, setLatitudeInput] = useState(formatCoordinate(plant.latitude))
     const [longitudeInput, setLongitudeInput] = useState(formatCoordinate(plant.longitude))
     const [managerIds, setManagerIds] = useState(() => getInitialManagerIds(plant))
-    // Co-location sibling codes the dispatcher has selected. The
-    // backend writes a shared `location_group_id` to this plant plus
-    // every sibling in one round trip on save.
+    // Codes of plants at the same site. Save gives them all one `location_group_id`.
     const [siblingPlantCodes, setSiblingPlantCodes] = useState([])
     const [allPlants, setAllPlants] = useState([])
     const [isSaving, setIsSaving] = useState(false)
     const [message, setMessage] = useState('')
     const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false)
 
-    // Loads the full plant list so the co-location editor has candidates, and
-    // seeds the selection from the two places co-location is recorded: other
-    // plant rows carrying the same `location_group_id`, and alias codes on
-    // `colocated_alias_codes` that match no plant row. The editor shows them as
-    // one list and the server splits them apart again on save.
-    //
-    // The current plant's own state comes from that fetched list rather than
-    // the `plant` prop, since the list is the copy that has just come off the
-    // server. A save reports back through `onUpdate` so the caller's own copy
-    // catches up too.
+    // Loads all plants and picks the same-site ones: same `location_group_id`, plus codes in
+    // `colocated_alias_codes`. This plant's fields come from that fresh list, not the prop.
     useEffect(() => {
         let cancelled = false
         ;(async () => {

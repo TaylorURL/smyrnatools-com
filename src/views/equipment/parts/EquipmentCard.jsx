@@ -14,12 +14,7 @@ const STATUS_COLORS = {
     Spare: 'var(--status-spare)'
 }
 
-/**
- * Grid-mode card for a single equipment item. Displays key details
- * (plant, status, type, service date, hours/mileage, cleanliness, condition)
- * along with verification state and status-colored accent. Delegates
- * layout and interaction chrome to the shared CardSection component.
- */
+/** Grid card for one piece of equipment, with its key details and verified state. */
 function EquipmentCard({ equipment, plantName, onSelect, onShowCommentModal, onShowIssueModal }) {
     const isVerified =
         typeof equipment.isVerified === 'function'

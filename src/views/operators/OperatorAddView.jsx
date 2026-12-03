@@ -10,11 +10,7 @@ import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
 import ValidationUtility from '../../utils/validations/ValidationUtility'
 
-/**
- * Form for adding an operator. The existing roster is passed in so a name
- * already on it can be flagged before the save rather than after; the name is
- * not unique, so this asks for confirmation instead of refusing.
- */
+/** Form to add an operator. A name already on the roster asks for confirmation before saving. */
 function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, allowedPlantCodes }) {
     const { preferences } = usePreferences()
     const [name, setName] = useState('')

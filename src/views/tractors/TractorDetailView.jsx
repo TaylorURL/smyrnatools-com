@@ -10,12 +10,8 @@ import useTractorDetail from '../../hooks/tractors/useTractorDetail'
 import useTractorDetailActions from '../../hooks/tractors/useTractorDetailActions'
 import { OperatorService } from '../../services/operators/OperatorService'
 
-/**
- * Detail and edit view for one tractor. Every piece of state more than one
- * section needs — which modal is open, the roster the operator picker is
- * showing, the operator last unassigned so the undo can offer them back —
- * is held here, which is what keeps the sections themselves stateless.
- */
+/** View and edit one tractor. State the sections share (open dialog, picker list, the operator
+ *  for Undo) lives here. */
 function TractorDetailView({ tractorId, onClose }) {
     const { preferences } = usePreferences()
     const state = useTractorDetail(tractorId, preferences)

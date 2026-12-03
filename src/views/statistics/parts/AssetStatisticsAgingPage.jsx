@@ -6,16 +6,8 @@ import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { CategoricalBarChart } from './AssetStatisticsCharts'
 import { AssetWatchlistTable } from './AssetStatisticsTables'
 
-/**
- * Fleet Aging — model year distribution plus the oldest assets still in
- * operation, so replacement rounds can be planned against real age.
- *
- * Age is derived from the model year against the current calendar year, not
- * from a purchase or in-service date; assets with no year land in the
- * histogram's "Unknown" bucket and are left out of the oldest-assets list
- * entirely. The watchlist appends hours per row only where an hours reading
- * exists, so it stays useful for asset types that never record them.
- */
+/** Fleet Aging: assets by model year and the oldest ones still working. Assets with no year count
+ *  as "Unknown" and aren't in the oldest list. */
 export function AssetStatisticsAgingPage({ accentColor, onSelectAsset, stats }) {
     const accent = accentColor || DEFAULT_ACCENT_COLOR
     const { ageDistribution, oldestAssets, summary } = stats
@@ -25,9 +17,7 @@ export function AssetStatisticsAgingPage({ accentColor, onSelectAsset, stats }) 
         () => ageDistribution.map((row) => ({ count: row.count, label: row.label })),
         [ageDistribution]
     )
-    // These roll the histogram's 2-year bins up into the two headline tiles
-    // by matching bucket labels, so they track `AGE_BUCKET_ORDER` verbatim —
-    // a relabelled bucket silently reads as zero here.
+    // Matches bucket labels from `AGE_BUCKET_ORDER`; renaming a bucket there makes this zero.
     const oldFleetCount =
         (ageDistribution.find((r) => r.label === '16–20 yr')?.count || 0) +
         (ageDistribution.find((r) => r.label === '> 20 yr')?.count || 0)

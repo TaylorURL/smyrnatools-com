@@ -4,12 +4,7 @@ import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { AssetWatchlistTable } from './AssetStatisticsTables'
 
-/**
- * Issues — open issues counted per asset and rolled up per plant. Every
- * figure reads the `openIssuesCount` that `useAssetData` attaches to each
- * item after the list loads, so the page never fetches issues itself and
- * shows nothing until those counts land.
- */
+/** Open issues per asset and per plant, from the `openIssuesCount` that `useAssetData` adds. */
 export function AssetStatisticsIssuesPage({ onSelectAsset, stats }) {
     const { perPlant, summary, topIssueAssets } = stats
 

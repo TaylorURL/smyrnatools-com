@@ -10,11 +10,8 @@ import { getSessionUserId } from '../../services/auth/SessionService'
 import { MixerService } from '../../services/mixers/MixerService'
 import DateUtility from '../../utils/dates/DateUtility'
 
-/**
- * Slide-in form for creating a new mixer (concrete truck) record. Requires
- * truck number and assigned plant. Defaults cleanliness to 5 and operator
- * to unassigned ("0"). Region-scoped plant list driven by user preferences.
- */
+/** Form to add a mixer truck. Needs a truck number and plant; starts at cleanliness 5 with no
+ *  operator ("0"). */
 function MixerAddView({ plants, onClose, onMixerAdded }) {
     const { preferences } = usePreferences()
     const [truckNumber, setTruckNumber] = useState('')

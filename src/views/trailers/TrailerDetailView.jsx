@@ -20,11 +20,7 @@ import TrailerBasicInfoCard from './detail/TrailerBasicInfoCard'
 import TrailerCleanlinessCard from './detail/TrailerCleanlinessCard'
 import TrailerDetailModals from './detail/TrailerDetailModals'
 
-/**
- * Detail and edit view for one trailer. The list hands over the whole trailer
- * object where it has one, so the view can paint before its own fetch
- * returns; opened by id alone it fetches first.
- */
+/** View and edit one trailer. Given the trailer, it shows it at once; given only an ID, it loads. */
 function TrailerDetailView({ trailer: initialTrailer, trailerId, onClose }) {
     const { preferences } = usePreferences()
     const [trailer, setTrailer] = useState(initialTrailer || null)

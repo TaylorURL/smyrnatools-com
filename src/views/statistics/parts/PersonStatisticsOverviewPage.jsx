@@ -6,16 +6,8 @@ import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility
 import { StatusPieChart } from './AssetStatisticsCharts'
 import { HighlightRow, LaunchpadTile } from './PersonStatisticsAtoms'
 
-/**
- * Overview — roster highlights, top roles/positions, and launchpad tiles
- * into the deeper sections. `kind` selects the operator or manager variant:
- * operators get ratings and the hiring pipeline, managers get login recency,
- * coverage risk, and role tiers.
- *
- * `roleDistribution` and `statusDistribution` arrive sorted by count and
- * `perPlant` by active headcount, so every `slice(0, n)` here reads the n
- * largest entries.
- */
+/** Overview: highlights, top roles and tiles for each section, for operators or managers (`kind`).
+ *  The lists come sorted largest first, so `slice(0, n)` gives the top n. */
 export function PersonStatisticsOverviewPage({ kind, onSelectSection, stats }) {
     const isOperators = kind === 'operators'
     const { perPlant, roleDistribution, statusDistribution, summary } = stats

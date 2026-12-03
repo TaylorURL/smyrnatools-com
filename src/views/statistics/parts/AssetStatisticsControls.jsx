@@ -3,12 +3,7 @@ import React, { useMemo, useState } from 'react'
 
 import { StatisticsTimeRange } from '../../../components/statistics/StatisticsTimeRange'
 
-/**
- * Plant filter for the Statistics page. Distinct from the list view's
- * persisted filter in `useAssetFilters` — this one is page-local state, so
- * the two views can stay scoped differently. An empty `selectedPlant` means
- * every plant in the region.
- */
+/** Plant filter for this page only, apart from the list's saved filter. Empty means all plants. */
 const OPTION_CLASS =
     'flex h-8 w-full items-center rounded-[4px] border-none px-2.5 text-left text-[13px] cursor-pointer text-text-primary transition-colors duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent'
 const OPTION_ON = 'bg-bg-tertiary font-medium'
@@ -78,15 +73,8 @@ function PlantFilterMenu({ availablePlants, plantNames, selectedPlant, setSelect
     )
 }
 
-/**
- * Top-bar controls for the asset Statistics page — plant filter plus the
- * shared time-range selector, both scoping every chart and table below.
- *
- * Assets are inventory records rather than events, so the time range does
- * not slice a time series: `computeScopedItems` keeps only the assets whose
- * last activity (`updatedAt`, else `updatedLast`, else `createdAt`) falls in
- * the window, and drops any asset carrying none of those timestamps.
- */
+/** Plant and date controls for the whole page. The date range keeps assets whose last activity
+ *  (`updatedAt`, `updatedLast` or `createdAt`) falls inside it. */
 export function AssetStatisticsControls({
     accentColor,
     availablePlantCodes,

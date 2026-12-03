@@ -24,13 +24,8 @@ import {
 } from './parts/PersonStatisticsPages'
 import { PersonStatisticsSectionTabs, PersonStatisticsSidebar } from './parts/PersonStatisticsSidebar'
 
-/**
- * Statistics dashboard for an operator or manager roster. Owns its own
- * fetch so the surface is fully decoupled from the list view's state —
- * tab switches keep both views responsive. The layout mirrors the asset
- * Statistics surface (KPI strip, sticky sidebar, mobile section tabs)
- * so the two products feel like one.
- */
+/** Statistics for operators or managers, laid out like the asset statistics. It loads its own data,
+ *  separate from the list. */
 function PersonStatisticsView({ kind }) {
     const { preferences } = usePreferences()
     const accentColor = preferences.accentColor || DEFAULT_ACCENT_COLOR
@@ -42,10 +37,7 @@ function PersonStatisticsView({ kind }) {
     const [regionPlantCodes, setRegionPlantCodes] = useState(null)
     const [isLoading, setIsLoading] = useState(true)
 
-    /** Self-contained data load — runs once on mount and whenever the user
-     *  swaps regions. The list view has its own loader; statistics
-     *  intentionally re-fetches so it always reads a fresh roster snapshot
-     *  on tab focus. */
+    /** Loads the roster on open and when the region changes. */
     useEffect(() => {
         let cancelled = false
         async function load() {
@@ -101,13 +93,8 @@ function PersonStatisticsView({ kind }) {
         [safeActiveSection, sections]
     )
 
-    // Reset scroll on every section change. The actual scroll surface lives
-    // on the Navigation chrome (`<main data-content-scroll>` in TopBar /
-    // TwoLevel / Mobile variants), not inside this view, so we use the same
-    // `[data-content-scroll]` selector App.jsx uses for view-level resets.
-    // Hits every marked scroll container (Navigation wrapper + this view's
-    // own inner container) so the user lands at the top of the new page
-    // regardless of which layout is active.
+    // Scroll to the top on a new section. The scrolling element depends on the layout, so reset
+    // every `[data-content-scroll]` element, as App.jsx does.
     useEffect(() => {
         if (typeof document === 'undefined') return
         document.querySelectorAll('[data-content-scroll]').forEach((el) => {

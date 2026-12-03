@@ -14,11 +14,7 @@ const STATUS_COLORS = {
     Spare: 'var(--status-spare)'
 }
 
-/**
- * Grid-mode card for a single tractor. Displays plant, operator, status,
- * service overdue warning, blower indicator, cleanliness rating, and
- * verification state with tooltip.
- */
+/** Grid card for one tractor: plant, operator, status, service, blower, cleanliness and verified. */
 function TractorCard({
     tractor,
     operatorName,

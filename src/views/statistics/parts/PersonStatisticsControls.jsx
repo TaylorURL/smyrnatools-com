@@ -7,9 +7,7 @@ const OPTION_CLASS =
 const OPTION_ON = 'bg-bg-tertiary font-medium'
 const OPTION_OFF = 'bg-transparent hover:bg-bg-hover'
 
-/** Plant filter for the person Statistics page — identical chrome to the
- *  asset version so the surfaces feel like one product. Defaults to "All
- *  plants" because the most-asked question is roster-wide health. */
+/** Plant filter for people statistics, styled like the asset one. Starts on "All plants". */
 function PlantFilterMenu({ availablePlants, selectedPlant, setSelectedPlant }) {
     const [open, setOpen] = useState(false)
     return (

@@ -40,12 +40,8 @@ const AssetModals = forwardRef(function AssetModals(
         setShowAddSheet,
         showAddSheet,
         verification,
-        /**
-         * When provided, the comment, issue, and operator-comment "modals" are
-         * delegated to the parent — invoked as a right-side panel next to the
-         * table on list-view layouts. When `null`, those three render here as
-         * centered portal modals (default behavior on grid / detail / mobile).
-         */
+        /** If set, comments and issues open in the parent's side panel; if null, they open here as
+         *  dialogs. */
         onSidePanelOpen = null
     },
     ref
@@ -65,9 +61,7 @@ const AssetModals = forwardRef(function AssetModals(
         setModals((prev) => ({ ...prev, [key]: true }))
     }, [])
 
-    // Expose open functions to parent via ref. When `onSidePanelOpen` is wired,
-    // the comment / issue / operator-comment surfaces are delegated to the
-    // parent so it can render them as a right-side panel next to the list.
+    // Gives the parent the open functions; with `onSidePanelOpen`, comments and issues go to it.
     useImperativeHandle(
         ref,
         () => ({

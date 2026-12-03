@@ -3,12 +3,8 @@ import React from 'react'
 import DetailViewSection from '../../../components/sections/DetailViewSection'
 import { DETAIL_SELECT_CLS } from '../../../constants/sections/DetailFormConstants'
 
-/**
- * Number, type and status for a trailer (its plant sits in the Assignment
- * card, as on the mixer and tractor pages). Active is offered only once a
- * tractor is assigned, since a trailer with nothing to pull it is not active,
- * and the option says so rather than failing on save.
- */
+/** A trailer's number, type and status. Active can be picked only once a tractor is assigned, and
+ *  the option says so. */
 export default function TrailerBasicInfoCard({
     trailerNumber,
     onTrailerNumberChange,

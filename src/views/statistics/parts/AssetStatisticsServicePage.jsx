@@ -16,11 +16,8 @@ const SERVICE_BUCKETS = [
     { label: '> 1 year', max: Infinity }
 ]
 
-/** Bucket items by days since their last service date. Bins are narrow at
- *  the front, where a healthy fleet clusters, and widen past the 180-day
- *  past-due mark so the overdue tail stays readable. Items with no or an
- *  unparseable service date collect in a "No record" bucket, appended after
- *  the ordered bins and only when something falls into it. */
+/** Groups assets by days since last service, in wider groups past 180 days. A "No record" group
+ *  is added last when any asset has no valid date. */
 const buildServiceBuckets = (items) => {
     const counts = SERVICE_BUCKETS.map(({ label }) => ({ count: 0, label }))
     let unknown = 0
@@ -50,17 +47,8 @@ const formatServiceDate = (iso) => {
     return formatCentralDate(date)
 }
 
-/**
- * Service Health — the past-due count, the days-since-service distribution,
- * and the longest-overdue watchlist carrying each asset's actual last
- * service date, so the worst truck can be booked first. Offered only for
- * asset types the summary marks as service-tracking; mixers additionally get
- * a chip-overdue tile.
- *
- * An asset with a blank `lastServiceDate` is never past due — overdue is
- * measured from a recorded date, so a truck that has never been serviced
- * shows up in "No service on record" and nowhere else.
- */
+/** Service Health: past-due count, days since service, and the most overdue first. An asset with
+ *  no `lastServiceDate` shows only under "No service on record". */
 export function AssetStatisticsServicePage({ accentColor, onSelectAsset, stats }) {
     const accent = accentColor || DEFAULT_ACCENT_COLOR
     const { overdueServiceList, scopedItems, summary } = stats

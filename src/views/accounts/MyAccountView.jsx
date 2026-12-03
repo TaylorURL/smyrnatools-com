@@ -24,11 +24,8 @@ import { CacheUtility } from '../../utils/caches/CacheUtility'
 import DashboardUtility from '../../utils/dashboards/DashboardUtility'
 import APIUtility from '../../utils/network/APIUtility'
 
-/**
- * Top-level user account view — profile, security, preferences, notifications.
- * Owns mutation + UI state; the load lives in `useMyAccountLoad`; rendering
- * is delegated to the components in `src/app/components/myaccount/`.
- */
+/** The account page: profile, security, preferences and notifications. Loading is in
+ *  `useMyAccountLoad`; the parts are in `src/components/accounts/`. */
 function MyAccountView({ onSelectView, userId }) {
     const { preferences, updatePreferences } = usePreferences()
     const { isMobile, resetAllTutorials, triggerTutorial } = useTutorial()
@@ -179,9 +176,8 @@ function MyAccountView({ onSelectView, userId }) {
         return null
     }
 
-    /** Clears the caches the app writes to storage, by name and by prefix.
-     *  It is the way out of stale data after a deploy, so a key added
-     *  elsewhere has to be added here too or it survives the reset. */
+    /** Clears the app's saved caches, by name and prefix. A new cache key must be added here too,
+     *  or it survives the reset. */
     const handleClearCache = () => {
         setCacheClearing(true)
         try {

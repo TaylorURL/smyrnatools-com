@@ -2,12 +2,8 @@ import React from 'react'
 
 import DetailViewSection from '../../../components/sections/DetailViewSection'
 
-/**
- * "Vehicle Information" card containing VIN, make, model, year, and comments.
- * Pure presentational — all state lives in the parent. It spans the full row,
- * as Vehicle Information does on the mixer and tractor pages; with only two
- * cards in the tab the section would otherwise pair it with Pickup Details.
- */
+/** The "Vehicle Information" card (VIN, make, model, year, comments). It takes the full row, as
+ *  on the mixer and tractor pages; state lives in the parent. */
 export default function PickupTruckVehicleInfoCard({
     vin,
     onVinChange,

@@ -18,17 +18,11 @@ import PersonStatisticsView from '../statistics/PersonStatisticsView'
 import ManagerDetailView from './ManagerDetailView'
 import ManagerCard from './parts/ManagerCard'
 
-/**
- * Every user who has a profile and a role, as a list or a grid, scoped to the
- * plants of the selected region — except from Home Office, which sees all of
- * them. Passing `onSelectManager` hands selection back to the caller instead
- * of opening the detail view inline.
- */
+/** Managers in the selected region's plants (Home Office sees all). With `onSelectManager`, a pick
+ *  goes to the caller instead of opening details. */
 function ManagersView({ title = 'Managers', onSelectManager }) {
     const { preferences, updateManagerFilter, resetManagerFilters } = usePreferences()
-    /** Always open the list — tab choice is per-session so navigating away
-     *  and back doesn't strand the user on a statistics tab they no longer
-     *  want. */
+    /** Always opens on the list tab; the tab choice isn't saved. */
     const [activeTab, setActiveTab] = useState('list')
     const [managers, setManagers] = useState([])
     const [plants, setPlants] = useState([])
@@ -142,9 +136,7 @@ function ManagersView({ title = 'Managers', onSelectManager }) {
             setSortDirection('asc')
         }
     }
-    /** A failed fetch falls back to the last successful response, provided it
-     *  is under an hour old: a manager list an hour stale still beats an empty
-     *  page, and the write happens on every success so it stays close. */
+    /** If loading fails, shows the last good list if it is under an hour old. */
     async function fetchManagers() {
         try {
             const managersData = await UserService.getAllUsersWithProfilesAndRoles()

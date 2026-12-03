@@ -10,11 +10,7 @@ import { getSessionUserId } from '../../services/auth/SessionService'
 import { TractorService } from '../../services/tractors/TractorService'
 import DateUtility from '../../utils/dates/DateUtility'
 
-/**
- * Slide-in form for creating a new tractor record. Requires truck number,
- * region-scoped plant assignment, and freight type (Cement/Aggregate/Dump Truck).
- * Optional blower toggle.
- */
+/** Form to add a tractor. Needs a truck number, plant and freight type; blower is optional. */
 function TractorAddView({ plants, onClose, onTractorAdded }) {
     const { preferences } = usePreferences()
     const [truckNumber, setTruckNumber] = useState('')

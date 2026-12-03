@@ -9,11 +9,7 @@ import OperatorBasicInfoSection from './detail/OperatorBasicInfoSection'
 import OperatorTrainingSection from './detail/OperatorTrainingSection'
 import OperatorHistoryView from './OperatorHistoryView'
 
-/**
- * Detail and edit view for one operator, keyed on employee ID. All of its
- * state and every call it makes live in `useOperatorDetail`; what is left here
- * is the layout and the modals.
- */
+/** View and edit one operator by employee ID. State and data calls live in `useOperatorDetail`. */
 function OperatorDetailView({ operatorId, onClose, allowedPlantCodes }) {
     const { preferences: _preferences } = usePreferences()
     const {

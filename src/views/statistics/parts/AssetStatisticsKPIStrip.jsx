@@ -3,15 +3,8 @@ import React from 'react'
 import { Stat, StatGroup } from '../../../components/layout/Panel'
 import { fmtFloat, fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
 
-/** Headline KPI strip, capped at five tiles. Values come from the same
- *  `summary` the rest of the page reads, so the strip tracks the plant
- *  filter and time range with it.
- *
- *  Which tiles appear depends on the asset type: verification, service,
- *  cleanliness, and operator-coverage tiles are only built when the type
- *  carries that concept, so a trailer or pickup truck sees fewer of them.
- *  Total fleet and open issues are unconditional; shop count and status
- *  tenure only fill slots the optional tiles left free. */
+/** Up to five headline tiles from `summary`. Tiles show only if the asset type tracks that thing;
+ *  shop count and time in status fill any free slots. */
 export function AssetStatisticsKPIStrip({ config, summary }) {
     const verifiedValue = summary.total > 0 ? fmtPct((summary.verifiedRate || 0) * 100) : '—'
     const overdueLabel = summary.hasService ? `${fmtInt(summary.overdueService)} past due` : 'service tracking off'
@@ -53,9 +46,7 @@ export function AssetStatisticsKPIStrip({ config, summary }) {
         value: summary.avgStatusTenure != null ? `${fmtInt(summary.avgStatusTenure)}d` : '—'
     }
 
-    // Push order is the display order, most actionable first. The trailing
-    // filler tiles guard on length so they only claim slots the optional
-    // tiles above them did not.
+    // Tiles show in this order. The last ones are added only if there is room.
     const tiles = [
         { hint: `${fmtInt(summary.activeCount)} active`, label: 'Total Fleet', value: fmtInt(summary.total) }
     ]

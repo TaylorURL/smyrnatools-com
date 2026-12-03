@@ -5,19 +5,8 @@ import DialogListRow from '../../../components/dialogs/DialogListRow'
 import DialogSearchField from '../../../components/dialogs/DialogSearchField'
 import useDialogClose from '../../../hooks/dialogs/useDialogClose'
 
-/**
- * Operator picker for a mixer or a tractor, scoped to that asset's plant.
- * `assets` is the roster of the same kind (every mixer, or every tractor) and
- * `assetLabel` names one of them ("mixer") for the no-plant notice.
- *
- * An operator already driving another active asset is left out of the list
- * entirely, so a double assignment cannot be made here; one who is merely
- * inactive is shown and marked unavailable. Read-only mode drops the
- * exclusion, since nothing can be picked and the roster is what a reader
- * wants to see. The operator already assigned to this asset always appears,
- * whatever the filters say. Unassigning is the detail card's Unassign button,
- * which also sets the status and offers an undo, so there is no "None" row.
- */
+/** Picks an operator from the asset's plant. Operators on another active asset are hidden (except
+ *  in read-only mode); the current one always shows. There is no "None" row; use Unassign. */
 function OperatorSelectModal({
     isOpen,
     onClose,

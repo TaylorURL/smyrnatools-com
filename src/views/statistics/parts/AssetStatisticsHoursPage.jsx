@@ -7,9 +7,7 @@ import { fmtFloat, fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtili
 import { CategoricalBarChart } from './AssetStatisticsCharts'
 import { AssetWatchlistTable } from './AssetStatisticsTables'
 
-/** Per-plant average-hours leaderboard. Gauges are scaled against the first
- *  row, which assumes `rows` arrives sorted by descending average — the
- *  order `computeHoursStats` returns. */
+/** Average hours per plant. Bars scale to the first row, so `rows` must be sorted highest first. */
 function HoursPlantList({ accent, rows }) {
     if (!rows.length) {
         return (
@@ -41,23 +39,8 @@ function HoursPlantList({ accent, rows }) {
     )
 }
 
-/**
- * Hours & Utilization — offered only for asset types whose config declares
- * `verification.hasHours`. The page answers two adjacent questions: how
- * heavily the fleet is running (totals, distribution, per-plant averages)
- * and which assets are the highest-wear (top-by-hours plus a hours-per-year
- * leaderboard).
- *
- * Replacement decisions usually weight hours-per-year over raw hours — a
- * 4-year-old asset with 12k hours has worked twice as hard as a 10-year-old
- * one with the same number — so both leaderboards are shown rather than
- * ranking on the total alone. Hours-per-year needs a model year, so assets
- * without one are absent from that list even when they top the raw hours.
- *
- * Hours are entered by hand on the asset detail view, so coverage is
- * partial: every average here is over reporting assets only, and the
- * missing-data tile is what says how far that is from the whole fleet.
- */
+/** Hours, for types with `verification.hasHours`: totals, per plant, most hours and hours per year.
+ *  Averages use only assets with hours entered; a tile shows how many are missing. */
 export function AssetStatisticsHoursPage({ accentColor, onSelectAsset, stats }) {
     const accent = accentColor || DEFAULT_ACCENT_COLOR
     const { hoursStats } = stats

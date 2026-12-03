@@ -22,10 +22,8 @@ const REGION_TYPE_META = {
 }
 const DEFAULT_TYPE_META = { icon: 'map-marker-alt', tone: 'neutral' }
 
-/** Filter select styled to match TopSection's own FilterSelect, which these
- *  admin views sit alongside. The chevron is drawn as a background SVG in
- *  `currentColor` because `appearance-none` removes the browser's arrow and
- *  the native one does not follow the theme. */
+/** Matches TopSection's FilterSelect. The arrow is a background SVG in `currentColor` so it
+ *  follows the theme. */
 const FILTER_SELECT_CLS =
     'appearance-none bg-no-repeat bg-[right_0.5rem_center] bg-[length:0.65em_auto] text-[12px] cursor-pointer font-medium rounded py-1.5 pl-2 pr-7 bg-bg-secondary border border-border-light text-text-primary hover:border-border-medium focus-visible:outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
 const FILTER_SELECT_STYLE = {
@@ -66,12 +64,7 @@ function RegionGridCard({ region, onSelect }) {
     )
 }
 
-/**
- * List view for all regions. Supports search by name/code/type, type filter
- * (Concrete/Aggregate/Office), grid/list toggle, and drill-down into
- * RegionsDetailView for editing region properties and managing assigned
- * plants.
- */
+/** All regions as a list or grid, with search and a type filter. Opens RegionsDetailView to edit. */
 function RegionsView({ title = 'Regions' }) {
     const [regions, setRegions] = useState([])
     const [isLoading, setIsLoading] = useState(true)

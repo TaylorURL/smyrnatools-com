@@ -3,11 +3,7 @@ import React from 'react'
 const saveButtonClasses = 'global-button-primary flex-1 justify-center'
 const deleteButtonClasses = 'global-button-danger flex-1 justify-center'
 
-/**
- * Footer-row action buttons for the manager detail view. Save is gated on edit
- * permission; Delete is gated independently on IT Access so an IT admin can
- * remove a manager even when they don't have edit rights on the record.
- */
+/** Save and Delete buttons. Save needs edit rights; Delete needs IT Access, even without edit rights. */
 export default function ManagerDetailFooterActions({
     isReadOnly,
     canEditManager,

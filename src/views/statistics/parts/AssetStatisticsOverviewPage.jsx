@@ -40,25 +40,13 @@ function HighlightRow({ hint, label, value }) {
     )
 }
 
-/**
- * Overview — the fleet snapshot, the two plant-health cards, and a tile per
- * deep-dive sub-page.
- *
- * Every figure comes from the same `summary` and `perPlant` the sub-pages
- * read, so nothing here can disagree with the page it links to. Rows and
- * tiles are gated by the same config flags and summary flags that decide
- * which sections the sidebar offers, keeping the launchpad in step with the
- * menu.
- */
+/** Overview: a fleet snapshot, two plant-health cards and a tile per section. It uses the same data
+ *  and flags as the sections, so the numbers and tiles always match. */
 export function AssetStatisticsOverviewPage({ accentColor, config, onSelectSection, stats }) {
     const { perPlant, summary } = stats
     const accent = accentColor || DEFAULT_ACCENT_COLOR
 
-    // Plant health is a deliberately blunt score — verified rate minus shop
-    // rate minus overdue rate, all unweighted rates of the plant's own fleet
-    // so a small plant is not punished for its size. It exists only to order
-    // the two cards below; nothing downstream treats it as a metric. With
-    // three plants or fewer the same plant can head both cards.
+    // A rough score (verified rate minus shop and overdue rates) used only to sort the two cards.
     const plantHealth = perPlant
         .map((row) => {
             const verifiedRate = row.total > 0 ? row.verified / row.total : 0

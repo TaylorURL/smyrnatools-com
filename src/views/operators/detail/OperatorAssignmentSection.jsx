@@ -1,12 +1,8 @@
 import DetailViewSection from '../../../components/sections/DetailViewSection'
 import { DETAIL_SELECT_CLS } from '../../../constants/sections/DetailFormConstants'
 
-/**
- * Status, plant and position for one operator. Pending Start and Training are
- * offered only to a viewer who holds the training permission, and going Active
- * clears the assigned trainer, since a working operator is no longer someone
- * else's trainee. The start-date field appears only for Pending Start.
- */
+/** An operator's status, plant and position. Pending Start and Training need the training
+ *  permission; going Active clears the trainer. Start date shows only for Pending Start. */
 function OperatorAssignmentSection({
     canEditOperator,
     hasTrainingPermission,

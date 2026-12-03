@@ -20,12 +20,8 @@ import ManagerDetailModals from './detail/ManagerDetailModals'
 import ManagerReadOnlyBanner from './detail/ManagerReadOnlyBanner'
 import ManagerSecuritySection from './detail/ManagerSecuritySection'
 
-/**
- * Detail/edit view for a single manager. Provides name, email, plant,
- * and role editing with inline password reset. Enforces role-weight-based
- * permissions — users can only edit managers with a lower role weight
- * (or if their own weight exceeds 75). Region-scopes the plant picker.
- *
+/** View and edit one manager, including a password reset. Only managers with a lower role weight
+ *  can be edited, unless the user's weight is over 75.
  * @param {string} managerId - ID of the manager to display.
  * @param {Function} onClose - Callback to return to the list view.
  */
@@ -167,9 +163,7 @@ function ManagerDetailView({ managerId, onClose }) {
     const regionPlantCodes = useManagerRegionPlantCodes(preferences.selectedRegion?.code, plantCode, setPlantCode)
     const filteredPlants = useManagerFilteredPlants(plants, regionPlantCodes, preferences.selectedRegion?.type)
 
-    /** Saves the manager. Returns true only when everything asked for was
-     *  written, so a caller that navigates away afterwards can tell a
-     *  successful save from a refused one. */
+    /** Saves the manager. Returns true only if everything was saved. */
     async function handleSave() {
         if (isReadOnly) return false
         if (!manager?.id) {
@@ -182,14 +176,8 @@ function ManagerDetailView({ managerId, onClose }) {
             return false
         }
         const changingPassword = Boolean(showPasswordField && password)
-        /* The password is checked against the rule BEFORE anything is written.
-         * The profile update below commits first and independently of the
-         * password call, so sending a password the server will refuse means
-         * the name, email, plant and role are already saved by the time the
-         * 400 comes back — and the only notice of it was a thrown Error in the
-         * console plus "Error saving changes", which reads as though nothing
-         * had been saved at all. Refusing here keeps the record untouched and
-         * puts the requirement on the field the admin can act on. */
+        /* Check the password before saving anything. The profile saves first, so a weak password
+         * caught later would leave a half-saved record. */
         if (changingPassword && (await ValidationUtility.passwordStrength(password)) === 'weak') {
             setPasswordError(`That password is too weak. ${PASSWORD_REQUIREMENT}`)
             return false
@@ -204,10 +192,7 @@ function ManagerDetailView({ managerId, onClose }) {
                 .select('id')
                 .eq('id', manager.id)
                 .single()
-            // A missing row and a failed request both come back with no data, but
-            // only the former means the manager is actually gone — a network or
-            // server error here must surface as itself, not as a false "not found"
-            // that hides the real, likely transient, cause from the user.
+            // Only "no row" (PGRST116) means the manager is gone; show any other error as itself.
             if (checkError && checkError.code !== 'PGRST116') throw checkError
             if (!checkManager) throw new Error(`Manager with ID ${manager.id} not found`)
             const selectedRole = availableRoles.find((role) => role.name === roleName)
@@ -242,11 +227,8 @@ function ManagerDetailView({ managerId, onClose }) {
             console.error('Error saving manager:', error)
             const reason = error.message || 'Unknown error'
             if (detailsSaved) {
-                /* Only the password is outstanding. Saying "Error saving
-                 * changes" here would be untrue — the details are already on
-                 * the server — and leaving `originalValues` alone would keep
-                 * the form insisting those details are unsaved, so reload the
-                 * record and name the one thing that did not land. */
+                /* The details saved but the password didn't: reload the record and say only the
+                 * password failed. */
                 setPasswordError(reason)
                 setMessage(`Details saved. The password was not changed: ${reason}`)
                 await fetchManagerDetails()
@@ -278,10 +260,8 @@ function ManagerDetailView({ managerId, onClose }) {
         }
     }
 
-    /* Back saves first, so a refused save must not be followed by an unmount:
-     * the message explaining why would be destroyed along with the view, which
-     * left the console error as the only notice that anything went wrong. The
-     * close control in the header still leaves unconditionally. */
+    /* Back saves first and stays on the page if the save fails, so the error stays visible. The
+     * header's close button always leaves. */
     const handleBackClick = async () => {
         if (!isReadOnly && hasUnsavedChanges) {
             const saved = await handleSave()

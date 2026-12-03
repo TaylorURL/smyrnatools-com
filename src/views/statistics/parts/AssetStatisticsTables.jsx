@@ -28,12 +28,8 @@ export function StatusPill({ status }) {
     )
 }
 
-/** Per-plant scorecard for the Plant Distribution page. Verification,
- *  overdue-service, and operator columns are conditional: the first and last
- *  on the asset config's feature flags, the middle one on the caller's
- *  `hasService`, which the summary derives from the data. Verified rate and
- *  fleet share are computed here rather than in the aggregator, so `rows`
- *  carries raw counts and `totalFleet` the denominator for share. */
+/** Per-plant scorecard. Some columns show only if the config or `hasService` allows. Rates are
+ *  worked out here from the raw counts in `rows` and `totalFleet`. */
 export function PlantScorecardTable({ accent, config, hasService, rows, totalFleet }) {
     if (!rows.length) {
         return <div className="text-[12px] py-4 text-center text-text-tertiary">No plants with assets in scope.</div>
@@ -143,12 +139,8 @@ export function PlantScorecardTable({ accent, config, hasService, rows, totalFle
     )
 }
 
-/** Shared "top N assets" table — identifier, plant, status, and one trailing
- *  metric column whose heading and cell rendering the caller supplies via
- *  `headerLabel`, `valueAccessor`, and `valueFormatter`. Rows must carry
- *  `identifier`, `plant`, and `status`; `operatorName` is optional and
- *  renders as a subtitle. `onSelect` receives the whole row so the parent
- *  can open the asset's detail view. */
+/** A "top assets" table: name, plant, status, and one value column set by `headerLabel`,
+ *  `valueAccessor` and `valueFormatter`. `onSelect` gets the whole row. */
 export function AssetWatchlistTable({ headerLabel, onSelect, rows, valueAccessor, valueFormatter }) {
     if (!rows.length) {
         return (
@@ -212,10 +204,8 @@ export function AssetWatchlistTable({ headerLabel, onSelect, rows, valueAccessor
     )
 }
 
-/** Per-plant cleanliness averages. Gauges are scaled against the 5-star
- *  maximum rather than the highest-rated plant, so bar length is comparable
- *  across plant filters. The fill switches to the danger and warning hues
- *  below 3 and 4 stars, matching the "dirty" threshold the list view uses. */
+/** Average cleanliness per plant, with bars out of 5 stars. Bars turn red under 3 and yellow
+ *  under 4, like the list view. */
 export function CleanlinessPlantList({ accent, rows }) {
     if (!rows.length) {
         return (

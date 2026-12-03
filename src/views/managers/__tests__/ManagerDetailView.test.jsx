@@ -4,11 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import ManagerDetailView from '../ManagerDetailView'
 
-/* `/auth-service/admin-update-password` refuses a weak password with a 400,
- * and the save path used to send one unconditionally — after the profile
- * write had already committed. These cover the three behaviours that fixed:
- * the pre-flight refusal, the untouched record behind it, and an honest
- * message when the server refuses a password the client accepted. */
+/* A weak password is refused before anything saves, and a password the server refuses gets a
+ * clear message. */
 
 vi.mock('../../../components/sections/DetailViewSection', async () => {
     const react = await import('react')

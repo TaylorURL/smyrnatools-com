@@ -49,15 +49,8 @@ const resolveInitialViewMode = ({ embedded, preferences }) => {
     return localStorage.getItem('operators_last_view_mode') || 'grid'
 }
 
-/**
- * The operator roster, as a list or a grid, with a statistics tab beside it.
- *
- * `embedded` is the mode the dashboard opens it in: no tab bar, list only,
- * and the saved filters left alone, because the caller is supplying its own
- * `initial*` filters and restoring the saved ones would overwrite them. Those
- * initial plant and position filters land a second after mount, once the
- * roster has arrived and there is something for them to narrow.
- */
+/** The operator list or grid, with a statistics tab. `embedded` (from the dashboard) shows only the
+ *  list and uses the caller's `initial*` filters instead of the saved ones. */
 function OperatorsView({
     title = 'Operator Roster',
     onSelectOperator,
@@ -70,9 +63,7 @@ function OperatorsView({
 }) {
     const { preferences, updateOperatorFilter, resetOperatorFilters } = usePreferences()
     const headerRef = useRef(null)
-    /** Always open the list — tab choice is per-session so navigating away
-     *  and back doesn't strand the user on a statistics tab they no longer
-     *  want. */
+    /** Always opens on the list tab; the tab choice isn't saved. */
     const [activeTab, setActiveTab] = useState('list')
     const {
         operators,
@@ -103,9 +94,7 @@ function OperatorsView({
     const [showCommentModal, setShowCommentModal] = useState(false)
     const [modalOperatorId, setModalOperatorId] = useState(null)
     const [modalOperatorName, setModalOperatorName] = useState('')
-    // On wide viewports + list view, the comment surface renders as a right-side
-    // panel next to the table rather than a centered modal. State is shared
-    // across both render paths so the open thread survives viewport changes.
+    // On wide screens in list view, comments open in a side panel instead of a dialog.
     const isWideViewport = useIsWideViewport()
     const useSidePanel = !embedded && viewMode === 'list' && isWideViewport
 
@@ -119,12 +108,7 @@ function OperatorsView({
     }, [initialSearch])
 
     useEffect(() => {
-        // Embedded mode (e.g. opened from a dashboard alert) intentionally
-        // disables filter persistence — the alert supplies its own intent via
-        // `initialStatusFilter` and friends. Restoring the saved plant/status/
-        // position here would clobber that and surface the wrong subset, so
-        // skip it. Mirrors the `embedded ? '' : …` guards on the initial state
-        // and `useAssetFilters`, which never re-applies saved filters at all.
+        // Embedded mode uses the caller's filters, so don't restore the saved ones over them.
         if (embedded) return
         if (preferences.operatorFilters) {
             setSearchText(preferences.operatorFilters.searchText || '')
@@ -284,9 +268,7 @@ function OperatorsView({
         setShowHistoryModal(true)
     }
 
-    /** Embedded mode (dashboard modal popup) skips the tab UI entirely so
-     *  the modal stays a pure roster picker. The tab bar lives just below
-     *  the global header for non-embedded mounts. */
+    /** The tab bar under the header; embedded mode has none. */
     const renderTabHeader = () =>
         embedded ? null : (
             <PageHeader title={title} tabs={PERSON_TABS} activeTab={activeTab} onTabChange={setActiveTab} />

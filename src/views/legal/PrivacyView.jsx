@@ -24,11 +24,7 @@ const RECORDED = [
     }
 ]
 
-/**
- * Public privacy page. Describes what the operations application records about
- * the people using it, where that data sits, and who inside Smyrna Ready Mix
- * can reach it.
- */
+/** Public privacy page: what the app records about its users, where it is kept, and who can see it. */
 function PrivacyView() {
     useDocumentHead({
         description:

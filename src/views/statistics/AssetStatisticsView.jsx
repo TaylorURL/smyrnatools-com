@@ -23,18 +23,8 @@ import AssetStatisticsShopPerformancePage from './parts/AssetStatisticsShopPerfo
 import { AssetStatisticsSectionTabs, AssetStatisticsSidebar } from './parts/AssetStatisticsSidebar'
 import AssetStatisticsVerificationPage from './parts/AssetStatisticsVerificationPage'
 
-/**
- * Statistics dashboard for any asset type, driven entirely by the asset
- * `config`. A sticky rail (tab strip on mobile) picks one sub-page; the KPI
- * strip and the plant / time-range controls sit above the split and scope
- * every sub-page at once.
- *
- * The list and statistics tabs mount exclusively, so this view fetches its
- * own copy of the asset data through `useAssetData` and inherits nothing
- * from the list. That one subscription feeds every section: `stats` is pure
- * memoization over it, and its realtime stream keeps the whole page live
- * with no per-section fetching.
- */
+/** Statistics for any asset type, set by `config`. It loads its own data with `useAssetData`, and
+ *  the plant and date controls at the top apply to every section. */
 function AssetStatisticsView({ config, onSelectAsset }) {
     const { preferences } = usePreferences()
     const accentColor = preferences.accentColor || DEFAULT_ACCENT_COLOR
@@ -42,10 +32,7 @@ function AssetStatisticsView({ config, onSelectAsset }) {
     const [selectedPlant, setSelectedPlant] = useState('')
     const periodState = useStatisticsPeriod('month')
 
-    // `useAssetData` is shaped for the list view, which hands it search text,
-    // a plant filter, and a writer back into its persisted filter store.
-    // Statistics scopes items itself, so the filter inputs stay blank to pull
-    // the whole region and the writer is a no-op ref that touches nothing.
+    // This page filters on its own, so `useAssetData` gets blank filters and a do-nothing writer.
     const updateFilterRef = useRef(() => {})
     const { isLoading, items, operators, plants, regionPlantCodes } = useAssetData({
         config,
@@ -68,9 +55,7 @@ function AssetStatisticsView({ config, onSelectAsset }) {
 
     const sections = useAssetStatisticsSections({ config, summary: stats.summary })
 
-    // Sections come and go with the data — narrowing the plant filter can
-    // drop the one the user is standing on. Fall back to the first available
-    // section instead of rendering a page the asset type no longer offers.
+    // If the open section disappears after a filter change, show the first one instead.
     const safeActiveSection = useMemo(() => {
         if (sections.some((section) => section.id === activeSection)) return activeSection
         return sections[0]?.id || 'overview'
@@ -81,12 +66,8 @@ function AssetStatisticsView({ config, onSelectAsset }) {
         [safeActiveSection, sections]
     )
 
-    // Land at the top of each newly selected section. Which element actually
-    // scrolls depends on the layout — the Navigation chrome owns it in the
-    // top-bar, two-level, and mobile variants, while this view's own
-    // container scrolls too — so reset every element carrying the
-    // `data-content-scroll` marker, the same selector App.jsx uses when the
-    // whole view changes.
+    // Scroll to the top on a new section. The scrolling element depends on the layout, so reset
+    // every `[data-content-scroll]` element, as App.jsx does.
     useEffect(() => {
         if (typeof document === 'undefined') return
         document.querySelectorAll('[data-content-scroll]').forEach((el) => {

@@ -40,10 +40,8 @@ const PLANT_TYPE_META = {
 }
 const DEFAULT_TYPE_META = { icon: 'map-marker-alt', tone: 'neutral' }
 
-/** Filter select styled to match TopSection's own FilterSelect, which these
- *  admin views sit alongside. The chevron is drawn as a background SVG in
- *  `currentColor` because `appearance-none` removes the browser's arrow and
- *  the native one does not follow the theme. */
+/** Matches TopSection's FilterSelect. The arrow is a background SVG in `currentColor` so it
+ *  follows the theme. */
 const FILTER_SELECT_CLS =
     'appearance-none bg-no-repeat bg-[right_0.5rem_center] bg-[length:0.65em_auto] text-[12px] cursor-pointer font-medium rounded py-1.5 pl-2 pr-7 bg-bg-secondary border border-border-light text-text-primary hover:border-border-medium focus-visible:outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
 const FILTER_SELECT_STYLE = {
@@ -163,13 +161,8 @@ function PlantGridCard({ plant, region, plantType, managerCount, onSelect, onMan
     )
 }
 
-/**
- * List view for all plants. Builds a plant-to-region map on load to display
- * each plant's type (Concrete/Aggregate/Office). Supports grid/list toggle,
- * search by code/name, region filter, plant type filter, an inline
- * manager-edit modal triggered from each row/card, and drill-down into
- * PlantsDetailView for full edit.
- */
+/** All plants as a list or grid, with search, region and type filters. Each plant's type comes
+ *  from its region. */
 function PlantsView({ title = 'Plants' }) {
     const [plants, setPlants] = useState([])
     const [regions, setRegions] = useState([])

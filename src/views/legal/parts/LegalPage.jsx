@@ -4,13 +4,8 @@ import { Link } from 'react-router-dom'
 import AppFooter from '../../../components/shell/AppFooter'
 import { SRM_LOGO_URL } from '../../../constants/media/MediaURLConstants'
 
-/**
- * Shared chrome for the three public pages — privacy, terms, and contact.
- * These sit outside the signed-in shell, so they carry their own header and
- * take their ink from the theme tokens: a visitor arriving cold reads them on
- * the light palette, and someone stepping out of the app keeps whichever
- * theme they were already in.
- */
+/** Shared layout for the privacy, terms and contact pages. They have their own header and use the
+ *  current theme (light for new visitors). */
 function LegalPage({ title, summary, effective, children }) {
     return (
         <div className="flex h-full w-full flex-col overflow-y-auto bg-bg-secondary font-sans">

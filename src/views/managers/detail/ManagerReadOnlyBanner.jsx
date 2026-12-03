@@ -1,10 +1,6 @@
 import React from 'react'
 
-/**
- * Inline notice rendered above the manager edit cards when the caller does
- * not have permission to edit (either by role weight or by section-level
- * `canEditManager`).
- */
+/** Notice shown above the manager cards when the user can't edit them. */
 export default function ManagerReadOnlyBanner() {
     return (
         <div className="col-span-full flex gap-3 rounded-card border border-border-medium bg-gradient-to-br from-bg-hover to-border-medium px-5 py-4">

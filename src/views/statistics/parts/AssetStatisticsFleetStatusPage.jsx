@@ -6,15 +6,8 @@ import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { CategoricalBarChart, StatusPieChart } from './AssetStatisticsCharts'
 import { AssetWatchlistTable } from './AssetStatisticsTables'
 
-/**
- * Fleet Status — status mix, time-in-status histogram, and the longest-held
- * status watchlist.
- *
- * The mix splits In-Shop into its sub-statuses (Down In Yard, Waiting For
- * Shop, and the rest) so shop time is visible where it is actually spent,
- * and it covers operational assets only — the Retired tile above it is the
- * one place retired assets are counted.
- */
+/** Fleet Status: status mix (In Shop split by sub-status), time in status, and the longest held.
+ *  Retired assets count only in the Retired tile. */
 export function AssetStatisticsFleetStatusPage({ accentColor, onSelectAsset, stats }) {
     const accent = accentColor || DEFAULT_ACCENT_COLOR
     const { longestInStatus, statusDistribution, summary, tenureBuckets } = stats

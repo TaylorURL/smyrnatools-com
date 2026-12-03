@@ -33,11 +33,7 @@ const EQUIPMENT_TYPES = [
     'Unknown'
 ]
 
-/**
- * Slide-in form for creating a new heavy equipment record. Requires
- * identifying number, assigned plant, and equipment type. Detects duplicate
- * identifying numbers from API errors and surfaces a friendlier message.
- */
+/** Form to add equipment. Needs a number, plant and type, and explains a duplicate number clearly. */
 function EquipmentAddView({ plants, onClose, onEquipmentAdded }) {
     const [identifyingNumber, setIdentifyingNumber] = useState('')
     const [equipmentType, setEquipmentType] = useState('')

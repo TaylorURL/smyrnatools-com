@@ -1,20 +1,7 @@
 import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
 
-/**
- * Single source of truth for the data-export column layout of every asset
- * type. Each entry is keyed by the asset config `key` and lists the columns —
- * in display order — that the shared `exportAssetDataSheet` utility renders.
- *
- * A column is `{ header, type, get }`:
- *   - `header` — human-readable, Title Case label for the spreadsheet column.
- *   - `type`   — render kind consumed by the export utility
- *                ('text' | 'number' | 'rating' | 'date' | 'bool').
- *   - `get(item, context)` — pulls the raw value off an asset row. `context`
- *                exposes `{ plants, operators, tractors }` for label lookups.
- *
- * Internal ids / uuids are intentionally omitted — only fields a fleet user
- * would expect to read are included.
- */
+// Export columns for each asset type, in order: `{ header, type, get(item, context) }`, where
+// `type` is text, number, rating, date or bool. Database IDs are left out.
 
 /** Maps a mixer shop sub-status to its human label, matching the list view. */
 const SHOP_STATUS_LABELS = {

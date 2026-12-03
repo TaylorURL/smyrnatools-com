@@ -16,17 +16,8 @@ import { useIsMobile } from '../../hooks/devices/useIsMobile'
 import { useAccentColor } from '../../hooks/themes/useAccentColor'
 import { UserService } from '../../services/users/UserService'
 
-/**
- * Messages center — split-pane inbox.
- *
- * Left rail lists every conversation; right pane renders the active thread
- * (or an empty state when none is selected). On mobile only one pane shows
- * at a time. All chrome follows the Plan-tab aesthetic.
- *
- * This file is the orchestrator — every sub-pane (sidebar, chat header,
- * messages, reply bar, compose modal, context rail) lives in its own file
- * under `src/app/components/notifications/`.
- */
+/** The inbox: conversations on the left, the open thread on the right (one at a time on phones).
+ *  The parts live in `src/components/messages/`. */
 function NotificationsView({ initialConversationId = null }) {
     const accentColor = useAccentColor()
     const confirm = useConfirm()

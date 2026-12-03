@@ -4,14 +4,8 @@ import DetailViewSection from '../../../components/sections/DetailViewSection'
 import { EQUIPMENT_TYPE_OPTIONS, STATUS_OPTIONS } from '../../../constants/equipment/EquipmentTypeConstants'
 import { DETAIL_SELECT_CLS, detailFieldButtonCls } from '../../../constants/sections/DetailFormConstants'
 
-/**
- * The two cards at the top of the equipment detail view: where the machine is
- * and what condition it is in, then make, model and year.
- *
- * Every control answers to `canEditEquipment`, which is the only difference
- * between the read-only view and the editable one. The plant button carries
- * `form-control` so it sits at the same height as the fields around it.
- */
+/** The top two cards of equipment details: location and condition, then make, model and year.
+ *  `canEditEquipment` turns editing on or off. */
 export default function EquipmentBasicInfoSection({
     canEditEquipment,
     equipmentType,

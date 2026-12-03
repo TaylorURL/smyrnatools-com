@@ -39,9 +39,7 @@ export function LaunchpadTile({ hint, icon: _icon, label, onSelect, section, val
     )
 }
 
-/** Date formatter for the Pending Starts table — short month/day/year so
- *  the table column stays tight. Returns "TBD" for null dates so the
- *  table never renders a blank cell. */
+/** Short date for the Pending Starts table, or "TBD" when there is none. */
 export const formatPendingDate = (iso) => {
     if (!iso) return 'TBD'
     const date = new Date(`${iso}T00:00:00`)
@@ -49,10 +47,7 @@ export const formatPendingDate = (iso) => {
     return formatCentralDate(date)
 }
 
-/** Formats a full ISO timestamp (e.g. `createdAt`, `statusChangedAt`) into
- *  the same short month/day/year style as `formatPendingDate`. Tolerates
- *  both timestamp and date-only inputs so the period-bound event tables
- *  render cleanly regardless of which field the row carries. */
+/** Short date like `formatPendingDate`, from a full timestamp or a plain date. */
 export const formatEventDate = (iso) => {
     if (!iso) return '—'
     const value = typeof iso === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T00:00:00` : iso

@@ -1,11 +1,6 @@
 import React, { memo } from 'react'
 
-/**
- * Per-tone icon colours. The portal sits on a permanently dark ambient
- * video, so each tone is lifted to a brighter variant that reads against
- * the glass surface (dark navy accent → sky-blue, deep blues and greens →
- * light saturated variants).
- */
+/** Icon colours for each tone, brightened to read against the dark video. */
 const TONE_STYLES = {
     accent: 'text-sky-300',
     info: 'text-blue-300',
@@ -13,14 +8,8 @@ const TONE_STYLES = {
     success: 'text-emerald-300'
 }
 
-/**
- * Horizontal portal destination row. Flat 1px panel that mirrors the
- * dashboard's tile aesthetic — icon on the left, title, a quiet note on
- * what kind of place it is, and copy in the middle, arrow on the right. Renders as either:
- *   - an external `<a>` (when `href` is provided) — opens in a new tab,
- *     decorated with the standard external-link rel attributes
- *   - a `<button>` (when `onClick` is provided) — used for in-app routes
- */
+/** A destination row: icon, title, note and arrow. With `href` it is a link that opens a new tab;
+ *  with `onClick` it is a button. */
 const PortalDestinationCard = memo(function PortalDestinationCard({
     title,
     description,

@@ -2,12 +2,8 @@ import React from 'react'
 
 import Badge from '../../../components/badges/Badge'
 
-/**
- * Banner + dimmed list shown beneath the main results when the search
- * matches items that fall outside the active filter chips. Rendered with a
- * different header copy depending on whether there are also exact filter
- * matches above it.
- */
+/** Dimmed search hits that fall outside the filters, with a heading that depends on whether there
+ *  are filtered results above. */
 export default function AssetPotentialMatches({ children, count, hasFiltered }) {
     return (
         <>

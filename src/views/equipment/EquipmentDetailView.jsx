@@ -9,9 +9,8 @@ import EquipmentDetailModals from './detail/EquipmentDetailModals'
 import EquipmentMaintenanceSection from './detail/EquipmentMaintenanceSection'
 import EquipmentVerificationSection from './detail/EquipmentVerificationSection'
 
-/** Detail and edit view for one piece of equipment. `onSaved` is handed the
- *  updated record after a save or a verify, so the list behind it can refresh
- *  that row without refetching. */
+/** View and edit one piece of equipment. `onSaved` gets the updated record so the list can update
+ *  that row without reloading. */
 function EquipmentDetailView({ equipmentId, onClose, onSaved }) {
     const { preferences } = usePreferences()
     const state = useEquipmentDetail(equipmentId, preferences)

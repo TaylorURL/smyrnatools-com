@@ -174,9 +174,7 @@ function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {
                 .catch(() => setCurrentRegion(null))
         }
     }, [pickup?.assignedPlant])
-    /** A transfer is a plant change and nothing more: the region a truck
-     *  belongs to follows from the plant it is parked at, so only the plant
-     *  code is written and the region is re-derived on the next load. */
+    /** A transfer only changes the plant. The region comes from the plant on the next load. */
     async function handleRegionTransfer(newRegionCode, newPlantCode) {
         if (!pickup?.id || !newRegionCode || !newPlantCode) {
             throw new Error('Invalid pickup truck, region, or plant')

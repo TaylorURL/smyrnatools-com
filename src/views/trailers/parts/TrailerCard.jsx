@@ -13,11 +13,7 @@ const STATUS_COLORS = {
     Spare: 'var(--status-spare)'
 }
 
-/**
- * Grid-mode card for a single trailer. Displays plant, trailer type, status,
- * service overdue warning, assigned tractor/operator with multi-assignment
- * warning, and cleanliness rating.
- */
+/** Grid card for one trailer: plant, type, status, service, tractor and operator, and cleanliness. */
 function TrailerCard({
     trailer,
     tractorName,

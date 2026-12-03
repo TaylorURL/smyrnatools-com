@@ -12,16 +12,8 @@ function StarStrip({ rating }) {
     return <StarRating value={rating} tone="warning" size="sm" />
 }
 
-/**
- * Cleanliness — the 1–5 rating distribution, the per-plant rollup, and the
- * dirty watchlist.
- *
- * The section is offered only while at least one in-scope asset carries a
- * rating, so it disappears for asset types that never record one and for
- * scopes where nothing has been rated yet. Ratings are sparse even where
- * they apply, which is why "not yet rated" gets its own tile rather than
- * being folded into the average.
- */
+/** Cleanliness: ratings 1 to 5, per plant, and the dirty list. Shown only if an asset has a rating;
+ *  "not yet rated" gets its own tile. */
 export function AssetStatisticsCleanlinessPage({ accentColor, onSelectAsset, stats }) {
     const accent = accentColor || DEFAULT_ACCENT_COLOR
     const { cleanlinessByPlant, cleanlinessDistribution, dirtyAssets, summary } = stats

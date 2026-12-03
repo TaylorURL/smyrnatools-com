@@ -9,9 +9,8 @@ const PASTE_STATUS_TIMEOUT_MS = 2000
 const COPY_STATUS_TIMEOUT_MS = 1500
 const ELEVATED_WEIGHT_THRESHOLD = 75
 
-/** One role, collapsed to its name and counts until opened. Permissions are
- *  grouped by the namespace ahead of the first dot, and Copy writes them one
- *  per line so a Paste on another role merges rather than replaces. */
+/** One role, collapsed until opened. Permissions are grouped by the part before the first dot;
+ *  Copy puts one per line, so Paste on another role adds to it. */
 const RoleCard = ({
     role,
     isExpanded,

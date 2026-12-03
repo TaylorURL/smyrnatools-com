@@ -5,10 +5,8 @@ import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { CategoricalBarChart } from './AssetStatisticsCharts'
 
-/** Plant Distribution page for people statistics. `kind` selects the roster
- *  flavor: 'operators' adds the trainer spread stat and a Trainers column,
- *  anything else shows the managers-without-plant stat instead. Share is
- *  computed against the active headcount, so inactive people never skew it. */
+/** People per plant. Operators add a Trainers column; managers show those with no plant. Shares
+ *  count only active people. */
 export function PersonStatisticsPlantsPage({ accentColor, kind, stats }) {
     const accent = accentColor || DEFAULT_ACCENT_COLOR
     const isOperators = kind === 'operators'

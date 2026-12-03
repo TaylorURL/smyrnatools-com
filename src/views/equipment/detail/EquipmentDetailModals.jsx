@@ -7,11 +7,7 @@ import IssueModalSection from '../../../components/sections/IssueModalSection'
 import VerificationRequirementsModal from '../../../components/verifications/VerificationRequirementsModal'
 import { EquipmentService } from '../../../services/equipment/EquipmentService'
 
-/**
- * Renders the five overlay modals used by the equipment detail view:
- * history, comments, issues, plant picker, and the verification
- * requirements modal that gates verifying with missing fields.
- */
+/** The equipment detail dialogs: history, comments, issues, plant picker and missing fields. */
 export default function EquipmentDetailModals({
     equipment,
     equipmentId,

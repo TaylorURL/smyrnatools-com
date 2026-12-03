@@ -6,16 +6,8 @@ import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility
 import { CategoricalBarChart } from './AssetStatisticsCharts'
 import { PlantScorecardTable } from './AssetStatisticsTables'
 
-/**
- * Plant Distribution — a per-plant scorecard of totals, status split,
- * verification rate, and, where the asset type supports them, overdue
- * service and operator coverage, above a chart of the largest plants.
- *
- * `perPlant` arrives sorted by fleet size, so the chart's twelve bars are
- * the twelve largest plants and the top-share tile reads the first row.
- * Assets with no plant assignment are collected under a single UNASSIGNED
- * row rather than dropped, so the per-plant totals still sum to the fleet.
- */
+/** Plant Distribution: a scorecard per plant and a chart of the 12 biggest. `perPlant` comes sorted
+ *  by size; assets with no plant are in an UNASSIGNED row, so totals add up. */
 export function AssetStatisticsPlantDistributionPage({ accentColor, config, stats }) {
     const accent = accentColor || DEFAULT_ACCENT_COLOR
     const { perPlant, summary } = stats

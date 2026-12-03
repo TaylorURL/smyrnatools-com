@@ -7,13 +7,8 @@ import {
     detailFieldButtonCls
 } from '../../../constants/sections/DetailFormConstants'
 
-/**
- * The trailer's plant and tractor assignment, laid out like the mixer and
- * tractor Assignment cards: plant first, then the assignee. Unassign and Undo
- * occupy the same slot: whichever one is offered depends on whether a tractor
- * is on now, and Undo only appears while the parent still remembers the one
- * just taken off.
- */
+/** The trailer's plant and tractor. Unassign shows when a tractor is on; Undo shows right after
+ *  one is taken off. */
 export default function TrailerAssignmentCard({
     canEditTrailer,
     plantDisplayText,

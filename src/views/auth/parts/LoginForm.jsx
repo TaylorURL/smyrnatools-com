@@ -72,12 +72,8 @@ const INVALID_CLS = 'border-rose-400/70 bg-rose-400/[0.08]'
 
 const ERROR_ALERT_ID = 'login-error'
 
-/**
- * Sign-in and sign-up in one panel, toggled rather than routed. It sits over
- * the login page's video, so its colours are fixed light-on-dark rather than
- * taken from the theme. Password recovery loads only when asked for, since
- * most visits never reach it.
- */
+/** Sign-in and sign-up in one panel, always light on dark over the video. Password reset loads
+ *  only when opened. */
 function LoginForm() {
     const [isSignUp, setIsSignUp] = useState(false)
     const [email, setEmail] = useState('')
@@ -94,14 +90,11 @@ function LoginForm() {
     const [showRecovery, setShowRecovery] = useState(false)
     const [showPassword, setShowPassword] = useState(false)
     const [isSubmitting, setIsSubmitting] = useState(false)
-    // Shown once, when arriving here because a session went invalid rather
-    // than because Sign Out was clicked. `useAuthSession` raises the flag as it
-    // clears the user, and mounting here reads it and takes it back down.
+    // Shown once when the session ran out (not on Sign Out). `useAuthSession` sets the flag.
     const [sessionExpiredNotice, setSessionExpiredNotice] = useState(false)
 
-    /** Classes and ARIA for one field. A field the current message names is
-     *  marked invalid and pointed at that message, so the state reaches a
-     *  screen reader rather than living only in the border colour. */
+    /** Classes and ARIA for a field. A field named in the error is marked invalid and linked to the
+     *  message, so screen readers announce it. */
     const fieldProps = (field, extra = '') => {
         const isInvalid = invalidFields.includes(field)
         return {

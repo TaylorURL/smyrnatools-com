@@ -5,13 +5,8 @@ import { fmtInt, fmtScorePct } from '../../../utils/plans/PlanStatisticsFormatUt
 import { daysUntilLabel, formatEventDate, formatPendingDate } from './PersonStatisticsAtoms'
 import { PersonStatisticsHiringRosterPanels } from './PersonStatisticsHiringRosterPanels'
 
-/**
- * Hiring & Training — operator-only pipeline view. Surfaces the four
- * lifecycle states dispatch actually cares about: Pending Start (offer
- * accepted, waiting), Training (on-site with a trainer), the trainer
- * roster itself, and recent hires (active within 90 days). No Hire and
- * trainer-coverage gaps round it out.
- */
+/** Hiring and training for operators: Pending Start, Training, trainers, recent hires, No Hire,
+ *  and plants with no trainer. */
 export function PersonStatisticsHiringTrainingPage({ stats }) {
     const { hiringTraining, summary } = stats
     if (!hiringTraining) {
@@ -43,12 +38,8 @@ export function PersonStatisticsHiringTrainingPage({ stats }) {
 
     return (
         <div className="flex flex-col gap-4">
-            {/* Period activity — filters by createdAt (hires) or
-                statusChangedAt (training / activation / termination) inside
-                the selected time range. Collapses to lifetime totals when
-                the period is all-time so the strip is always useful.
-                Retention reads the current status of those same hires so
-                the funnel and its outcome live side by side. */}
+            {/* Counts for the chosen dates, by createdAt (hires) or statusChangedAt (other
+                changes). Retention uses those hires' current status. */}
             <StatGroup columns={5}>
                 <Stat label="Hired" value={fmtInt(counts.hired)} hint={periodHint} />
                 <Stat label="Started training" value={fmtInt(counts.startedTraining)} hint={periodHint} />

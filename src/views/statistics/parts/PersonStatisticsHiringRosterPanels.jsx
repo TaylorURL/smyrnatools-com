@@ -3,11 +3,7 @@ import React from 'react'
 import { Panel } from '../../../components/layout/Panel'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 
-/**
- * Roster tables sitting under the hiring pipeline: operators who joined in
- * the last 90 days, plants carrying an active roster with no trainer on it,
- * and applicants who never converted.
- */
+/** Tables under hiring: hires from the last 90 days, plants with no trainer, and no-hires. */
 export function PersonStatisticsHiringRosterPanels({ noHireList, plantsMissingTrainers, recentHires }) {
     return (
         <>

@@ -4,11 +4,7 @@ import CommentModalSection from '../../../components/sections/CommentModalSectio
 import IssueModalSection from '../../../components/sections/IssueModalSection'
 import { OperatorService } from '../../../services/operators/OperatorService'
 
-/**
- * Right-rail panel that hosts the comment / issue / operator-comment views
- * when the viewport is wide enough to keep them next to the list. Returns
- * `null` if no panel is open so the main column can claim the full width.
- */
+/** The right-hand panel for comments and issues on wide screens. Renders nothing when closed. */
 export default function AssetSidePanel({ config, onClose, sidePanel }) {
     if (!sidePanel) return null
 

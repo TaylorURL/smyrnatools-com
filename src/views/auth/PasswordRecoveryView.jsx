@@ -16,12 +16,8 @@ const LABEL_CLS = 'mb-1.5 block text-[12.5px] font-medium text-white/75'
 const ALERT_BASE_CLS =
     'mb-5 flex items-start gap-2 rounded-md border px-3 py-2 text-[12.5px] leading-snug animate-msg-in motion-reduce:animate-none'
 
-/**
- * Password recovery form. Sends the user's email to the backend which
- * generates and emails a new password if the account exists. Uses a
- * deliberately vague success message to avoid leaking account existence.
- * Renders as a card in the sign-in panel's slot, matching LoginForm.
- */
+/** The password reset form. The server emails a new password if the account exists; the success
+ *  message is vague so it doesn't reveal whether an account exists. */
 function PasswordRecoveryView({ onBackToLogin }) {
     const [email, setEmail] = useState('')
     const [submitting, setSubmitting] = useState(false)

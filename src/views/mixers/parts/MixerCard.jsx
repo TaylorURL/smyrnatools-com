@@ -26,11 +26,8 @@ const SHOP_SUB_STATUS_COLORS = {
 const DEFAULT_STATUS_COLOR = 'var(--accent)'
 const OVERDUE_STATUS_COLOR = 'var(--status-danger)'
 
-/**
- * Grid-mode card for a single mixer. Displays plant, operator, status
- * (with In Shop sub-statuses), service/chip overdue warnings, cleanliness
- * rating with a "DIRTY" badge when below 3 stars, and verification state.
- */
+/** Grid card for one mixer: plant, operator, status, overdue warnings, cleanliness ("DIRTY" under
+ *  3 stars) and verified state. */
 function MixerCard({
     mixer,
     operatorName,

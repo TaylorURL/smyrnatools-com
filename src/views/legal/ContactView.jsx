@@ -8,12 +8,8 @@ const EFFECTIVE = 'August 2026'
 const READY_MIX_URL = 'https://smyrnareadymix.com'
 const STATUS_URL = 'https://www.taylorurl.com/status'
 
-/**
- * Public contact page. Smyrna Tools has no support desk of its own, so this
- * routes each kind of request to the channel that actually handles it: the
- * manager chain for access, in-app messaging for faults, and the company site
- * for anything about concrete rather than the software.
- */
+/** Public contact page. It points each kind of request to the right place: managers for access,
+ *  in-app messages for problems, and the company site for concrete. */
 function ContactView() {
     useDocumentHead({
         description:

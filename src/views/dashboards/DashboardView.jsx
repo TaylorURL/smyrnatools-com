@@ -26,21 +26,15 @@ import { usePlantNotifications } from '../../hooks/plants/usePlantNotifications'
 import { useAccentColor } from '../../hooks/themes/useAccentColor'
 import { PlantService } from '../../services/plants/PlantService'
 
-/**
- * The dashboard: alerts, the fleet table and the people table down the
- * middle, the podcast panel on the left and the snapshot rail on the right.
- * Both flanking columns are desktop-only, so on a phone the centre column is
- * the whole page.
- */
+/** The dashboard: alerts, fleet and people in the middle, podcast on the left, snapshot on the
+ *  right. The side columns are desktop only. */
 export default function DashboardView() {
     const { preferences } = usePreferences()
     const accentColor = useAccentColor()
     const isMobile = useIsMobile()
     const [embeddedView, setEmbeddedView] = useState(null)
     const [embeddedViewSearch, setEmbeddedViewSearch] = useState('')
-    /* Spread onto the embedded view, so an alert that opens a list can hand
-     * it the filter matching what the alert was about and the list opens on
-     * that subset rather than on everything. */
+    /* Props for the embedded view, so an alert can open a list already filtered. */
     const [embeddedViewProps, setEmbeddedViewProps] = useState(null)
     const [, startTransition] = useTransition()
     const filterTimeoutRef = useRef(null)
@@ -216,9 +210,7 @@ export default function DashboardView() {
     })()
     const heroRegionSub = (() => {
         const isOffice = selectedRegion?.type === 'Office'
-        // Office-mode REGION/DISTRICT/plant drill-downs share a label
-        // shape with the regular regions so the header reads identically
-        // regardless of which scope the user picked.
+        // Office region, district and plant picks get the same label style as normal regions.
         if (dashboardPlant?.startsWith('REGION:')) {
             const code = dashboardPlant.slice(7)
             const group = (regionGroups || []).find((g) => g.code === code)
@@ -325,11 +317,8 @@ export default function DashboardView() {
                 isOpen={plantModalOpen}
                 onClose={() => setPlantModalOpen(false)}
                 onSelect={(plantCode) => setDashboardPlant(plantCode === 'All' ? '' : plantCode)}
-                // Home Office can't filter by its own plants (there are none) —
-                // surface every plant in the org plus a regions section so the
-                // dispatcher can scope by region → district → plant from a
-                // single modal. Regular regions keep showing just their own
-                // plants and districts.
+                // Home Office has no plants, so it lists every plant plus regions to pick from.
+                // Other regions list only their own plants and districts.
                 plants={selectedRegion?.type === 'Office' ? allPlants : regionPlants}
                 regionGroups={selectedRegion?.type === 'Office' ? regionGroups : []}
                 showAllPlants={true}

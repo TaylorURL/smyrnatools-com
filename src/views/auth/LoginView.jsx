@@ -9,16 +9,8 @@ const READY_MIX_URL = 'https://smyrnareadymix.com'
 const SAMSARA_URL = 'https://samsara.com'
 const FOCUS_AFTER_REVEAL_MS = 480
 
-/**
- * The public front door. Fixed light-on-dark throughout rather than themed,
- * because it sits over the ambient video and there is no signed-in preference
- * to read yet.
- *
- * Nothing but the title shows until the title is clicked: the destination
- * cards and the sign-in panel slide in on that click, so a visitor is not met
- * with a form. The click toggles, and concealing hands focus back to the
- * title so a keyboard user is not stranded on a hidden panel.
- */
+/** The public sign-in page, always light on dark over the video. Clicking the title shows or hides
+ *  the cards and sign-in panel; hiding them moves focus back to the title. */
 function LoginView() {
     const loginPanelRef = useRef(null)
     const gateButtonRef = useRef(null)
@@ -55,16 +47,8 @@ function LoginView() {
 
     return (
         <div className="relative flex min-h-0 w-full flex-1 flex-col overflow-y-auto overflow-x-hidden text-white">
-            {/*
-             * Fixed to the viewport rather than laid out, so the video and
-             * the ground under it keep covering the screen however far the
-             * revealed portal scrolls. The gradient over it is what lets the
-             * translucent panels read against moving footage.
-             *
-             * The ground is painted here rather than on the scrolling column,
-             * so that column stays a plain layout box and the header and
-             * footer sit against the page rather than inside a panel.
-             */}
+            {/* Fixed to the screen so the video covers it however far the page scrolls. The
+                gradient keeps the see-through panels readable over the video. */}
             <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-slate-950">
                 <VideoBackground />
                 <div className="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-950/55 to-slate-950/90" />
@@ -148,22 +132,8 @@ function LoginView() {
                     </div>
                 ) : (
                     <div className="m-auto flex w-full max-w-md flex-col items-center px-6 py-12">
-                        {/*
-                         * The fade is carried by the pieces around the title
-                         * rather than by this column. The title is the largest
-                         * thing the screen paints, and neither a reader nor
-                         * the browser's own largest-paint accounting has it
-                         * until it is opaque, so fading the column puts the
-                         * whole fade in front of a screen the document already
-                         * arrived carrying — this one is drawn at build time,
-                         * and the fade is the last thing left standing between
-                         * it and the reader. Split across the mark and the
-                         * prompt under the title, the screen still opens
-                         * rather than appearing, and the title is there in the
-                         * first frame. Concealing the
-                         * portal returns to this branch, so the same split
-                         * governs the way back.
-                         */}
+                        {/* Only the pieces around the title fade in. The title shows in the first
+                            frame, since fading it would delay the page's main paint. */}
                         <button
                             type="button"
                             ref={gateButtonRef}

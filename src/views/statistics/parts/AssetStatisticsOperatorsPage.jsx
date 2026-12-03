@@ -5,15 +5,8 @@ import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility
 import { AssetStatsEmpty } from './AssetStatisticsCharts'
 import { AssetWatchlistTable } from './AssetStatisticsTables'
 
-/**
- * Operator Coverage — offered only for asset types whose config declares
- * `hasOperatorAssignment`. Splits the active fleet into assigned and
- * unassigned, then lists the assets with no operator beside the operators
- * with no asset so dispatch can pair them.
- *
- * Coverage is measured against Active assets alone: a spare or in-shop asset
- * without an operator is expected, not a gap.
- */
+/** Operator coverage, for types with `hasOperatorAssignment`: Active assets with no operator next
+ *  to operators with no asset, so they can be paired. */
 export function AssetStatisticsOperatorsPage({ onSelectAsset, stats }) {
     const { operatorCoverage } = stats
 

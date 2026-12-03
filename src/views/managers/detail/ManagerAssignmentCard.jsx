@@ -4,11 +4,8 @@ import Badge from '../../../components/badges/Badge'
 import DetailViewSection from '../../../components/sections/DetailViewSection'
 import { DETAIL_SELECT_CLS } from '../../../constants/sections/DetailFormConstants'
 
-/**
- * A manager's primary plant, the additional plants they cover, and their role.
- * The role dropdown stays disabled until the roles list arrives, showing the
- * current role as its only option so the field never reads as empty.
- */
+/** A manager's main plant, other plants and role. Until roles load, the role menu shows only the
+ *  current role. */
 export default function ManagerAssignmentCard({
     plantDisplayText,
     onOpenPlantModal,
