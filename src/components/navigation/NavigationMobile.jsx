@@ -6,9 +6,8 @@ import { SRM_LOGO_URL } from '../../constants/media/MediaURLConstants'
 import CountBubble from '../badges/CountBubble'
 import { sidebarBackground, SidebarContent } from './NavigationSidebar'
 
-/** Phone shell: a slim bar in the rail's colour with the logo, messages and
- *  the menu button. The menu opens the same rail the desktop shows, as a
- *  drawer from the left edge. */
+/** Phone top bar with the logo, messages and a menu button. The menu opens the desktop rail as a
+ *  drawer from the left. */
 export default function NavigationMobile({ children, footer, mobileMenuOpen, setMobileMenuOpen, ...railProps }) {
     const { accentColor, combinedCount = 0, onMenuClick } = railProps
     const canPortal = typeof document !== 'undefined' && !!document.body

@@ -3,10 +3,8 @@ import React, { useMemo, useState } from 'react'
 
 import Badge from '../badges/Badge'
 
-/** Validation for free-form alias codes typed in by the user. Accepts
- *  alphanumerics, dashes, and underscores; trims and normalizes to
- *  uppercase letters for consistency with dispatch's existing code
- *  format ("403", "14008B", etc.). Rejects empty / whitespace input. */
+/** Cleans a typed alias code: trimmed, uppercased, letters, digits, dashes and underscores only
+ *  (like "14008B"). Empty input is rejected. */
 const normalizeCustomCode = (raw) => {
     const trimmed = String(raw ?? '').trim()
     if (!trimmed) return ''
@@ -14,24 +12,8 @@ const normalizeCustomCode = (raw) => {
     return trimmed.toUpperCase().replace(/[A-Z]/g, (ch) => ch)
 }
 
-/**
- * Co-location editor for one plant. The caller owns the
- * `selectedCodes` array (codes that share this physical site, excluding
- * the current plant) and a single `onChange(nextCodes)` setter. Save
- * is the caller's responsibility — this component just mutates the
- * in-memory selection.
- *
- * Three sections:
- *
- *   1. **Currently co-located with** — chips for every selected code
- *      with explicit × remove buttons. Real plants show their name;
- *      phantom codes (not in `candidates`) show as "Custom code".
- *   2. **Add a sibling plant** — filterable list of real plant rows.
- *   3. **Add a custom code** — free-form input for codes that aren't
- *      tracked as plant rows (e.g. dispatch's "404"). Saved on the
- *      target plant's `colocated_alias_codes` server-side; the picker
- *      surface treats it identically to a real sibling.
- */
+/** Picks the codes that share this plant's site: current ones as removable chips, other plants,
+ *  and custom codes with no plant row. The caller holds `selectedCodes` and saves. */
 export default function PlantColocationEditor({ candidates = [], disabled = false, onChange, selectedCodes = [] }) {
     const [filterText, setFilterText] = useState('')
     const [customCodeInput, setCustomCodeInput] = useState('')
@@ -39,9 +21,7 @@ export default function PlantColocationEditor({ candidates = [], disabled = fals
     const selectedSet = useMemo(() => new Set(selectedCodes), [selectedCodes])
     const candidateByCode = useMemo(() => new Map(candidates.map((c) => [c.plantCode, c])), [candidates])
 
-    // Resolve display info per selected code. Real plants get their
-    // registered name; codes with no matching candidate render as
-    // phantom aliases so the dispatcher can tell them apart.
+    // Real plants show their name; codes with no matching plant show as custom codes.
     const selectedRows = useMemo(
         () =>
             [...selectedCodes].sort().map((code) => {

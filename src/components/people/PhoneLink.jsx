@@ -5,21 +5,11 @@ import { GrammarUtility } from '../../utils/text/GrammarUtility'
 const MIN_DIALABLE_DIGITS = 7
 const stripToDigits = (phone) => String(phone || '').replace(/\D/g, '')
 
-/**
- * Tappable phone-number renderer. Wraps the value in a `tel:` anchor so a
- * click hands off to the OS's registered dialer — Avaya Workplace /
- * Equinox / one-X register as the `tel:` protocol handler on the desktop,
- * mobile browsers natively dial. Falls back to a plain `<span>` when the
- * input doesn't have enough digits to be a real number (extension-only
- * fragments, "—", etc.).
- *
- * `onClick` propagation is stopped so a row-level click handler on the
- * parent doesn't intercept the dial.
- *
+/** A phone number as a `tel:` link that opens the dialer (a plain span when it has too few
+ *  digits). The click doesn't reach the row's own click handler.
  * @param {object} props
  * @param {string} props.phone     - Raw phone string (any format).
- * @param {string} [props.display] - Optional override for the visible label;
- *                                   defaults to `GrammarUtility.formatPhone`.
+ * @param {string} [props.display] - Label to show instead of `GrammarUtility.formatPhone`.
  * @param {string} [props.className]
  * @param {object} [props.style]
  * @param {string} [props.title]

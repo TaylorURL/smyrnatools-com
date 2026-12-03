@@ -4,13 +4,8 @@ import { PlantService } from '../../services/plants/PlantService'
 import Dialog from '../dialogs/Dialog'
 import PlantManagersEditor from './PlantManagersEditor'
 
-/**
- * Dialog that lets the user attach / remove managers for a single plant
- * directly from `PlantsView` without opening the full detail surface.
- * Owns the draft list locally and persists via `PlantService.updatePlantManagers`
- * on confirm. The parent passes `onSaved(persistedIds)` to update its
- * local plant list once the write lands. It can't be closed mid-save.
- */
+/** Edits one plant's managers from the plants list and saves with `updatePlantManagers`.
+ *  `onSaved(ids)` updates the list after; it can't be closed while saving. */
 export default function PlantManagersQuickEditModal({ plant, onClose, onSaved }) {
     const plantCode = plant?.plant_code || plant?.plantCode || ''
     const plantName = plant?.plant_name || plant?.plantName || plantCode

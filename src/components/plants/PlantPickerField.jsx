@@ -3,15 +3,8 @@ import React from 'react'
 import { DIALOG_INPUT, DialogField } from '../dialogs/Dialog'
 import PlantDropdownModal from './PlantDropdownModal'
 
-/**
- * Plant-picker field used by every add form: a label plus a trigger button
- * that opens a `PlantDropdownModal`. Bundles the picker UI with its modal so
- * each consumer only has to thread through the state `usePlantPicker`
- * returns.
- *
- * The label and the trigger are DialogField and DIALOG_INPUT, so the plant
- * field reads like the inputs and selects beside it.
- */
+/** The plant field in every add form: a label and a button that opens `PlantDropdownModal`.
+ *  Pass it the state from `usePlantPicker`. */
 function PlantPickerField({
     closePicker,
     htmlFor = 'assignedPlant',

@@ -13,20 +13,8 @@ const formatUserLabel = (user) => {
     return name || user?.email || user?.id || 'Unknown user'
 }
 
-/**
- * Reusable manager-picker for a single plant. Owns the user-list fetch,
- * the search picker, and the attached-manager rows; the caller owns the
- * `managerIds` array and a single `onChange(nextIds)` setter. Used by
- * both `PlantsDetailView` (inline in the detail surface) and the
- * quick-edit modal mounted from `PlantsView`.
- *
- * The results dropdown is rendered through a `createPortal` to
- * `document.body` and positioned with `getBoundingClientRect` of the
- * input — that escapes every parent `overflow: hidden / auto` context
- * (the detail-view card and the modal body both clip) so the list is
- * always fully visible regardless of where the editor is mounted. It sits
- * on the modal-menu layer so it clears the quick-edit dialog as well.
- */
+/** Picks a plant's managers; the caller holds `managerIds`. The results list is portaled to
+ *  `document.body` so the card or dialog around it can't clip it. */
 export default function PlantManagersEditor({ managerIds, onChange, disabled = false }) {
     const [allUsers, setAllUsers] = useState([])
     const [usersLoading, setUsersLoading] = useState(true)
@@ -91,9 +79,7 @@ export default function PlantManagersEditor({ managerIds, onChange, disabled = f
             .slice(0, 30)
     }, [allUsers, pickerQuery, managerIds])
 
-    /** Measure the input and pick a top vs. bottom placement based on which
-     *  side has more room. Width matches the input's so the floating list
-     *  reads as an extension of the field. */
+    /** Places the list above or below the input, whichever has more room, at the input's width. */
     const recomputeDropdownRect = useCallback(() => {
         const el = inputRef.current
         if (!el) {

@@ -12,9 +12,8 @@ import {
 import { useMenuKeyboard } from '../../hooks/navigation/useMenuKeyboard'
 import CountBubble from '../badges/CountBubble'
 
-/** The rail takes the user's accent and sinks it almost to black, so the
- *  colour they picked still names the app without a saturated slab of it
- *  running down the whole left edge. */
+/** The rail colour: the user's accent mixed almost to black, so it shows without a bright strip
+ *  down the left edge. */
 export const sidebarBackground = (accentColor) => `color-mix(in srgb, ${accentColor} 20%, #0e0f11)`
 
 const GROUPS = [
@@ -188,17 +187,8 @@ function RegionSwitcher({ regionCode, permittedRegions, onChange, compact }) {
     )
 }
 
-/**
- * The app's navigation: a dark rail down the left edge listing every
- * destination the user can reach, grouped by what it covers, with the region
- * at the top and the user's messages, who is online and their account at the
- * bottom. Nothing hides behind a dropdown.
- *
- * `compact` narrows it to an icon rail (tablets, and the "Compact" navigation
- * preference). `onToggleCompact`, when set, adds the button at the foot of
- * the rail that flips that preference. `onClose` is set when the rail is
- * shown as the phone drawer.
- */
+/** The dark left rail: region on top, grouped pages, then messages, who is online and the account.
+ *  `compact` shows icons only; `onToggleCompact` adds the toggle; `onClose` is set in the drawer. */
 export function SidebarContent({
     accentColor,
     compact = false,

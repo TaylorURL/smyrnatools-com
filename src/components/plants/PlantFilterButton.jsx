@@ -1,12 +1,8 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-/**
- * Trigger chip for the plant filter. It only opens the picker; pair it with
- * `PlantDropdownModal`, which does the selecting. Passing `active` alongside
- * an accent tints the chip, so a narrowed list is visible without reading the
- * label.
- */
+/** Chip that opens `PlantDropdownModal`. With `active` and an accent it is tinted, so a filtered
+ *  list is easy to spot. */
 function PlantFilterButton({
     accentColor,
     active = false,

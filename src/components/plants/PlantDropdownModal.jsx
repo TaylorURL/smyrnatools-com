@@ -37,14 +37,8 @@ const computeDistrictGroups = (plants) => {
         .sort((a, b) => a.name.localeCompare(b.name))
 }
 
-/**
- * The plant picker: search in the toolbar, then plain ruled rows with the
- * plant code in a mono column. In single-select mode a pick closes it; with
- * `allowMultiple` every row is a checkbox and the footer clears or finishes.
- * Above the plants it can offer "All plants", "My plants", the districts the
- * plants belong to, or (with `regionGroups`) every region with its districts
- * and plants folded under it.
- *
+/** Plant picker with search. One pick closes it; with `allowMultiple` rows are checkboxes. It can
+ *  also offer "All plants", "My plants", districts, or regions (`regionGroups`).
  * @param {Object} props
  * @param {boolean} props.isOpen
  * @param {Function} props.onClose
@@ -55,8 +49,7 @@ const computeDistrictGroups = (plants) => {
  * @param {boolean} [props.showMyPlants=false]
  * @param {boolean} [props.allowMultiple=false]
  * @param {string[]} [props.selectedPlantCodes]
- * @param {string} [props.selectedPlantCode] Current value in single-select
- *   mode ('' or 'All' for every plant), so the open list can mark it.
+ * @param {string} [props.selectedPlantCode] Current single-select value ('' or 'All' for every plant).
  * @param {string} [props.userPlantCode]
  * @param {Array<Object>} [props.regionGroups]
  */
@@ -116,11 +109,8 @@ function PlantDropdownModal({
         }
     }
 
-    /** Multi-select district click — when every plant in the district is
-     *  already selected, deselect them all; otherwise add the missing
-     *  ones. We surface the diff through `onSelect(code)` calls so the
-     *  parent's reducer sees the same per-code add/remove signals it gets
-     *  from the per-plant rows (no special-casing required upstream). */
+    /** District click in multi-select: if all its plants are selected, clear them, else add the
+     *  rest. Each change goes through `onSelect(code)`, the same as a plant row. */
     const handleDistrictClickMulti = (district) => {
         const codes = district.plantCodes || []
         if (!codes.length) return
@@ -178,9 +168,7 @@ function PlantDropdownModal({
                         <button
                             type="button"
                             onClick={() => {
-                                // Emit a toggle for every currently selected
-                                // code so the parent's per-event reducer
-                                // shrinks back to nothing.
+                                // Toggle each selected code off, one call per code.
                                 localSelectedCodes.forEach((code) => onSelect(code))
                                 setLocalSelectedCodes([])
                             }}

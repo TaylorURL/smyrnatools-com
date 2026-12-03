@@ -56,17 +56,8 @@ function StaleNoteRow({ busy, note, onKeep, onRemove }) {
     )
 }
 
-/**
- * The dashboard's nudge to clear out old notes: a small card in the corner
- * saying how many of the user's own comments and open issues, and for a plant
- * manager the ones at their plants, are past
- * `STALE_NOTE_DAYS`, and a dialog to go through them. Each one can be removed
- * (deleted for good) or kept (left alone and not asked about again).
- *
- * The card and the dialog both end the prompt for this visit when closed.
- * `onChanged` runs on close if anything was removed, so the dashboard's own
- * counts can catch up.
- */
+/** Dashboard card counting notes older than `STALE_NOTE_DAYS`, with a dialog to remove or keep each.
+ *  Closing ends it for this visit; `onChanged` runs on close if anything was removed. */
 export default function StaleNotesPrompt({ notes, onChanged, onDismiss, onKeep, onRemove }) {
     const [reviewing, setReviewing] = useState(false)
     const [tab, setTab] = useState(null)

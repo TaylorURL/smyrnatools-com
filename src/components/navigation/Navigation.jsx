@@ -25,10 +25,8 @@ const computeUserInitials = (userName) => {
         .slice(0, 2)
 }
 
-/** The app's navigation. Desktop and tablet get the left rail, full width by
- *  default and an icon rail on tablets or when the user picks "Compact" (the
- *  stored `two_level_tabs` value, kept so existing preferences carry over).
- *  Phones get a top bar whose menu opens the same rail as a drawer. */
+/** App navigation: a left rail on desktop and tablet (icons only on tablets or with "Compact",
+ *  stored as `two_level_tabs`), and on phones a top bar whose menu opens the rail as a drawer. */
 export default function Navigation({
     selectedView,
     onSelectView,
@@ -183,9 +181,8 @@ export default function Navigation({
             <NavigationSidebar
                 {...railProps}
                 compact={isTablet || isCompactPreference}
-                // Tablets always get the icon rail, so the toggle only shows
-                // where the preference decides. It writes the same setting
-                // as Preferences > Navigation, so the two never disagree.
+                // Tablets always get the icon rail, so the toggle shows only elsewhere. It writes
+                // the same setting as Preferences > Navigation.
                 onToggleCompact={
                     isTablet
                         ? undefined
