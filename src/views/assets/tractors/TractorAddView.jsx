@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react'
 
-import PlantPickerField from '../../../app/components/common/PlantPickerField'
 import AddViewSection, { AddViewActions } from '../../../app/components/sections/AddViewSection'
 import { usePreferences } from '../../../app/context/PreferencesContext'
 import usePlantPicker from '../../../app/hooks/usePlantPicker'
 import { Tractor } from '../../../app/models/tractors/Tractor'
 import { DialogField } from '../../../components/dialogs/Dialog'
+import PlantPickerField from '../../../components/plants/PlantPickerField'
 import { getSessionUserId } from '../../../services/SessionService'
 import { TractorService } from '../../../services/TractorService'
 import DateUtility from '../../../utils/DateUtility'

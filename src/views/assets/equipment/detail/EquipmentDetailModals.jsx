@@ -1,10 +1,10 @@
 import React from 'react'
 
-import PlantDropdownModal from '../../../../app/components/common/PlantDropdownModal'
 import VerificationRequirementsModal from '../../../../app/components/common/VerificationRequirementsModal'
 import CommentModalSection from '../../../../app/components/sections/CommentModalSection'
 import HistoryViewSection from '../../../../app/components/sections/HistoryViewSection'
 import IssueModalSection from '../../../../app/components/sections/IssueModalSection'
+import PlantDropdownModal from '../../../../components/plants/PlantDropdownModal'
 import { EquipmentService } from '../../../../services/EquipmentService'
 
 /**

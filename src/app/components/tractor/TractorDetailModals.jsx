@@ -1,9 +1,9 @@
 import React from 'react'
 
+import PlantDropdownModal from '../../../components/plants/PlantDropdownModal'
 import { TractorService } from '../../../services/TractorService'
 import AssetStatsUtility from '../../../utils/AssetStatsUtility'
 import OperatorSelectModal from '../../../views/assets/mixers/OperatorSelectModal'
-import PlantDropdownModal from '../common/PlantDropdownModal'
 import VerificationRequirementsModal from '../common/VerificationRequirementsModal'
 import CommentModalSection from '../sections/CommentModalSection'
 import HistoryViewSection from '../sections/HistoryViewSection'

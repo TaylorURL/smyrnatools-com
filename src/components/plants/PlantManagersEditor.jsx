@@ -2,8 +2,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-import { DIALOG_INPUT } from '../../../components/dialogs/Dialog'
-import { UserService } from '../../../services/UserService'
+import { UserService } from '../../services/UserService'
+import { DIALOG_INPUT } from '../dialogs/Dialog'
 
 const DROPDOWN_MAX_HEIGHT = 256
 const DROPDOWN_VIEWPORT_GUTTER = 8

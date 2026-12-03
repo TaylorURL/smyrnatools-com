@@ -1,6 +1,5 @@
 import React from 'react'
 
-import PlantDropdownModal from '../../app/components/common/PlantDropdownModal'
 import VerificationRequirementsModal from '../../app/components/common/VerificationRequirementsModal'
 import CommentModalSection from '../../app/components/sections/CommentModalSection'
 import HistoryViewSection from '../../app/components/sections/HistoryViewSection'
@@ -8,6 +7,7 @@ import IssueModalSection from '../../app/components/sections/IssueModalSection'
 import { MixerService } from '../../services/MixerService'
 import AssetStatsUtility from '../../utils/AssetStatsUtility'
 import OperatorSelectModal from '../../views/assets/mixers/OperatorSelectModal'
+import PlantDropdownModal from '../plants/PlantDropdownModal'
 
 /**
  * Renders every sibling/overlay modal for the mixer detail view. Keeps the

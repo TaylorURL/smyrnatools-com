@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useMemo, useState } from 'react'
 
-import Badge from '../../../components/badges/Badge'
+import Badge from '../badges/Badge'
 
 /** Validation for free-form alias codes typed in by the user. Accepts
  *  alphanumerics, dashes, and underscores; trims and normalizes to

@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import PlantFilterButton from '../../ui/PlantFilterButton'
+import PlantFilterButton from '../../../../components/plants/PlantFilterButton'
 import TopSectionBadgeRow from './Badge'
 import { ActionButton, FilterSelect, ListHeader, ResetButton, SearchInput, ViewToggle } from './TopSectionAtoms'
 

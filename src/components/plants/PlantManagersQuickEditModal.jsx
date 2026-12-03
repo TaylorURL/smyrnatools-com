@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
-import Dialog from '../../../components/dialogs/Dialog'
-import { PlantService } from '../../../services/PlantService'
+import { PlantService } from '../../services/PlantService'
+import Dialog from '../dialogs/Dialog'
 import PlantManagersEditor from './PlantManagersEditor'
 
 /**
