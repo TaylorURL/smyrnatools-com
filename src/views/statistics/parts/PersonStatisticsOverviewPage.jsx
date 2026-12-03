@@ -1,10 +1,10 @@
 import React from 'react'
 
-import { Panel } from '../../../../../components/layout/Panel'
-import StarRating from '../../../../../components/ratings/StarRating'
-import { fmtInt, fmtPct } from '../../../../../utils/plans/PlanStatisticsFormatUtility'
-import { StatusPieChart } from '../../../../../views/statistics/parts/AssetStatisticsCharts'
-import { HighlightRow, LaunchpadTile } from './personStatsShared'
+import { Panel } from '../../../components/layout/Panel'
+import StarRating from '../../../components/ratings/StarRating'
+import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
+import { StatusPieChart } from './AssetStatisticsCharts'
+import { HighlightRow, LaunchpadTile } from './PersonStatisticsAtoms'
 
 /**
  * Overview — roster highlights, top roles/positions, and launchpad tiles
@@ -16,7 +16,7 @@ import { HighlightRow, LaunchpadTile } from './personStatsShared'
  * `perPlant` by active headcount, so every `slice(0, n)` here reads the n
  * largest entries.
  */
-export function PersonOverviewPage({ kind, onSelectSection, stats }) {
+export function PersonStatisticsOverviewPage({ kind, onSelectSection, stats }) {
     const isOperators = kind === 'operators'
     const { perPlant, roleDistribution, statusDistribution, summary } = stats
     const topRoles = roleDistribution.slice(0, 4)

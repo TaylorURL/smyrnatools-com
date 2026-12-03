@@ -1,10 +1,10 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useMemo } from 'react'
 
-import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
-import { itemDisplayId } from '../../../../../hooks/statistics/useAssetStatistics'
-import { fmtInt, fmtPct } from '../../../../../utils/plans/PlanStatisticsFormatUtility'
-import { AssetWatchlistTable } from '../AssetStatisticsTables'
+import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
+import { itemDisplayId } from '../../../hooks/statistics/useAssetStatistics'
+import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
+import { AssetWatchlistTable } from './AssetStatisticsTables'
 
 const displayStatus = (item) => {
     const status = String(item.status || 'Unknown')

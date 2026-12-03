@@ -1,22 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
-import { PersonStatisticsControls } from '../../app/components/people/statistics/PersonStatisticsControls'
-import { PersonStatisticsKpiStrip } from '../../app/components/people/statistics/PersonStatisticsKpiStrip'
-import {
-    PersonActivityPage,
-    PersonCoveragePage,
-    PersonHiringTrainingPage,
-    PersonOverviewPage,
-    PersonPlantsPage,
-    PersonRatingPage,
-    PersonRolesPage,
-    PersonStatusPage
-} from '../../app/components/people/statistics/PersonStatisticsPages'
-import {
-    PersonStatisticsSectionTabs,
-    PersonStatisticsSidebar,
-    usePersonStatsSections
-} from '../../app/components/people/statistics/PersonStatisticsSidebar'
 import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
 import TabFadeIn from '../../components/layout/TabFadeIn'
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
@@ -26,6 +9,23 @@ import useStatisticsPeriod from '../../hooks/statistics/useStatisticsPeriod'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
+import { PersonStatisticsControls } from './parts/PersonStatisticsControls'
+import { PersonStatisticsKPIStrip } from './parts/PersonStatisticsKPIStrip'
+import {
+    PersonStatisticsActivityPage,
+    PersonStatisticsCoveragePage,
+    PersonStatisticsHiringTrainingPage,
+    PersonStatisticsOverviewPage,
+    PersonStatisticsPlantsPage,
+    PersonStatisticsRatingPage,
+    PersonStatisticsRolesPage,
+    PersonStatisticsStatusPage
+} from './parts/PersonStatisticsPages'
+import {
+    PersonStatisticsSectionTabs,
+    PersonStatisticsSidebar,
+    usePersonStatsSections
+} from './parts/PersonStatisticsSidebar'
 
 /**
  * Statistics dashboard for an operator or manager roster. Owns its own
@@ -131,22 +131,22 @@ function PersonStatisticsView({ kind }) {
     const renderActiveSection = () => {
         switch (safeActiveSection) {
             case 'status':
-                return <PersonStatusPage {...commonProps} />
+                return <PersonStatisticsStatusPage {...commonProps} />
             case 'plants':
-                return <PersonPlantsPage {...commonProps} />
+                return <PersonStatisticsPlantsPage {...commonProps} />
             case 'roles':
-                return <PersonRolesPage {...commonProps} />
+                return <PersonStatisticsRolesPage {...commonProps} />
             case 'hiringTraining':
-                return <PersonHiringTrainingPage {...commonProps} />
+                return <PersonStatisticsHiringTrainingPage {...commonProps} />
             case 'rating':
-                return <PersonRatingPage {...commonProps} />
+                return <PersonStatisticsRatingPage {...commonProps} />
             case 'activity':
-                return <PersonActivityPage {...commonProps} />
+                return <PersonStatisticsActivityPage {...commonProps} />
             case 'coverage':
-                return <PersonCoveragePage {...commonProps} />
+                return <PersonStatisticsCoveragePage {...commonProps} />
             case 'overview':
             default:
-                return <PersonOverviewPage {...commonProps} onSelectSection={setActiveSection} />
+                return <PersonStatisticsOverviewPage {...commonProps} onSelectSection={setActiveSection} />
         }
     }
 
@@ -172,7 +172,7 @@ function PersonStatisticsView({ kind }) {
                     />
                 </div>
 
-                <PersonStatisticsKpiStrip kind={kind} summary={stats.summary} />
+                <PersonStatisticsKPIStrip kind={kind} summary={stats.summary} />
 
                 <PersonStatisticsSectionTabs
                     activeSection={safeActiveSection}

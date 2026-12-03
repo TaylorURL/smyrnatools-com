@@ -1,8 +1,8 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { fmtInt } from '../../../../../utils/plans/PlanStatisticsFormatUtility'
-import { formatCentralDate } from '../../../../../utils/plans/PlanUtility'
+import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
+import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 
 /** One fact in the Overview snapshot: the label in a fixed column, the value
  *  and its context beside it — the same row the asset statistics use. */

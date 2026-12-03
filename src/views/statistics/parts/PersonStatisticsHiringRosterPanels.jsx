@@ -1,14 +1,14 @@
 import React from 'react'
 
-import { Panel } from '../../../../../components/layout/Panel'
-import { fmtInt } from '../../../../../utils/plans/PlanStatisticsFormatUtility'
+import { Panel } from '../../../components/layout/Panel'
+import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 
 /**
  * Roster tables sitting under the hiring pipeline: operators who joined in
  * the last 90 days, plants carrying an active roster with no trainer on it,
  * and applicants who never converted.
  */
-export function PersonHiringRosterPanels({ noHireList, plantsMissingTrainers, recentHires }) {
+export function PersonStatisticsHiringRosterPanels({ noHireList, plantsMissingTrainers, recentHires }) {
     return (
         <>
             <Panel

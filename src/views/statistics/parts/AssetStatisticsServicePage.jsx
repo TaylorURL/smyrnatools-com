@@ -1,11 +1,11 @@
 import React, { useMemo } from 'react'
 
-import { AssetWatchlistTable } from '../../../app/components/assets/statistics/AssetStatisticsTables'
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import { CategoricalBarChart } from './AssetStatisticsCharts'
+import { AssetWatchlistTable } from './AssetStatisticsTables'
 
 const SERVICE_BUCKETS = [
     { label: '0–30d', max: 30 },

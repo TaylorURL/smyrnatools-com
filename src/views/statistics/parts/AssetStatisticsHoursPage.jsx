@@ -1,11 +1,11 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { AssetWatchlistTable } from '../../../app/components/assets/statistics/AssetStatisticsTables'
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtFloat, fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { CategoricalBarChart } from './AssetStatisticsCharts'
+import { AssetWatchlistTable } from './AssetStatisticsTables'
 
 /** Per-plant average-hours leaderboard. Gauges are scaled against the first
  *  row, which assumes `rows` arrives sorted by descending average — the

@@ -1,11 +1,11 @@
 import React from 'react'
 
-import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
-import { DEFAULT_ACCENT_COLOR } from '../../../../../constants/themes/ThemeConstants'
-import { fmtInt, fmtPct } from '../../../../../utils/plans/PlanStatisticsFormatUtility'
-import { CategoricalBarChart } from '../../../../../views/statistics/parts/AssetStatisticsCharts'
+import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
+import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
+import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
+import { CategoricalBarChart } from './AssetStatisticsCharts'
 
-export function PersonRolesPage({ accentColor, kind, stats }) {
+export function PersonStatisticsRolesPage({ accentColor, kind, stats }) {
     const accent = accentColor || DEFAULT_ACCENT_COLOR
     const isOperators = kind === 'operators'
     const { roleDistribution, summary } = stats

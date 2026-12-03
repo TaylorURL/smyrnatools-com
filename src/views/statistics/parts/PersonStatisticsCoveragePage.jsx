@@ -1,18 +1,18 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import Badge from '../../../../../components/badges/Badge'
-import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
-import { DEFAULT_ACCENT_COLOR } from '../../../../../constants/themes/ThemeConstants'
-import { fmtInt } from '../../../../../utils/plans/PlanStatisticsFormatUtility'
-import { TIER_META, TierTile } from './personStatsShared'
+import Badge from '../../../components/badges/Badge'
+import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
+import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
+import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
+import { TIER_META, TierTile } from './PersonStatisticsAtoms'
 
 /**
  * Coverage & Risk — managers only. Four signals for a permission roster:
  * plant coverage gaps, single-point-of-failure plants, role-tier balance,
  * and recent additions.
  */
-export function PersonCoveragePage({ accentColor, stats }) {
+export function PersonStatisticsCoveragePage({ accentColor, stats }) {
     const accent = accentColor || DEFAULT_ACCENT_COLOR
     const { managerCoverage, summary } = stats
     if (!managerCoverage) {

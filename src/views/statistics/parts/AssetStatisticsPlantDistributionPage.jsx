@@ -1,10 +1,10 @@
 import React from 'react'
 
-import { PlantScorecardTable } from '../../../app/components/assets/statistics/AssetStatisticsTables'
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { CategoricalBarChart } from './AssetStatisticsCharts'
+import { PlantScorecardTable } from './AssetStatisticsTables'
 
 /**
  * Plant Distribution — a per-plant scorecard of totals, status split,

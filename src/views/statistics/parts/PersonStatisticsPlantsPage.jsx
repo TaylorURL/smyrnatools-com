@@ -1,15 +1,15 @@
 import React from 'react'
 
-import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
-import { DEFAULT_ACCENT_COLOR } from '../../../../../constants/themes/ThemeConstants'
-import { fmtInt } from '../../../../../utils/plans/PlanStatisticsFormatUtility'
-import { CategoricalBarChart } from '../../../../../views/statistics/parts/AssetStatisticsCharts'
+import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
+import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
+import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
+import { CategoricalBarChart } from './AssetStatisticsCharts'
 
 /** Plant Distribution page for people statistics. `kind` selects the roster
  *  flavor: 'operators' adds the trainer spread stat and a Trainers column,
  *  anything else shows the managers-without-plant stat instead. Share is
  *  computed against the active headcount, so inactive people never skew it. */
-export function PersonPlantsPage({ accentColor, kind, stats }) {
+export function PersonStatisticsPlantsPage({ accentColor, kind, stats }) {
     const accent = accentColor || DEFAULT_ACCENT_COLOR
     const isOperators = kind === 'operators'
     const { perPlant, summary } = stats

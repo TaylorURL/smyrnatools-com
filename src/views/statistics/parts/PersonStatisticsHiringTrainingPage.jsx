@@ -1,9 +1,9 @@
 import React from 'react'
 
-import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
-import { fmtInt, fmtScorePct } from '../../../../../utils/plans/PlanStatisticsFormatUtility'
-import { PersonHiringRosterPanels } from './PersonHiringRosterPanels'
-import { daysUntilLabel, formatEventDate, formatPendingDate } from './personStatsShared'
+import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
+import { fmtInt, fmtScorePct } from '../../../utils/plans/PlanStatisticsFormatUtility'
+import { daysUntilLabel, formatEventDate, formatPendingDate } from './PersonStatisticsAtoms'
+import { PersonStatisticsHiringRosterPanels } from './PersonStatisticsHiringRosterPanels'
 
 /**
  * Hiring & Training — operator-only pipeline view. Surfaces the four
@@ -12,7 +12,7 @@ import { daysUntilLabel, formatEventDate, formatPendingDate } from './personStat
  * roster itself, and recent hires (active within 90 days). No Hire and
  * trainer-coverage gaps round it out.
  */
-export function PersonHiringTrainingPage({ stats }) {
+export function PersonStatisticsHiringTrainingPage({ stats }) {
     const { hiringTraining, summary } = stats
     if (!hiringTraining) {
         return (
@@ -355,7 +355,7 @@ export function PersonHiringTrainingPage({ stats }) {
                 </div>
             )}
 
-            <PersonHiringRosterPanels
+            <PersonStatisticsHiringRosterPanels
                 noHireList={noHireList}
                 plantsMissingTrainers={plantsMissingTrainers}
                 recentHires={recentHires}

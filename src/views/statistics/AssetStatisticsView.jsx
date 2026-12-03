@@ -1,11 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
-import {
-    AssetStatisticsSectionTabs,
-    AssetStatisticsSidebar,
-    useAssetStatsSections
-} from '../../app/components/assets/statistics/AssetStatisticsSidebar'
-import AssetStatisticsVerificationPage from '../../app/components/assets/statistics/pages/AssetStatisticsVerificationPage'
 import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
 import TabFadeIn from '../../components/layout/TabFadeIn'
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
@@ -25,6 +19,12 @@ import AssetStatisticsOverviewPage from './parts/AssetStatisticsOverviewPage'
 import AssetStatisticsPlantDistributionPage from './parts/AssetStatisticsPlantDistributionPage'
 import AssetStatisticsServicePage from './parts/AssetStatisticsServicePage'
 import AssetStatisticsShopPerformancePage from './parts/AssetStatisticsShopPerformancePage'
+import {
+    AssetStatisticsSectionTabs,
+    AssetStatisticsSidebar,
+    useAssetStatsSections
+} from './parts/AssetStatisticsSidebar'
+import AssetStatisticsVerificationPage from './parts/AssetStatisticsVerificationPage'
 
 /**
  * Statistics dashboard for any asset type, driven entirely by the asset

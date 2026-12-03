@@ -1,11 +1,11 @@
 import React from 'react'
 
-import { Panel, Stat, StatGroup } from '../../../../../components/layout/Panel'
-import { DEFAULT_ACCENT_COLOR } from '../../../../../constants/themes/ThemeConstants'
-import { fmtInt } from '../../../../../utils/plans/PlanStatisticsFormatUtility'
-import { CategoricalBarChart, StatusPieChart } from '../../../../../views/statistics/parts/AssetStatisticsCharts'
+import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
+import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
+import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
+import { CategoricalBarChart, StatusPieChart } from './AssetStatisticsCharts'
 
-export function PersonStatusPage({ accentColor, stats }) {
+export function PersonStatisticsStatusPage({ accentColor, stats }) {
     const accent = accentColor || DEFAULT_ACCENT_COLOR
     const { statusDistribution, summary } = stats
     return (
