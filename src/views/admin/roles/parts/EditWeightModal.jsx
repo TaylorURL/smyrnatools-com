@@ -5,7 +5,7 @@ import RoleModal, {
     RoleModalBody,
     RoleModalFooter,
     RoleTextInput
-} from '../../../../app/components/ui/RoleModal'
+} from '../../../../components/roles/RoleModal'
 
 const EditWeightModal = ({ role, onClose, onSave }) => {
     const [weight, setWeight] = useState(role?.weight || 0)

@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 
-import RoleModal, { RoleFormField, RoleModalFooter, RoleTextInput } from '../../../../app/components/ui/RoleModal'
+import RoleModal, { RoleFormField, RoleModalFooter, RoleTextInput } from '../../../../components/roles/RoleModal'
 
 const LINK_BUTTON =
     'cursor-pointer border-none bg-transparent p-0 text-[12px] font-medium text-text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent'
