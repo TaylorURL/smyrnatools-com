@@ -206,7 +206,6 @@
     --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
     --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.08);
     --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.1);
-    --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.12);
     --radius-sm: 4px;
     --radius-md: 8px;
     --radius-lg: 12px;
@@ -304,13 +303,10 @@
     --tint-indigo-wash: #eef2ff;
     --tint-sky-wash: #f0f9ff;
     --tint-orange-wash: #fff7ed;
-    --tint-emerald-bg: #d1fae5;
     --tint-purple-bg: #f3e8ff;
     --tint-orange-bg: #ffedd5;
     --tint-indigo-bg: #e0e7ff;
-    --tint-sky-bg: #e0f2fe;
     --tint-danger-bg-strong: #fecaca;
-    --tint-success-bg-strong: #bbf7d0;
     --tint-danger-line: #fecaca;
     --tint-success-line: #bbf7d0;
     --tint-warning-line: #fde68a;
@@ -435,15 +431,12 @@
     --z-marker: 5;
     --z-raised: 10;
     --z-sticky: 20;
-    --z-rail: 30;
     --z-shell: 40;
     --z-dropdown: 50;
-    --z-shell-modal: 60;
     --z-nav: 100;
     --z-drawer: 200;
     --z-backdrop: 999;
     --z-panel: 1000;
-    --z-panel-menu: 1100;
     --z-modal: 2000;
     --z-modal-menu: 2100;
     --z-tour-cutout: 9997;
@@ -503,7 +496,6 @@ html.dark {
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.8);
     --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.6);
     --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6);
-    --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.6);
     --bg-primary: #17181a;
     --bg-secondary: #0f1011;
     --bg-tertiary: #1f2023;
@@ -564,13 +556,10 @@ html.dark {
     --tint-indigo-wash: #1e1a2a;
     --tint-sky-wash: #181d24;
     --tint-orange-wash: #221e18;
-    --tint-emerald-bg: #0a1a0f;
     --tint-purple-bg: #140a1a;
     --tint-orange-bg: #1a100a;
     --tint-indigo-bg: #0e0a1a;
-    --tint-sky-bg: #0a101a;
     --tint-danger-bg-strong: #261010;
-    --tint-success-bg-strong: #102610;
     --tint-danger-line: #451a1a;
     --tint-success-line: #1a451a;
     --tint-warning-line: #45381a;
@@ -947,20 +936,12 @@ html.theme-transitioning *::after {
         z-index: var(--z-sticky);
     }
 
-    .z-rail {
-        z-index: var(--z-rail);
-    }
-
     .z-shell {
         z-index: var(--z-shell);
     }
 
     .z-dropdown {
         z-index: var(--z-dropdown);
-    }
-
-    .z-shell-modal {
-        z-index: var(--z-shell-modal);
     }
 
     .z-nav {
@@ -977,10 +958,6 @@ html.theme-transitioning *::after {
 
     .z-panel {
         z-index: var(--z-panel);
-    }
-
-    .z-panel-menu {
-        z-index: var(--z-panel-menu);
     }
 
     .z-modal {
@@ -2019,10 +1996,6 @@ html.theme-transitioning *::after {
     }
 
     @media (max-width: 768px) {
-        .dv-sidebar {
-            display: none !important;
-        }
-
         .dv-mobile-nav {
             @apply flex-col gap-2 p-3;
             display: flex !important;
@@ -2193,10 +2166,6 @@ html.dark .bg-slate-200 {
     background-color: var(--bg-tertiary);
 }
 
-html.dark .bg-slate-300 {
-    background-color: var(--bg-hover);
-}
-
 html.dark .hover\:bg-gray-50:hover {
     background-color: var(--bg-secondary);
 }
@@ -2267,10 +2236,6 @@ html.dark .text-slate-700 {
 
 html.dark .text-slate-600 {
     color: var(--text-secondary);
-}
-
-html.dark .text-slate-500 {
-    color: var(--ink-subtle);
 }
 
 html.dark .text-slate-400 {
@@ -2423,10 +2388,6 @@ html.dark .shadow-md {
 
 html.dark .shadow-lg {
     --tw-shadow: var(--shadow-lg);
-}
-
-html.dark .shadow-xl {
-    --tw-shadow: var(--shadow-xl);
 }
 
 html.dark input,
@@ -2707,10 +2668,6 @@ html.dark .bg-green-100 {
     background-color: var(--badge-success-bg);
 }
 
-html.dark .bg-green-200 {
-    background-color: var(--tint-success-bg-strong);
-}
-
 html.dark .text-green-600 {
     color: var(--tint-success-ink);
 }
@@ -2723,10 +2680,6 @@ html.dark .text-green-800 {
     color: var(--tint-success-ink-deep);
 }
 
-html.dark .bg-emerald-100 {
-    background-color: var(--tint-emerald-bg);
-}
-
 html.dark .text-emerald-700 {
     color: var(--tint-emerald-ink);
 }
@@ -2734,10 +2687,6 @@ html.dark .text-emerald-700 {
 /* Badge palette — red */
 html.dark .bg-red-100 {
     background-color: var(--badge-danger-bg);
-}
-
-html.dark .bg-red-200 {
-    background-color: var(--tint-danger-bg-strong);
 }
 
 html.dark .text-red-600 {
@@ -2753,10 +2702,6 @@ html.dark .text-red-800 {
 }
 
 /* Badge palette — amber/yellow */
-html.dark .bg-amber-100 {
-    background-color: var(--notice-warning-bg);
-}
-
 html.dark .text-amber-500 {
     color: var(--tint-warning-ink);
 }
@@ -2788,18 +2733,6 @@ html.dark .text-blue-700 {
 
 html.dark .text-blue-800 {
     color: var(--tint-info-ink-deep);
-}
-
-html.dark .bg-sky-50 {
-    background-color: var(--tint-sky-bg);
-}
-
-html.dark .bg-sky-100 {
-    background-color: var(--tint-sky-bg);
-}
-
-html.dark .border-sky-200 {
-    border-color: var(--tint-info-line);
 }
 
 html.dark .text-sky-700 {
