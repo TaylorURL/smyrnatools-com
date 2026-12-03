@@ -2,12 +2,8 @@ import React, { useId } from 'react'
 
 import { NOTE_EXPIRY_MONTHS } from '../../../utils/notes/StaleNoteUtility'
 
-/**
- * The create form's "keep this one" switch. It belongs to the note being
- * written and nothing else: the form resets it after every post, and a note
- * already posted has no switch, because whether it is kept is settled the
- * moment it is written. `noun` is "comment" or "issue".
- */
+/** The "keep this one" switch on the new-note form. It resets after each post; posted notes have
+ *  none. `noun` is "comment" or "issue". */
 export default function KeepPermanentSwitch({ checked, disabled = false, noun, onChange }) {
     const hintId = useId()
     return (

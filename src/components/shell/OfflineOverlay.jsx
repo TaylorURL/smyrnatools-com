@@ -2,14 +2,8 @@ import React, { useState } from 'react'
 
 import BlockingStateCard from './BlockingStateCard'
 
-/**
- * Full-screen overlay for a lost network connection, portalled to
- * `document.body`. Has no dismiss of its own — the caller unmounts it once
- * the connection is back.
- *
- * `onRetry` is awaited, and the button stays disabled for its whole
- * duration, so a slow check cannot be fired twice.
- */
+/** Full-screen notice when offline; the caller removes it when back online. The retry button stays
+ *  off until `onRetry` finishes, so it can't run twice. */
 function OfflineOverlay({ onRetry }) {
     const [isRetrying, setIsRetrying] = useState(false)
     const handleRetry = async () => {

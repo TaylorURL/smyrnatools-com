@@ -6,14 +6,8 @@ import { usePreferences } from '../../../context/preferences/PreferencesContext'
 import { DetailViewContext } from '../../../context/sections/DetailViewContext'
 import StarRating from '../../ratings/StarRating'
 
-/**
- * The atoms every detail view is built from. Sizes and spacing here are held
- * to the same scale the list views use, so the two read as one product.
- *
- * The `dv-input` and `dv-btn` class hooks are load-bearing: the focus ring and
- * the press feedback live on those selectors in `src/styles/index.css`, not in
- * the utility classes below.
- */
+/** The building blocks of every detail page. Keep the `dv-input` and `dv-btn` classes: the focus
+ *  ring and press effect are styled on them in `src/styles/index.css`. */
 
 const DEFAULT_ACCENT = DEFAULT_ACCENT_COLOR
 
@@ -22,12 +16,8 @@ const VALUE_BOX_CLASS = 'rounded-[4px] border border-border-light bg-bg-secondar
 const INPUT_CLASS =
     'dv-input h-9 w-full rounded-[4px] border border-border-medium bg-bg-primary px-3 text-[13px] text-text-primary outline-none focus-visible:outline-none transition-[border-color,box-shadow] duration-150'
 
-/**
- * One tab of cards. A lone card normally takes the full width; `keepHalfWidth`
- * keeps it on the two-column grid instead, for a card that sits beside a
- * partner on the other asset types (trailer Cleanliness) so it is the same
- * width everywhere.
- */
+/** One tab of cards. A lone card fills the width unless `keepHalfWidth` is set, which keeps it
+ *  half width to match other asset types (trailer Cleanliness). */
 export function Section({ id, title, icon, children, keepHalfWidth = false }) {
     const { activeSection, registerSection } = useContext(DetailViewContext)
     useEffect(() => {
@@ -214,9 +204,7 @@ export function Divider() {
 }
 
 export function Banner({ type = 'info', icon, children }) {
-    // Each tone is a wash-plus-line pair of theme tokens rather than a fixed
-    // colour, so the tint stays readable behind text-text-primary on light,
-    // dark and gray alike.
+    // Theme colours, not fixed ones, so the text stays readable in every theme.
     const types = {
         error: { bg: 'var(--tint-danger-wash)', border: 'var(--tint-danger-line)', icon: 'fa-times-circle' },
         info: { bg: 'var(--tint-info-wash)', border: 'var(--tint-info-line)', icon: 'fa-info-circle' },

@@ -5,11 +5,8 @@ import { formatDate, formatFieldName, formatValue, isTerminatedGroup } from '../
 /** Column widths shared by the header and every row, from the md breakpoint up. */
 const COLUMNS = 'md:grid-cols-[88px_minmax(120px,1.1fr)_minmax(110px,0.9fr)_minmax(180px,2fr)_minmax(110px,1fr)]'
 
-/**
- * Every change in the recap as one table, newest first: when, which truck or
- * operator, which field, what it was and what it became, and who changed
- * it. On a phone each change stacks into a short block.
- */
+/** Every recap change in one table, newest first: when, what, which field, old and new value, and
+ *  who. On a phone each change is a short block. */
 function RecapChangeTable({ isLoading, operatorNames, rows, userNames }) {
     if (isLoading) {
         return (

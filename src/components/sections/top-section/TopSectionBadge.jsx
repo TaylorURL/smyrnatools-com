@@ -2,17 +2,8 @@ import React, { useMemo } from 'react'
 
 import { BADGE_PILL_TINTS } from '../../../constants/sections/TopSectionConstants'
 
-/**
- * Splits a summary string like "5 Active · 2 Shop" into one count per
- * segment, read as a line of figures: a small square in the status colour, the
- * number set large, its label beside it. Each one filters the list. Anything that does not parse into a count and a label, or whose
- * label has no entry in BADGE_PILL_TINTS, falls back to a single pill in the
- * caller's accent colour.
- *
- * The tints are data, so they reach the pill through inline `style` rather
- * than a class: Tailwind resolves arbitrary values at build time and cannot
- * see a hex that is chosen per status at runtime.
- */
+/** Splits "5 Active · 2 Shop" into clickable counts that filter the list; anything else is one
+ *  accent pill. Colours go in `style` because Tailwind can't see runtime values. */
 const TopSectionBadge = ({ children, onClick, onPillClick, accentColor }) => {
     const text = typeof children === 'string' ? children : ''
     // Keyed on the string itself, so a pill click re-renders without re-running

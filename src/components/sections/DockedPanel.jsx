@@ -1,11 +1,7 @@
 import React, { useId } from 'react'
 
-/**
- * The dialog look without the dialog: the same header, toolbar, scrolling
- * body and footer as `ui/Dialog`, laid out as a card that sits in the page
- * (the comments and issues panel docked beside a list). No portal, no scrim,
- * no focus trap; it fills whatever column it is mounted in.
- */
+/** Looks like a `Dialog` but sits in the page as a card, like the comments panel beside a list.
+ *  No portal, backdrop or focus trap. */
 export default function DockedPanel({
     bodyClassName = 'px-6 py-5',
     children,

@@ -70,12 +70,8 @@ export const ViewToggle = ({ viewMode, onChange }) => (
     </div>
 )
 
-/** `appearance-none` drops the browser's own arrow, so the chevron is drawn
- *  as a background SVG instead and reads the same in both themes. It is
- *  stroked in `currentColor` to stay with the select's text colour.
- *
- *  The two "All …" entries map to an empty value, which is what the filter
- *  hooks read as no filter; every other option submits its own label. */
+/** A select with its own arrow drawn in the text colour. The "All" options send an empty value,
+ *  which the filter hooks read as no filter. */
 export const FilterSelect = ({ value, options, onChange, ariaLabel, className = '' }) => (
     <select
         className={`${CONTROL} appearance-none bg-no-repeat bg-[right_0.6rem_center] bg-[length:0.8rem_0.8rem] bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20fill=%22none%22%20viewBox=%220%200%2024%2024%22%20stroke=%22currentColor%22%3E%3Cpath%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20stroke-width=%222%22%20d=%22M19%209l-7%207-7-7%22/%3E%3C/svg%3E')] [color-scheme:light] dark:[color-scheme:dark] cursor-pointer py-0 pl-3 pr-8 hover:border-border-dark disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
@@ -104,10 +100,8 @@ export const ResetButton = ({ onClick }) => (
     </button>
 )
 
-/** Column headings for the list below, drawn as the top of the table's own
- *  card: the same border and inset, so each percentage width resolves against
- *  the same inner width and every heading sits over its column. The card
- *  below picks up without a top border, so the two read as one table. */
+/** Column headings drawn as the top of the list's card, with the same border and padding so each
+ *  heading lines up with its column. */
 export const ListHeader = ({ labels, colWidths, sortKey, sortDirection, onHeaderClick }) => (
     <div className="flex items-center rounded-t-card border border-border-light bg-bg-tertiary">
         {labels.map((label, index) => {

@@ -17,13 +17,8 @@ const SIZE_FOR_MAX_WIDTH = {
 /** Lets a `RoleFormField` label point at the `RoleTextInput` inside it. */
 const FieldIdContext = createContext(undefined)
 
-/**
- * Shell for the role admin popups, on the shared `Dialog`. Callers compose it
- * from `RoleModalBody` and `RoleModalFooter` as before; the footer is lifted
- * out of the children into the dialog's footer bar so it stays put while
- * the body scrolls. `toolbar` and `bodyClassName` pass through for a popup
- * whose body is a ruled list.
- */
+/** Frame for the role admin popups, built from `RoleModalBody` and `RoleModalFooter`. The footer
+ *  moves into the dialog's footer bar so it stays put while the body scrolls. */
 function RoleModal({
     bodyClassName,
     children,

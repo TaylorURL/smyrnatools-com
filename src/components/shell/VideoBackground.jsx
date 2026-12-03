@@ -8,15 +8,8 @@ import { useAccentColor } from '../../hooks/themes/useAccentColor'
 const BACKGROUND_VIDEOS = BACKGROUND_VIDEO_URLS
 const TRIM_END_SECONDS = 10
 
-// The sign-in screen is written into the document at build time, so the clip
-// behind it has to be named before the bundle runs or the browser has nothing
-// to ask for until it does. The document makes that choice and fills in the
-// source the prerender left empty; the choice is read back here so the element
-// React renders names the file already in flight rather than a second one.
-//
-// It belongs to the visit rather than to the component, so it is taken once. A
-// later mount - the password recovery screen, the locked overlay - selects for
-// itself the way it always has.
+// index.html picks the sign-in video before the app loads; reuse that pick once so the same file
+// isn't downloaded twice. Later mounts choose their own.
 let documentChoice = null
 if (typeof window !== 'undefined') {
     const chosen = window.__smyrnaBackgroundVideo

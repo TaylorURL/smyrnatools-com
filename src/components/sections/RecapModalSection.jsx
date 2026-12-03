@@ -6,11 +6,8 @@ import Dialog from '../dialogs/Dialog'
 import RecapChangeTable from './recap/RecapChangeTable'
 import RecapFiltersToolbar from './recap/RecapFiltersToolbar'
 
-/**
- * Recent mixer and operator changes for one plant, or for every plant when
- * `isAllPlants` is set: net change over the selected window, then every
- * field change behind it as one table, newest first.
- */
+/** Recent mixer and operator changes for one plant (or all with `isAllPlants`): the net change,
+ *  then every change, newest first. */
 function RecapModalSection({ plantCode, plantName, mixers, operators = [], isAllPlants = false, isOpen, onClose }) {
     const [dateFilter, setDateFilter] = useState('week')
     const [searchQuery, setSearchQuery] = useState('')

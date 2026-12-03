@@ -55,11 +55,7 @@ const formatDate = (dateString) => {
  * @param {string}   props.itemType     - Label like "Mixer" / "Operator".
  * @param {Function} props.onClose      - Invoked when the user dismisses the surface.
  * @param {Object}   props.service      - Service exposing fetchComments/addComment/deleteComment.
- * @param {'modal'|'panel'} [props.displayMode='modal']
- *        'modal' renders in the shared `Dialog` (default).
- *        'panel' renders the same header, composer and list inline as a card,
- *        used as a right-side panel on the asset/people list views. No portal,
- *        no scrim.
+ * @param {'modal'|'panel'} [props.displayMode='modal'] 'panel' shows it as a card beside the list.
  */
 function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, displayMode = 'modal' }) {
     const [comments, setComments] = useState([])
@@ -72,10 +68,8 @@ function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, d
     const [pendingDeleteId, setPendingDeleteId] = useState(null)
     const [activeTab, setActiveTab] = useState('active')
 
-    // The Dialog's close handler stays the same function for its whole life:
-    // a new one would re-run its open effect and pull focus out of the
-    // composer whenever a parent re-renders. While the delete confirmation is
-    // up, Escape belongs to it, so the dialog underneath ignores it.
+    // A stable close handler keeps a re-render from pulling focus out of the composer. While the
+    // delete confirmation is open, Escape closes only that.
     const onCloseRef = useRef(onClose)
     const confirmOpenRef = useRef(false)
     useEffect(() => {
@@ -179,10 +173,8 @@ function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, d
     const eyebrow = <NotePopupEyebrow itemType={itemType} itemLabel={itemNumber || itemId} />
     const noun = String(itemType || 'item').toLowerCase()
 
-    // List first, newest on top, with the composer pinned underneath so the
-    // popup reads like a thread. Whether a comment is kept is chosen once, in
-    // the composer, for the comment being posted; a posted comment shows what
-    // was chosen and offers no way to change it.
+    // Newest first with the composer below. "Keep" is chosen only when posting and can't be
+    // changed afterward.
     const body = isLoading ? (
         <SkeletonStack count={3} gapClassName="gap-0">
             {() => <CommentRowSkeleton />}

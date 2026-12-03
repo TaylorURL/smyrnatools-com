@@ -1,33 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react'
 
-/**
- * Unified StarRating — the single component for every star display in the app.
- *
- * One visual identity for cleanliness, condition, performance, help-score, and
- * any other 1–N rating across every asset type (mixer / tractor / trailer /
- * equipment / pickup truck) and every people type (operator / manager). Locks
- * the design language the same way Badge.jsx does — caller `className` can
- * supply layout (margin, alignment) but cannot drift colour, size, gap, or
- * filled / empty treatment.
- *
- * Modes:
- *   - Read-only display (default) — render filled / half / empty stars for
- *     `value`. When `value` is null / 0, render the `notRatedLabel` text
- *     instead of an empty bar (callers can override or hide entirely).
- *   - Interactive picker — supply `onChange`. Hover previews, click sets,
- *     clicking the currently-selected rating clears it to 0.
- *
- * Half-star precision is supported via a clipped overlay (filled star clipped
- * to 50% width over an outline star at the same slot). Values are rounded to
- * the nearest 0.5.
- *
- * Common patterns:
- *   <StarRating value={3} />                                  display
- *   <StarRating value={3.5} size="md" showValue />            display + number
- *   <StarRating value={r} onChange={setR} size="lg" />        picker
- *   <StarRating value={r} tone="warning" />                   cleanliness amber
- *   <StarRating value={null} />                               renders "Not Rated"
- */
+/** The one star rating in the app, shown to the nearest half star; `className` sets layout only.
+ *  With `onChange` it is a picker, and clicking the current rating clears it to 0. */
 
 /**
  * Per-tone filled-star colour. Empty stars always use `text-border-light` so
@@ -105,12 +79,7 @@ const cleanStyleProp = (style) => {
     return Object.keys(rest).length > 0 ? rest : undefined
 }
 
-/**
- * One star slot. Renders an outline star always, then overlays a filled star
- * clipped to either 50% width (half) or 100% width (full). The two-icon
- * stack means we get half-stars without needing fa-star-half — the clip is
- * deterministic at every size.
- */
+/** One star: an outline star with a filled star on top, clipped to half or full width. */
 const StarSlot = ({ fillPercent, filledCls, sizeCls }) => {
     const showOverlay = fillPercent > 0
     return (

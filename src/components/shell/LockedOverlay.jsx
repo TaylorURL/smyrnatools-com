@@ -24,12 +24,8 @@ const DEFAULT_REASON = {
     title: 'Access pending'
 }
 
-/**
- * Full-screen overlay for a user who is signed in but not allowed through.
- * Portalled to `document.body` above the app, and deliberately not
- * dismissible: the only ways out are reloading the page and signing out, so
- * a locked account cannot reach the UI behind it.
- */
+/** Full-screen block for a signed-in user who isn't allowed in. It can't be closed; the only ways
+ *  out are reload and sign out. */
 function LockedOverlay({ reason }) {
     const { signOut } = useAuth()
     const { title, message } = REASON_CONFIG[reason] || DEFAULT_REASON

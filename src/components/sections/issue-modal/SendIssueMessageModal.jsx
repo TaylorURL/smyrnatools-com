@@ -11,13 +11,8 @@ import { RecipientFieldSkeleton } from './IssueModalSkeletons'
 
 const recipientMeta = (mgr) => [mgr.roleName, mgr.plantCode].filter(Boolean).join(' · ')
 
-/**
- * Sends one issue to a teammate as a message with an `issue` attachment.
- * Rendered in the shared `Dialog`, which portals to document.body: mounted in
- * place it would sit inside AssetSidePanel's sticky aside, a stacking context
- * of its own, and paint under the navigation. `z-modal-menu` keeps it above
- * the issues dialog that opens it.
- */
+/** Sends one issue to a teammate as a message attachment. The `Dialog` portal keeps it from
+ *  showing under the navigation, and `z-modal-menu` keeps it above the issues dialog. */
 function SendIssueMessageModal({ issue, itemNumber, itemType, creatorName, onClose }) {
     const [managers, setManagers] = useState([])
     const [selectedManager, setSelectedManager] = useState(null)

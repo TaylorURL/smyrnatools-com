@@ -1,9 +1,6 @@
 import React from 'react'
 
-/** Bottom bar for mobile detail views: the record's actions (Save, Delete)
- *  on a row of their own above an evenly split section-tab strip. Sharing one
- *  scrolling row, the tabs truncated to "Basic Inf…" and the actions ran off
- *  the right edge of the screen. */
+/** Mobile bottom bar: Save and Delete on their own row above the tabs, so neither gets cut off. */
 export default function DetailViewMobileNav({ activeSection, footerActions, sections, setActiveSection }) {
     return (
         <nav className="dv-mobile-nav" aria-label="Sections">

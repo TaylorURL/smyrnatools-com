@@ -1,11 +1,8 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-/**
- * Asset summary card used in grid view mode.
- * Displays a colored status bar, item number, subtitle, verification flag,
- * and detail rows passed as children. Supports click-to-select.
- */
+/** Asset card for grid view: status bar, number, subtitle, verification flag and the detail rows
+ *  passed as children. */
 function CardSection({
     item,
     itemType,

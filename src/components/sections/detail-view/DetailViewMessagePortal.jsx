@@ -1,9 +1,8 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
 
-/** Bottom-center feedback toast for detail views, portalled to `document.body`.
- *  Success and failure copy arrive through the same props, so the tone comes
- *  from the wording: text mentioning "error" or "cannot" renders red. */
+/** Toast at the bottom of detail pages. Text that mentions "error" or "cannot" shows in red,
+ *  since success and failure come through the same prop. */
 export default function DetailViewMessagePortal({ message, warning }) {
     if (!message && !warning) return null
     const text = message || warning || ''

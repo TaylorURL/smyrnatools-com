@@ -4,13 +4,8 @@ import Dialog from '../../dialogs/Dialog'
 
 const ASK_PATTERN = /^are you sure you want to delete (.+?)\?\s*(.*)$/is
 
-/**
- * Callers word the prompt as "Are you sure you want to delete Truck #2100?
- * This action cannot be undone." and title it "Confirm Delete". The dialog
- * asks the question in its title instead ("Delete Truck #2100?") and keeps
- * the consequence as the line under it. A message in any other shape is
- * shown as given.
- */
+/** Turns "Are you sure you want to delete Truck #2100? This action cannot be undone." into the
+ *  title "Delete Truck #2100?" with the warning below. Other messages show as given. */
 function deleteCopy(deleteTitle, deleteMessage) {
     const match = ASK_PATTERN.exec(deleteMessage || '')
     if (match) return { body: match[2] || 'This can’t be undone.', title: `Delete ${match[1]}?` }
@@ -24,9 +19,8 @@ function deleteCopy(deleteTitle, deleteMessage) {
 }
 
 export default function DetailViewDeleteModal({ deleteMessage, deleteTitle, onDeleteCancel, onDeleteConfirm, show }) {
-    // Callers pass an inline cancel, so the identity changes on every render
-    // of the record page. The dialog re-runs its focus handling whenever
-    // `onClose` changes, so it gets one stable close that calls the latest.
+    // The cancel handler is new on every render, and a new `onClose` makes the dialog reset
+    // focus, so pass a stable one that calls the latest.
     const onCancelRef = useRef(onDeleteCancel)
     useEffect(() => {
         onCancelRef.current = onDeleteCancel

@@ -5,15 +5,8 @@ import { UserPreferencesService } from '../../services/preferences/UserPreferenc
 import { importChunk } from '../../utils/network/ChunkRecoveryUtility'
 import Dialog from '../dialogs/Dialog'
 
-// This modal is mounted beside the whole app rather than behind the session it
-// serves, so it is on the path a signed-out visitor pays for. The roles lookup
-// is the only thing here that reaches the database, and the module that
-// constructs its client is the heaviest dependency in the graph; importing the
-// service from inside the branch that already has a session keeps the client
-// out of a visit that will never ask it anything. The session id the branch
-// turns on is read from SessionService, which depends on nothing — asking
-// UserService for it would drag the client back in to answer a question about
-// memory.
+// Loaded only once there is a session, so signed-out visitors don't download the heavy database
+// client. The session id comes from SessionService, which doesn't need that client.
 const loadUserService = () =>
     importChunk(() => import('../../services/users/UserService')).then((module) => module.UserService)
 
@@ -142,21 +135,8 @@ function DesktopContent() {
     )
 }
 
-/**
- * Prompt inviting the user to install the app on their phone. Renders
- * nothing at all unless a signed-in user holds a role other than guest, the
- * app is not already running standalone, and the server says this prompt is
- * still due for them. It then waits a couple of seconds so it does not land
- * mid-load.
- *
- * Device type picks the content, not just the copy: a phone gets the
- * step-by-step for its own browser, a desktop gets both platforms' steps to
- * follow on a phone.
- *
- * All three exits persist a decision server-side, and the scrim, Escape and
- * the close button count as "remind me later" — there is no way to close this
- * without recording something.
- */
+/** Asks signed-in non-guests to install the app, when it isn't installed and the server says it's
+ *  due. Every way of closing saves a choice; Escape and the X mean "remind me later". */
 function AppInstallPromptModal() {
     const [showModal, setShowModal] = useState(false)
     const [deviceType, setDeviceType] = useState('desktop')
@@ -182,13 +162,8 @@ function AppInstallPromptModal() {
             if (shouldShow) timerId = setTimeout(() => setShowModal(true), 2000)
         }
         checkAndShowPrompt()
-        // This modal is mounted beside the whole app, so it is on screen from
-        // the first commit — before AuthContext's whoami round trip has put a
-        // session id in memory, and on a fresh document that trip is the only
-        // thing that ever will. The check has to run again when the session
-        // announces itself, or the prompt is silently skipped for the visit
-        // that had a session all along. The guard keeps a sign-in later in the
-        // same document from queueing a second prompt on top of the first.
+        // This mounts before the session is known, so check again once sign-in finishes. The
+        // guard stops a later sign-in from queueing a second prompt.
         window.addEventListener('authSuccess', checkAndShowPrompt)
         return () => {
             window.removeEventListener('authSuccess', checkAndShowPrompt)
@@ -206,9 +181,7 @@ function AppInstallPromptModal() {
         withCurrentUser((id) => UserPreferencesService.remindLater(id, promptType, deviceType))
     const handleInstalled = () =>
         withCurrentUser((id) => UserPreferencesService.markAsInstalled(id, promptType, deviceType))
-    // Escape, the scrim and the close button all count as "remind me later".
-    // The dialog re-runs its focus handling whenever its `onClose` changes
-    // identity, so it gets one stable function that calls the latest handler.
+    // A stable close handler, since a new `onClose` would make the dialog reset focus.
     const remindLaterRef = useRef(handleRemindLater)
     useEffect(() => {
         remindLaterRef.current = handleRemindLater

@@ -23,9 +23,8 @@ export default function DetailViewTransferModal({
     transferErr,
     transferring
 }) {
-    // `closeTransfer` is rebuilt on every render of the record page, and
-    // picking a region re-renders it. The dialog re-runs its focus handling
-    // whenever `onClose` changes, so it gets one stable close instead.
+    // `closeTransfer` is new on every render, and a new `onClose` makes the dialog reset focus,
+    // so pass a stable one.
     const closeRef = useRef(closeTransfer)
     useEffect(() => {
         closeRef.current = closeTransfer
@@ -63,9 +62,8 @@ export default function DetailViewTransferModal({
                         disabled={transferring}
                     >
                         <option value="">Select a region</option>
-                        {/* Office regions own no plants to land in, and an
-                            Aggregate region has no work for a mixer, so
-                            neither is offered as a destination. */}
+                        {/* Office regions have no plants and Aggregate regions don't use
+                            mixers, so neither is offered. */}
                         {regions
                             .filter(
                                 (r) =>

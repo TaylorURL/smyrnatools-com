@@ -6,12 +6,8 @@ import { usePreferences } from '../../context/preferences/PreferencesContext'
 import { Database } from '../../services/database/DatabaseService'
 import { formatCentralDate } from '../../utils/plans/PlanUtility'
 
-/**
- * Verification status card for asset detail views: current state, the verify
- * action, the checklist rows the caller supplies, and the last few field
- * changes. Only mixers and tractors have a history table wired up here, so the
- * changes block is absent for every other asset type.
- */
+/** Verification card on asset pages: state, verify button, checklist and recent changes. Only
+ *  mixers and tractors show changes. */
 function VerificationCardSection({
     isVerified,
     verificationLabel,
@@ -29,10 +25,8 @@ function VerificationCardSection({
     const accentColor = preferences.accentColor || DEFAULT_ACCENT_COLOR
     const [recentHistory, setRecentHistory] = useState([])
     const [resolvedNames, setResolvedNames] = useState({})
-    // Clearing on the way in matters as much as fetching. The card is reused as
-    // the user moves from one asset to the next, so an asset with no history of
-    // its own — or one whose type has no history table — would otherwise go on
-    // showing the previous asset's changes as if they were its own.
+    // Clear first: the card is reused between assets, so one with no history would otherwise
+    // show the previous asset's changes.
     useEffect(() => {
         let cancelled = false
         setRecentHistory([])
@@ -57,10 +51,8 @@ function VerificationCardSection({
             cancelled = true
         }
     }, [assetId, assetType])
-    /** History rows store operator, plant, and user references as raw UUIDs.
-     *  Resolves each one to a display name from whichever table owns it;
-     *  users_profiles fills in only the UUIDs the other lookups left
-     *  unresolved. */
+    /** Turns the operator, plant and user IDs in history rows into names. users_profiles fills in
+     *  only the IDs the other lookups missed. */
     const resolveUUIDs = async (historyData) => {
         const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
         const uuidsToResolve = new Set()
@@ -200,10 +192,8 @@ function VerificationCardSection({
                         className={`flex items-center gap-3.5 py-3.5 ${index < verificationItems.length - 1 ? 'border-b border-bg-tertiary' : ''}`}
                         title={item.title || ''}
                     >
-                        {/* An item may carry its own colours — a red calendar
-                            for a lapsed verification, for one. Where it does
-                            not, the icon takes the accent and the value takes
-                            the card's own text colour. */}
+                        {/* An item may bring its own colours (a red calendar when lapsed);
+                            otherwise the icon uses the accent. */}
                         <i
                             className={`${item.icon} text-sm text-center w-5`}
                             style={item.iconStyle || { color: accentColor }}

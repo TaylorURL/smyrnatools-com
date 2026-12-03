@@ -1,10 +1,6 @@
 import React from 'react'
 
-/**
- * One option in the recap modal's joined date / type switchers. The chosen
- * one is pressed in — darker fill and text — the same as every other
- * switcher in the app; the toolbar draws the shared border around a row.
- */
+/** One button in the recap's date and type switchers; the chosen one looks pressed. */
 function RecapFilterPill({ active, label, onClick }) {
     return (
         <button

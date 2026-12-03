@@ -1,15 +1,8 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
 
-/**
- * The full-screen state the app shows when it can't let anyone through —
- * offline, access revoked, account not set up. It reads as one of the app's
- * dialogs (the same panel, title face and footer), with no close button:
- * the only ways out are the actions in `actions`, or the caller unmounting it.
- *
- * `backdrop` renders behind the card, inside the veil (the locked screen puts
- * its background video there); `media` renders above the title.
- */
+/** Full-screen card when the app can't let you in (offline, locked, not set up). No close button;
+ *  only `actions` lead out. `backdrop` goes behind the card, `media` above the title. */
 export default function BlockingStateCard({
     actions,
     backdrop,

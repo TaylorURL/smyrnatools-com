@@ -1,15 +1,7 @@
 import React from 'react'
 
-/**
- * Record page header for detail views: a back link, the record's name set
- * large, then its tools on the right (issues, comments, history) beside its
- * commit actions (Save first). Section tabs run along the bottom edge when the
- * record has more than one.
- *
- * Under the mobile breakpoint `.dv-header` and `.dv-header-title` in
- * `index.css` tighten it, the commit actions move to the bottom bar and the
- * tabs with them, so changing a size here needs the matching rule checked.
- */
+/** Detail page header: back link, large name, tools and Save on the right, and tabs along the
+ *  bottom. On mobile, `.dv-header` rules in `index.css` resize it, so check them when changing sizes. */
 export default function DetailViewHeader({
     headerActions,
     commitActions,

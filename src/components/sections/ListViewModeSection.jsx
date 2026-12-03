@@ -9,11 +9,7 @@ const BASE_ROW_DELAY_MS = 80
 const MIN_ROW_DELAY_MS = 6
 const DECAY_FACTOR = 0.88
 
-/**
- * Status name → Badge tone for the fallback row below. AssetListRow carries
- * the same mapping over a wider status set, so a status reads the same
- * whichever of the two renders it.
- */
+/** Status to badge colour for the fallback row; matches AssetListRow's mapping. */
 const STATUS_TO_TONE = {
     Active: 'success',
     'Down In Yard': 'danger',
@@ -47,12 +43,8 @@ const RowIconButton = ({ icon, title, onClick }) => (
     </button>
 )
 
-/**
- * Asset list. Rows are deliberately dense and single-line: a plant's fleet runs
- * to hundreds of assets, and anything taller turns scanning the list into
- * scrolling it. Padding, type size and pill size are all tuned together — grow
- * one and the row height goes with it.
- */
+/** Asset list with dense one-line rows, since a plant can have hundreds of assets. Padding, text
+ *  and pill sizes are tuned together; changing one changes the row height. */
 function ListViewModeSection({
     filteredItems,
     operators,
@@ -82,11 +74,8 @@ function ListViewModeSection({
         return `inline-flex items-center gap-1 border-none rounded text-[12px] font-medium px-1.5 py-0.5 ${cursor} ${bg} ${text}`
     }
 
-    // Horizontal scroll lives on the outer wrapper; the inner container sets a
-    // min-width on mobile so the dense column set forces overflow inside the
-    // table area instead of bleeding past the viewport edge.
-    // On desktop the column headings above end the toolbar, and this card
-    // continues them: no top border, square top corners, same side inset.
+    // The wrapper scrolls sideways on mobile so wide columns stay inside it. On desktop this card
+    // continues the headings above: no top border, square top corners.
     const wrapperClasses = `mb-8 overflow-x-auto ${isMobile ? 'mx-3 mt-1' : 'mx-4 sm:mx-6 lg:mx-8 mt-0'}`
     const containerStyle = {
         background: 'var(--bg-primary)',

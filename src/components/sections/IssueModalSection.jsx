@@ -22,13 +22,8 @@ import ResolvedNoteLine from './notes/ResolvedNoteLine'
 
 const SEVERITY_OPTIONS = ['Low', 'Medium', 'High'].map((sev) => ({ id: sev, label: sev }))
 
-/**
- * Issue list and composer for one asset. `displayMode: 'panel'` drops the
- * shared `Dialog` and renders the same header, switcher, composer and list
- * inline as a card, which is how the right-side panel on the list views
- * mounts it. The nested SendIssueMessageModal is a portal either way so the
- * panel's own stacking context cannot clip it.
- */
+/** Issues for one asset with a composer. `displayMode: 'panel'` shows it as a card beside the
+ *  list instead of a dialog. */
 function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, displayMode = 'modal' }) {
     const [issues, setIssues] = useState([])
     const [newIssue, setNewIssue] = useState('')
@@ -43,11 +38,8 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
     const [messageIssue, setMessageIssue] = useState(null)
     const [pendingDeleteId, setPendingDeleteId] = useState(null)
 
-    // The Dialog's close handler stays the same function for its whole life:
-    // a new one would re-run its open effect and pull focus out of the
-    // composer whenever a parent re-renders. While the delete confirmation or
-    // the send-message dialog is up, Escape belongs to that one, so the
-    // dialog underneath ignores it.
+    // A stable close handler keeps a re-render from pulling focus out of the composer. While a
+    // dialog on top is open, Escape closes only that one.
     const onCloseRef = useRef(onClose)
     const nestedOpenRef = useRef(false)
     useEffect(() => {
@@ -173,10 +165,8 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
     const eyebrow = <NotePopupEyebrow itemType={itemType} itemLabel={itemNumber || itemId} />
     const noun = String(itemType || 'item').toLowerCase()
 
-    // Open and Resolved are two views of the list, so they are underline tabs
-    // laid on the toolbar's bottom rule exactly as the history popup lays its
-    // own (pulled down by the toolbar's 16px padding plus the 1px the active
-    // tab's bar overlaps).
+    // Open and Resolved tabs sit on the toolbar's bottom line, pulled down by its 16px padding
+    // plus 1px, as in the history popup.
     const toolbar = (
         <div className="-mb-[17px] flex gap-5 overflow-x-auto pb-px">
             {[
@@ -202,10 +192,8 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
         </div>
     )
 
-    // List first, newest on top, with the composer pinned underneath on the
-    // Open tab so the popup reads like a thread. Whether an issue is kept is
-    // chosen once, in the composer, for the issue being reported; a reported
-    // issue shows what was chosen and offers no way to change it.
+    // Newest first with the composer below on the Open tab. "Keep" is chosen only when reporting
+    // and can't be changed afterward.
     const body = (
         <>
             {error && activeTab !== 'open' && (

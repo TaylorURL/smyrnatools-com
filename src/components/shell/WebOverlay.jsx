@@ -10,11 +10,8 @@ function hostOf(url) {
     }
 }
 
-/**
- * Full-screen overlay that embeds external content in a sandboxed iframe.
- * A plain bar across the top carries a close button, the site's name and the
- * full address.
- */
+/** Shows an outside page full screen in a sandboxed iframe, with a top bar holding close, the
+ *  site name and the address. */
 function WebOverlay({ url, onClose }) {
     if (typeof document === 'undefined' || !document.body) return null
     return ReactDOM.createPortal(

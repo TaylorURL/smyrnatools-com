@@ -5,13 +5,8 @@ import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import Badge from '../../badges/Badge'
 import StaleNoteFlag from '../../notes/StaleNoteFlag'
 
-/**
- * The one status a comment or issue carries, decided when it was written:
- * kept permanently, or counting down to the nightly timeout that marks it
- * resolved. Past thirty days the countdown gives way to the "May be out of
- * date" flag, which is the more useful thing to know by then. A resolved note
- * is history, so it is never doubted, and shows nothing unless it was kept.
- */
+/** A note's status: kept, or counting down to auto-resolve. After 30 days it says "May be out of
+ *  date" instead. A resolved note shows nothing unless it was kept. */
 export default function NoteStatusChip({ createdAt, permanent, resolved = false }) {
     if (permanent) {
         return (

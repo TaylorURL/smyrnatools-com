@@ -47,9 +47,8 @@ function OnlineUsersModal({ isOpen, onClose, anchorRect }) {
         return () => UserPresenceService.removeOnlineUsersListener(handleUpdate)
     }, [isOpen])
 
-    /* The list itself follows every presence change as it happens, so there is
-     * nothing to refresh by hand. Between changes only the time since each
-     * person's last activity moves, and this keeps those labels current. */
+    /* The list updates itself on every presence change. This tick only keeps the "last active"
+     * times current between changes. */
     const [, setLabelTick] = useState(0)
     useEffect(() => {
         if (!isOpen) return
@@ -128,11 +127,8 @@ function OnlineUsersModal({ isOpen, onClose, anchorRect }) {
                     ) : (
                         <div role="list">
                             {onlineUsers.map((user) => {
-                                /* Source data occasionally repeats the same role on a user
-                                 * — usually from a join hitting both a role assignment row
-                                 * and the role's name string with mismatched casing. Dedupe
-                                 * case-insensitively here so the role line reads once-per-
-                                 * role, keeping the first encountered casing for display. */
+                                /* The data can list a role twice in different casing, so
+                                 * drop repeats ignoring case and keep the first spelling. */
                                 const uniqueRoles = []
                                 const seenRoleKeys = new Set()
                                 for (const role of user.roles || []) {

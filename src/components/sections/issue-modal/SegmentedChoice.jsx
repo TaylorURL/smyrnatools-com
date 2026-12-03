@@ -1,10 +1,7 @@
 import React from 'react'
 
-/**
- * Joined buttons in one outline, the app's switcher: the chosen one is
- * pressed in (darker fill, medium weight). An option may carry a `count`,
- * shown as a plain figure after its label.
- */
+/** A row of joined buttons where the chosen one looks pressed. An option's `count` shows after
+ *  its label. */
 export default function SegmentedChoice({ ariaLabel, onChange, options, value }) {
     return (
         <div

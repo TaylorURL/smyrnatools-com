@@ -9,9 +9,8 @@ import RecapFilterPill from './RecapFilterPill'
 const PERIOD_LABELS = { all: 'All time', day: '24 hours', month: '30 days', week: '7 days' }
 const TYPE_LABELS = { all: 'Everything', mixers: 'Mixers', operators: 'Operators', terminated: 'Terminated' }
 
-/** Net change for one measure, as a signed figure. `positive` says which
- *  direction is good — gaining operators reads green, gaining trucks in the
- *  shop reads red — and the colour follows. */
+/** A signed net change. `positive` says which way is good (more operators is green, more trucks
+ *  in the shop is red). */
 function NetFigure({ label, positive, value }) {
     const color =
         value === 0 ? 'var(--text-primary)' : value > 0 === positive ? 'var(--status-active)' : 'var(--status-danger)'
@@ -25,11 +24,8 @@ function NetFigure({ label, positive, value }) {
     )
 }
 
-/**
- * Everything above the change table: search, the period, what to show, an
- * optional field filter, then one line with the net change and the count.
- * It owns no state; every control reports upward.
- */
+/** The controls above the change table, plus the net change and count. The parent holds all the
+ *  state. */
 function RecapFiltersToolbar({
     assetCount,
     availableFields,

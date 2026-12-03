@@ -2,9 +2,8 @@ import { act, render, waitFor } from '@testing-library/react'
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-// The session id is held in memory and put there by AuthContext after a round
-// trip, so a mounting modal always reads an empty one. Driving it from a
-// mutable holder lets a test move it the way a restore does.
+// The modal mounts before the session id exists; a changeable holder lets a test set it later
+// like a real sign-in does.
 const session = { userId: null }
 
 vi.mock('../../../services/auth/SessionService', () => ({

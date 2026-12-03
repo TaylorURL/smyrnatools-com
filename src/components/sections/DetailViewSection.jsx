@@ -27,14 +27,8 @@ import {
 } from './detail-view/DetailViewSubcomponents'
 import DetailViewTransferModal from './detail-view/DetailViewTransferModal'
 
-/**
- * Full-screen record page for editing one asset, person, plant or region.
- * The header carries the title, the record's tools (issues, comments,
- * history) and its commit actions (Save, Delete, Transfer); the sections sit
- * as tabs under it. Also owns plant-based edit restrictions, region transfer,
- * delete confirmation, the loading and saving overlays, and the phone's
- * bottom bar, which takes over the tabs and actions under the breakpoint.
- */
+/** Full-screen page for editing one asset, person, plant or region: header, tabs, plant edit
+ *  limits, transfer, delete, loading overlays, and the phone's bottom bar. */
 function DetailViewSection({
     title,
     subtitle,

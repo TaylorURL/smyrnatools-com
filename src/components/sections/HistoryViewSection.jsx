@@ -62,11 +62,8 @@ const STATUS_STATS = [
     { label: 'Most Frequent', value: ({ counts }) => HistoryUtility.findMostFrequent(counts) }
 ]
 
-/**
- * Full-screen history modal for one asset. Which tabs appear depends on the
- * asset type, per HISTORY_TAB_DEFINITIONS. Opening the timeline tab kicks off
- * the generated summary once, so it is ready by the time the reader gets to it.
- */
+/** Full-screen history for one asset, with tabs per HISTORY_TAB_DEFINITIONS. Opening the timeline
+ *  tab starts the summary once. */
 function HistoryViewSection({ item, onClose, type }) {
     const confirm = useConfirm()
     const [activeTab, setActiveTab] = useState('timeline')
@@ -105,10 +102,8 @@ function HistoryViewSection({ item, onClose, type }) {
     const { analysisVisible, scrollContainerRef } = useHistoryAnalysisScrollCollapse(activeTab)
     const { displayText: aiDisplayText, isTypingComplete } = useHistoryAITypewriter(aiSummary)
 
-    // A failed summary waits for the reader's "Try again". Without the error
-    // check, the failure ending the load re-ran this effect and asked again at
-    // once, forever: one popup left open on 2026-11-02 sent 837 requests in
-    // fifteen minutes while the provider was refusing every one.
+    // A failed summary waits for "Try again". Without the error check this effect retries
+    // forever (837 requests in 15 minutes once).
     useEffect(() => {
         if (!isLoading && activeTab === 'timeline' && !aiSummary && !aiSummaryLoading && !aiSummaryError) {
             generateAISummary()
