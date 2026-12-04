@@ -32,10 +32,34 @@ const failoverEnabled = Boolean(
 const primarySocketBase = PRIMARY_URL.replace(/^http/, 'ws')
 const directSocketBase = DIRECT_URL ? DIRECT_URL.replace(/^http/, 'ws') : null
 
-let primaryDownUntil = 0
+// The decision is remembered for the browser, not just the page, so loading another page doesn't
+// start by failing against a host this browser has already found unreachable. What's stored is the
+// moment the custom domain is due to be tried again, so a stale one expires on its own and nothing
+// has to clear it: the custom domain is still retried on the same schedule once it answers.
+const DOWN_UNTIL_KEY = 'smyrna.database.primary-down-until'
+
+const readStoredDownUntil = () => {
+    try {
+        return Number(window.localStorage.getItem(DOWN_UNTIL_KEY)) || 0
+    } catch {
+        return 0
+    }
+}
+
+let primaryDownUntil = failoverEnabled ? readStoredDownUntil() : 0
 let probeInFlight = null
 
 const isPrimaryDown = () => Date.now() < primaryDownUntil
+
+/** Holds traffic on the fallback for the retry window, for this page and the next one. */
+const markPrimaryDown = () => {
+    primaryDownUntil = Date.now() + PRIMARY_RETRY_AFTER_MS
+    try {
+        window.localStorage.setItem(DOWN_UNTIL_KEY, String(primaryDownUntil))
+    } catch {
+        // A browser that refuses storage just pays the failed attempt again on the next page.
+    }
+}
 
 const isOnPrimary = (url) => failoverEnabled && typeof url === 'string' && url.startsWith(PRIMARY_URL)
 
@@ -73,8 +97,10 @@ const reportPrimaryFailure = async () => {
     if (isPrimaryDown()) return true
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return false
     if (await probePrimary()) return false
-    primaryDownUntil = Date.now() + PRIMARY_RETRY_AFTER_MS
-    console.warn(`${PRIMARY_URL} is unreachable; using ${DIRECT_URL} until it answers again.`)
+    markPrimaryDown()
+    // An expected condition this service is built to survive: the request is served, so it belongs
+    // in the console as a note about where traffic is going, not as a fault with the site.
+    console.info(`${PRIMARY_URL} is unreachable; using ${DIRECT_URL} until it answers again.`)
     return true
 }
 
@@ -94,7 +120,7 @@ const failoverFetch = async (input, init) => {
         return fetch(reachableUrl(url), init)
     }
     if (!EDGE_FAILURE_STATUSES.has(response.status)) return response
-    primaryDownUntil = Date.now() + PRIMARY_RETRY_AFTER_MS
+    markPrimaryDown()
     return fetch(reachableUrl(url), init)
 }
 
