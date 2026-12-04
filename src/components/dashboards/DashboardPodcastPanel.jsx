@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import { useAccentColor } from '../../hooks/themes/useAccentColor'
+import { reachableUrl } from '../../services/database/DatabaseFailoverService'
 import { formatCentralDate } from '../../utils/plans/PlanUtility'
 
 const SHOW_ID = '705426'
@@ -11,7 +12,7 @@ const RSS_URL = `https://rss.buzzsprout.com/${SHOW_ID}.rss`
 /** Cloudflare blocks some browsers from `audio.buzzsprout.com`, so the audio is fetched through
  *  the `audio-proxy` edge function instead. */
 const AUDIO_PROXY_URL = `${import.meta.env.REACT_APP_EDGE_FUNCTIONS_URL}/audio-proxy`
-const proxiedAudioUrl = (target) => `${AUDIO_PROXY_URL}?url=${encodeURIComponent(target)}`
+const proxiedAudioUrl = (target) => reachableUrl(`${AUDIO_PROXY_URL}?url=${encodeURIComponent(target)}`)
 
 /** Strip HTML tags + collapse whitespace from a feed description. */
 const stripHtml = (raw) =>

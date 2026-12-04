@@ -1,5 +1,7 @@
 // @ts-ignore
 import { getSessionCredentialFields } from '../../services/auth/SessionService'
+// @ts-ignore
+import { failoverFetch, reachableUrl } from '../../services/database/DatabaseFailoverService'
 
 // @ts-ignore
 const EDGE_FUNCTIONS_URL = import.meta.env.REACT_APP_EDGE_FUNCTIONS_URL
@@ -83,7 +85,7 @@ const APIUtility = {
         try {
             const body = JSON.stringify(hasMemoryCredentials ? { ...data, ...credentials } : (data ?? {}))
             const payload = new Blob([body], { type: 'text/plain;charset=UTF-8' })
-            return navigator.sendBeacon(`${EDGE_FUNCTIONS_URL}${path}`, payload)
+            return navigator.sendBeacon(reachableUrl(`${EDGE_FUNCTIONS_URL}${path}`), payload)
         } catch (error) {
             console.error('Failed to queue beacon:', error)
             return false
@@ -116,7 +118,7 @@ const APIUtility = {
             const timeoutMs = options.timeout ?? REQUEST_TIMEOUT_MS
             const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
             try {
-                const res = await fetch(url, {
+                const res = await failoverFetch(url, {
                     body: JSON.stringify(hasMemoryCredentials ? { ...data, ...credentials } : (data ?? {})),
                     credentials: 'include',
                     headers: {

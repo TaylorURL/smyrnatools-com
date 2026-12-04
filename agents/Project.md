@@ -6,6 +6,7 @@ Internal operations app for Smyrna Ready Mix. Managers track mixers, tractors, t
 
 - React 19 with React Router, Vite and Tailwind CSS, hosted on Vercel. A merge to `main` deploys the site.
 - Supabase: the browser reads Postgres through PostgREST under row level security.
+- The app talks to Supabase at `db.smyrnatools.com`. When that can't be reached, `DatabaseFailoverService` moves requests to `hzudmeptzciqukwlroos.supabase.co` for two minutes at a time: HTTP through the `/supabase-direct` rewrite in `vercel.json` so the session cookies still go along, and the live socket directly.
 - Privileged work runs in Deno edge functions under `supabase/functions/`, one per area (`auth-service`, `mixer-service`, `operator-service`, `plant-service` and so on), with shared code in `_shared/`.
 - Edge functions deploy by hand with the Supabase CLI, never by a merge. A folder name is the live URL (`/functions/v1/<name>`), so never rename one.
 

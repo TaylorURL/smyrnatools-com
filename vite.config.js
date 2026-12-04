@@ -51,7 +51,15 @@ export default defineConfig(({ mode }) => {
         },
         server: {
             port: 3000,
-            open: true
+            open: true,
+            // Stands in for the `/supabase-direct` rewrite in vercel.json, which the dev server doesn't read.
+            proxy: {
+                '/supabase-direct': {
+                    target: 'https://hzudmeptzciqukwlroos.supabase.co',
+                    changeOrigin: true,
+                    rewrite: (path) => path.replace(/^\/supabase-direct/, '')
+                }
+            }
         },
         build: {
             outDir: 'build',

@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 
 import APIUtility from '../../utils/network/APIUtility'
 import { ensureFreshJwt, getSessionJwt, refreshRejectedJwt, registerRealtimeAuthApplier } from '../auth/SessionService'
+import { failoverFetch, FailoverWebSocket } from './DatabaseFailoverService'
 
 const databaseUrl = import.meta.env.REACT_APP_SUPABASE_URL
 const databaseKey = import.meta.env.REACT_APP_SUPABASE_ANON_KEY
@@ -30,13 +31,13 @@ const sessionJwtFetch = async (input, init = {}) => {
     // Taken before the request goes out: a Request carries its body as a
     // stream, and the first send consumes it, so a replay needs the copy.
     const replayInput = input instanceof Request ? input.clone() : input
-    const response = await fetch(input, { ...init, headers: mergedHeaders })
+    const response = await failoverFetch(input, { ...init, headers: mergedHeaders })
     if (response.status !== 401) return response
     const replacementJwt = await refreshRejectedJwt(jwt)
     if (!replacementJwt || replacementJwt === jwt) return response
     const replayHeaders = new Headers(mergedHeaders)
     replayHeaders.set('Authorization', `Bearer ${replacementJwt}`)
-    return fetch(replayInput, { ...init, headers: replayHeaders })
+    return failoverFetch(replayInput, { ...init, headers: replayHeaders })
 }
 
 /** The shared database client. `accessToken` must give the live socket the session JWT; left
@@ -47,7 +48,8 @@ const Database = createClient(databaseUrl, databaseKey, {
     realtime: {
         params: {
             eventsPerSecond: 10
-        }
+        },
+        ...(FailoverWebSocket ? { transport: FailoverWebSocket } : {})
     }
 })
 
