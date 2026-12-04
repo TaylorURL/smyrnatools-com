@@ -28,6 +28,10 @@
         }
     ],
     "rewrites": [
+        {
+            "source": "/supabase-direct/:service(rest|functions)/v1/:path*",
+            "destination": "https://hzudmeptzciqukwlroos.supabase.co/:service/v1/:path*"
+        },
         { "source": "/assets/(.*)", "destination": "/api/asset-missing" },
         { "source": "/((?!assets/|fonts/|videos/).*)", "destination": "/index.html" }
     ]
