@@ -23,6 +23,27 @@ const JWT_REFRESH_INTERVAL_MS = 60 * 1000
 // renew the 30-day cookie.
 const VISIBILITY_PROBE_THROTTLE_MS = 5 * 60 * 1000
 
+// Shown when sign-in or sign-up never reached the server. The credentials were never judged, so
+// the message must not suggest they were wrong, and it must not repeat the browser's own wording
+// ("Failed to fetch", "Load failed"), which means nothing to a reader.
+const UNREACHED_SERVER_MESSAGE = 'We could not reach the server. Check your connection and try again.'
+
+/** Whether the server answered at all. `APIUtility` returns status 0 once its retries are spent on
+ *  a request that never made the network, and an offline browser never sent one; this is the same
+ *  distinction the JWT refresher and `whoami` already read. */
+function serverAnswered(res) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return false
+    return Boolean(res) && res.status !== 0
+}
+
+/** An auth error carrying whether the server answered, so the sign-in form can tell a refusal from
+ *  a request that never arrived. */
+function authError(message, reachedServer) {
+    const err = new Error(message)
+    err.reachedServer = reachedServer
+    return err
+}
+
 /**
  * Authentication context providing sign-in, sign-up, sign-out, session restoration,
  * credential updates, and profile management to the entire component tree.
@@ -92,6 +113,9 @@ export function AuthProvider({ children }) {
     const [user, setUser] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
+    // False when the error above came from a request the server never answered, so the form can
+    // leave the credentials alone and invite a retry instead.
+    const [errorReachedServer, setErrorReachedServer] = useState(true)
     const profileTimerRef = useRef(null)
     // True when a restore got no answer from the server, so the listener below knows to retry.
     const restoreUnreachableRef = useRef(false)
@@ -258,6 +282,7 @@ export function AuthProvider({ children }) {
     const signIn = useCallback(
         async (email, password) => {
             setError(null)
+            setErrorReachedServer(true)
             setLoading(true)
             try {
                 const { browser, os, device, userAgent } = getBrowserMetadata()
@@ -270,16 +295,23 @@ export function AuthProvider({ children }) {
                     userAgent
                 })
                 if (!res.ok) {
-                    const errorMsg = json?.error || json?.message || 'Invalid email or password'
+                    // A request that never arrived is not a refusal. Reading it as one tells the
+                    // reader their password is wrong over a request the server never saw.
+                    const reachedServer = serverAnswered(res)
+                    const errorMsg = reachedServer
+                        ? json?.error || json?.message || 'Invalid email or password'
+                        : UNREACHED_SERVER_MESSAGE
                     setError(errorMsg)
+                    setErrorReachedServer(reachedServer)
                     setLoading(false)
-                    throw new Error(errorMsg)
+                    throw authError(errorMsg, reachedServer)
                 }
                 if (!json?.id) {
                     const errorMsg = 'Sign in failed - invalid response from server'
                     setError(errorMsg)
+                    setErrorReachedServer(true)
                     setLoading(false)
-                    throw new Error(errorMsg)
+                    throw authError(errorMsg, true)
                 }
                 acceptAuthResponse(json)
                 setLoading(false)
@@ -287,10 +319,12 @@ export function AuthProvider({ children }) {
                 profileTimerRef.current = setTimeout(() => loadUserProfile(json.id).catch(() => {}), 2000)
                 return json
             } catch (e) {
+                const reachedServer = e?.reachedServer !== false
                 const errorMsg = e.message || 'An unknown error occurred during sign in'
                 setError(errorMsg)
+                setErrorReachedServer(reachedServer)
                 setLoading(false)
-                throw new Error(errorMsg)
+                throw authError(errorMsg, reachedServer)
             }
         },
         [acceptAuthResponse, loadUserProfile]
@@ -298,6 +332,7 @@ export function AuthProvider({ children }) {
     const signUp = useCallback(
         async (email, password, firstName, lastName) => {
             setError(null)
+            setErrorReachedServer(true)
             setLoading(true)
             try {
                 const { browser, os, device, userAgent } = getBrowserMetadata()
@@ -312,9 +347,12 @@ export function AuthProvider({ children }) {
                     userAgent
                 })
                 if (!res.ok) {
-                    setError(json.error || 'Sign up failed')
+                    const reachedServer = serverAnswered(res)
+                    const errorMsg = reachedServer ? json.error || 'Sign up failed' : UNREACHED_SERVER_MESSAGE
+                    setError(errorMsg)
+                    setErrorReachedServer(reachedServer)
                     setLoading(false)
-                    throw new Error(json.error || 'Sign up failed')
+                    throw authError(errorMsg, reachedServer)
                 }
                 acceptAuthResponse(json)
                 setLoading(false)
@@ -322,6 +360,7 @@ export function AuthProvider({ children }) {
                 return json
             } catch (e) {
                 setError(e.message)
+                setErrorReachedServer(e?.reachedServer !== false)
                 setLoading(false)
                 throw e
             }
@@ -390,6 +429,7 @@ export function AuthProvider({ children }) {
         <AuthContext.Provider
             value={{
                 error,
+                errorReachedServer,
                 isAuthenticated: !!user,
                 loadUserProfile,
                 loading,

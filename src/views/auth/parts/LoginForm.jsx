@@ -85,7 +85,7 @@ function LoginForm() {
     const [invalidFields, setInvalidFields] = useState([])
     const [successMessage, setSuccessMessage] = useState('')
     const [passwordStrength, setPasswordStrength] = useState('')
-    const { signIn, signUp, loading, error } = useAuth()
+    const { signIn, signUp, loading, error, errorReachedServer } = useAuth()
     const timeoutRef = useRef(null)
     const [showRecovery, setShowRecovery] = useState(false)
     const [showPassword, setShowPassword] = useState(false)
@@ -140,10 +140,13 @@ function LoginForm() {
     useEffect(() => {
         if (error) {
             setErrorMessage(error)
-            setInvalidFields(['email', 'password'])
+            // Only a server that answered has judged the credentials. A request that never arrived
+            // leaves them unjudged, so marking the fields invalid would teach the reader their own
+            // details are wrong when the connection is the problem.
+            setInvalidFields(errorReachedServer === false ? [] : ['email', 'password'])
             setSuccessMessage('')
         }
-    }, [error])
+    }, [error, errorReachedServer])
 
     /** Handles sign-in or sign-up with a 10s safety timeout to prevent infinite loading state. */
     const handleSubmit = useCallback(
@@ -204,7 +207,7 @@ function LoginForm() {
             } catch (err) {
                 if (timeoutRef.current) clearTimeout(timeoutRef.current)
                 setErrorMessage(err?.message || 'An authentication error occurred. Please try again.')
-                setInvalidFields(['email', 'password'])
+                setInvalidFields(err?.reachedServer === false ? [] : ['email', 'password'])
                 setIsSubmitting(false)
             }
         },
