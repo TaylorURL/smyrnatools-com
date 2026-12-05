@@ -380,6 +380,12 @@
         }
         if (window.fetch) {
           var originalFetch = window.fetch;
+          // A reachability test is built to fail when a host can't be reached: that failure is the
+          // answer it asked for, and the request it stands in for is served another way. Code that
+          // makes one sends it through here, so a working fallback isn't filed as a site fault.
+          window.__reporter.unwatchedFetch = function () {
+            return originalFetch.apply(window, arguments);
+          };
           window.fetch = function (input) {
             var target = typeof input === "string" ? input : (input && input.url) || "";
             // Reports about the reporter's own request would loop, so the endpoint passes through unwrapped.
