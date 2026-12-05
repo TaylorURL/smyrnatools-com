@@ -69,13 +69,25 @@ const reachableUrl = (url) => {
     return `${window.location.origin}${DIRECT_PATH}${url.slice(PRIMARY_URL.length)}`
 }
 
+/** `fetch` the page's error reporter doesn't watch. The probe below is built to fail whenever the
+ *  custom domain can't be reached: that failure is the answer it asked for, it is handled here, and
+ *  the request it stands in for is served on the fallback. Reported as a network error it becomes
+ *  the one thing a visitor served perfectly still files a fault about, and nothing can take it back
+ *  - the reporter withdraws a held failure only when that same address answers, and this address is
+ *  asked for by nothing else while traffic is on the fallback. Plain `fetch` where no reporter is on
+ *  the page. A real request to the custom domain still reports when it fails; only the test does not. */
+const unwatchedFetch = (input, init) => {
+    const raw = typeof window !== 'undefined' ? window.__reporter?.unwatchedFetch : null
+    return typeof raw === 'function' ? raw(input, init) : fetch(input, init)
+}
+
 /** Asks the custom domain for any answer at all. `no-cors` keeps a CORS refusal from passing for an
  *  outage: only a failed connection (DNS, TLS, refused) counts as down. */
 const probePrimary = () => {
     if (!probeInFlight) {
         const controller = new AbortController()
         const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS)
-        probeInFlight = fetch(`${PRIMARY_URL}/auth/v1/health`, {
+        probeInFlight = unwatchedFetch(`${PRIMARY_URL}/auth/v1/health`, {
             cache: 'no-store',
             mode: 'no-cors',
             signal: controller.signal
