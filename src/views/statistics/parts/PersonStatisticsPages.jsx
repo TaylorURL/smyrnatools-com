@@ -1,8 +1,0 @@
-export { PersonStatisticsActivityPage } from './PersonStatisticsActivityPage'
-export { PersonStatisticsCoveragePage } from './PersonStatisticsCoveragePage'
-export { PersonStatisticsHiringTrainingPage } from './PersonStatisticsHiringTrainingPage'
-export { PersonStatisticsOverviewPage } from './PersonStatisticsOverviewPage'
-export { PersonStatisticsPlantsPage } from './PersonStatisticsPlantsPage'
-export { PersonStatisticsRatingPage } from './PersonStatisticsRatingPage'
-export { PersonStatisticsRolesPage } from './PersonStatisticsRolesPage'
-export { PersonStatisticsStatusPage } from './PersonStatisticsStatusPage'

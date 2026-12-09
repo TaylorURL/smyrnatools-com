@@ -4,8 +4,8 @@ import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { formatCentralDate } from '../../../utils/plans/PlanUtility'
-import { CategoricalBarChart } from './AssetStatisticsCharts'
-import { AssetWatchlistTable } from './AssetStatisticsTables'
+import { AssetWatchlistTable } from './AssetWatchlistTable'
+import { CategoricalBarChart } from './CategoricalBarChart'
 
 const SERVICE_BUCKETS = [
     { label: '0–30d', max: 30 },

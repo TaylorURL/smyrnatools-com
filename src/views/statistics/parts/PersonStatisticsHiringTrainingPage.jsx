@@ -2,7 +2,11 @@ import React from 'react'
 
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { fmtInt, fmtScorePct } from '../../../utils/plans/PlanStatisticsFormatUtility'
-import { daysUntilLabel, formatEventDate, formatPendingDate } from './PersonStatisticsAtoms'
+import {
+    daysUntilLabel,
+    formatEventDate,
+    formatPendingDate
+} from '../../../utils/statistics/PersonStatisticsFormatUtility'
 import { PersonStatisticsHiringRosterPanels } from './PersonStatisticsHiringRosterPanels'
 
 /** Hiring and training for operators: Pending Start, Training, trainers, recent hires, No Hire,

@@ -3,8 +3,9 @@ import React from 'react'
 import { Panel } from '../../../components/layout/Panel'
 import StarRating from '../../../components/ratings/StarRating'
 import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
-import { StatusPieChart } from './AssetStatisticsCharts'
-import { HighlightRow, LaunchpadTile } from './PersonStatisticsAtoms'
+import { HighlightRow } from './HighlightRow'
+import { LaunchpadTile } from './LaunchpadTile'
+import { StatusPieChart } from './StatusPieChart'
 
 /** Overview: highlights, top roles and tiles for each section, for operators or managers (`kind`).
  *  The lists come sorted largest first, so `slice(0, n)` gives the top n. */

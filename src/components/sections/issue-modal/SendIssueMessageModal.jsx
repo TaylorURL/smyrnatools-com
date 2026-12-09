@@ -7,7 +7,7 @@ import { UserService } from '../../../services/users/UserService'
 import Badge from '../../badges/Badge'
 import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../../dialogs/Dialog'
 import ErrorMessage from '../../shell/ErrorMessage'
-import { RecipientFieldSkeleton } from './IssueModalSkeletons'
+import { RecipientFieldSkeleton } from './RecipientFieldSkeleton'
 
 const recipientMeta = (mgr) => [mgr.roleName, mgr.plantCode].filter(Boolean).join(' · ')
 
