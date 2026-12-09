@@ -3,9 +3,10 @@ import React from 'react'
 
 import Badge from '../../../components/badges/Badge'
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
+import { TIER_META } from '../../../constants/roles/RoleTierConstants'
 import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
-import { TIER_META, TierTile } from './PersonStatisticsAtoms'
+import { TierTile } from './TierTile'
 
 /** Coverage and risk for managers: uncovered plants, plants with one manager, roles and new adds. */
 export function PersonStatisticsCoveragePage({ accentColor, stats }) {

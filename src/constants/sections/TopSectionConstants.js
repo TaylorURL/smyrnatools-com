@@ -20,3 +20,6 @@ export const BADGE_PILL_TINTS = {
     Total: '#475569',
     Unassigned: '#a16207'
 }
+
+export const CONTROL =
+    'h-9 rounded-[4px] border border-border-medium bg-bg-primary text-[13px] text-text-primary transition-colors duration-150 focus-visible:outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25'

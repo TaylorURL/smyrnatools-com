@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 
-import { usePreferences } from '../../context/preferences/PreferencesContext'
+import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { MixerService } from '../../services/mixers/MixerService'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'

@@ -3,26 +3,24 @@ import React, { useEffect, useMemo, useState } from 'react'
 import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
 import TabFadeIn from '../../components/layout/TabFadeIn'
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
-import { usePreferences } from '../../context/preferences/PreferencesContext'
+import { usePreferences } from '../../hooks/preferences/usePreferences'
 import usePersonStatistics from '../../hooks/statistics/usePersonStatistics'
 import { usePersonStatisticsSections } from '../../hooks/statistics/usePersonStatisticsSections'
 import useStatisticsPeriod from '../../hooks/statistics/useStatisticsPeriod'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
+import { PersonStatisticsActivityPage } from './parts/PersonStatisticsActivityPage'
 import { PersonStatisticsControls } from './parts/PersonStatisticsControls'
+import { PersonStatisticsCoveragePage } from './parts/PersonStatisticsCoveragePage'
+import { PersonStatisticsHiringTrainingPage } from './parts/PersonStatisticsHiringTrainingPage'
 import { PersonStatisticsKPIStrip } from './parts/PersonStatisticsKPIStrip'
-import {
-    PersonStatisticsActivityPage,
-    PersonStatisticsCoveragePage,
-    PersonStatisticsHiringTrainingPage,
-    PersonStatisticsOverviewPage,
-    PersonStatisticsPlantsPage,
-    PersonStatisticsRatingPage,
-    PersonStatisticsRolesPage,
-    PersonStatisticsStatusPage
-} from './parts/PersonStatisticsPages'
+import { PersonStatisticsOverviewPage } from './parts/PersonStatisticsOverviewPage'
+import { PersonStatisticsPlantsPage } from './parts/PersonStatisticsPlantsPage'
+import { PersonStatisticsRatingPage } from './parts/PersonStatisticsRatingPage'
+import { PersonStatisticsRolesPage } from './parts/PersonStatisticsRolesPage'
 import { PersonStatisticsSectionTabs, PersonStatisticsSidebar } from './parts/PersonStatisticsSidebar'
+import { PersonStatisticsStatusPage } from './parts/PersonStatisticsStatusPage'
 
 /** Statistics for operators or managers, laid out like the asset statistics. It loads its own data,
  *  separate from the list. */

@@ -1,15 +1,11 @@
-# Smyrna Tools is a sign-in gated internal application. The sign-in page at /
-# and the privacy, terms, and contact pages are the only publicly reachable
-# pages; every screen holding data requires an account.
+# Sign-in gated app: only /, privacy, terms and contact are public; every data screen needs an account.
 
 User-agent: *
 Disallow:
 
 Sitemap: https://www.smyrnatools.com/sitemap.xml
 
-# What this site holds is operational data belonging to Smyrna Ready Mix. It is
-# not offered for model training or for retrieval-augmented answering, so the
-# crawlers that collect for those purposes are refused by name.
+# Operational data is not offered for model training or retrieval answering, so those crawlers are refused.
 
 User-agent: GPTBot
 Disallow: /

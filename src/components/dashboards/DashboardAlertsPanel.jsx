@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react'
 
+import { getAssetViewType } from '../../utils/assets/AssetViewTypeUtility'
 import { Panel } from '../layout/Panel'
-import { getAssetViewType } from './DashboardAtoms'
 
 const COLLAPSED_LIMIT = 3
 const STAGGER_MS = 40

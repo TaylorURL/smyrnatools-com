@@ -4,7 +4,10 @@ import React from 'react'
 import { FIELD_STYLE, RATING_LABELS } from '../../constants/verifications/VerificationModalConstants'
 import Skeleton, { SkeletonStack } from '../layout/Skeleton'
 import StarRating from '../ratings/StarRating'
-import { OperatorRow, RequiredHint, Section, StatusMarker } from './VerificationAtoms'
+import { OperatorRow } from './OperatorRow'
+import { RequiredHint } from './RequiredHint'
+import { Section } from './Section'
+import { StatusMarker } from './StatusMarker'
 
 function OperatorRowSkeleton({ valueWidth = 'w-2/3' }) {
     return (

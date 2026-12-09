@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react'
 
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
-import { usePreferences } from '../../context/preferences/PreferencesContext'
+import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { Database } from '../../services/database/DatabaseService'
 import { formatCentralDate } from '../../utils/plans/PlanUtility'
 

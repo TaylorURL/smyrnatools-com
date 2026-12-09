@@ -3,7 +3,12 @@ import React from 'react'
 
 import { FIELD_STYLE } from '../../constants/verifications/VerificationModalConstants'
 import DateUtility from '../../utils/dates/DateUtility'
-import { Banner, FieldLabel, Hint, Section, SimpleField, StatusMarker } from './VerificationAtoms'
+import { Banner } from './Banner'
+import { FieldLabel } from './FieldLabel'
+import { Hint } from './Hint'
+import { Section } from './Section'
+import { SimpleField } from './SimpleField'
+import { StatusMarker } from './StatusMarker'
 
 function checklistStatus({ requiredFieldsOk, serviceOverdue }) {
     if (!requiredFieldsOk) return <StatusMarker tone="attention" />

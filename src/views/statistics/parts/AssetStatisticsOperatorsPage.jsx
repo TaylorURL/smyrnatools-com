@@ -2,8 +2,8 @@ import React from 'react'
 
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
-import { AssetStatsEmpty } from './AssetStatisticsCharts'
-import { AssetWatchlistTable } from './AssetStatisticsTables'
+import { AssetStatisticsEmpty } from './AssetStatisticsEmpty'
+import { AssetWatchlistTable } from './AssetWatchlistTable'
 
 /** Operator coverage, for types with `hasOperatorAssignment`: Active assets with no operator next
  *  to operators with no asset, so they can be paired. */
@@ -11,7 +11,12 @@ export function AssetStatisticsOperatorsPage({ onSelectAsset, stats }) {
     const { operatorCoverage } = stats
 
     if (!operatorCoverage) {
-        return <AssetStatsEmpty icon="fa-circle-info" message="This asset type does not track operator assignments." />
+        return (
+            <AssetStatisticsEmpty
+                icon="fa-circle-info"
+                message="This asset type does not track operator assignments."
+            />
+        )
     }
 
     const {

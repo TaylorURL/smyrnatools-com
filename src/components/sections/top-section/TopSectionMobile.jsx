@@ -1,7 +1,11 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { ActionButton, FilterSelect, MobileFilterItem, MobileViewToggle, SearchInput } from './TopSectionAtoms'
+import { ActionButton } from './ActionButton'
+import { FilterSelect } from './FilterSelect'
+import { MobileFilterItem } from './MobileFilterItem'
+import { MobileViewToggle } from './MobileViewToggle'
+import { SearchInput } from './SearchInput'
 import TopSectionBadge from './TopSectionBadge'
 
 const TopSectionMobile = ({

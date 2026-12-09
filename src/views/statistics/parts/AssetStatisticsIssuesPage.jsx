@@ -2,7 +2,7 @@ import React, { useMemo } from 'react'
 
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
-import { AssetWatchlistTable } from './AssetStatisticsTables'
+import { AssetWatchlistTable } from './AssetWatchlistTable'
 
 /** Open issues per asset and per plant, from the `openIssuesCount` that `useAssetData` adds. */
 export function AssetStatisticsIssuesPage({ onSelectAsset, stats }) {

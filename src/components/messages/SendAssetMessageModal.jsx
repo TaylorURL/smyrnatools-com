@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
-import { usePreferences } from '../../context/preferences/PreferencesContext'
+import { usePreferences } from '../../hooks/preferences/usePreferences'
 import MessageService from '../../services/messages/MessageService'
 import { UserService } from '../../services/users/UserService'
 import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../dialogs/Dialog'

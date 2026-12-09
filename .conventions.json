@@ -30,10 +30,16 @@
   ],
   "keep": [
     "api/version.js",
-    "api/asset-missing.js"
+    "api/asset-missing.js",
+    "supabase/functions/audio-proxy",
+    "supabase/functions/crypto-utility",
+    "supabase/functions/user-utility"
   ],
   "keepWhy": {
     "api/version.js": "Vercel serves api/<file> at the URL /api/<file>, so renaming the file would change the public /api/version route.",
-    "api/asset-missing.js": "Vercel serves api/<file> at the URL /api/<file>; vercel.json rewrites /assets/* misses to /api/asset-missing, and old cached pages request those asset URLs."
+    "api/asset-missing.js": "Vercel serves api/<file> at the URL /api/<file>; vercel.json rewrites /assets/* misses to /api/asset-missing, and old cached pages request those asset URLs.",
+    "supabase/functions/audio-proxy": "Deployed edge function (index.ts calls Deno.serve); its folder name is its URL /functions/v1/audio-proxy, which src/components/dashboards/DashboardPodcastPanel.jsx:14 calls. Edge functions deploy by hand, so a rename would break that caller.",
+    "supabase/functions/crypto-utility": "Edge function entry (index.ts calls Deno.serve); its folder name is its URL /functions/v1/crypto-utility. No caller in this repo; renaming without a hand deploy would change that public URL.",
+    "supabase/functions/user-utility": "Deployed edge function (index.ts calls Deno.serve); its folder name is its URL /functions/v1/user-utility, which src/utils/validations/ValidationUtility.ts:4 names and lines 99, 104 and 173 call through APIUtility. Edge functions deploy by hand, so a rename would break those callers."
   }
 }

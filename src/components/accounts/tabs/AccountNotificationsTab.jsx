@@ -1,6 +1,9 @@
 import React from 'react'
 
-import { Card, CardHeader, PrimaryButton, Toggle } from '../MyAccountAtoms'
+import { Card } from '../Card'
+import { CardHeader } from '../CardHeader'
+import { PrimaryButton } from '../PrimaryButton'
+import { Toggle } from '../Toggle'
 
 /** Notifications tab body — inbox summary (unread + total + open button) and
  *  per-channel email notification toggles. */

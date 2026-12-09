@@ -1,8 +1,8 @@
-import React, { createContext, useCallback, useContext, useRef, useState } from 'react'
+import React, { createContext, useCallback, useRef, useState } from 'react'
 
 import ConfirmDialog from '../../components/dialogs/ConfirmDialog'
 
-const ConfirmContext = createContext(null)
+export const ConfirmContext = createContext(null)
 
 /** A themed stand-in for `window.confirm()`: `useConfirm()` returns a function that resolves true
  *  or false. One dialog at a time; a second call leaves the first promise unresolved. */
@@ -52,13 +52,4 @@ export function ConfirmProvider({ children }) {
             />
         </ConfirmContext.Provider>
     )
-}
-
-/** Returns `confirm(options)` from the nearest `ConfirmProvider`, and throws if there is none. */
-export function useConfirm() {
-    const ctx = useContext(ConfirmContext)
-    if (!ctx) {
-        throw new Error('useConfirm must be used inside <ConfirmProvider>')
-    }
-    return ctx
 }

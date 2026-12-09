@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 
 import { HISTORY_TAB_DEFINITIONS } from '../../constants/histories/HistoryConstants'
-import { useConfirm } from '../../context/dialogs/ConfirmContext'
+import { useConfirm } from '../../hooks/dialogs/useConfirm'
 import useHistoryAITypewriter from '../../hooks/histories/useHistoryAITypewriter'
 import useHistoryAnalysisScrollCollapse from '../../hooks/histories/useHistoryAnalysisScrollCollapse'
 import useHistoryData from '../../hooks/histories/useHistoryData'

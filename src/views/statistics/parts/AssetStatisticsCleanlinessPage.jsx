@@ -5,8 +5,9 @@ import StarRating from '../../../components/ratings/StarRating'
 import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtFloat, fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { starLabel } from '../../../utils/statistics/PersonStatisticsUtility'
-import { CategoricalBarChart } from './AssetStatisticsCharts'
-import { AssetWatchlistTable, CleanlinessPlantList } from './AssetStatisticsTables'
+import { AssetWatchlistTable } from './AssetWatchlistTable'
+import { CategoricalBarChart } from './CategoricalBarChart'
+import { CleanlinessPlantList } from './CleanlinessPlantList'
 
 function StarStrip({ rating }) {
     return <StarRating value={rating} tone="warning" size="sm" />

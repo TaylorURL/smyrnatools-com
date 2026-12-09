@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react'
 
 import DetailViewSection from '../../components/sections/DetailViewSection'
-import { useAuth } from '../../context/auth/AuthContext'
-import { usePreferences } from '../../context/preferences/PreferencesContext'
+import { useAuth } from '../../hooks/auth/useAuth'
 import { useManagerFilteredPlants } from '../../hooks/managers/useManagerFilteredPlants'
 import { useManagerRegionPlantCodes } from '../../hooks/managers/useManagerRegionPlantCodes'
 import { usePlants } from '../../hooks/plants/usePlants'
+import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { useAvailableRoles } from '../../hooks/roles/useAvailableRoles'
 import { useCurrentUserRoleWeight } from '../../hooks/roles/useCurrentUserRoleWeight'
 import { Database } from '../../services/database/DatabaseService'

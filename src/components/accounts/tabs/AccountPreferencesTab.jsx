@@ -7,8 +7,12 @@ import {
     FieldStyle,
     MAX_BRIGHTNESS_HEX
 } from '../../../constants/accounts/MyAccountConstants'
-import { Card, CardHeader, SegmentedControl, SubtleButton, Toggle } from '../MyAccountAtoms'
+import { Card } from '../Card'
+import { CardHeader } from '../CardHeader'
+import { SegmentedControl } from '../SegmentedControl'
 import StartPageDropdown from '../StartPageDropdown'
+import { SubtleButton } from '../SubtleButton'
+import { Toggle } from '../Toggle'
 
 /** Preferences tab body — start page, appearance (accent + theme), nav style,
  *  tutorials toggle, cache reset. */

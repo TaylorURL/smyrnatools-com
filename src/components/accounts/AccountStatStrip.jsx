@@ -1,7 +1,7 @@
 import React from 'react'
 
 import { formatAccountAge, formatJoinedDate, formatRelativeTime } from '../../constants/accounts/MyAccountConstants'
-import { StatCell } from './MyAccountAtoms'
+import { StatCell } from './StatCell'
 
 /** Six-cell snapshot of the account under the header. A cell shows a hint line only when it
  *  adds something the value can't say, such as a date or a device. */

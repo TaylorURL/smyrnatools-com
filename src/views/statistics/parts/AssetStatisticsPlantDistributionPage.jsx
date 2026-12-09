@@ -3,8 +3,8 @@ import React from 'react'
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
-import { CategoricalBarChart } from './AssetStatisticsCharts'
-import { PlantScorecardTable } from './AssetStatisticsTables'
+import { CategoricalBarChart } from './CategoricalBarChart'
+import { PlantScorecardTable } from './PlantScorecardTable'
 
 /** Plant Distribution: a scorecard per plant and a chart of the 12 biggest. `perPlant` comes sorted
  *  by size; assets with no plant are in an UNASSIGNED row, so totals add up. */

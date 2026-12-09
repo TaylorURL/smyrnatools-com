@@ -1,7 +1,5 @@
-// When the custom domain (db.smyrnatools.com) can't be reached, requests move to the project's own
-// supabase.co address until it answers again. HTTP goes through the `/supabase-direct` rewrite on
-// this site, because the session cookies are on `.smyrnatools.com` and would never reach supabase.co.
-// The live socket signs in with the JWT, so it connects to supabase.co directly.
+// When db.smyrnatools.com can't be reached, requests move to supabase.co until it answers. HTTP goes through
+// `/supabase-direct` because the session cookies are on `.smyrnatools.com`; the socket uses the JWT and goes direct.
 
 const PRIMARY_URL = (import.meta.env.REACT_APP_SUPABASE_URL || '').replace(/\/+$/, '')
 const ANON_KEY = import.meta.env.REACT_APP_SUPABASE_ANON_KEY || ''
@@ -32,10 +30,8 @@ const failoverEnabled = Boolean(
 const primarySocketBase = PRIMARY_URL.replace(/^http/, 'ws')
 const directSocketBase = DIRECT_URL ? DIRECT_URL.replace(/^http/, 'ws') : null
 
-// The decision is remembered for the browser, not just the page, so loading another page doesn't
-// start by failing against a host this browser has already found unreachable. What's stored is the
-// moment the custom domain is due to be tried again, so a stale one expires on its own and nothing
-// has to clear it: the custom domain is still retried on the same schedule once it answers.
+// Stored for the browser, not the page, so the next page doesn't start by failing; the value is the moment
+// the custom domain is retried, so a stale one expires on its own.
 const DOWN_UNTIL_KEY = 'smyrna.database.primary-down-until'
 
 const readStoredDownUntil = () => {
@@ -69,13 +65,8 @@ const reachableUrl = (url) => {
     return `${window.location.origin}${DIRECT_PATH}${url.slice(PRIMARY_URL.length)}`
 }
 
-/** `fetch` the page's error reporter doesn't watch. The probe below is built to fail whenever the
- *  custom domain can't be reached: that failure is the answer it asked for, it is handled here, and
- *  the request it stands in for is served on the fallback. Reported as a network error it becomes
- *  the one thing a visitor served perfectly still files a fault about, and nothing can take it back
- *  - the reporter withdraws a held failure only when that same address answers, and this address is
- *  asked for by nothing else while traffic is on the fallback. Plain `fetch` where no reporter is on
- *  the page. A real request to the custom domain still reports when it fails; only the test does not. */
+/** `fetch` the error reporter doesn't watch, for the probe only: it fails by design when the custom domain is down,
+ *  and that failure is never withdrawn on the fallback. Real requests still report. Plain `fetch` if no reporter. */
 const unwatchedFetch = (input, init) => {
     const raw = typeof window !== 'undefined' ? window.__reporter?.unwatchedFetch : null
     return typeof raw === 'function' ? raw(input, init) : fetch(input, init)
@@ -116,10 +107,8 @@ const reportPrimaryFailure = async () => {
     return true
 }
 
-/** `fetch` that moves to the fallback when the custom domain can't be reached and sends the request
- *  once more there. A request is resent only when the custom domain is shown to be down, so one that
- *  reached the server is never sent twice. `Request` objects pass straight through: Supabase's
- *  clients and APIUtility only send string URLs. */
+/** `fetch` that resends once on the fallback only when the custom domain is shown down, so a request that
+ *  reached the server is never sent twice. `Request` objects pass through: Supabase and APIUtility send strings. */
 const failoverFetch = async (input, init) => {
     const url = input instanceof URL ? input.href : input
     if (!isOnPrimary(url)) return fetch(input, init)
@@ -136,9 +125,8 @@ const failoverFetch = async (input, init) => {
     return fetch(reachableUrl(url), init)
 }
 
-/** WebSocket for the live channel that connects to supabase.co while the custom domain is down. The
- *  realtime client builds a new one on every reconnect, so a failed connection to the custom domain
- *  flips the next attempt. */
+/** WebSocket for the live channel that uses supabase.co while the custom domain is down; the realtime client
+ *  builds a new one on every reconnect, so a failed connection flips the next attempt. */
 const FailoverWebSocket =
     typeof WebSocket === 'undefined'
         ? undefined

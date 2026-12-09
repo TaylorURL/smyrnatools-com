@@ -8,7 +8,10 @@ import {
     PILL_BASE
 } from '../../constants/verifications/VerificationModalConstants'
 import Skeleton, { SkeletonStack } from '../layout/Skeleton'
-import { Banner, IconButton, Section, StatusMarker } from './VerificationAtoms'
+import { Banner } from './Banner'
+import { IconButton } from './IconButton'
+import { Section } from './Section'
+import { StatusMarker } from './StatusMarker'
 
 function IssueSkeleton() {
     return (

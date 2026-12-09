@@ -1,13 +1,5 @@
-"""Generate role-specific Smyrna Tools training packet PDFs.
-
-Outputs are written to ../training/. Design philosophy: minimalist,
-typography-driven, professional. Color reserved for real UI elements
-(status pills, alert states); everything else is black text on white
-with hairline grey rules and a single slate accent.
-
-Content grounded in the actual codebase (navigation, report fields,
-asset statuses, maintenance tabs).
-"""
+"""Generate role-specific Smyrna Tools training packet PDFs into ../training/.
+Color only on real UI elements (status pills, alerts); all else is black on white with grey rules."""
 from pathlib import Path
 
 from reportlab.lib import colors

@@ -2,8 +2,13 @@
 import React from 'react'
 
 import PlantFilterButton from '../../plants/PlantFilterButton'
-import { ActionButton, FilterSelect, ListHeader, ResetButton, SearchInput, ViewToggle } from './TopSectionAtoms'
+import { ActionButton } from './ActionButton'
+import { FilterSelect } from './FilterSelect'
+import { ListHeader } from './ListHeader'
+import { ResetButton } from './ResetButton'
+import { SearchInput } from './SearchInput'
 import TopSectionBadge from './TopSectionBadge'
+import { ViewToggle } from './ViewToggle'
 
 const TopSectionDesktop = ({
     forwardedRef,

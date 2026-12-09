@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { useAuth } from '../../context/auth/AuthContext'
+import { useAuth } from '../../hooks/auth/useAuth'
 import BlockingStateCard from './BlockingStateCard'
 import VideoBackground from './VideoBackground'
 

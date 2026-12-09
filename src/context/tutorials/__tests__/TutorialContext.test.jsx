@@ -23,7 +23,8 @@ vi.mock('../../../services/preferences/UserPreferencesService', () => ({
     }
 }))
 
-const { TutorialProvider, useTutorial } = await import('../TutorialContext')
+const { TutorialProvider } = await import('../TutorialContext')
+const { useTutorial } = await import('../../../hooks/tutorials/useTutorial')
 
 let tutorial = null
 

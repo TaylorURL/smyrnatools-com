@@ -3,7 +3,7 @@ import React from 'react'
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
-import { CategoricalBarChart } from './AssetStatisticsCharts'
+import { CategoricalBarChart } from './CategoricalBarChart'
 
 /** Activity: how recently people logged in, with a chart and a list of unused accounts. */
 export function PersonStatisticsActivityPage({ accentColor, stats }) {

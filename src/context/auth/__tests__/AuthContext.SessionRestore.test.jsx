@@ -35,11 +35,12 @@ const SESSION_INVALID_EVENT = 'auth:session-invalid'
 const post = vi.fn()
 
 vi.mock('../../../utils/network/APIUtility', () => ({
-    default: { beacon: () => true, post: (...args) => post(...args) },
-    SESSION_INVALID_EVENT
+    SESSION_INVALID_EVENT,
+    default: { beacon: () => true, post: (...args) => post(...args) }
 }))
 
-const { AuthProvider, useAuth } = await import('../AuthContext')
+const { AuthProvider } = await import('../AuthContext')
+const { useAuth } = await import('../../../hooks/auth/useAuth')
 
 /** A network failure as `APIUtility.post` reports it: status 0 (Safari says "Load failed"). */
 const unreachable = () => ({ json: { error: 'Load failed' }, res: { ok: false, status: 0 } })

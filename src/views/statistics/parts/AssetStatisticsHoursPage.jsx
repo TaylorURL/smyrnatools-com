@@ -4,8 +4,8 @@ import React from 'react'
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtFloat, fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
-import { CategoricalBarChart } from './AssetStatisticsCharts'
-import { AssetWatchlistTable } from './AssetStatisticsTables'
+import { AssetWatchlistTable } from './AssetWatchlistTable'
+import { CategoricalBarChart } from './CategoricalBarChart'
 
 /** Average hours per plant. Bars scale to the first row, so `rows` must be sorted highest first. */
 function HoursPlantList({ accent, rows }) {

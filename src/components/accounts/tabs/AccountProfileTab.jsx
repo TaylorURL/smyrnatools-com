@@ -3,7 +3,10 @@ import React from 'react'
 import { FIELD_LABEL_CLASS, FieldStyle } from '../../../constants/accounts/MyAccountConstants'
 import Badge from '../../badges/Badge'
 import UserAvatar from '../../users/UserAvatar'
-import { Card, CardHeader, DetailRow, PrimaryButton } from '../MyAccountAtoms'
+import { Card } from '../Card'
+import { CardHeader } from '../CardHeader'
+import { DetailRow } from '../DetailRow'
+import { PrimaryButton } from '../PrimaryButton'
 
 /** Profile tab body — identity card (name + email + role + form to update
  *  first/last name) and scope card (region picker + plant codes). */
