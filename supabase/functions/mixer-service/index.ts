@@ -4,6 +4,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
 import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 // @ts-ignore
 import {
+    buildCountMap,
     buildLatestMap,
     computeDiffs,
     decodeBase64ToUint8Array,
@@ -94,8 +95,20 @@ Deno.serve(async (req) => {
                     .order('changed_at', { ascending: false })
                 if (histErr) return errorResponse('Operation failed', headers, 400)
                 const latestMap = buildLatestMap(hist, ID_KEY)
+                const { data: openIssues, error: issuesErr } = await supabase
+                    .from(MAINTENANCE_TABLE)
+                    .select('mixer_id, time_completed')
+                    .is('time_completed', null)
+                if (issuesErr) return errorResponse('Operation failed', headers, 400)
+                const issuesMap = buildCountMap(openIssues, ID_KEY)
                 return jsonResponse(
-                    { data: (data || []).map((m: any) => ({ ...m, latestHistoryDate: latestMap[m.id] ?? null })) },
+                    {
+                        data: (data || []).map((m: any) => ({
+                            ...m,
+                            latestHistoryDate: latestMap[m.id] ?? null,
+                            openIssuesCount: issuesMap[m.id] ?? 0
+                        }))
+                    },
                     headers
                 )
             }
