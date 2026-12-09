@@ -9,8 +9,8 @@
         "strict": false,
         "noEmit": true,
         "skipLibCheck": true,
-        "types": ["./_types/deno-shims"]
+        "types": ["./_shared/models/deno/DenoShims"]
     },
-    "include": ["./**/*.ts", "./**/*.tsx", "./_types/**/*.d.ts"],
+    "include": ["./**/*.ts", "./**/*.tsx", "./_shared/models/**/*.d.ts"],
     "exclude": ["supabase/functions"]
 }
