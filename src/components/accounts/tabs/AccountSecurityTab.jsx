@@ -2,7 +2,10 @@ import React from 'react'
 
 import { formatSessionTime } from '../../../constants/accounts/MyAccountConstants'
 import Badge from '../../badges/Badge'
-import { Card, CardHeader, PrimaryButton, SubtleButton } from '../MyAccountAtoms'
+import { Card } from '../Card'
+import { CardHeader } from '../CardHeader'
+import { PrimaryButton } from '../PrimaryButton'
+import { SubtleButton } from '../SubtleButton'
 
 /** Security tab body — password change trigger card + active sessions list
  *  with per-row revoke (current session is non-revokable). */

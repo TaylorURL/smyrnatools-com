@@ -3,8 +3,9 @@ import React from 'react'
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
-import { CategoricalBarChart, StatusPieChart } from './AssetStatisticsCharts'
-import { AssetWatchlistTable } from './AssetStatisticsTables'
+import { AssetWatchlistTable } from './AssetWatchlistTable'
+import { CategoricalBarChart } from './CategoricalBarChart'
+import { StatusPieChart } from './StatusPieChart'
 
 /** Fleet Status: status mix (In Shop split by sub-status), time in status, and the longest held.
  *  Retired assets count only in the Retired tile. */

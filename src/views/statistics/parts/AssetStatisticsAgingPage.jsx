@@ -3,8 +3,8 @@ import React, { useMemo } from 'react'
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
-import { CategoricalBarChart } from './AssetStatisticsCharts'
-import { AssetWatchlistTable } from './AssetStatisticsTables'
+import { AssetWatchlistTable } from './AssetWatchlistTable'
+import { CategoricalBarChart } from './CategoricalBarChart'
 
 /** Fleet Aging: assets by model year and the oldest ones still working. Assets with no year count
  *  as "Unknown" and aren't in the oldest list. */

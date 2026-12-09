@@ -4,8 +4,9 @@ import React from 'react'
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtFloat, fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
-import { CategoricalBarChart } from './AssetStatisticsCharts'
-import { AssetWatchlistTable, StatusPill } from './AssetStatisticsTables'
+import { AssetWatchlistTable } from './AssetWatchlistTable'
+import { CategoricalBarChart } from './CategoricalBarChart'
+import { StatusPill } from './StatusPill'
 
 /** Shop sub-status hues, matching `STATUS_PALETTE` in the chart module so a
  *  sub-status keeps one colour between the tiles and the status donut. */

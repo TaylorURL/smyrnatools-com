@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import React, { createContext, useCallback, useEffect, useRef, useState } from 'react'
 
 import { DEFAULT_ACCENT_COLOR, normalizeThemeMode } from '../../constants/themes/ThemeConstants'
 import { getSessionUserId } from '../../services/auth/SessionService'
@@ -16,18 +16,7 @@ const loadUserService = () =>
     importChunk(() => import('../../services/users/UserService')).then((module) => module.UserService)
 /** User preferences: filters, region, view modes, accent and tutorials, saved on change. The first
  *  region comes from the user's plant. */
-const PreferencesContext = createContext()
-/**
- * Returns the preferences value: the resolved `preferences` object plus the
- * update, reset, and region helpers.
- *
- * @throws If used outside PreferencesProvider.
- */
-export function usePreferences() {
-    const context = useContext(PreferencesContext)
-    if (!context) throw new Error('usePreferences must be used within a PreferencesProvider')
-    return context
-}
+export const PreferencesContext = createContext()
 /** Every preference with its default. Loading maps the snake_case row onto these and keeps the
  *  default for anything missing. */
 const defaultPreferences = {
