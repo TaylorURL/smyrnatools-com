@@ -140,9 +140,8 @@ function LoginForm() {
     useEffect(() => {
         if (error) {
             setErrorMessage(error)
-            // Only a server that answered has judged the credentials. A request that never arrived
-            // leaves them unjudged, so marking the fields invalid would teach the reader their own
-            // details are wrong when the connection is the problem.
+            // Only a server that answered has judged the credentials; marking them invalid after a request
+            // that never arrived would tell the reader their details are wrong when the connection is the problem.
             setInvalidFields(errorReachedServer === false ? [] : ['email', 'password'])
             setSuccessMessage('')
         }

@@ -45,10 +45,8 @@
           onerror="this.onerror=null;if(window.__recoverIconSheet)window.__recoverIconSheet()"
           onload="this.onload=null;this.rel='stylesheet'"
           rel="preload">
-    <!-- Without onerror, a failed preload would leave every icon blank for good. The retry
-         asks again as a plain stylesheet. -->
-    <!-- Icons for visitors with scripts off. `data-beasties-skip` keeps the build from
-         inlining these rules into every page. -->
+    <!-- Without onerror a failed preload leaves every icon blank; the retry asks again as a stylesheet. -->
+    <!-- Icons for visitors with scripts off; `data-beasties-skip` keeps the build from inlining them. -->
     <noscript>
         <link data-beasties-skip href="/fonts/fontawesome/css/all.min.css" rel="stylesheet">
     </noscript>
@@ -380,9 +378,8 @@
         }
         if (window.fetch) {
           var originalFetch = window.fetch;
-          // A reachability test is built to fail when a host can't be reached: that failure is the
-          // answer it asked for, and the request it stands in for is served another way. Code that
-          // makes one sends it through here, so a working fallback isn't filed as a site fault.
+          // A reachability test fails by design when a host is down, and its request is served another way;
+          // sending it through here keeps a working fallback from being filed as a site fault.
           window.__reporter.unwatchedFetch = function () {
             return originalFetch.apply(window, arguments);
           };

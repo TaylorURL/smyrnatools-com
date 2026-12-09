@@ -23,14 +23,12 @@ const JWT_REFRESH_INTERVAL_MS = 60 * 1000
 // renew the 30-day cookie.
 const VISIBILITY_PROBE_THROTTLE_MS = 5 * 60 * 1000
 
-// Shown when sign-in or sign-up never reached the server. The credentials were never judged, so
-// the message must not suggest they were wrong, and it must not repeat the browser's own wording
-// ("Failed to fetch", "Load failed"), which means nothing to a reader.
+// Shown when sign-in or sign-up never reached the server: the credentials were never judged, so it must not
+// suggest they were wrong, nor repeat the browser's "Failed to fetch" or "Load failed".
 const UNREACHED_SERVER_MESSAGE = 'We could not reach the server. Check your connection and try again.'
 
-/** Whether the server answered at all. `APIUtility` returns status 0 once its retries are spent on
- *  a request that never made the network, and an offline browser never sent one; this is the same
- *  distinction the JWT refresher and `whoami` already read. */
+/** Whether the server answered at all: `APIUtility` returns status 0 once its retries are spent on a
+ *  request that never made the network, and an offline browser never sent one. */
 function serverAnswered(res) {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return false
     return Boolean(res) && res.status !== 0
