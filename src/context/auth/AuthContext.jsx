@@ -27,8 +27,8 @@ const VISIBILITY_PROBE_THROTTLE_MS = 5 * 60 * 1000
 // suggest they were wrong, nor repeat the browser's "Failed to fetch" or "Load failed".
 const UNREACHED_SERVER_MESSAGE = 'We could not reach the server. Check your connection and try again.'
 
-/** Whether the server answered at all: `APIUtility` returns status 0 once its retries are spent on a
- *  request that never made the network, and an offline browser never sent one. */
+/** Whether the server answered at all: `APIUtility` returns status 0 once its retries are spent on a request that
+ *  never made the network, and an offline browser never sent one. Same test as the JWT refresher and `whoami`. */
 function serverAnswered(res) {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return false
     return Boolean(res) && res.status !== 0

@@ -65,8 +65,8 @@ const reachableUrl = (url) => {
     return `${window.location.origin}${DIRECT_PATH}${url.slice(PRIMARY_URL.length)}`
 }
 
-/** `fetch` the error reporter doesn't watch: the probe fails by design when the custom domain is down, and a
- *  reported failure there is never withdrawn while traffic is on the fallback. Plain `fetch` with no reporter. */
+/** `fetch` the error reporter doesn't watch, for the probe only: it fails by design when the custom domain is down,
+ *  and that failure is never withdrawn on the fallback. Real requests still report. Plain `fetch` if no reporter. */
 const unwatchedFetch = (input, init) => {
     const raw = typeof window !== 'undefined' ? window.__reporter?.unwatchedFetch : null
     return typeof raw === 'function' ? raw(input, init) : fetch(input, init)
