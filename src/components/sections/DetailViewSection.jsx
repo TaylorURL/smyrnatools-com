@@ -2,9 +2,9 @@
 import React, { useEffect, useState } from 'react'
 
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
-import { usePreferences } from '../../context/preferences/PreferencesContext'
 import { DetailViewContext } from '../../context/sections/DetailViewContext'
 import { usePlantPermissions } from '../../hooks/plants/usePlantPermissions'
+import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { useRegionTransfer } from '../../hooks/regions/useRegionTransfer'
 import DetailViewDeleteModal from './detail-view/DetailViewDeleteModal'
 import DetailViewHeader from './detail-view/DetailViewHeader'

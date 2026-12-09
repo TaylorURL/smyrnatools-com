@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import React, { createContext, useCallback, useEffect, useRef, useState } from 'react'
 
 import { SESSION_STORAGE_KEYS } from '../../constants/auth/AuthConstants'
 import {
@@ -46,11 +46,7 @@ function authError(message, reachedServer) {
  * Authentication context providing sign-in, sign-up, sign-out, session restoration,
  * credential updates, and profile management to the entire component tree.
  */
-const AuthContext = createContext()
-/** Hook to access the authentication context (user, loading, error, auth methods). */
-export function useAuth() {
-    return useContext(AuthContext)
-}
+export const AuthContext = createContext()
 function clearAllSessionData() {
     sessionStorage.removeItem(SESSION_STORAGE_KEYS.CACHED_PLANTS)
     sessionStorage.removeItem(SESSION_STORAGE_KEYS.USER_ROLE)

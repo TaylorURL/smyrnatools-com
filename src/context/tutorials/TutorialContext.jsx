@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import React, { createContext, useCallback, useEffect, useRef, useState } from 'react'
 
 import { getSessionUserId } from '../../services/auth/SessionService'
 import { UserPreferencesService } from '../../services/preferences/UserPreferencesService'
@@ -148,9 +148,5 @@ export function TutorialProvider({ children }) {
             {children}
         </TutorialContext.Provider>
     )
-}
-/** Hook to access tutorial context (activeTutorial, trigger, dismiss, reset). */
-export function useTutorial() {
-    return useContext(TutorialContext)
 }
 export default TutorialContext

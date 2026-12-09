@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
 
 import DetailViewSection from '../../components/sections/DetailViewSection'
-import { usePreferences } from '../../context/preferences/PreferencesContext'
 import useEquipmentDetail from '../../hooks/equipment/useEquipmentDetail'
 import useEquipmentDetailActions from '../../hooks/equipment/useEquipmentDetailActions'
+import { usePreferences } from '../../hooks/preferences/usePreferences'
 import EquipmentBasicInfoSection from './detail/EquipmentBasicInfoSection'
 import EquipmentDetailModals from './detail/EquipmentDetailModals'
 import EquipmentMaintenanceSection from './detail/EquipmentMaintenanceSection'

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 
 import DetailViewSection from '../../components/sections/DetailViewSection'
-import { usePreferences } from '../../context/preferences/PreferencesContext'
+import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { useBeforeUnloadGuard } from '../../hooks/trailers/useBeforeUnloadGuard'
 import { useCanDeleteTrailer } from '../../hooks/trailers/useCanDeleteTrailer'
 import { useCurrentRegionForTrailer } from '../../hooks/trailers/useCurrentRegionForTrailer'

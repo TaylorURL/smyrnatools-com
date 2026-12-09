@@ -5,7 +5,7 @@ import TractorBasicInfoSection from '../../components/tractors/TractorBasicInfoS
 import { TractorInlineModals, TractorOverlayModals } from '../../components/tractors/TractorDetailModals'
 import TractorMaintenanceSection from '../../components/tractors/TractorMaintenanceSection'
 import TractorVerificationSection from '../../components/tractors/TractorVerificationSection'
-import { usePreferences } from '../../context/preferences/PreferencesContext'
+import { usePreferences } from '../../hooks/preferences/usePreferences'
 import useTractorDetail from '../../hooks/tractors/useTractorDetail'
 import useTractorDetailActions from '../../hooks/tractors/useTractorDetailActions'
 import { OperatorService } from '../../services/operators/OperatorService'

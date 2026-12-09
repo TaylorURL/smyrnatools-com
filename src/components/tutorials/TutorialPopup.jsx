@@ -2,8 +2,8 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 import ReactDOM from 'react-dom'
 
-import { useTutorial } from '../../context/tutorials/TutorialContext'
 import { useAccentColor } from '../../hooks/themes/useAccentColor'
+import { useTutorial } from '../../hooks/tutorials/useTutorial'
 
 /**
  * Registry of all available tutorial definitions.

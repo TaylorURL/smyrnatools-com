@@ -2,8 +2,8 @@
 import React, { useContext, useEffect } from 'react'
 
 import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
-import { usePreferences } from '../../../context/preferences/PreferencesContext'
 import { DetailViewContext } from '../../../context/sections/DetailViewContext'
+import { usePreferences } from '../../../hooks/preferences/usePreferences'
 import StarRating from '../../ratings/StarRating'
 
 /** The building blocks of every detail page. Keep the `dv-input` and `dv-btn` classes: the focus
