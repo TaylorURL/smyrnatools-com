@@ -399,6 +399,12 @@
               throw error;
             });
           };
+          // Withdrawal above watches the path that failed, and a request re-sent to another host
+          // asks a different one, so a served request would still file. Code that re-sends names
+          // the path it first tried here instead.
+          window.__reporter.recovered = function (target) {
+            withdrawNetworkFailure(String(target || "").split("?")[0]);
+          };
         }
       })();
     </script>
