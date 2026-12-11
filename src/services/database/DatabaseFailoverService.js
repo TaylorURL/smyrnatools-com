@@ -72,6 +72,22 @@ const unwatchedFetch = (input, init) => {
     return typeof raw === 'function' ? raw(input, init) : fetch(input, init)
 }
 
+/** Tells the error reporter a request it saw fail on the custom domain has since been served. The
+ *  reporter withdraws a held failure when the same path answers, and the fallback asks a different
+ *  path, so without this every request the fallback serves is still filed as a fault. */
+const markRecovered = (url) => {
+    const raw = typeof window !== 'undefined' ? window.__reporter?.recovered : null
+    if (typeof raw === 'function') raw(url)
+}
+
+/** `fetch` on the fallback, which withdraws the custom domain's held failure once an answer is in
+ *  hand. A fallback that fails too leaves the failure held, so it still reports. */
+const fallbackFetch = async (url, init) => {
+    const response = await fetch(reachableUrl(url), init)
+    markRecovered(url)
+    return response
+}
+
 /** Asks the custom domain for any answer at all. `no-cors` keeps a CORS refusal from passing for an
  *  outage: only a failed connection (DNS, TLS, refused) counts as down. */
 const probePrimary = () => {
@@ -112,17 +128,17 @@ const reportPrimaryFailure = async () => {
 const failoverFetch = async (input, init) => {
     const url = input instanceof URL ? input.href : input
     if (!isOnPrimary(url)) return fetch(input, init)
-    if (isPrimaryDown()) return fetch(reachableUrl(url), init)
+    if (isPrimaryDown()) return fallbackFetch(url, init)
     let response
     try {
         response = await fetch(url, init)
     } catch (error) {
         if (error?.name === 'AbortError' || !(await reportPrimaryFailure())) throw error
-        return fetch(reachableUrl(url), init)
+        return fallbackFetch(url, init)
     }
     if (!EDGE_FAILURE_STATUSES.has(response.status)) return response
     markPrimaryDown()
-    return fetch(reachableUrl(url), init)
+    return fallbackFetch(url, init)
 }
 
 /** WebSocket for the live channel that uses supabase.co while the custom domain is down; the realtime client
