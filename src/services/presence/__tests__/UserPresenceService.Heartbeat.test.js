@@ -1,6 +1,10 @@
 // Checks that a slow connection doesn't pile up heartbeat pings for one user.
 
-import { HEARTBEAT_INTERVAL_MS } from '../../../utils/presence/UserPresenceUtility'
+import {
+    HEARTBEAT_INTERVAL_MS,
+    HEARTBEAT_MAX_RETRIES,
+    HEARTBEAT_TIMEOUT_MS
+} from '../../../utils/presence/UserPresenceUtility'
 
 const posts = []
 
@@ -46,9 +50,12 @@ describe('heartbeat request policy', () => {
         expect(posts[0].options.timeout).toBeLessThan(HEARTBEAT_INTERVAL_MS)
     })
 
-    it('does not retry', async () => {
+    it('retries a dropped ping without letting two pings overlap', async () => {
         await UserPresenceService.updateHeartbeat()
-        expect(posts[0].options.maxRetries).toBe(0)
+        expect(posts[0].options.maxRetries).toBe(HEARTBEAT_MAX_RETRIES)
+        const retryDelayMs = 1000
+        const worstCaseMs = HEARTBEAT_TIMEOUT_MS * (HEARTBEAT_MAX_RETRIES + 1) + retryDelayMs * HEARTBEAT_MAX_RETRIES
+        expect(worstCaseMs).toBeLessThan(HEARTBEAT_INTERVAL_MS)
     })
 
     it('sends the ping with keepalive so an unload cannot cut it short', async () => {

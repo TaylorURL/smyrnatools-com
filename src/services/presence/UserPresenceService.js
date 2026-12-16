@@ -9,7 +9,9 @@ import {
     extractRoleNames,
     getActiveDevices,
     HEARTBEAT_INTERVAL_MS,
+    HEARTBEAT_MAX_RETRIES,
     HEARTBEAT_TIMEOUT_MS,
+    ONLINE_LIST_RETRY_DELAY_MS,
     STALE_THRESHOLD
 } from '../../utils/presence/UserPresenceUtility'
 import { Database } from '../database/DatabaseService'
@@ -51,6 +53,20 @@ async function mergeActiveDevice(userId, device, options) {
         await postPresence('/merge-device', { device, userId }, options)
     } catch (err) {
         console.error('Failed to merge active device:', err)
+    }
+}
+
+/** Reads the presence rows for the online list. A dropped connection comes back from `Database`
+ *  either as an `error` or as a thrown fetch failure, so both are returned in the one shape the
+ *  caller retries on. */
+async function readPresenceRows(cols, activeSince) {
+    try {
+        return await Database.from('users_presence')
+            .select(cols)
+            .or(`is_online.eq.true,last_activity.gte.${activeSince}`)
+            .order('last_activity', { ascending: false })
+    } catch (err) {
+        return { data: null, error: err }
     }
 }
 
@@ -234,14 +250,16 @@ class UserPresenceService {
     }
 
     /** Updates `last_seen` with `keepalive` (it never sets `is_online`, so it's safe after going
-     *  offline). A slow ping is dropped within its interval, not retried; the next one replaces it. */
+     *  offline). A ping that stalls is dropped at HEARTBEAT_TIMEOUT_MS; a ping whose connection
+     *  drops is sent again once, which keeps `last_seen` current instead of waiting out the
+     *  interval. Both stay inside the interval, so only one ping is ever pending. */
     async updateHeartbeat() {
         if (!this.currentUserId) return false
         try {
             return await postPresence(
                 '/heartbeat',
                 { userId: this.currentUserId },
-                { keepalive: true, maxRetries: 0, timeout: HEARTBEAT_TIMEOUT_MS }
+                { keepalive: true, maxRetries: HEARTBEAT_MAX_RETRIES, timeout: HEARTBEAT_TIMEOUT_MS }
             )
         } catch (err) {
             console.error('Failed to update heartbeat:', err)
@@ -415,10 +433,14 @@ class UserPresenceService {
             const cols = hasDevicesCol
                 ? 'user_id, last_seen, last_activity, is_online, active_devices'
                 : 'user_id, last_seen, last_activity, is_online'
-            const { data: presences, error } = await Database.from('users_presence')
-                .select(cols)
-                .or(`is_online.eq.true,last_activity.gte.${fiveMinutesAgo}`)
-                .order('last_activity', { ascending: false })
+            let { data: presences, error } = await readPresenceRows(cols, fiveMinutesAgo)
+            // A read lost to a brief drop would otherwise leave the list as it was until the next
+            // presence change, so it is asked again once before the list gives up on it.
+            if (error && !this.pageIsGoingAway) {
+                await new Promise((resolve) => setTimeout(resolve, ONLINE_LIST_RETRY_DELAY_MS))
+                if (this.pageIsGoingAway || run !== this._refreshRun) return
+                ;({ data: presences, error } = await readPresenceRows(cols, fiveMinutesAgo))
+            }
             if (error) {
                 this.isOnlineUsersLoading = false
                 this._notifyOnlineUsersListeners()
