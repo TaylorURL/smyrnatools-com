@@ -7,8 +7,17 @@ export const STALE_THRESHOLD = 5 * 60 * 1000
 /** Interval (ms) between heartbeat pings for the current user. */
 export const HEARTBEAT_INTERVAL_MS = 30000
 
-/** Ms before a heartbeat is dropped; well under HEARTBEAT_INTERVAL_MS, so only one is ever pending. */
+/** Ms before a heartbeat is dropped; with HEARTBEAT_MAX_RETRIES the worst case stays well under
+ *  HEARTBEAT_INTERVAL_MS, so only one ping is ever pending. */
 export const HEARTBEAT_TIMEOUT_MS = 10000
+
+/** Extra heartbeat attempts after a dropped connection. One attempt a second later keeps `last_seen`
+ *  current across a brief drop, and the worst case stays inside HEARTBEAT_INTERVAL_MS. */
+export const HEARTBEAT_MAX_RETRIES = 1
+
+/** Ms before the online list reads again after a failed read, so a brief drop doesn't leave the
+ *  list showing who was online before it. */
+export const ONLINE_LIST_RETRY_DELAY_MS = 1500
 
 /** Throttle window (ms) so user-activity events don't spam the server. */
 export const ACTIVITY_THROTTLE_MS = 30000
