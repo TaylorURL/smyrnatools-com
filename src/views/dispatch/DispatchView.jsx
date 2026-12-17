@@ -323,11 +323,6 @@ export default function DispatchView() {
                     value={counts.over}
                     tone={counts.over ? 'text-status-danger' : undefined}
                 />
-                <Count
-                    label="shut off today"
-                    value={shutOff.length}
-                    tone={shutOff.length ? 'text-status-warning' : undefined}
-                />
                 <Count label="parked, clock not started" value={counts.parked} />
             </div>
             {!isLoading && (
