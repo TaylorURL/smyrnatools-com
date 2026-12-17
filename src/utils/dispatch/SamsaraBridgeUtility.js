@@ -6,8 +6,8 @@
 
 /* eslint-disable no-restricted-globals */
 function bridge() {
-    const RELAY_ORIGIN = 'https://smyrnatools.com'
-    const RELAY_URL = 'https://smyrnatools.com/?view=dispatch'
+    const RELAY_ORIGIN = 'https://www.smyrnatools.com'
+    const RELAY_URL = 'https://www.smyrnatools.com/?view=dispatch'
     const RELAY_NAME = 'smyrna-dispatch-relay'
     const GRAPHQL_URL = 'https://us10-ws.cloud.samsara.com/r/graphql?q=DispatchYard'
     const INTERVAL_MS = 20000
