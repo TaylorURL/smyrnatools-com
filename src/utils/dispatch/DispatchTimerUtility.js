@@ -24,6 +24,13 @@ function centralClock(date) {
     }
 }
 
+/** Midnight plant time at the start of the day `daysBack` days before `now`. */
+export function dispatchDayStart(now, daysBack = 0) {
+    const date = new Date(now)
+    const sinceMidnight = centralClock(date).minutes * 60000 + date.getSeconds() * 1000 + date.getMilliseconds()
+    return new Date(date.getTime() - sinceMidnight - daysBack * 86400000)
+}
+
 /** Monday to Friday 7 AM to 5 PM and Saturday 7 AM to noon, plant time. */
 export function isDispatchOpen(date = new Date()) {
     const { weekday, minutes } = centralClock(date)

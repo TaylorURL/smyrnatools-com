@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import PageHeader from '../../components/layout/PageHeader'
+import useDispatchScores from '../../hooks/dispatch/useDispatchScores'
 import useDispatchYard from '../../hooks/dispatch/useDispatchYard'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import {
@@ -15,8 +16,15 @@ import {
     lateLoadsByPlant,
     timerState
 } from '../../utils/dispatch/DispatchTimerUtility'
+import DispatchScoresView, { PeriodSwitch } from './DispatchScoresView'
 
 const SHOW_PARKED_KEY = 'dispatch.showParked'
+const TAB_KEY = 'dispatch.tab'
+const SCORE_PERIOD_KEY = 'dispatch.scorePeriod'
+const TABS = [
+    { id: 'live', label: 'Live' },
+    { id: 'scores', label: 'Yard scores' }
+]
 const HOURS_TEXT = 'Runs Monday to Friday 7 AM to 5 PM and Saturday 7 AM to noon.'
 
 const TIMER_TEXT_CLS = {
@@ -185,35 +193,16 @@ function YardChip({ truck, kind, operatorName, now }) {
     )
 }
 
-/** A plant's late AUJS orders: the worst one, and a button that opens the rest. */
-function LateOrders({ late }) {
-    const [open, setOpen] = useState(false)
-    const shown = open ? late : late.slice(0, 1)
+/** How many of a plant's jobs AUJS has behind, and how far behind the worst one is. */
+function LateJobs({ late }) {
+    const jobs = new Set(late.map((l) => l.order)).size
     return (
-        <>
-            <div className="text-[12px] font-semibold text-status-danger">{late[0].minutesLate} min behind</div>
-            {shown.map((l) => (
-                <div
-                    key={`${l.order}-${l.load}`}
-                    className="flex items-baseline gap-1.5 text-[12px] text-text-secondary"
-                    title={`${l.customer}, load ${l.load}`}
-                >
-                    <span className="font-mono text-text-primary">#{l.order}</span>
-                    <span className="flex-1">{l.kind === 'first' ? 'First truck' : `Spacing, load ${l.load}`}</span>
-                    {open && <span className="tabular-nums text-status-danger">{l.minutesLate} min</span>}
-                </div>
-            ))}
-            {late.length > 1 && (
-                <button
-                    type="button"
-                    aria-expanded={open}
-                    onClick={() => setOpen(!open)}
-                    className="cursor-pointer border-0 bg-transparent p-0 text-[12px] font-medium text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                >
-                    {open ? 'Show less' : `${late.length - 1} more late`}
-                </button>
-            )}
-        </>
+        <div
+            className="text-[12.5px] font-semibold text-status-danger"
+            title={late.map((l) => `#${l.order} ${l.customer}`).join('\n')}
+        >
+            {jobs} {jobs === 1 ? 'job' : 'jobs'} behind · {late[0].minutesLate} min
+        </div>
     )
 }
 
@@ -294,7 +283,7 @@ function PlantRow({ plant, yard, sites, late, aujsLive, mixerInfo, now }) {
                 {!aujsLive ? (
                     <span className="text-[12.5px] text-text-tertiary">No schedule</span>
                 ) : late.length ? (
-                    <LateOrders late={late} />
+                    <LateJobs late={late} />
                 ) : (
                     <span className="text-[12px] font-medium text-status-active">On schedule</span>
                 )}
@@ -325,6 +314,17 @@ export default function DispatchView() {
     const [fitRef, fitHeight] = useFitToScreen()
     const [showParked, setShowParked] = useState(() => localStorage.getItem(SHOW_PARKED_KEY) === 'true')
     const state = feedState(feed, now)
+
+    const [tab, setTab] = useState(() => (localStorage.getItem(TAB_KEY) === 'scores' ? 'scores' : 'live'))
+    const [period, setPeriod] = useState(() => localStorage.getItem(SCORE_PERIOD_KEY) || 'today')
+    const changeTab = (value) => {
+        setTab(value)
+        localStorage.setItem(TAB_KEY, value)
+    }
+    const changePeriod = (value) => {
+        setPeriod(value)
+        localStorage.setItem(SCORE_PERIOD_KEY, value)
+    }
 
     const changeShowParked = (value) => {
         setShowParked(value)
@@ -374,6 +374,8 @@ export default function DispatchView() {
     const aujs = aujsState(feed, now)
 
     const orderedPlants = useMemo(() => plants.filter((p) => p.plant_code !== 'HQ').sort(byPlantCode), [plants])
+    const plantCodes = useMemo(() => orderedPlants.map((p) => p.plant_code), [orderedPlants])
+    const { scores, isLoading: scoresLoading } = useDispatchScores(plantCodes, period)
 
     const empty = { clocks: [], parked: [], shut: [] }
     const yards = orderedPlants.map((p) => yardByPlant.get(p.plant_code) || empty)
@@ -409,63 +411,81 @@ export default function DispatchView() {
                         )}
                     </span>
                 }
-                actions={<ParkedSwitch showParked={showParked} onChange={changeShowParked} />}
-            />
-            <div className="flex shrink-0 flex-wrap items-baseline gap-x-7 gap-y-1 px-4 pb-3 pt-3 sm:px-6 lg:px-8">
-                <Count label="plants behind schedule" value={behind} tone={danger(behind)} />
-                <Count label="over 20 minutes in yard" value={over} tone={danger(over)} />
-                <Count label="shut off in yard" value={shutCount} />
-                <Count label="on a job site over an hour" value={siteCount} tone={danger(siteCount)} />
-                <Count label="clocks running" value={clocks.length} />
-                <Count label="parked" value={parkedCount} />
-            </div>
-            {!isLoading && (
-                <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-6 lg:px-8">
-                    {orderedPlants.length === 0 ? (
-                        <p className="m-0 text-sm text-text-secondary">No plants in this region.</p>
+                actions={
+                    tab === 'scores' ? (
+                        <PeriodSwitch period={period} onChange={changePeriod} />
                     ) : (
-                        <section className="min-h-0 flex-1 overflow-auto rounded-card border border-border-light bg-bg-primary shadow-card animate-fade-in">
-                            <table className="w-full border-collapse">
-                                <thead className="sticky top-0 z-[1] bg-bg-primary">
-                                    <tr>
-                                        <th scope="col" className={`${head} w-px whitespace-nowrap pl-4`}>
-                                            Plant
-                                        </th>
-                                        <th scope="col" className={head}>
-                                            In yard, longest first
-                                        </th>
-                                        <th scope="col" className={`${head} w-px whitespace-nowrap`}>
-                                            Shut off in yard
-                                        </th>
-                                        <th scope="col" className={`${head} w-px whitespace-nowrap`}>
-                                            On a job site over 1 hr
-                                        </th>
-                                        <th scope="col" className={`${head} w-px whitespace-nowrap`}>
-                                            AUJS schedule
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {orderedPlants.map((plant, i) => {
-                                        const yard = yards[i]
-                                        return (
-                                            <PlantRow
-                                                key={plant.plant_code}
-                                                plant={plant}
-                                                yard={{ ...yard, parkedShown: showParked ? yard.parked : [] }}
-                                                sites={sitesByPlant.get(String(plant.plant_code).toUpperCase()) || []}
-                                                late={lateByPlant.get(plant.plant_code) || []}
-                                                aujsLive={aujs === 'live'}
-                                                mixerInfo={mixerInfo}
-                                                now={now}
-                                            />
-                                        )
-                                    })}
-                                </tbody>
-                            </table>
-                        </section>
+                        <ParkedSwitch showParked={showParked} onChange={changeShowParked} />
+                    )
+                }
+                tabs={TABS}
+                activeTab={tab}
+                onTabChange={changeTab}
+            />
+            {tab === 'scores' ? (
+                <DispatchScoresView plants={orderedPlants} scores={scores} isLoading={isLoading || scoresLoading} />
+            ) : (
+                <>
+                    <div className="flex shrink-0 flex-wrap items-baseline gap-x-7 gap-y-1 px-4 pb-3 pt-3 sm:px-6 lg:px-8">
+                        <Count label="plants behind schedule" value={behind} tone={danger(behind)} />
+                        <Count label="over 20 minutes in yard" value={over} tone={danger(over)} />
+                        <Count label="shut off in yard" value={shutCount} />
+                        <Count label="on a job site over an hour" value={siteCount} tone={danger(siteCount)} />
+                        <Count label="clocks running" value={clocks.length} />
+                        <Count label="parked" value={parkedCount} />
+                    </div>
+                    {!isLoading && (
+                        <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-6 lg:px-8">
+                            {orderedPlants.length === 0 ? (
+                                <p className="m-0 text-sm text-text-secondary">No plants in this region.</p>
+                            ) : (
+                                <section className="min-h-0 flex-1 overflow-auto rounded-card border border-border-light bg-bg-primary shadow-card animate-fade-in">
+                                    <table className="w-full border-collapse">
+                                        <thead className="sticky top-0 z-[1] bg-bg-primary">
+                                            <tr>
+                                                <th scope="col" className={`${head} w-px whitespace-nowrap pl-4`}>
+                                                    Plant
+                                                </th>
+                                                <th scope="col" className={head}>
+                                                    In yard, longest first
+                                                </th>
+                                                <th scope="col" className={`${head} w-px whitespace-nowrap`}>
+                                                    Shut off in yard
+                                                </th>
+                                                <th scope="col" className={`${head} w-px whitespace-nowrap`}>
+                                                    On a job site over 1 hr
+                                                </th>
+                                                <th scope="col" className={`${head} w-px whitespace-nowrap`}>
+                                                    AUJS schedule
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {orderedPlants.map((plant, i) => {
+                                                const yard = yards[i]
+                                                return (
+                                                    <PlantRow
+                                                        key={plant.plant_code}
+                                                        plant={plant}
+                                                        yard={{ ...yard, parkedShown: showParked ? yard.parked : [] }}
+                                                        sites={
+                                                            sitesByPlant.get(String(plant.plant_code).toUpperCase()) ||
+                                                            []
+                                                        }
+                                                        late={lateByPlant.get(plant.plant_code) || []}
+                                                        aujsLive={aujs === 'live'}
+                                                        mixerInfo={mixerInfo}
+                                                        now={now}
+                                                    />
+                                                )
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </section>
+                            )}
+                        </div>
                     )}
-                </div>
+                </>
             )}
         </div>
     )
