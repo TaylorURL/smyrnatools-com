@@ -1,6 +1,7 @@
 // The Samsara bridge runs as a bookmark in the dispatch desk's Chrome, on the Samsara map. Every 20
 // seconds during plant hours it reads every vehicle's location and engine state from the GraphQL
-// endpoint the map itself uses, keeps the ones sitting in a Texas plant yard, and hands them by
+// endpoint the map itself uses, keeps the ones sitting in a Texas plant yard plus the mixers
+// dispatch-service asks to watch wherever they are, and hands them by
 // postMessage to a signed-in Smyrna Tools tab, which posts them to dispatch-service. It holds no
 // secret. `bridge` must stay self-contained: it is turned into source text for the bookmark.
 
@@ -17,13 +18,14 @@ function bridge() {
         'query DispatchYard($orgId: int64!, $first: int64, $after: string, $assetTypes: [AssetTypeEnum!]) {' +
         ' organization(id: $orgId) { devicesConnection(first: $first, after: $after, assetTypes: $assetTypes) {' +
         ' pageInfo { hasNextPage endCursor }' +
-        ' edges { node { id name isMoving engineState location { time address { name } } } } } } }'
+        ' edges { node { id name isMoving engineState location { time formatted address { name } } } } } } }'
 
     if (window.__smyrnaDispatch) window.__smyrnaDispatch.stop()
     const orgMatch = location.pathname.match(/\/o\/(\d+)/)
     const orgId = orgMatch ? Number(orgMatch[1]) : 10007924
     let relay = null
     let lastAck = 0
+    let watch = new Set()
     let busy = false
 
     const button = document.createElement('button')
@@ -94,8 +96,9 @@ function bridge() {
                 const node = edge.node
                 const loc = Array.isArray(node.location) ? node.location[0] : node.location
                 const placeName = (loc && loc.address && loc.address.name) || ''
-                if (!YARD_PATTERN.test(placeName)) continue
+                if (!YARD_PATTERN.test(placeName) && !watch.has(String(node.id))) continue
                 vehicles.push({
+                    address: (loc && loc.formatted) || '',
                     engineOn: node.engineState === 'on',
                     id: String(node.id),
                     isMoving: !!node.isMoving,
@@ -134,6 +137,7 @@ function bridge() {
     function onMessage(event) {
         if (event.origin !== RELAY_ORIGIN || !event.data || event.data.type !== 'smyrna-dispatch-ack') return
         if (event.data.ok) lastAck = Date.now()
+        if (Array.isArray(event.data.watch)) watch = new Set(event.data.watch.map(String))
         render()
     }
     window.addEventListener('message', onMessage)

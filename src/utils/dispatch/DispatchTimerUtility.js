@@ -1,9 +1,9 @@
-/** How long a truck may sit in the yard before it reads as over. */
+/** How long a truck may sit in the yard before its clock turns red. */
 export const YARD_LIMIT_MS = 20 * 60 * 1000
 /** A feed that has not posted for this long reads as stopped. */
 export const FEED_STALE_MS = 90 * 1000
-/** Under this much time left a truck reads as close to its limit. */
-const WARNING_MS = 5 * 60 * 1000
+/** From this long in the yard a clock reads as close to its limit. */
+const WARNING_MS = 15 * 60 * 1000
 
 const TIME_ZONE = 'America/Chicago'
 
@@ -30,37 +30,44 @@ export function isDispatchOpen(date = new Date()) {
     return false
 }
 
-/** Milliseconds left on a truck's clock; negative once it is over. Null when it has not started. */
-export function remainingMs(timerStartedAt, now) {
+/** Milliseconds a truck has been in the yard on its clock. Null when the clock has not started. */
+export function elapsedMs(timerStartedAt, now) {
     if (!timerStartedAt) return null
-    return YARD_LIMIT_MS - (now - new Date(timerStartedAt).getTime())
+    return Math.max(0, now - new Date(timerStartedAt).getTime())
 }
 
-/** "14:05" left, or "+3:12" over. */
-export function formatRemaining(ms) {
-    const over = ms < 0
-    const total = Math.floor(Math.abs(ms) / 1000)
-    const minutes = Math.floor(total / 60)
+/** "7:05", or "1:02:05" past an hour. */
+export function formatElapsed(ms) {
+    const total = Math.floor(ms / 1000)
+    const hours = Math.floor(total / 3600)
+    const minutes = Math.floor((total % 3600) / 60)
     const seconds = String(total % 60).padStart(2, '0')
-    return `${over ? '+' : ''}${minutes}:${seconds}`
+    return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${seconds}` : `${minutes}:${seconds}`
+}
+
+/** "12 min" or "1 h 5 min". */
+export function formatDuration(ms) {
+    const minutes = Math.max(0, Math.floor(ms / 60000))
+    if (minutes < 60) return `${minutes} min`
+    return `${Math.floor(minutes / 60)} h ${minutes % 60} min`
 }
 
 /** 'over', 'warning', 'running' or 'parked'. */
 export function timerState(ms) {
     if (ms === null) return 'parked'
-    if (ms < 0) return 'over'
-    if (ms <= WARNING_MS) return 'warning'
+    if (ms >= YARD_LIMIT_MS) return 'over'
+    if (ms >= WARNING_MS) return 'warning'
     return 'running'
 }
 
-/** Over first (longest over on top), then least time left, then trucks whose clock has not started. */
+/** Longest in the yard first, then trucks whose clock has not started. */
 export function compareTrucks(a, b, now) {
-    const ra = remainingMs(a.timer_started_at, now)
-    const rb = remainingMs(b.timer_started_at, now)
-    if (ra === null && rb === null) return String(a.truck_name).localeCompare(String(b.truck_name))
-    if (ra === null) return 1
-    if (rb === null) return -1
-    return ra - rb
+    const ea = elapsedMs(a.timer_started_at, now)
+    const eb = elapsedMs(b.timer_started_at, now)
+    if (ea === null && eb === null) return String(a.truck_name).localeCompare(String(b.truck_name))
+    if (ea === null) return 1
+    if (eb === null) return -1
+    return eb - ea
 }
 
 /** True when `iso` falls on the same plant-time day as `now`. */
