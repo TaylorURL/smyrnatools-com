@@ -11,6 +11,7 @@ import WebOverlay from './components/shell/WebOverlay'
 import TutorialManager from './components/tutorials/TutorialManager'
 import { VALID_START_PAGE_IDS } from './constants/accounts/MyAccountConstants'
 import { useAuthSession } from './hooks/auth/useAuthSession'
+import useDispatchRelay from './hooks/dispatch/useDispatchRelay'
 import { useOfflineDetection } from './hooks/network/useOfflineDetection'
 import { usePreferences } from './hooks/preferences/usePreferences'
 import { useThemeMode } from './hooks/themes/useThemeMode'
@@ -32,6 +33,7 @@ const MessagesProvider = lazyWithRecovery(() =>
 const Navigation = lazyWithRecovery(importNavigation)
 const AppInstallPromptModal = lazyWithRecovery(() => import('./components/shell/AppInstallPromptModal'))
 const DashboardView = lazyWithRecovery(() => import('./views/dashboards/DashboardView'))
+const DispatchView = lazyWithRecovery(() => import('./views/dispatch/DispatchView'))
 const EquipmentsView = lazyWithRecovery(() => import('./views/equipment/EquipmentsView'))
 const ManagersView = lazyWithRecovery(() => import('./views/managers/ManagersView'))
 const MixerDetailView = lazyWithRecovery(() => import('./views/mixers/MixerDetailView'))
@@ -56,7 +58,7 @@ const loadUserService = () =>
 /** Only these views survive a switch into an "Office" region. */
 const OFFICE_VISIBLE_VIEWS = new Set(['Dashboard', 'Managers', 'Plants', 'Regions', 'Roles'])
 /** Every view except these survives a switch into an "Aggregate" region. */
-const AGGREGATE_HIDDEN_VIEWS = new Set(['Mixers', 'Plants', 'Regions'])
+const AGGREGATE_HIDDEN_VIEWS = new Set(['Dispatch and Realtime', 'Mixers', 'Plants', 'Regions'])
 /** Every view except these survives a switch into any other region type. */
 const DEFAULT_HIDDEN_VIEWS = new Set(['Plants', 'Regions'])
 function AppContent() {
@@ -77,6 +79,7 @@ function AppContent() {
     const { onlineStreakRef, offlineStreakRef, offlineSinceRef } = useOfflineDetection(setOfflineMode)
     const { preferences, loading: preferencesLoading } = usePreferences()
     const startPageAppliedRef = useRef(false)
+    useDispatchRelay(rolesLoaded && !isGuestOnly ? userId : null)
     useAuthSession(setUserId, setIsGuestOnly, setRolesLoaded, setSelectedView, setSessionChecked)
     useThemeMode()
     const { triggerTutorial } = useTutorial()
@@ -87,6 +90,9 @@ function AppContent() {
         const page = preferences.startPage
         if (page && page !== 'Dashboard' && VALID_START_PAGE_IDS.has(page)) {
             setSelectedView({ initialStatusFilter: null, view: page })
+        }
+        if (new URLSearchParams(window.location.search).get('view') === 'dispatch') {
+            setSelectedView({ initialStatusFilter: null, view: 'Dispatch and Realtime' })
         }
         startPageAppliedRef.current = true
     }, [preferencesLoading, userId, rolesLoaded, isGuestOnly, preferences.startPage])
@@ -225,6 +231,8 @@ function AppContent() {
         switch (selectedView.view) {
             case 'Dashboard':
                 return <DashboardView />
+            case 'Dispatch and Realtime':
+                return <DispatchView />
             case 'Mixers':
                 if (selectedMixer) {
                     return (

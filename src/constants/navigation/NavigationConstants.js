@@ -1,7 +1,7 @@
 /** Menu items visible only for Office-type regions. */
 export const OFFICE_VISIBLE_ITEMS = ['Dashboard', 'Managers', 'Plants', 'Regions']
 /** Menu items hidden for Aggregate-type regions. */
-export const AGGREGATE_HIDDEN_ITEMS = ['Mixers', 'Plants', 'Regions']
+export const AGGREGATE_HIDDEN_ITEMS = ['Dispatch and Realtime', 'Mixers', 'Plants', 'Regions']
 /** Menu items hidden for every region type without its own list. */
 export const DEFAULT_HIDDEN_ITEMS = ['Plants', 'Regions']
 /** Items exclusively available to Office regions. */
@@ -15,6 +15,7 @@ export const IT_ACCESS_ROLE_NAME = 'IT Access'
 export const ICONS = {
     Assets: 'fa-truck',
     Dashboard: 'fa-tachometer-alt',
+    'Dispatch and Realtime': 'fa-satellite-dish',
     'Heavy Equipment': 'fa-snowplow',
     Logout: 'fa-sign-out-alt',
     Managers: 'fa-user-tie',
@@ -35,6 +36,7 @@ export const ICONS = {
 /** Permission-gated menu item definitions for the primary navigation. */
 export const MENU_ITEMS = [
     { id: 'Dashboard', permission: 'dashboard.view', text: 'Dashboard' },
+    { id: 'Dispatch and Realtime', permission: 'mixers.view', text: 'Dispatch and Realtime' },
     { id: 'Mixers', permission: 'mixers.view', text: 'Mixers' },
     { id: 'Tractors', permission: 'tractors.view', text: 'Tractors' },
     { id: 'Trailers', permission: 'trailers.view', text: 'Trailers' },
@@ -48,7 +50,7 @@ export const MENU_ITEMS = [
 ]
 
 /** Navigation item IDs grouped under the "Assets" dropdown. */
-export const ASSET_ITEMS = ['Mixers', 'Tractors', 'Trailers', 'Heavy Equipment', 'Pickup Trucks']
+export const ASSET_ITEMS = ['Dispatch and Realtime', 'Mixers', 'Tractors', 'Trailers', 'Heavy Equipment', 'Pickup Trucks']
 /** Navigation item IDs grouped under the "People" dropdown. */
 export const PEOPLE_ITEMS = ['Operators', 'Managers']
 /** Navigation item IDs grouped under the "Tools" dropdown. */
