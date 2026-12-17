@@ -1,0 +1,251 @@
+// @ts-ignore
+import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
+
+// @ts-ignore
+import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
+// @ts-ignore
+import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
+
+// Takes the yard snapshot the Samsara bridge reads on the dispatch desk. The bridge hands it to a
+// signed-in Smyrna Tools tab, which posts it here under that user's session. It keeps
+// `dispatch_yard_trucks` current: a truck's 20-minute clock starts when it rolls into a plant's
+// yard, or when its engine first turns on there in the morning, and clears when it leaves.
+
+const TIME_ZONE = 'America/Chicago'
+/** A Samsara timestamp older than this is replaced by the time the snapshot arrived. */
+const MAX_LOCATION_LAG_MS = 120_000
+/** Samsara names its yards RMX_TX_<code>_<town>. */
+const PLACE_CODE_PATTERN = /^RMX_[A-Z]{2}_(\d{3,5})_/
+
+interface SnapshotVehicle {
+    id: string
+    name: string
+    engineOn: boolean
+    isMoving: boolean
+    placeName: string
+    locationTime: number | null
+}
+
+interface YardRow {
+    samsara_id: string
+    truck_name: string
+    mixer_id: string | null
+    plant_code: string | null
+    place_name: string | null
+    in_yard: boolean
+    engine_on: boolean
+    is_moving: boolean
+    timer_started_at: string | null
+    location_at: string | null
+    updated_at: string
+}
+
+/** Local weekday (0 Sunday) and minutes since midnight in the plants' time zone. */
+function localClock(date: Date): { weekday: number; minutes: number; day: string } {
+    const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: TIME_ZONE,
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hourCycle: 'h23'
+    }).formatToParts(date)
+    const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
+    const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'))
+    return {
+        weekday,
+        minutes: parseInt(get('hour'), 10) * 60 + parseInt(get('minute'), 10),
+        day: `${get('year')}-${get('month')}-${get('day')}`
+    }
+}
+
+/** Monday to Friday 7 AM to 5 PM, Saturday 7 AM to noon. */
+function isOperatingHours(date: Date): boolean {
+    const { weekday, minutes } = localClock(date)
+    if (weekday >= 1 && weekday <= 5) return minutes >= 420 && minutes < 1020
+    if (weekday === 6) return minutes >= 420 && minutes < 720
+    return false
+}
+
+function sameLocalDay(iso: string | null, now: Date): boolean {
+    return !!iso && localClock(new Date(iso)).day === localClock(now).day
+}
+
+/** Samsara's code for a plant: five-digit codes match as they are; a three-digit 4xx code is
+ *  140 plus its last two digits (403 Baytown is 14003). */
+function samsaraCode(plantCode: string): string | null {
+    const code = String(plantCode || '').trim()
+    if (/^\d{5}$/.test(code)) return code
+    if (/^\d{3}$/.test(code)) return `140${code.slice(1)}`
+    return null
+}
+
+function digitsOf(value: string): string {
+    return String(value || '').replace(/\D/g, '')
+}
+
+/** Finds the Smyrna Tools mixer for a Samsara vehicle name. Samsara prefixes units (BAY35, TX176,
+ *  MM8160) and writes some West Texas units with a leading 9 (VUL95478 for 5478). */
+function matchMixer(name: string, mixersByNumber: Map<string, string>): string | null {
+    const digits = digitsOf(name)
+    if (!digits) return null
+    if (mixersByNumber.has(digits)) return mixersByNumber.get(digits)!
+    if (digits.length === 5 && digits.startsWith('9') && mixersByNumber.has(digits.slice(1))) {
+        return mixersByNumber.get(digits.slice(1))!
+    }
+    return null
+}
+
+function parseSnapshot(body: any): SnapshotVehicle[] | null {
+    if (!body || !Array.isArray(body.vehicles)) return null
+    return body.vehicles
+        .filter((v: any) => v && v.id != null && typeof v.name === 'string')
+        .map((v: any) => ({
+            engineOn: v.engineOn === true,
+            id: String(v.id),
+            isMoving: v.isMoving === true,
+            locationTime: Number.isFinite(v.locationTime) ? Number(v.locationTime) : null,
+            name: v.name.trim(),
+            placeName: typeof v.placeName === 'string' ? v.placeName : ''
+        }))
+}
+
+/** When a clock should read as started: Samsara's own time, unless it lags too far behind. */
+function startTime(vehicle: SnapshotVehicle, now: Date): string {
+    const t = vehicle.locationTime
+    if (t && t <= now.getTime() && now.getTime() - t <= MAX_LOCATION_LAG_MS) return new Date(t).toISOString()
+    return now.toISOString()
+}
+
+function nextRow(
+    vehicle: SnapshotVehicle,
+    plantCode: string,
+    mixerId: string,
+    prev: YardRow | undefined,
+    now: Date
+): YardRow {
+    const prevToday = prev && sameLocalDay(prev.updated_at, now) ? prev : undefined
+    const runningTimer =
+        prevToday &&
+        prevToday.in_yard &&
+        prevToday.plant_code === plantCode &&
+        sameLocalDay(prevToday.timer_started_at, now)
+            ? prevToday.timer_started_at
+            : null
+    const arrivedBack = !!prevToday && (!prevToday.in_yard || prevToday.plant_code !== plantCode)
+    let timer = runningTimer
+    if (!timer && (arrivedBack || vehicle.engineOn)) timer = startTime(vehicle, now)
+    return {
+        engine_on: vehicle.engineOn,
+        in_yard: true,
+        is_moving: vehicle.isMoving,
+        location_at: vehicle.locationTime ? new Date(vehicle.locationTime).toISOString() : null,
+        mixer_id: mixerId,
+        place_name: vehicle.placeName,
+        plant_code: plantCode,
+        samsara_id: vehicle.id,
+        timer_started_at: timer,
+        truck_name: vehicle.name,
+        updated_at: now.toISOString()
+    }
+}
+
+Deno.serve(async (req) => {
+    const origin = req.headers.get('origin')
+    if (req.method === 'OPTIONS') return handleOptions(origin)
+    const headers = getCorsHeaders(origin)
+    if (req.method !== 'POST') return errorResponse('Method not allowed', headers, 405)
+
+    // @ts-ignore Deno env
+    const supabase = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
+        auth: { autoRefreshToken: false, persistSession: false }
+    })
+    let body: any = {}
+    try {
+        body = await req.json()
+    } catch {
+        return errorResponse('Body must be JSON', headers, 400)
+    }
+    const auth = await requireAuthenticated(supabase, req, headers, body)
+    if (auth instanceof Response) return auth
+    const now = new Date()
+
+    if (body.status && body.status !== 'live') {
+        await supabase
+            .from('dispatch_feed')
+            .update({
+                detail: String(body.detail || '').slice(0, 300),
+                last_push_at: now.toISOString(),
+                status: String(body.status).slice(0, 20)
+            })
+            .eq('id', 1)
+        return jsonResponse({ ok: true }, headers)
+    }
+
+    const operating = isOperatingHours(now)
+    if (!operating) {
+        await supabase
+            .from('dispatch_feed')
+            .update({ detail: null, last_push_at: now.toISOString(), status: 'closed' })
+            .eq('id', 1)
+        return jsonResponse({ ok: true, operating }, headers)
+    }
+
+    const vehicles = parseSnapshot(body)
+    if (!vehicles) return errorResponse('vehicles must be an array', headers, 400)
+
+    const [
+        { data: plants, error: plantsError },
+        { data: mixers, error: mixersError },
+        { data: existing, error: existingError }
+    ] = await Promise.all([
+        supabase.from('plants').select('plant_code, colocated_alias_codes'),
+        supabase.from('mixers').select('id, truck_number, status').neq('status', 'Retired'),
+        supabase.from('dispatch_yard_trucks').select('*')
+    ])
+    if (plantsError || mixersError || existingError) {
+        return errorResponse('Could not read plants, mixers or yard state', headers, 500)
+    }
+
+    const plantBySamsaraCode = new Map<string, string>()
+    for (const plant of plants ?? []) {
+        for (const code of [plant.plant_code, ...(plant.colocated_alias_codes ?? [])]) {
+            const sc = samsaraCode(code)
+            if (sc && !plantBySamsaraCode.has(sc)) plantBySamsaraCode.set(sc, plant.plant_code)
+        }
+    }
+    const mixersByNumber = new Map<string, string>()
+    for (const mixer of mixers ?? []) {
+        const digits = digitsOf(mixer.truck_number)
+        if (digits && !mixersByNumber.has(digits)) mixersByNumber.set(digits, mixer.id)
+    }
+    const previous = new Map<string, YardRow>((existing ?? []).map((row: YardRow) => [row.samsara_id, row]))
+
+    const upserts: YardRow[] = []
+    const seen = new Set<string>()
+    for (const vehicle of vehicles) {
+        const match = vehicle.placeName.match(PLACE_CODE_PATTERN)
+        const plantCode = match ? plantBySamsaraCode.get(match[1]) : undefined
+        if (!plantCode) continue
+        const mixerId = matchMixer(vehicle.name, mixersByNumber)
+        if (!mixerId) continue
+        seen.add(vehicle.id)
+        upserts.push(nextRow(vehicle, plantCode, mixerId, previous.get(vehicle.id), now))
+    }
+    for (const row of previous.values()) {
+        if (!row.in_yard || seen.has(row.samsara_id)) continue
+        upserts.push({ ...row, in_yard: false, is_moving: true, timer_started_at: null, updated_at: now.toISOString() })
+    }
+
+    if (upserts.length) {
+        const { error } = await supabase.from('dispatch_yard_trucks').upsert(upserts, { onConflict: 'samsara_id' })
+        if (error) return errorResponse('Could not save yard state', headers, 500)
+    }
+    await supabase
+        .from('dispatch_feed')
+        .update({ detail: null, last_push_at: now.toISOString(), status: 'live', trucks_in_yard: seen.size })
+        .eq('id', 1)
+    return jsonResponse({ inYard: seen.size, ok: true, operating }, headers)
+})
