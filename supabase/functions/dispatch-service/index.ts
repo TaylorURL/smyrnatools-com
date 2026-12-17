@@ -8,8 +8,10 @@ import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_
 
 // Takes the yard snapshot the Samsara bridge reads on the dispatch desk. The bridge hands it to a
 // signed-in Smyrna Tools tab, which posts it here under that user's session. It keeps
-// `dispatch_yard_trucks` current: a truck's 20-minute clock starts when it rolls into a plant's
-// yard, or when its engine first turns on there in the morning, and clears when it leaves.
+// `dispatch_yard_trucks` current for every mixer it has matched: a truck's yard clock starts when
+// it rolls into a plant's yard, or when its engine first turns on there in the morning, and clears
+// when it leaves; the moment a running truck shuts off, in a yard or anywhere else, is kept until
+// it starts again.
 
 const TIME_ZONE = 'America/Chicago'
 /** A Samsara timestamp older than this is replaced by the time the snapshot arrived. */
@@ -23,6 +25,7 @@ interface SnapshotVehicle {
     engineOn: boolean
     isMoving: boolean
     placeName: string
+    address: string
     locationTime: number | null
 }
 
@@ -37,6 +40,8 @@ interface YardRow {
     is_moving: boolean
     timer_started_at: string | null
     location_at: string | null
+    shut_off_at: string | null
+    location_label: string | null
     updated_at: string
 }
 
@@ -108,6 +113,7 @@ function parseSnapshot(body: any): SnapshotVehicle[] | null {
             isMoving: v.isMoving === true,
             locationTime: Number.isFinite(v.locationTime) ? Number(v.locationTime) : null,
             name: v.name.trim(),
+            address: typeof v.address === 'string' ? v.address.slice(0, 200) : '',
             placeName: typeof v.placeName === 'string' ? v.placeName : ''
         }))
 }
@@ -119,33 +125,46 @@ function startTime(vehicle: SnapshotVehicle, now: Date): string {
     return now.toISOString()
 }
 
+/** The next state of one mixer. In a yard, its clock runs from when it rolled in, or from when its
+ *  engine first turned on there that day; out of a yard it has no clock. Wherever it is, the moment
+ *  its engine goes from on to off is kept until it turns back on. */
 function nextRow(
     vehicle: SnapshotVehicle,
-    plantCode: string,
+    plantCode: string | null,
     mixerId: string,
     prev: YardRow | undefined,
     now: Date
 ): YardRow {
     const prevToday = prev && sameLocalDay(prev.updated_at, now) ? prev : undefined
-    const runningTimer =
-        prevToday &&
-        prevToday.in_yard &&
-        prevToday.plant_code === plantCode &&
-        sameLocalDay(prevToday.timer_started_at, now)
-            ? prevToday.timer_started_at
-            : null
-    const arrivedBack = !!prevToday && (!prevToday.in_yard || prevToday.plant_code !== plantCode)
-    let timer = runningTimer
-    if (!timer && (arrivedBack || vehicle.engineOn)) timer = startTime(vehicle, now)
+    let timer: string | null = null
+    if (plantCode) {
+        const runningTimer =
+            prevToday &&
+            prevToday.in_yard &&
+            prevToday.plant_code === plantCode &&
+            sameLocalDay(prevToday.timer_started_at, now)
+                ? prevToday.timer_started_at
+                : null
+        const arrivedBack = !!prevToday && (!prevToday.in_yard || prevToday.plant_code !== plantCode)
+        timer = runningTimer
+        if (!timer && (arrivedBack || vehicle.engineOn)) timer = startTime(vehicle, now)
+    }
+    let shutOff: string | null = null
+    if (!vehicle.engineOn) {
+        if (prevToday?.engine_on) shutOff = startTime(vehicle, now)
+        else if (prevToday && sameLocalDay(prevToday.shut_off_at, now)) shutOff = prevToday.shut_off_at
+    }
     return {
         engine_on: vehicle.engineOn,
-        in_yard: true,
+        in_yard: !!plantCode,
         is_moving: vehicle.isMoving,
         location_at: vehicle.locationTime ? new Date(vehicle.locationTime).toISOString() : null,
+        location_label: vehicle.address || vehicle.placeName || null,
         mixer_id: mixerId,
-        place_name: vehicle.placeName,
+        place_name: vehicle.placeName || null,
         plant_code: plantCode,
         samsara_id: vehicle.id,
+        shut_off_at: shutOff,
         timer_started_at: timer,
         truck_name: vehicle.name,
         updated_at: now.toISOString()
@@ -225,13 +244,14 @@ Deno.serve(async (req) => {
 
     const upserts: YardRow[] = []
     const seen = new Set<string>()
+    let inYard = 0
     for (const vehicle of vehicles) {
         const match = vehicle.placeName.match(PLACE_CODE_PATTERN)
-        const plantCode = match ? plantBySamsaraCode.get(match[1]) : undefined
-        if (!plantCode) continue
+        const plantCode = (match && plantBySamsaraCode.get(match[1])) || null
         const mixerId = matchMixer(vehicle.name, mixersByNumber)
         if (!mixerId) continue
         seen.add(vehicle.id)
+        if (plantCode) inYard += 1
         upserts.push(nextRow(vehicle, plantCode, mixerId, previous.get(vehicle.id), now))
     }
     for (const row of previous.values()) {
@@ -245,7 +265,9 @@ Deno.serve(async (req) => {
     }
     await supabase
         .from('dispatch_feed')
-        .update({ detail: null, last_push_at: now.toISOString(), status: 'live', trucks_in_yard: seen.size })
+        .update({ detail: null, last_push_at: now.toISOString(), status: 'live', trucks_in_yard: inYard })
         .eq('id', 1)
-    return jsonResponse({ inYard: seen.size, ok: true, operating }, headers)
+    // The bridge sends these mixers wherever they are, so a truck sent home is still seen.
+    const watch = [...new Set([...previous.keys(), ...seen])]
+    return jsonResponse({ inYard, ok: true, operating, watch }, headers)
 })

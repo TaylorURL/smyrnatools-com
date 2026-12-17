@@ -3,18 +3,21 @@ import { useCallback, useEffect, useState } from 'react'
 import { createRealtimeChannel, Database, subscribeRealtimeChannel } from '../../services/database/DatabaseService'
 import { PlantService } from '../../services/plants/PlantService'
 
-/** The trucks in each plant's yard, the feed's health and the plants the user may see, kept live
- *  over realtime, plus a clock that ticks every second for the countdowns. */
+/** Every tracked mixer's yard and engine state, the feed's health, each mixer's operator and plant
+ *  from Smyrna Tools, and the plants the user may see, kept live over realtime, plus a clock that
+ *  ticks every second for the yard timers. */
 export default function useDispatchYard(regionCode) {
     const [trucks, setTrucks] = useState([])
     const [feed, setFeed] = useState(null)
     const [plants, setPlants] = useState([])
+    const [allowedPlantCodes, setAllowedPlantCodes] = useState(null)
+    const [mixerInfo, setMixerInfo] = useState(() => new Map())
     const [isLoading, setIsLoading] = useState(true)
     const [now, setNow] = useState(() => Date.now())
 
     const load = useCallback(async () => {
         const [trucksResult, feedResult] = await Promise.all([
-            Database.from('dispatch_yard_trucks').select('*').eq('in_yard', true),
+            Database.from('dispatch_yard_trucks').select('*'),
             Database.from('dispatch_feed').select('*').eq('id', 1).maybeSingle()
         ])
         if (!trucksResult.error) setTrucks(trucksResult.data || [])
@@ -23,22 +26,38 @@ export default function useDispatchYard(regionCode) {
 
     useEffect(() => {
         let cancelled = false
-        async function loadPlants() {
+        async function loadReference() {
             try {
-                const [{ data }, allowed] = await Promise.all([
+                const [plantsResult, mixersResult, operatorsResult, allowed] = await Promise.all([
                     Database.from('plants').select('plant_code, plant_name'),
+                    Database.from('mixers').select('id, assigned_plant, assigned_operator'),
+                    Database.from('operators').select('employee_id, name'),
                     PlantService.getAllowedPlantCodes(regionCode).catch(() => null)
                 ])
                 if (cancelled) return
-                const visible = (data || []).filter(
-                    (p) => !allowed || allowed.has(String(p.plant_code).trim().toUpperCase())
+                const operatorNames = new Map((operatorsResult.data || []).map((o) => [o.employee_id, o.name]))
+                setMixerInfo(
+                    new Map(
+                        (mixersResult.data || []).map((m) => [
+                            m.id,
+                            {
+                                assignedPlant: m.assigned_plant,
+                                operatorName: operatorNames.get(m.assigned_operator) || null
+                            }
+                        ])
+                    )
                 )
-                setPlants(visible)
+                setAllowedPlantCodes(allowed)
+                setPlants(
+                    (plantsResult.data || []).filter(
+                        (p) => !allowed || allowed.has(String(p.plant_code).trim().toUpperCase())
+                    )
+                )
             } catch {
                 if (!cancelled) setPlants([])
             }
         }
-        Promise.all([loadPlants(), load()]).finally(() => {
+        Promise.all([loadReference(), load()]).finally(() => {
             if (!cancelled) setIsLoading(false)
         })
         return () => {
@@ -53,7 +72,7 @@ export default function useDispatchYard(regionCode) {
                 const id = row?.samsara_id ?? payload.old?.samsara_id
                 setTrucks((prev) => {
                     const rest = prev.filter((t) => t.samsara_id !== id)
-                    return row && row.in_yard ? [...rest, row] : rest
+                    return row?.samsara_id ? [...rest, row] : rest
                 })
             })
             .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'dispatch_feed' }, (payload) => {
@@ -70,5 +89,5 @@ export default function useDispatchYard(regionCode) {
         return () => clearInterval(id)
     }, [])
 
-    return { feed, isLoading, now, plants, trucks }
+    return { allowedPlantCodes, feed, isLoading, mixerInfo, now, plants, trucks }
 }
