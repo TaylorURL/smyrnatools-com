@@ -1,9 +1,10 @@
-// Runs in Smyrna Tools tabs. Hands each Samsara snapshot from the background worker to the signed-in
-// page, which posts it to dispatch-service, and returns the page's answer: whether it was saved, and
-// which mixers to keep watching wherever they are.
+// Runs in Smyrna Tools tabs. Hands each Samsara or AUJS snapshot from the background worker to the
+// signed-in page, which posts it to dispatch-service, and returns the page's answer: whether it was
+// saved, and which mixers to keep watching wherever they are.
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-    if (message?.type !== 'dispatch-feed-snapshot') return false
+    const source = message?.type === 'dispatch-aujs-snapshot' ? 'aujs' : 'samsara'
+    if (message?.type !== 'dispatch-feed-snapshot' && source !== 'aujs') return false
     const id = crypto.randomUUID()
     const timer = setTimeout(() => finish({ ok: false }), 30000)
 
@@ -25,6 +26,8 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         {
             detail: message.detail,
             id,
+            loads: message.loads,
+            source,
             status: message.status,
             type: 'smyrna-dispatch-snapshot',
             vehicles: message.vehicles,

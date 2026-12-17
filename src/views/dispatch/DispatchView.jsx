@@ -4,6 +4,7 @@ import PageHeader from '../../components/layout/PageHeader'
 import useDispatchYard from '../../hooks/dispatch/useDispatchYard'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import {
+    aujsState,
     compareTrucks,
     elapsedMs,
     feedState,
@@ -12,6 +13,7 @@ import {
     formatElapsed,
     isEngineOff,
     isSameDispatchDay,
+    lateLoadsByPlant,
     timerState
 } from '../../utils/dispatch/DispatchTimerUtility'
 
@@ -40,6 +42,20 @@ function feedMeta(state, feed) {
                 : 'Feed not started. Chrome on the dispatch desk needs to be open with the Dispatch Feed extension and signed in to Smyrna Tools.'
         default:
             return `Closed. ${HOURS_TEXT}`
+    }
+}
+
+function aujsMeta(state, feed) {
+    const since = feed?.aujs_pushed_at ? formatClockTime(feed.aujs_pushed_at) : null
+    switch (state) {
+        case 'live':
+            return `· AUJS schedule, last update ${since}`
+        case 'signed_out':
+            return '· AUJS is signed out on the dispatch desk. Sign in to AUJS in Chrome there.'
+        case 'error':
+            return `· AUJS schedule error${feed?.aujs_detail ? `: ${feed.aujs_detail}` : ''}`
+        default:
+            return since ? `· AUJS schedule stopped at ${since}` : '· AUJS schedule not started'
     }
 }
 
@@ -132,21 +148,51 @@ function TruckRow({ truck, operatorName, now }) {
     )
 }
 
-function PlantCard({ plant, trucks, hiddenParked, mixerInfo, now }) {
+function BehindList({ late }) {
+    return (
+        <ul className="m-0 list-none border-t border-status-danger/30 bg-status-danger/10 p-0 py-0.5">
+            {late.map((load) => (
+                <li
+                    key={`${load.order}-${load.load}`}
+                    className="flex items-center gap-2 px-3 py-0.5 text-[12px]"
+                    title={`${load.customer}, load ${load.load}`}
+                >
+                    <span className="w-16 shrink-0 font-mono font-medium text-text-primary">#{load.order}</span>
+                    <span className="min-w-0 flex-1 truncate text-text-secondary">
+                        {load.kind === 'first' ? 'First truck' : `Spacing, load ${load.load}`}
+                    </span>
+                    <span className="font-semibold tabular-nums text-status-danger">{load.minutesLate} min late</span>
+                </li>
+            ))}
+        </ul>
+    )
+}
+
+function PlantCard({ plant, trucks, hiddenParked, late, mixerInfo, now }) {
     const over = trucks.filter((t) => timerState(elapsedMs(t.timer_started_at, now)) === 'over').length
     return (
-        <section className="mb-2 break-inside-avoid overflow-hidden rounded-card border border-border-light bg-bg-primary">
+        <section
+            className={`mb-2 break-inside-avoid overflow-hidden rounded-card border bg-bg-primary ${
+                late.length ? 'border-status-danger' : 'border-border-light'
+            }`}
+        >
             <header className="flex items-center gap-2 px-3 py-1.5">
                 <span className="font-mono text-[12px] text-text-secondary">{plant.plant_code}</span>
                 <h2 className="m-0 min-w-0 flex-1 truncate font-heading text-[14px] font-semibold text-text-primary">
                     {plant.plant_name}
                 </h2>
+                {late.length > 0 && (
+                    <span className="rounded-full bg-status-danger px-2 py-0.5 text-[11px] font-semibold text-white">
+                        Behind schedule
+                    </span>
+                )}
                 <span className="text-[11.5px] text-text-secondary tabular-nums">
                     {trucks.length}
                     {over ? <span className="text-status-danger">{` · ${over} over`}</span> : null}
                     {hiddenParked ? ` · ${hiddenParked} parked` : ''}
                 </span>
             </header>
+            {late.length > 0 && <BehindList late={late} />}
             {trucks.length > 0 && (
                 <ul className="m-0 list-none border-t border-border-light p-0 py-0.5">
                     {trucks.map((truck) => (
@@ -332,6 +378,9 @@ export default function DispatchView() {
         [today, now, inRegion]
     )
 
+    const lateByPlant = useMemo(() => lateLoadsByPlant(feed, now), [feed, now])
+    const aujs = aujsState(feed, now)
+
     const orderedPlants = useMemo(() => plants.filter((p) => p.plant_code !== 'HQ').sort(byPlantCode), [plants])
 
     const yardTrucks = orderedPlants.flatMap((p) => byPlant.get(p.plant_code) || [])
@@ -356,6 +405,11 @@ export default function DispatchView() {
                     <span className="inline-flex items-center gap-2">
                         <StatusDot state={state} />
                         {feedMeta(state, feed)}
+                        {aujs !== 'closed' && (
+                            <span className={aujs === 'live' ? 'text-text-secondary' : 'text-status-warning'}>
+                                {aujsMeta(aujs, feed)}
+                            </span>
+                        )}
                     </span>
                 }
                 actions={<ParkedSwitch showParked={showParked} onChange={changeShowParked} />}
@@ -368,6 +422,11 @@ export default function DispatchView() {
                     tone={counts.over ? 'text-status-danger' : undefined}
                 />
                 <Count label="parked, clock not started" value={counts.parked} />
+                <Count
+                    label="plants behind schedule"
+                    value={orderedPlants.filter((p) => lateByPlant.has(p.plant_code)).length}
+                    tone={lateByPlant.size ? 'text-status-danger' : undefined}
+                />
             </div>
             {!isLoading && (
                 <div className="flex min-h-0 flex-1 gap-4 px-4 pb-4 sm:px-6 lg:px-8">
@@ -385,6 +444,7 @@ export default function DispatchView() {
                                             plant={plant}
                                             trucks={visible}
                                             hiddenParked={all.length - visible.length}
+                                            late={lateByPlant.get(plant.plant_code) || []}
                                             mixerInfo={mixerInfo}
                                             now={now}
                                         />
