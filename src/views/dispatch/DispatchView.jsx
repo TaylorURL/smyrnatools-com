@@ -151,6 +151,9 @@ function TruckRow({ truck, operatorName, now }) {
 function BehindList({ late }) {
     return (
         <ul className="m-0 list-none border-t border-status-danger/30 bg-status-danger/10 p-0 py-0.5">
+            <li className="px-3 pt-0.5 text-[11.5px] font-semibold uppercase tracking-wide text-status-danger">
+                Behind schedule
+            </li>
             {late.map((load) => (
                 <li
                     key={`${load.order}-${load.load}`}
@@ -181,11 +184,6 @@ function PlantCard({ plant, trucks, hiddenParked, late, mixerInfo, now }) {
                 <h2 className="m-0 min-w-0 flex-1 truncate font-heading text-[14px] font-semibold text-text-primary">
                     {plant.plant_name}
                 </h2>
-                {late.length > 0 && (
-                    <span className="rounded-full bg-status-danger px-2 py-0.5 text-[11px] font-semibold text-white">
-                        Behind schedule
-                    </span>
-                )}
                 <span className="text-[11.5px] text-text-secondary tabular-nums">
                     {trucks.length}
                     {over ? <span className="text-status-danger">{` · ${over} over`}</span> : null}
