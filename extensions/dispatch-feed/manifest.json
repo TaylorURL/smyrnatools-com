@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Smyrna Dispatch Feed",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Sends the trucks in each plant yard from Samsara, and the day's load schedule from AUJS, to the Dispatch and Realtime page on Smyrna Tools during plant hours.",
     "permissions": ["alarms", "storage"],
     "host_permissions": [

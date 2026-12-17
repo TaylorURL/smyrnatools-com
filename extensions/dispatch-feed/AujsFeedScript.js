@@ -8,7 +8,8 @@
 
     function askPage() {
         return new Promise((resolve) => {
-            const id = crypto.randomUUID()
+            // AUJS is served over plain http, where Chrome offers no crypto.randomUUID.
+            const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`
             const timer = setTimeout(() => finish({ detail: 'AUJS did not answer', status: 'error' }), 20000)
             function onResult(event) {
                 if (event.source !== window || event.origin !== location.origin) return
