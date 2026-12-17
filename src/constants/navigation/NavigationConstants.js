@@ -50,7 +50,14 @@ export const MENU_ITEMS = [
 ]
 
 /** Navigation item IDs grouped under the "Assets" dropdown. */
-export const ASSET_ITEMS = ['Dispatch and Realtime', 'Mixers', 'Tractors', 'Trailers', 'Heavy Equipment', 'Pickup Trucks']
+export const ASSET_ITEMS = [
+    'Dispatch and Realtime',
+    'Mixers',
+    'Tractors',
+    'Trailers',
+    'Heavy Equipment',
+    'Pickup Trucks'
+]
 /** Navigation item IDs grouped under the "People" dropdown. */
 export const PEOPLE_ITEMS = ['Operators', 'Managers']
 /** Navigation item IDs grouped under the "Tools" dropdown. */
