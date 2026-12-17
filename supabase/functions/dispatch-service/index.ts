@@ -16,6 +16,8 @@ import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_
 const TIME_ZONE = 'America/Chicago'
 /** A Samsara timestamp older than this is replaced by the time the snapshot arrived. */
 const MAX_LOCATION_LAG_MS = 120_000
+/** Samsara places that are never a job site: ready-mix yards (RMX_TX_<code>_<town>) and shops. */
+const NOT_A_SITE_PATTERN = /^(RMX|SHOP)_/
 /** Samsara names its yards RMX_TX_<code>_<town>. */
 const PLACE_CODE_PATTERN = /^RMX_[A-Z]{2}_(\d{3,5})_/
 
@@ -42,6 +44,8 @@ interface YardRow {
     location_at: string | null
     shut_off_at: string | null
     location_label: string | null
+    site_since: string | null
+    site_address: string | null
     updated_at: string
 }
 
@@ -152,10 +156,24 @@ function nextRow(
         timer = runningTimer
         if (!timer && (arrivedBack || vehicle.engineOn)) timer = startTime(vehicle, now)
     }
+    // Only a shut-off inside a plant yard is kept.
     let shutOff: string | null = null
-    if (!vehicle.engineOn) {
+    if (plantCode && !vehicle.engineOn) {
         if (prevToday?.engine_on) shutOff = startTime(vehicle, now)
-        else if (prevToday && sameLocalDay(prevToday.shut_off_at, now)) shutOff = prevToday.shut_off_at
+        else if (prevToday?.in_yard && sameLocalDay(prevToday.shut_off_at, now)) shutOff = prevToday.shut_off_at
+    }
+    // A job site is where a mixer stops away from the yards and shops. Its clock keeps running while
+    // the truck stays at the same street address, so moving around the site does not reset it.
+    let siteSince: string | null = null
+    let siteAddress: string | null = null
+    if (!plantCode && !NOT_A_SITE_PATTERN.test(vehicle.placeName) && vehicle.address) {
+        if (prevToday?.site_since && prevToday.site_address === vehicle.address) {
+            siteSince = prevToday.site_since
+            siteAddress = prevToday.site_address
+        } else if (!vehicle.isMoving) {
+            siteSince = startTime(vehicle, now)
+            siteAddress = vehicle.address
+        }
     }
     return {
         engine_on: vehicle.engineOn,
@@ -168,6 +186,8 @@ function nextRow(
         plant_code: plantCode,
         samsara_id: vehicle.id,
         shut_off_at: shutOff,
+        site_address: siteAddress,
+        site_since: siteSince,
         timer_started_at: timer,
         truck_name: vehicle.name,
         updated_at: now.toISOString()
@@ -261,7 +281,14 @@ Deno.serve(async (req) => {
     }
     for (const row of previous.values()) {
         if (!row.in_yard || seen.has(row.samsara_id)) continue
-        upserts.push({ ...row, in_yard: false, is_moving: true, timer_started_at: null, updated_at: now.toISOString() })
+        upserts.push({
+            ...row,
+            in_yard: false,
+            is_moving: true,
+            site_since: null,
+            timer_started_at: null,
+            updated_at: now.toISOString()
+        })
     }
 
     if (upserts.length) {
