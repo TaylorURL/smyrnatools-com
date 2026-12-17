@@ -194,6 +194,40 @@ function YardChip({ truck, kind, operatorName, now }) {
     )
 }
 
+/** A plant's late AUJS orders: the worst one, and a button that opens the rest. */
+function LateOrders({ late }) {
+    const [open, setOpen] = useState(false)
+    const shown = open ? late : late.slice(0, 1)
+    return (
+        <>
+            <div className="text-[12px] font-semibold text-status-danger">{late[0].minutesLate} min behind</div>
+            {shown.map((l) => (
+                <div
+                    key={`${l.order}-${l.load}`}
+                    className="flex items-baseline gap-1.5 text-[12px] text-text-secondary"
+                    title={`${l.customer}, load ${l.load}`}
+                >
+                    <span className="font-mono text-text-primary">#{l.order}</span>
+                    <span className="min-w-0 flex-1 truncate">
+                        {l.kind === 'first' ? 'First truck' : `Spacing, load ${l.load}`}
+                    </span>
+                    {open && <span className="tabular-nums text-status-danger">{l.minutesLate} min</span>}
+                </div>
+            ))}
+            {late.length > 1 && (
+                <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => setOpen(!open)}
+                    className="cursor-pointer border-0 bg-transparent p-0 text-[12px] font-medium text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                    {open ? 'Show less' : `${late.length - 1} more late`}
+                </button>
+            )}
+        </>
+    )
+}
+
 function PlantRow({ plant, yard, sites, late, aujsLive, mixerInfo, now }) {
     const chips = [
         ...yard.clocks.map((t) => [t, 'clock']),
@@ -262,19 +296,7 @@ function PlantRow({ plant, yard, sites, late, aujsLive, mixerInfo, now }) {
                 {!aujsLive ? (
                     <span className="text-[12.5px] text-text-tertiary">No schedule</span>
                 ) : late.length ? (
-                    <>
-                        <div className="text-[12px] font-semibold text-status-danger">
-                            {late[0].minutesLate} min behind
-                        </div>
-                        <div
-                            className="truncate text-[12px] text-text-secondary"
-                            title={late.map((l) => `#${l.order} ${l.customer}`).join('\n')}
-                        >
-                            <span className="font-mono text-text-primary">#{late[0].order}</span>{' '}
-                            {late[0].kind === 'first' ? 'First truck' : `Spacing, load ${late[0].load}`}
-                            {late.length > 1 ? ` · ${late.length - 1} more late` : ''}
-                        </div>
-                    </>
+                    <LateOrders late={late} />
                 ) : (
                     <span className="text-[12px] font-medium text-status-active">On schedule</span>
                 )}
