@@ -92,8 +92,10 @@ function digitsOf(value: string): string {
 }
 
 /** Finds the Smyrna Tools mixer for a Samsara vehicle name. Samsara prefixes units (BAY35, TX176,
- *  MM8160) and writes some West Texas units with a leading 9 (VUL95478 for 5478). */
+ *  MM8160) and writes some West Texas units with a leading 9 (VUL95478 for 5478). A name with
+ *  letters after its number (13ARM) belongs to another fleet and never matches. */
 function matchMixer(name: string, mixersByNumber: Map<string, string>): string | null {
+    if (!/^[A-Za-z-]*\d+$/.test(String(name || '').trim())) return null
     const digits = digitsOf(name)
     if (!digits) return null
     if (mixersByNumber.has(digits)) return mixersByNumber.get(digits)!
@@ -108,7 +110,8 @@ function parseSnapshot(body: any): SnapshotVehicle[] | null {
     return body.vehicles
         .filter((v: any) => v && v.id != null && typeof v.name === 'string')
         .map((v: any) => ({
-            engineOn: v.engineOn === true,
+            // Samsara reports 'on', 'idle' (running, standing still) or 'off'.
+            engineOn: typeof v.engineState === 'string' ? v.engineState !== 'off' : v.engineOn === true,
             id: String(v.id),
             isMoving: v.isMoving === true,
             locationTime: Number.isFinite(v.locationTime) ? Number(v.locationTime) : null,
@@ -250,6 +253,8 @@ Deno.serve(async (req) => {
         const plantCode = (match && plantBySamsaraCode.get(match[1])) || null
         const mixerId = matchMixer(vehicle.name, mixersByNumber)
         if (!mixerId) continue
+        // A truck is followed outside the plant yards only once it has been in one.
+        if (!plantCode && !previous.has(vehicle.id)) continue
         seen.add(vehicle.id)
         if (plantCode) inYard += 1
         upserts.push(nextRow(vehicle, plantCode, mixerId, previous.get(vehicle.id), now))
