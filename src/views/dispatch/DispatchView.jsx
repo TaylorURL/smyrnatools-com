@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import PageHeader from '../../components/layout/PageHeader'
 import useDispatchYard from '../../hooks/dispatch/useDispatchYard'
@@ -9,7 +9,6 @@ import {
     elapsedMs,
     feedState,
     formatClockTime,
-    formatDuration,
     formatElapsed,
     isEngineOff,
     isSameDispatchDay,
@@ -113,213 +112,204 @@ function byPlantCode(a, b) {
     return String(a.plant_code).localeCompare(String(b.plant_code), undefined, { numeric: true })
 }
 
-function TruckRow({ truck, operatorName, now }) {
-    const ms = elapsedMs(truck.timer_started_at, now)
-    const state = timerState(ms)
-    const signal = noSignalNote(truck, now)
-    const engineOff = isEngineOff(truck, now)
-    const detail = [
-        state === 'parked'
-            ? `Parked${engineOff ? ', engine off' : ''}, clock not started`
-            : `In since ${formatClockTime(truck.timer_started_at)}${engineOff ? ', engine off' : ''}`,
-        signal
-    ]
-        .filter(Boolean)
-        .join('. ')
-    return (
-        <li className="flex items-center gap-2 px-3 py-1" title={detail}>
-            <span className="w-16 shrink-0 truncate font-mono text-[12.5px] font-medium text-text-primary">
-                {truck.truck_name}
-            </span>
-            <span className="min-w-0 flex-1 truncate text-[12px] text-text-secondary">
-                {operatorName || 'No operator'}
-            </span>
-            {signal && <span className="text-[11px] font-medium text-status-warning">No signal</span>}
-            {!signal && engineOff && state !== 'parked' && (
-                <i className="fas fa-power-off text-[10px] text-text-tertiary" aria-label="Engine off" />
-            )}
-            <span
-                className={`font-heading text-[15px] font-semibold leading-none tabular-nums ${TIMER_TEXT_CLS[state]}`}
-                aria-label={state === 'parked' ? 'Clock not started' : `${formatElapsed(ms)} in the yard`}
-            >
-                {state === 'parked' ? '—' : formatElapsed(ms)}
-            </span>
-        </li>
-    )
-}
-
-function BehindList({ late }) {
-    return (
-        <ul className="m-0 list-none border-t border-status-danger/30 bg-status-danger/10 p-0 py-0.5">
-            <li className="px-3 pt-0.5 text-[11.5px] font-semibold uppercase tracking-wide text-status-danger">
-                Behind schedule
-            </li>
-            {late.map((load) => (
-                <li
-                    key={`${load.order}-${load.load}`}
-                    className="flex items-center gap-2 px-3 py-0.5 text-[12px]"
-                    title={`${load.customer}, load ${load.load}`}
-                >
-                    <span className="w-16 shrink-0 font-mono font-medium text-text-primary">#{load.order}</span>
-                    <span className="min-w-0 flex-1 truncate text-text-secondary">
-                        {load.kind === 'first' ? 'First truck' : `Spacing, load ${load.load}`}
-                    </span>
-                    <span className="font-semibold tabular-nums text-status-danger">{load.minutesLate} min late</span>
-                </li>
-            ))}
-        </ul>
-    )
-}
-
-function PlantCard({ plant, trucks, hiddenParked, late, mixerInfo, now }) {
-    const over = trucks.filter((t) => timerState(elapsedMs(t.timer_started_at, now)) === 'over').length
-    return (
-        <section
-            className={`mb-2 break-inside-avoid overflow-hidden rounded-card border bg-bg-primary ${
-                late.length ? 'border-status-danger' : 'border-border-light'
-            }`}
-        >
-            <header className="flex items-center gap-2 px-3 py-1.5">
-                <span className="font-mono text-[12px] text-text-secondary">{plant.plant_code}</span>
-                <h2 className="m-0 min-w-0 flex-1 truncate font-heading text-[14px] font-semibold text-text-primary">
-                    {plant.plant_name}
-                </h2>
-                <span className="text-[11.5px] text-text-secondary tabular-nums">
-                    {trucks.length}
-                    {over ? <span className="text-status-danger">{` · ${over} over`}</span> : null}
-                    {hiddenParked ? ` · ${hiddenParked} parked` : ''}
-                </span>
-            </header>
-            {late.length > 0 && <BehindList late={late} />}
-            {trucks.length > 0 && (
-                <ul className="m-0 list-none border-t border-border-light p-0 py-0.5">
-                    {trucks.map((truck) => (
-                        <TruckRow
-                            key={truck.samsara_id}
-                            truck={truck}
-                            operatorName={mixerInfo.get(truck.mixer_id)?.operatorName}
-                            now={now}
-                        />
-                    ))}
-                </ul>
-            )}
-        </section>
-    )
-}
-
 /** A truck Samsara has not heard from in this long shows when it was last heard, since its engine
  *  state may no longer be true. */
 const NO_SIGNAL_MS = 10 * 60 * 1000
-/** A mixer stopped at one job site this long is listed. */
+/** A mixer stopped at one job site this long is listed under its plant. */
 const JOB_SITE_LIMIT_MS = 60 * 60 * 1000
+/** Yard trucks shown in a plant's row before the rest are counted. */
+const YARD_CHIPS = 4
 
 function noSignalNote(truck, now) {
     if (!truck.location_at || now - new Date(truck.location_at).getTime() < NO_SIGNAL_MS) return null
     return `No signal since ${formatClockTime(truck.location_at)}`
 }
 
-function SideList({ title, trucks, empty, children }) {
+/** "Jovanny G." from "Jovanny Galarza". */
+function shortName(name) {
+    if (!name) return 'No operator'
+    const [first, last] = name.trim().split(/\s+/)
+    return last ? `${first} ${last[0]}.` : first
+}
+
+/** "47m" or "1h 05m". */
+function shortDuration(ms) {
+    const minutes = Math.max(0, Math.round(ms / 60000))
+    if (minutes < 60) return `${minutes}m`
+    return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`
+}
+
+const CHIP_CLS = {
+    over: 'border-status-danger/30 bg-status-danger/[0.06]',
+    parked: 'border-border-light bg-bg-secondary',
+    running: 'border-border-light bg-bg-primary',
+    shut: 'border-border-light bg-bg-secondary',
+    warning: 'border-status-warning/30 bg-status-warning/[0.06]'
+}
+
+/** One yard truck: its number, operator or shut-off time, and its clock. */
+function YardChip({ truck, kind, operatorName, now }) {
+    const ms = kind === 'clock' ? elapsedMs(truck.timer_started_at, now) : null
+    const state = kind === 'shut' ? 'shut' : timerState(ms)
+    const signal = noSignalNote(truck, now)
+    const sub = signal
+        ? 'No signal'
+        : kind === 'shut'
+          ? `Off ${formatClockTime(truck.shut_off_at)}`
+          : shortName(operatorName)
+    const title = [
+        operatorName || 'No operator',
+        kind === 'clock' && `in since ${formatClockTime(truck.timer_started_at)}`,
+        kind === 'shut' && `shut off in the yard since ${formatClockTime(truck.shut_off_at)}`,
+        kind === 'parked' && 'parked, clock not started',
+        signal
+    ]
+        .filter(Boolean)
+        .join(', ')
     return (
-        <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-border-light bg-bg-primary">
-            <header className="flex items-center gap-2 border-b border-border-light px-3 py-2">
-                <h2 className="m-0 flex-1 font-heading text-[14px] font-semibold text-text-primary">{title}</h2>
-                <span className="text-[12px] text-text-secondary tabular-nums">{trucks.length}</span>
-            </header>
-            {trucks.length === 0 ? (
-                <p className="m-0 px-3 py-3 text-sm text-text-secondary">{empty}</p>
-            ) : (
-                <ul className="m-0 min-h-0 flex-1 list-none overflow-y-auto p-0">{trucks.map(children)}</ul>
+        <div
+            className={`inline-flex shrink-0 items-center gap-2 rounded-[5px] border px-2 py-[3px] ${CHIP_CLS[state]}`}
+            title={title}
+        >
+            <div className="leading-tight">
+                <div className="flex items-center gap-1.5 font-mono text-[12px] font-medium text-text-primary">
+                    {truck.truck_name}
+                    {kind === 'shut' && (
+                        <i className="fas fa-power-off text-[9px] text-text-tertiary" aria-label="Shut off" />
+                    )}
+                </div>
+                <div
+                    className={`max-w-[88px] truncate text-[11px] ${signal ? 'font-medium text-status-warning' : 'text-text-tertiary'}`}
+                >
+                    {sub}
+                </div>
+            </div>
+            {kind === 'clock' && (
+                <span
+                    className={`font-heading text-[15px] font-semibold leading-none tabular-nums ${TIMER_TEXT_CLS[state]}`}
+                    aria-label={`${formatElapsed(ms)} in the yard`}
+                >
+                    {formatElapsed(ms)}
+                </span>
             )}
-        </section>
+        </div>
     )
 }
 
-function SideRow({ truck, operatorName, time, detail, detailTone, aside, asideTone }) {
+function PlantRow({ plant, yard, sites, late, aujsLive, mixerInfo, now }) {
+    const chips = [
+        ...yard.clocks.map((t) => [t, 'clock']),
+        ...yard.shut.map((t) => [t, 'shut']),
+        ...yard.parkedShown.map((t) => [t, 'parked'])
+    ]
+    const shown = chips.slice(0, YARD_CHIPS)
+    const counts = [
+        `${yard.clocks.length} in yard`,
+        yard.shut.length && `${yard.shut.length} shut off`,
+        `${yard.parked.length} parked`
+    ]
+        .filter(Boolean)
+        .join(' · ')
     return (
-        <li className="border-b border-border-light px-3 py-1.5 last:border-b-0">
-            <div className="flex items-center gap-2">
-                <span className="font-mono text-[12.5px] font-medium text-text-primary">{truck.truck_name}</span>
-                <span className="min-w-0 flex-1 truncate text-[12px] text-text-secondary">
-                    {operatorName || 'No operator'}
-                </span>
-                <span className="text-[12px] tabular-nums text-text-primary">{time}</span>
-            </div>
-            <div className="flex items-center gap-2">
-                <span className={`min-w-0 flex-1 truncate text-[12px] ${detailTone}`} title={detail}>
-                    {detail}
-                </span>
-                <span className={`text-[11.5px] tabular-nums ${asideTone}`}>{aside}</span>
-            </div>
-        </li>
-    )
-}
-
-/** Trucks that were running in a plant yard today and have since shut off there, newest first;
- *  and mixers stopped at one job site for over an hour, longest first. */
-function SideLists({ shutOff, jobSites, plantNames, mixerInfo, now }) {
-    return (
-        <aside className="flex min-h-0 w-[340px] shrink-0 flex-col gap-2">
-            <SideList title="Shut off in yard" trucks={shutOff} empty="No running trucks have shut off in a yard today">
-                {(truck) => {
-                    const signal = noSignalNote(truck, now)
-                    return (
-                        <SideRow
-                            key={truck.samsara_id}
-                            truck={truck}
-                            operatorName={mixerInfo.get(truck.mixer_id)?.operatorName}
-                            time={formatClockTime(truck.shut_off_at)}
-                            detail={signal || plantNames.get(truck.plant_code) || truck.plant_code}
-                            detailTone={signal ? 'font-medium text-status-warning' : 'text-text-secondary'}
-                            aside={`off ${formatDuration(now - new Date(truck.shut_off_at).getTime())}`}
-                            asideTone="text-text-secondary"
-                        />
-                    )
-                }}
-            </SideList>
-            <SideList
-                title="On a job site over 60 minutes"
-                trucks={jobSites}
-                empty="No mixers have been on one job site for over an hour"
+        <tr className="border-b border-border-light last:border-b-0">
+            <td
+                className={`py-1 pl-4 pr-3 align-middle ${late.length ? 'shadow-[inset_3px_0_0_var(--status-danger)]' : ''}`}
             >
-                {(truck) => {
-                    const signal = noSignalNote(truck, now)
-                    return (
-                        <SideRow
+                <div className="flex items-baseline gap-2">
+                    <span className="font-mono text-[11.5px] text-text-tertiary">{plant.plant_code}</span>
+                    <span className="truncate font-heading text-[14.5px] font-semibold text-text-primary">
+                        {plant.plant_name}
+                    </span>
+                </div>
+                <div className="truncate text-[12px] text-text-tertiary">{counts}</div>
+            </td>
+            <td className="px-3 py-1 align-middle">
+                {shown.length ? (
+                    <div className="flex items-center gap-1.5 overflow-hidden">
+                        {shown.map(([truck, kind]) => (
+                            <YardChip
+                                key={truck.samsara_id}
+                                truck={truck}
+                                kind={kind}
+                                operatorName={mixerInfo.get(truck.mixer_id)?.operatorName}
+                                now={now}
+                            />
+                        ))}
+                        {chips.length > YARD_CHIPS && (
+                            <span className="whitespace-nowrap pl-1 text-[12px] text-text-secondary">
+                                +{chips.length - YARD_CHIPS} more
+                            </span>
+                        )}
+                    </div>
+                ) : (
+                    <span className="text-[12.5px] text-text-tertiary">Yard clear</span>
+                )}
+            </td>
+            <td className="px-3 py-1 align-middle">
+                {sites.length ? (
+                    sites.map((truck) => (
+                        <div
                             key={truck.samsara_id}
-                            truck={truck}
-                            operatorName={mixerInfo.get(truck.mixer_id)?.operatorName}
-                            time={`since ${formatClockTime(truck.site_since)}`}
-                            detail={signal || truck.site_address}
-                            detailTone={signal ? 'font-medium text-status-warning' : 'text-text-secondary'}
-                            aside={formatDuration(now - new Date(truck.site_since).getTime())}
-                            asideTone="font-medium text-status-danger"
-                        />
-                    )
-                }}
-            </SideList>
-        </aside>
+                            className="flex items-baseline gap-2 text-[12.5px]"
+                            title={`${mixerInfo.get(truck.mixer_id)?.operatorName || 'No operator'}, ${truck.site_address || 'job site'}, since ${formatClockTime(truck.site_since)}`}
+                        >
+                            <span className="w-[52px] shrink-0 font-mono text-text-primary">{truck.truck_name}</span>
+                            <span className="min-w-0 flex-1 truncate text-text-secondary">
+                                {String(truck.site_address || 'Job site').split(',')[0]}
+                            </span>
+                            <span className="font-medium tabular-nums text-status-danger">
+                                {shortDuration(now - new Date(truck.site_since).getTime())}
+                            </span>
+                        </div>
+                    ))
+                ) : (
+                    <span className="text-[12.5px] text-text-tertiary">None</span>
+                )}
+            </td>
+            <td className="px-3 py-1 align-middle">
+                {!aujsLive ? (
+                    <span className="text-[12.5px] text-text-tertiary">No schedule</span>
+                ) : late.length ? (
+                    <>
+                        <div className="text-[12px] font-semibold text-status-danger">
+                            {late[0].minutesLate} min behind
+                        </div>
+                        <div
+                            className="truncate text-[12px] text-text-secondary"
+                            title={late.map((l) => `#${l.order} ${l.customer}`).join('\n')}
+                        >
+                            <span className="font-mono text-text-primary">#{late[0].order}</span>{' '}
+                            {late[0].kind === 'first' ? 'First truck' : `Spacing, load ${late[0].load}`}
+                            {late.length > 1 ? ` · ${late.length - 1} more late` : ''}
+                        </div>
+                    </>
+                ) : (
+                    <span className="text-[12px] font-medium text-status-active">On schedule</span>
+                )}
+            </td>
+        </tr>
     )
 }
 
 function Count({ label, value, tone }) {
     return (
         <span className="inline-flex items-baseline gap-1.5">
-            <span className={`font-heading text-[18px] font-semibold tabular-nums ${tone || 'text-text-primary'}`}>
+            <span
+                className={`font-heading text-[20px] font-semibold leading-none tabular-nums ${tone || 'text-text-primary'}`}
+            >
                 {value}
             </span>
-            <span className="text-[12px] text-text-secondary">{label}</span>
+            <span className="text-[12.5px] text-text-secondary">{label}</span>
         </span>
     )
 }
 
-/** Trucks in each plant's yard with a clock that starts when a truck rolls in, or when its engine
- *  first turns on there in the morning, turns red at 20 minutes and stops when it leaves; and the
- *  trucks that were running today and have shut off. Sized to fit one screen. */
+/** Every plant on one row: trucks waiting in its yard on a clock that turns red at 20 minutes, trucks
+ *  shut off there, its mixers on one job site over an hour, and whether AUJS has it behind
+ *  schedule. Sized to fit one screen. */
 export default function DispatchView() {
     const { preferences } = usePreferences()
-    const { allowedPlantCodes, feed, isLoading, mixerInfo, now, plants, trucks } = useDispatchYard(
-        preferences.selectedRegion?.code || ''
-    )
+    const { feed, isLoading, mixerInfo, now, plants, trucks } = useDispatchYard(preferences.selectedRegion?.code || '')
     const [fitRef, fitHeight] = useFitToScreen()
     const [showParked, setShowParked] = useState(() => localStorage.getItem(SHOW_PARKED_KEY) === 'true')
     const state = feedState(feed, now)
@@ -331,64 +321,61 @@ export default function DispatchView() {
 
     const today = useMemo(() => trucks.filter((t) => isSameDispatchDay(t.updated_at, now)), [trucks, now])
 
-    const byPlant = useMemo(() => {
+    // A truck shut off in the yard is no longer waiting there, so it has no clock and counts toward
+    // nothing over 20 minutes.
+    const yardByPlant = useMemo(() => {
         const groups = new Map()
+        const group = (code) => {
+            if (!groups.has(code)) groups.set(code, { clocks: [], parked: [], shut: [] })
+            return groups.get(code)
+        }
         for (const truck of today) {
             if (!truck.in_yard) continue
-            if (!groups.has(truck.plant_code)) groups.set(truck.plant_code, [])
-            groups.get(truck.plant_code).push(truck)
+            const g = group(truck.plant_code)
+            if (isEngineOff(truck, now) && isSameDispatchDay(truck.shut_off_at, now)) g.shut.push(truck)
+            else if (truck.timer_started_at && !isEngineOff(truck, now)) g.clocks.push(truck)
+            else g.parked.push(truck)
         }
-        for (const list of groups.values()) list.sort((a, b) => compareTrucks(a, b, now))
+        for (const g of groups.values()) {
+            g.clocks.sort((a, b) => compareTrucks(a, b, now))
+            g.shut.sort((a, b) => new Date(a.shut_off_at) - new Date(b.shut_off_at))
+            g.parked.sort((a, b) => String(a.truck_name).localeCompare(String(b.truck_name)))
+        }
         return groups
     }, [today, now])
 
-    const plantNames = useMemo(() => new Map(plants.map((p) => [p.plant_code, p.plant_name])), [plants])
-
-    const inRegion = useCallback(
-        (truck) => {
-            if (!allowedPlantCodes) return true
-            const code = truck.in_yard ? truck.plant_code : mixerInfo.get(truck.mixer_id)?.assignedPlant
-            return allowedPlantCodes.has(String(code || '').toUpperCase())
-        },
-        [allowedPlantCodes, mixerInfo]
-    )
-
-    const shutOff = useMemo(
-        () =>
-            today
-                .filter((t) => t.in_yard && isEngineOff(t, now) && isSameDispatchDay(t.shut_off_at, now) && inRegion(t))
-                .sort((a, b) => new Date(b.shut_off_at) - new Date(a.shut_off_at)),
-        [today, now, inRegion]
-    )
-
-    const jobSites = useMemo(
-        () =>
-            today
-                .filter(
-                    (t) =>
-                        !t.in_yard &&
-                        t.site_since &&
-                        isSameDispatchDay(t.site_since, now) &&
-                        now - new Date(t.site_since).getTime() >= JOB_SITE_LIMIT_MS &&
-                        inRegion(t)
-                )
-                .sort((a, b) => new Date(a.site_since) - new Date(b.site_since)),
-        [today, now, inRegion]
-    )
+    const sitesByPlant = useMemo(() => {
+        const groups = new Map()
+        for (const truck of today) {
+            if (truck.in_yard || !truck.site_since || !isSameDispatchDay(truck.site_since, now)) continue
+            if (now - new Date(truck.site_since).getTime() < JOB_SITE_LIMIT_MS) continue
+            const code = String(mixerInfo.get(truck.mixer_id)?.assignedPlant || '').toUpperCase()
+            if (!code) continue
+            if (!groups.has(code)) groups.set(code, [])
+            groups.get(code).push(truck)
+        }
+        for (const list of groups.values()) list.sort((a, b) => new Date(a.site_since) - new Date(b.site_since))
+        return groups
+    }, [today, now, mixerInfo])
 
     const lateByPlant = useMemo(() => lateLoadsByPlant(feed, now), [feed, now])
     const aujs = aujsState(feed, now)
 
     const orderedPlants = useMemo(() => plants.filter((p) => p.plant_code !== 'HQ').sort(byPlantCode), [plants])
 
-    const yardTrucks = orderedPlants.flatMap((p) => byPlant.get(p.plant_code) || [])
-    const counts = yardTrucks.reduce(
-        (acc, t) => {
-            acc[timerState(elapsedMs(t.timer_started_at, now))] += 1
-            return acc
-        },
-        { over: 0, parked: 0, running: 0, warning: 0 }
+    const empty = { clocks: [], parked: [], shut: [] }
+    const yards = orderedPlants.map((p) => yardByPlant.get(p.plant_code) || empty)
+    const clocks = yards.flatMap((y) => y.clocks)
+    const over = clocks.filter((t) => timerState(elapsedMs(t.timer_started_at, now)) === 'over').length
+    const shutCount = yards.reduce((n, y) => n + y.shut.length, 0)
+    const parkedCount = yards.reduce((n, y) => n + y.parked.length, 0)
+    const siteCount = orderedPlants.reduce(
+        (n, p) => n + (sitesByPlant.get(String(p.plant_code).toUpperCase())?.length || 0),
+        0
     )
+    const behind = orderedPlants.filter((p) => lateByPlant.has(p.plant_code)).length
+    const danger = (n) => (n ? 'text-status-danger' : undefined)
+    const head = 'border-b border-border-light px-3 py-2 text-left text-[12px] font-medium text-text-tertiary'
 
     return (
         <div
@@ -412,52 +399,63 @@ export default function DispatchView() {
                 }
                 actions={<ParkedSwitch showParked={showParked} onChange={changeShowParked} />}
             />
-            <div className="flex shrink-0 flex-wrap items-baseline gap-x-6 gap-y-1 px-4 pt-3 pb-2 sm:px-6 lg:px-8">
-                <Count label="in yard" value={yardTrucks.length} />
-                <Count
-                    label="over 20 minutes"
-                    value={counts.over}
-                    tone={counts.over ? 'text-status-danger' : undefined}
-                />
-                <Count label="parked, clock not started" value={counts.parked} />
-                <Count
-                    label="plants behind schedule"
-                    value={orderedPlants.filter((p) => lateByPlant.has(p.plant_code)).length}
-                    tone={lateByPlant.size ? 'text-status-danger' : undefined}
-                />
+            <div className="flex shrink-0 flex-wrap items-baseline gap-x-7 gap-y-1 px-4 pb-3 pt-3 sm:px-6 lg:px-8">
+                <Count label="plants behind schedule" value={behind} tone={danger(behind)} />
+                <Count label="over 20 minutes in yard" value={over} tone={danger(over)} />
+                <Count label="shut off in yard" value={shutCount} />
+                <Count label="on a job site over an hour" value={siteCount} tone={danger(siteCount)} />
+                <Count label="clocks running" value={clocks.length} />
+                <Count label="parked" value={parkedCount} />
             </div>
             {!isLoading && (
-                <div className="flex min-h-0 flex-1 gap-4 px-4 pb-4 sm:px-6 lg:px-8">
-                    <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
-                        {orderedPlants.length === 0 ? (
-                            <p className="m-0 text-sm text-text-secondary">No plants in this region.</p>
-                        ) : (
-                            <div className="columns-[250px] gap-2 animate-fade-in">
-                                {orderedPlants.map((plant) => {
-                                    const all = byPlant.get(plant.plant_code) || []
-                                    const visible = showParked ? all : all.filter((t) => t.timer_started_at)
-                                    return (
-                                        <PlantCard
-                                            key={plant.plant_code}
-                                            plant={plant}
-                                            trucks={visible}
-                                            hiddenParked={all.length - visible.length}
-                                            late={lateByPlant.get(plant.plant_code) || []}
-                                            mixerInfo={mixerInfo}
-                                            now={now}
-                                        />
-                                    )
-                                })}
-                            </div>
-                        )}
-                    </div>
-                    <SideLists
-                        shutOff={shutOff}
-                        jobSites={jobSites}
-                        plantNames={plantNames}
-                        mixerInfo={mixerInfo}
-                        now={now}
-                    />
+                <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-6 lg:px-8">
+                    {orderedPlants.length === 0 ? (
+                        <p className="m-0 text-sm text-text-secondary">No plants in this region.</p>
+                    ) : (
+                        <section className="min-h-0 flex-1 overflow-auto rounded-card border border-border-light bg-bg-primary shadow-card animate-fade-in">
+                            <table className="w-full min-w-[900px] table-fixed border-collapse">
+                                <colgroup>
+                                    <col className="w-[210px]" />
+                                    <col />
+                                    <col className="w-[200px]" />
+                                    <col className="w-[230px]" />
+                                </colgroup>
+                                <thead className="sticky top-0 z-[1] bg-bg-primary">
+                                    <tr>
+                                        <th scope="col" className={`${head} pl-4`}>
+                                            Plant
+                                        </th>
+                                        <th scope="col" className={head}>
+                                            In yard, longest first
+                                        </th>
+                                        <th scope="col" className={head}>
+                                            On a job site over 1 hr
+                                        </th>
+                                        <th scope="col" className={head}>
+                                            AUJS schedule
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {orderedPlants.map((plant, i) => {
+                                        const yard = yards[i]
+                                        return (
+                                            <PlantRow
+                                                key={plant.plant_code}
+                                                plant={plant}
+                                                yard={{ ...yard, parkedShown: showParked ? yard.parked : [] }}
+                                                sites={sitesByPlant.get(String(plant.plant_code).toUpperCase()) || []}
+                                                late={lateByPlant.get(plant.plant_code) || []}
+                                                aujsLive={aujs === 'live'}
+                                                mixerInfo={mixerInfo}
+                                                now={now}
+                                            />
+                                        )
+                                    })}
+                                </tbody>
+                            </table>
+                        </section>
+                    )}
                 </div>
             )}
         </div>
