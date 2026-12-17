@@ -117,8 +117,6 @@ function byPlantCode(a, b) {
 const NO_SIGNAL_MS = 10 * 60 * 1000
 /** A mixer stopped at one job site this long is listed under its plant. */
 const JOB_SITE_LIMIT_MS = 60 * 60 * 1000
-/** Yard trucks shown in a plant's row before the rest are counted. */
-const YARD_CHIPS = 4
 
 function noSignalNote(truck, now) {
     if (!truck.location_at || now - new Date(truck.location_at).getTime() < NO_SIGNAL_MS) return null
@@ -202,7 +200,6 @@ function PlantRow({ plant, yard, sites, late, aujsLive, mixerInfo, now }) {
         ...yard.shut.map((t) => [t, 'shut']),
         ...yard.parkedShown.map((t) => [t, 'parked'])
     ]
-    const shown = chips.slice(0, YARD_CHIPS)
     const counts = [
         `${yard.clocks.length} in yard`,
         yard.shut.length && `${yard.shut.length} shut off`,
@@ -224,9 +221,9 @@ function PlantRow({ plant, yard, sites, late, aujsLive, mixerInfo, now }) {
                 <div className="truncate text-[12px] text-text-tertiary">{counts}</div>
             </td>
             <td className="px-3 py-1 align-middle">
-                {shown.length ? (
-                    <div className="flex items-center gap-1.5 overflow-hidden">
-                        {shown.map(([truck, kind]) => (
+                {chips.length ? (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        {chips.map(([truck, kind]) => (
                             <YardChip
                                 key={truck.samsara_id}
                                 truck={truck}
@@ -235,11 +232,6 @@ function PlantRow({ plant, yard, sites, late, aujsLive, mixerInfo, now }) {
                                 now={now}
                             />
                         ))}
-                        {chips.length > YARD_CHIPS && (
-                            <span className="whitespace-nowrap pl-1 text-[12px] text-text-secondary">
-                                +{chips.length - YARD_CHIPS} more
-                            </span>
-                        )}
                     </div>
                 ) : (
                     <span className="text-[12.5px] text-text-tertiary">Yard clear</span>
