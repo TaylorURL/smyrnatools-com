@@ -110,7 +110,8 @@ function parseSnapshot(body: any): SnapshotVehicle[] | null {
     return body.vehicles
         .filter((v: any) => v && v.id != null && typeof v.name === 'string')
         .map((v: any) => ({
-            engineOn: v.engineOn === true,
+            // Samsara reports 'on', 'idle' (running, standing still) or 'off'.
+            engineOn: typeof v.engineState === 'string' ? v.engineState !== 'off' : v.engineOn === true,
             id: String(v.id),
             isMoving: v.isMoving === true,
             locationTime: Number.isFinite(v.locationTime) ? Number(v.locationTime) : null,
@@ -252,7 +253,7 @@ Deno.serve(async (req) => {
         const plantCode = (match && plantBySamsaraCode.get(match[1])) || null
         const mixerId = matchMixer(vehicle.name, mixersByNumber)
         if (!mixerId) continue
-        // Only a truck that has been in one of our yards is followed outside them.
+        // A truck is followed outside the plant yards only once it has been in one.
         if (!plantCode && !previous.has(vehicle.id)) continue
         seen.add(vehicle.id)
         if (plantCode) inYard += 1
