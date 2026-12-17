@@ -2,6 +2,8 @@
 export const YARD_LIMIT_MS = 20 * 60 * 1000
 /** A feed that has not posted for this long reads as stopped. */
 export const FEED_STALE_MS = 90 * 1000
+/** An engine reads as off only once every reading for this long has said off. */
+export const ENGINE_OFF_MS = 15 * 60 * 1000
 /** From this long in the yard a clock reads as close to its limit. */
 const WARNING_MS = 15 * 60 * 1000
 
@@ -87,4 +89,10 @@ export function feedState(feed, now) {
     if (!feed?.last_push_at || now - new Date(feed.last_push_at).getTime() > FEED_STALE_MS) return 'stopped'
     if (feed.status === 'signed_out' || feed.status === 'error') return feed.status
     return 'live'
+}
+
+/** True once a truck's engine has read off without a break for 15 minutes. */
+export function isEngineOff(truck, now) {
+    if (truck.engine_on || !truck.engine_off_since) return false
+    return now - new Date(truck.engine_off_since).getTime() >= ENGINE_OFF_MS
 }
