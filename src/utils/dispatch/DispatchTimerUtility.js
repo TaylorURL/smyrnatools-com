@@ -96,3 +96,38 @@ export function isEngineOff(truck, now) {
     if (truck.engine_on || !truck.engine_off_since) return false
     return now - new Date(truck.engine_off_since).getTime() >= ENGINE_OFF_MS
 }
+
+/** The AUJS load schedule counts as current while its last push is this recent. */
+export const AUJS_STALE_MS = 3 * 60 * 1000
+
+/** `live` while the dispatch desk keeps sending the AUJS load schedule, otherwise why not. */
+export function aujsState(feed, now) {
+    if (!isDispatchOpen(new Date(now))) return 'closed'
+    if (!feed?.aujs_pushed_at || now - new Date(feed.aujs_pushed_at).getTime() > AUJS_STALE_MS) return 'stopped'
+    if (feed.aujs_status === 'signed_out' || feed.aujs_status === 'error') return feed.aujs_status
+    return 'live'
+}
+
+/** Loads that have missed the time their truck had to leave the plant, the way AUJS works it out:
+ *  time on the job less batch, yard wash and travel. A first load is late with the first truck, a
+ *  later one late on spacing. By plant code, most late first. */
+export function lateLoadsByPlant(feed, now) {
+    const byPlant = new Map()
+    if (aujsState(feed, now) !== 'live') return byPlant
+    for (const load of feed.aujs_loads || []) {
+        const minutesLeft = Math.ceil((new Date(load.leaveBy).getTime() - now) / 60000)
+        if (!(minutesLeft < 0)) continue
+        const late = {
+            customer: load.customer,
+            kind: load.ticketed > 0 ? 'spacing' : 'first',
+            load: load.load,
+            minutesLate: -minutesLeft,
+            order: load.order
+        }
+        const list = byPlant.get(load.plant) || []
+        list.push(late)
+        byPlant.set(load.plant, list)
+    }
+    for (const list of byPlant.values()) list.sort((a, b) => b.minutesLate - a.minutesLate)
+    return byPlant
+}

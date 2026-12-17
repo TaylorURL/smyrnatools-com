@@ -6,6 +6,8 @@ import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
 // @ts-ignore
 import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 
+// Also takes the day's AUJS load schedule from the same desk and keeps it on `dispatch_feed`, so the
+// page can mark a plant behind schedule the moment one of its loads misses its leave time.
 // Takes the yard snapshot the Samsara bridge reads on the dispatch desk. The bridge hands it to a
 // signed-in Smyrna Tools tab, which posts it here under that user's session. It keeps
 // `dispatch_yard_trucks` current for every mixer it has matched: a truck's yard clock starts when
@@ -48,6 +50,51 @@ interface YardRow {
     site_since: string | null
     site_address: string | null
     updated_at: string
+}
+
+interface ScheduledLoad {
+    plant: string
+    order: string
+    load: number | null
+    ticketed: number
+    status: string
+    customer: string
+    onJob: string | null
+    leaveBy: string | null
+}
+
+/** Order statuses that still have trucks to send: S To Be Shipped and P Shipping. */
+const SHIPPING_STATUSES = new Set(['S', 'P'])
+const MAX_LOADS = 400
+
+function isoOrNull(value: unknown): string | null {
+    if (typeof value !== 'string') return null
+    const date = new Date(value)
+    return Number.isNaN(date.getTime()) ? null : date.toISOString()
+}
+
+function parseLoads(body: any): ScheduledLoad[] | null {
+    if (!Array.isArray(body?.loads)) return null
+    const loads: ScheduledLoad[] = []
+    for (const l of body.loads.slice(0, MAX_LOADS)) {
+        const plant = String(l?.plant ?? '').trim()
+        const status = String(l?.status ?? '')
+            .trim()
+            .toUpperCase()
+        const leaveBy = isoOrNull(l?.leaveBy)
+        if (!/^\d{3,5}$/.test(plant) || !SHIPPING_STATUSES.has(status) || !leaveBy) continue
+        loads.push({
+            customer: String(l?.customer ?? '').slice(0, 80),
+            leaveBy,
+            load: Number.isFinite(Number(l?.load)) ? Number(l.load) : null,
+            onJob: isoOrNull(l?.onJob),
+            order: String(l?.order ?? '').slice(0, 20),
+            plant,
+            status,
+            ticketed: Number(l?.ticketed) || 0
+        })
+    }
+    return loads
 }
 
 /** Local weekday (0 Sunday) and minutes since midnight in the plants' time zone. */
@@ -224,6 +271,28 @@ Deno.serve(async (req) => {
     const auth = await requireAuthenticated(supabase, req, headers, body)
     if (auth instanceof Response) return auth
     const now = new Date()
+
+    if (body.source === 'aujs') {
+        let update: Record<string, unknown>
+        if (body.status) {
+            update = {
+                aujs_detail: String(body.detail || '').slice(0, 300),
+                aujs_status: String(body.status).slice(0, 20)
+            }
+        } else if (!isOperatingHours(now)) {
+            update = { aujs_detail: null, aujs_loads: [], aujs_status: 'closed' }
+        } else {
+            const loads = parseLoads(body)
+            if (!loads) return errorResponse('loads must be an array', headers, 400)
+            update = { aujs_detail: null, aujs_loads: loads, aujs_status: 'live' }
+        }
+        const { error } = await supabase
+            .from('dispatch_feed')
+            .update({ ...update, aujs_pushed_at: now.toISOString() })
+            .eq('id', 1)
+        if (error) return errorResponse('Could not save the load schedule', headers, 500)
+        return jsonResponse({ ok: true }, headers)
+    }
 
     if (body.status && body.status !== 'live') {
         await supabase
