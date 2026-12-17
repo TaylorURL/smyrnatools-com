@@ -83,9 +83,19 @@ function StatusDot({ state }) {
 function ShutOffList({ trucks, mixerInfo, now }) {
     const [open, setOpen] = useState(false)
     const shown = open ? trucks : trucks.slice(0, 1)
+    const toggle = (label) => (
+        <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+            className="ml-1 cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 text-[12px] font-medium text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+            {label}
+        </button>
+    )
     return (
         <>
-            {shown.map((truck) => (
+            {shown.map((truck, index) => (
                 <div
                     key={truck.samsara_id}
                     className="flex items-baseline gap-2 text-[12.5px]"
@@ -96,18 +106,11 @@ function ShutOffList({ trucks, mixerInfo, now }) {
                     <span className="tabular-nums text-text-secondary">
                         {shortDuration(now - new Date(truck.shut_off_at).getTime())}
                     </span>
+                    {trucks.length > 1 &&
+                        index === shown.length - 1 &&
+                        toggle(open ? 'Show Less' : `${trucks.length - 1} More`)}
                 </div>
             ))}
-            {trucks.length > 1 && (
-                <button
-                    type="button"
-                    aria-expanded={open}
-                    onClick={() => setOpen(!open)}
-                    className="cursor-pointer border-0 bg-transparent p-0 text-[12px] font-medium text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                >
-                    {open ? 'Show Less' : `${trucks.length - 1} More`}
-                </button>
-            )}
         </>
     )
 }
