@@ -1,6 +1,6 @@
 import React from 'react'
 
-const PERIOD_LABELS = { month: '30 days', today: 'Today', week: '7 days' }
+const PERIOD_LABELS = { month: '30 Days', today: 'Today', week: '7 Days' }
 
 /** Joined buttons that pick how far back the yard scores reach. */
 export function PeriodSwitch({ period, onChange }) {
@@ -81,13 +81,13 @@ export default function DispatchScoresView({ plants, scores, isLoading }) {
         <>
             <div className="flex shrink-0 flex-wrap items-baseline gap-x-8 gap-y-1 px-4 pb-3 pt-3 sm:px-6 lg:px-8">
                 <Stat
-                    label="of yard stays under 20 minutes"
-                    value={fleetScore === null ? 'No stays' : `${fleetScore}%`}
+                    label="Yard Stays Under 20 Minutes"
+                    value={fleetScore === null ? 'No Stays' : `${fleetScore}%`}
                     tone={scoreTone(fleetScore).text}
                 />
-                <Stat label="yard stays" value={visits} />
-                <Stat label="over 20 minutes" value={idle} tone={idle ? 'text-status-danger' : undefined} />
-                <Stat label="total time over 20 minutes" value={minutesText(overMinutes, true)} />
+                <Stat label="Yard Stays" value={visits} />
+                <Stat label="Over 20 Minutes" value={idle} tone={idle ? 'text-status-danger' : undefined} />
+                <Stat label="Total Time Over 20 Minutes" value={minutesText(overMinutes, true)} />
             </div>
             {!isLoading && (
                 <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-6 lg:px-8">
@@ -143,7 +143,7 @@ export default function DispatchScoresView({ plants, scores, isLoading }) {
                                             <td className="px-3 py-2 align-middle">
                                                 {score === null ? (
                                                     <span className="text-[12.5px] text-text-tertiary">
-                                                        No yard stays
+                                                        No Yard Stays
                                                     </span>
                                                 ) : (
                                                     <div className="flex items-center gap-4">

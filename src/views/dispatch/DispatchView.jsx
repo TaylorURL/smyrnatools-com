@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
+import { BoardSwitch, SettingsMenu } from '../../components/dispatch/DispatchSettingsMenu'
 import PageHeader from '../../components/layout/PageHeader'
 import useDispatchScores from '../../hooks/dispatch/useDispatchScores'
 import useDispatchYard from '../../hooks/dispatch/useDispatchYard'
@@ -78,29 +79,36 @@ function StatusDot({ state }) {
     return <span className={`inline-block h-2 w-2 shrink-0 rounded-full ${cls}`} aria-hidden="true" />
 }
 
-/** One labelled on and off switch for what the board shows, with how many there are. */
-function BoardSwitch({ label, count, checked, onChange }) {
+/** A plant's trucks shut off in its yard: the one off longest, and a button that opens the rest. */
+function ShutOffList({ trucks, mixerInfo, now }) {
+    const [open, setOpen] = useState(false)
+    const shown = open ? trucks : trucks.slice(0, 1)
     return (
-        <label className="flex h-full cursor-pointer items-center gap-2 px-3 transition-colors duration-150 hover:bg-bg-hover">
-            <button
-                type="button"
-                role="switch"
-                aria-checked={checked}
-                onClick={() => onChange(!checked)}
-                className={`relative inline-flex h-[18px] w-8 shrink-0 cursor-pointer items-center rounded-full border-none p-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none ${
-                    checked ? 'bg-accent' : 'bg-border-medium'
-                }`}
-            >
-                <span
-                    aria-hidden="true"
-                    className={`absolute top-0.5 h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-[left] duration-150 motion-reduce:transition-none ${
-                        checked ? 'left-4' : 'left-0.5'
-                    }`}
-                />
-            </button>
-            <span className="whitespace-nowrap text-[13px] font-medium text-text-primary">{label}</span>
-            <span className="text-[12px] tabular-nums text-text-tertiary">{count}</span>
-        </label>
+        <>
+            {shown.map((truck) => (
+                <div
+                    key={truck.samsara_id}
+                    className="flex items-baseline gap-2 text-[12.5px]"
+                    title={`${mixerInfo.get(truck.mixer_id)?.operatorName || 'No operator'}, shut off since ${formatClockTime(truck.shut_off_at)}`}
+                >
+                    <span className="w-[52px] shrink-0 font-mono text-text-primary">{truck.truck_name}</span>
+                    <span className="flex-1 text-text-secondary">{formatClockTime(truck.shut_off_at)}</span>
+                    <span className="tabular-nums text-text-secondary">
+                        {shortDuration(now - new Date(truck.shut_off_at).getTime())}
+                    </span>
+                </div>
+            ))}
+            {trucks.length > 1 && (
+                <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => setOpen(!open)}
+                    className="cursor-pointer border-0 bg-transparent p-0 text-[12px] font-medium text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                    {open ? 'Show Less' : `${trucks.length - 1} More`}
+                </button>
+            )}
+        </>
     )
 }
 
@@ -240,24 +248,12 @@ function PlantRow({ plant, yard, sites, late, aujsLive, complete, mixerInfo, now
                         ))}
                     </div>
                 ) : (
-                    <span className="text-[12.5px] text-text-tertiary">Yard clear</span>
+                    <span className="text-[12.5px] text-text-tertiary">Yard Clear</span>
                 )}
             </td>
             <td className="w-px whitespace-nowrap px-3 py-1 align-middle">
                 {yard.shut.length ? (
-                    yard.shut.map((truck) => (
-                        <div
-                            key={truck.samsara_id}
-                            className="flex items-baseline gap-2 text-[12.5px]"
-                            title={`${mixerInfo.get(truck.mixer_id)?.operatorName || 'No operator'}, shut off since ${formatClockTime(truck.shut_off_at)}`}
-                        >
-                            <span className="w-[52px] shrink-0 font-mono text-text-primary">{truck.truck_name}</span>
-                            <span className="flex-1 text-text-secondary">{formatClockTime(truck.shut_off_at)}</span>
-                            <span className="tabular-nums text-text-secondary">
-                                {shortDuration(now - new Date(truck.shut_off_at).getTime())}
-                            </span>
-                        </div>
-                    ))
+                    <ShutOffList trucks={yard.shut} mixerInfo={mixerInfo} now={now} />
                 ) : (
                     <span className="text-[12.5px] text-text-tertiary">None</span>
                 )}
@@ -285,13 +281,13 @@ function PlantRow({ plant, yard, sites, late, aujsLive, complete, mixerInfo, now
             </td>
             <td className="w-px whitespace-nowrap px-3 py-1 align-middle">
                 {!aujsLive ? (
-                    <span className="text-[12.5px] text-text-tertiary">No schedule</span>
+                    <span className="text-[12.5px] text-text-tertiary">No Schedule</span>
                 ) : complete ? (
-                    <span className="text-[12.5px] font-medium text-text-secondary">Complete for the day</span>
+                    <span className="text-[12.5px] font-medium text-text-secondary">Complete for the Day</span>
                 ) : late.length ? (
                     <LateJobs late={late} />
                 ) : (
-                    <span className="text-[12px] font-medium text-status-active">On schedule</span>
+                    <span className="text-[12px] font-medium text-status-active">On Schedule</span>
                 )}
             </td>
         </tr>
@@ -430,20 +426,20 @@ export default function DispatchView() {
                     tab === 'scores' ? (
                         <PeriodSwitch period={period} onChange={changePeriod} />
                     ) : (
-                        <div className="flex h-9 items-stretch overflow-hidden rounded-[4px] border border-border-medium bg-bg-primary divide-x divide-border-medium">
+                        <SettingsMenu>
                             <BoardSwitch
-                                label="Complete plants"
+                                label="Complete Plants"
                                 count={completeCount}
                                 checked={showComplete}
                                 onChange={changeShowComplete}
                             />
                             <BoardSwitch
-                                label="Parked trucks"
+                                label="Parked Trucks"
                                 count={parkedCount}
                                 checked={showParked}
                                 onChange={changeShowParked}
                             />
-                        </div>
+                        </SettingsMenu>
                     )
                 }
                 tabs={TABS}
@@ -455,13 +451,13 @@ export default function DispatchView() {
             ) : (
                 <>
                     <div className="flex shrink-0 flex-wrap items-baseline gap-x-7 gap-y-1 px-4 pb-3 pt-3 sm:px-6 lg:px-8">
-                        <Count label="plants behind schedule" value={behind} tone={danger(behind)} />
-                        <Count label="over 20 minutes in yard" value={over} tone={danger(over)} />
-                        <Count label="shut off in yard" value={shutCount} />
-                        <Count label="on a job site over an hour" value={siteCount} tone={danger(siteCount)} />
-                        <Count label="clocks running" value={clocks.length} />
-                        <Count label="parked" value={parkedCount} />
-                        <Count label="complete for the day" value={completeCount} />
+                        <Count label="Plants Behind Schedule" value={behind} tone={danger(behind)} />
+                        <Count label="Over 20 Minutes in Yard" value={over} tone={danger(over)} />
+                        <Count label="Shut Off in Yard" value={shutCount} />
+                        <Count label="On a Job Site Over an Hour" value={siteCount} tone={danger(siteCount)} />
+                        <Count label="Clocks Running" value={clocks.length} />
+                        <Count label="Parked" value={parkedCount} />
+                        <Count label="Complete for the Day" value={completeCount} />
                     </div>
                     {!isLoading && (
                         <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-6 lg:px-8">
