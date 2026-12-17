@@ -43,6 +43,7 @@ interface YardRow {
     timer_started_at: string | null
     location_at: string | null
     shut_off_at: string | null
+    engine_off_since: string | null
     location_label: string | null
     site_since: string | null
     site_address: string | null
@@ -156,6 +157,15 @@ function nextRow(
         timer = runningTimer
         if (!timer && (arrivedBack || vehicle.engineOn)) timer = startTime(vehicle, now)
     }
+    // When the engine went off, kept only while every reading since says off. A truck first seen
+    // off counts from now, so it is never called off on a guess.
+    let offSince: string | null = null
+    if (!vehicle.engineOn) {
+        offSince =
+            prevToday && !prevToday.engine_on && sameLocalDay(prevToday.engine_off_since, now)
+                ? prevToday.engine_off_since
+                : startTime(vehicle, now)
+    }
     // Only a shut-off inside a plant yard is kept.
     let shutOff: string | null = null
     if (plantCode && !vehicle.engineOn) {
@@ -176,6 +186,7 @@ function nextRow(
         }
     }
     return {
+        engine_off_since: offSince,
         engine_on: vehicle.engineOn,
         in_yard: !!plantCode,
         is_moving: vehicle.isMoving,

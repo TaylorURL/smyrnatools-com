@@ -10,6 +10,7 @@ import {
     formatClockTime,
     formatDuration,
     formatElapsed,
+    isEngineOff,
     isSameDispatchDay,
     timerState
 } from '../../utils/dispatch/DispatchTimerUtility'
@@ -100,10 +101,11 @@ function TruckRow({ truck, operatorName, now }) {
     const ms = elapsedMs(truck.timer_started_at, now)
     const state = timerState(ms)
     const signal = noSignalNote(truck, now)
+    const engineOff = isEngineOff(truck, now)
     const detail = [
         state === 'parked'
-            ? 'Parked, engine off, clock not started'
-            : `In since ${formatClockTime(truck.timer_started_at)}${truck.engine_on ? '' : ', engine off'}`,
+            ? `Parked${engineOff ? ', engine off' : ''}, clock not started`
+            : `In since ${formatClockTime(truck.timer_started_at)}${engineOff ? ', engine off' : ''}`,
         signal
     ]
         .filter(Boolean)
@@ -117,7 +119,7 @@ function TruckRow({ truck, operatorName, now }) {
                 {operatorName || 'No operator'}
             </span>
             {signal && <span className="text-[11px] font-medium text-status-warning">No signal</span>}
-            {!signal && !truck.engine_on && state !== 'parked' && (
+            {!signal && engineOff && state !== 'parked' && (
                 <i className="fas fa-power-off text-[10px] text-text-tertiary" aria-label="Engine off" />
             )}
             <span
@@ -310,7 +312,7 @@ export default function DispatchView() {
     const shutOff = useMemo(
         () =>
             today
-                .filter((t) => t.in_yard && !t.engine_on && isSameDispatchDay(t.shut_off_at, now) && inRegion(t))
+                .filter((t) => t.in_yard && isEngineOff(t, now) && isSameDispatchDay(t.shut_off_at, now) && inRegion(t))
                 .sort((a, b) => new Date(b.shut_off_at) - new Date(a.shut_off_at)),
         [today, now, inRegion]
     )
