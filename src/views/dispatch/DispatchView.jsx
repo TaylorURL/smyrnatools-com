@@ -12,6 +12,7 @@ import {
     formatClockTime,
     formatElapsed,
     isEngineOff,
+    isPlantComplete,
     isSameDispatchDay,
     lateLoadsByPlant,
     timerState
@@ -19,6 +20,7 @@ import {
 import DispatchScoresView, { PeriodSwitch } from './DispatchScoresView'
 
 const SHOW_PARKED_KEY = 'dispatch.showParked'
+const SHOW_COMPLETE_KEY = 'dispatch.showComplete'
 const TAB_KEY = 'dispatch.tab'
 const SCORE_PERIOD_KEY = 'dispatch.scorePeriod'
 const TABS = [
@@ -76,15 +78,15 @@ function StatusDot({ state }) {
     return <span className={`inline-block h-2 w-2 shrink-0 rounded-full ${cls}`} aria-hidden="true" />
 }
 
-/** Joined buttons that show or hide trucks parked in the yard with the engine off and no clock. */
-function ParkedSwitch({ showParked, onChange }) {
+/** Joined Hide and Show buttons for one kind of row or truck on the board. */
+function ShowSwitch({ noun, shown, onChange }) {
     const option = (value, label) => (
         <button
             type="button"
-            aria-pressed={showParked === value}
+            aria-pressed={shown === value}
             onClick={() => onChange(value)}
             className={`h-9 border-0 px-3 text-[13px] cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${
-                showParked === value
+                shown === value
                     ? 'bg-bg-tertiary font-medium text-text-primary'
                     : 'bg-bg-primary text-text-secondary hover:bg-bg-hover'
             }`}
@@ -94,8 +96,8 @@ function ParkedSwitch({ showParked, onChange }) {
     )
     return (
         <div className="inline-flex overflow-hidden rounded-[4px] border border-border-medium divide-x divide-border-medium">
-            {option(false, 'Hide parked')}
-            {option(true, 'Show parked')}
+            {option(false, `Hide ${noun}`)}
+            {option(true, `Show ${noun}`)}
         </div>
     )
 }
@@ -206,11 +208,11 @@ function LateJobs({ late }) {
     )
 }
 
-function PlantRow({ plant, yard, sites, late, aujsLive, mixerInfo, now }) {
+function PlantRow({ plant, yard, sites, late, aujsLive, complete, mixerInfo, now }) {
     const chips = [...yard.clocks.map((t) => [t, 'clock']), ...yard.parkedShown.map((t) => [t, 'parked'])]
     const counts = [`${yard.clocks.length} in yard`, `${yard.parked.length} parked`].filter(Boolean).join(' · ')
     return (
-        <tr className="border-b border-border-light last:border-b-0">
+        <tr className={`border-b border-border-light last:border-b-0 ${complete ? 'bg-bg-secondary' : ''}`}>
             <td
                 className={`w-px whitespace-nowrap py-1 pl-4 pr-3 align-middle ${late.length ? 'shadow-[inset_3px_0_0_var(--status-danger)]' : ''}`}
             >
@@ -282,6 +284,8 @@ function PlantRow({ plant, yard, sites, late, aujsLive, mixerInfo, now }) {
             <td className="w-px whitespace-nowrap px-3 py-1 align-middle">
                 {!aujsLive ? (
                     <span className="text-[12.5px] text-text-tertiary">No schedule</span>
+                ) : complete ? (
+                    <span className="text-[12.5px] font-medium text-text-secondary">Complete for the day</span>
                 ) : late.length ? (
                     <LateJobs late={late} />
                 ) : (
@@ -313,6 +317,11 @@ export default function DispatchView() {
     const { feed, isLoading, mixerInfo, now, plants, trucks } = useDispatchYard(preferences.selectedRegion?.code || '')
     const [fitRef, fitHeight] = useFitToScreen()
     const [showParked, setShowParked] = useState(() => localStorage.getItem(SHOW_PARKED_KEY) === 'true')
+    const [showComplete, setShowComplete] = useState(() => localStorage.getItem(SHOW_COMPLETE_KEY) === 'true')
+    const changeShowComplete = (value) => {
+        setShowComplete(value)
+        localStorage.setItem(SHOW_COMPLETE_KEY, String(value))
+    }
     const state = feedState(feed, now)
 
     const [tab, setTab] = useState(() => (localStorage.getItem(TAB_KEY) === 'scores' ? 'scores' : 'live'))
@@ -375,19 +384,23 @@ export default function DispatchView() {
 
     const orderedPlants = useMemo(() => plants.filter((p) => p.plant_code !== 'HQ').sort(byPlantCode), [plants])
     const plantCodes = useMemo(() => orderedPlants.map((p) => p.plant_code), [orderedPlants])
+    const completeCount = orderedPlants.filter((p) => isPlantComplete(feed, now, p.plant_code)).length
+    const boardPlants = showComplete
+        ? orderedPlants
+        : orderedPlants.filter((p) => !isPlantComplete(feed, now, p.plant_code))
     const { scores, isLoading: scoresLoading } = useDispatchScores(plantCodes, period)
 
     const empty = { clocks: [], parked: [], shut: [] }
-    const yards = orderedPlants.map((p) => yardByPlant.get(p.plant_code) || empty)
+    const yards = boardPlants.map((p) => yardByPlant.get(p.plant_code) || empty)
     const clocks = yards.flatMap((y) => y.clocks)
     const over = clocks.filter((t) => timerState(elapsedMs(t.timer_started_at, now)) === 'over').length
     const shutCount = yards.reduce((n, y) => n + y.shut.length, 0)
     const parkedCount = yards.reduce((n, y) => n + y.parked.length, 0)
-    const siteCount = orderedPlants.reduce(
+    const siteCount = boardPlants.reduce(
         (n, p) => n + (sitesByPlant.get(String(p.plant_code).toUpperCase())?.length || 0),
         0
     )
-    const behind = orderedPlants.filter((p) => lateByPlant.has(p.plant_code)).length
+    const behind = boardPlants.filter((p) => lateByPlant.has(p.plant_code)).length
     const danger = (n) => (n ? 'text-status-danger' : undefined)
     const head = 'border-b border-border-light px-3 py-2 text-left text-[12px] font-medium text-text-tertiary'
 
@@ -415,7 +428,10 @@ export default function DispatchView() {
                     tab === 'scores' ? (
                         <PeriodSwitch period={period} onChange={changePeriod} />
                     ) : (
-                        <ParkedSwitch showParked={showParked} onChange={changeShowParked} />
+                        <>
+                            <ShowSwitch noun="complete" shown={showComplete} onChange={changeShowComplete} />
+                            <ShowSwitch noun="parked" shown={showParked} onChange={changeShowParked} />
+                        </>
                     )
                 }
                 tabs={TABS}
@@ -433,11 +449,14 @@ export default function DispatchView() {
                         <Count label="on a job site over an hour" value={siteCount} tone={danger(siteCount)} />
                         <Count label="clocks running" value={clocks.length} />
                         <Count label="parked" value={parkedCount} />
+                        <Count label="complete for the day" value={completeCount} />
                     </div>
                     {!isLoading && (
                         <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-6 lg:px-8">
                             {orderedPlants.length === 0 ? (
                                 <p className="m-0 text-sm text-text-secondary">No plants in this region.</p>
+                            ) : boardPlants.length === 0 ? (
+                                <p className="m-0 text-sm text-text-secondary">Every plant is complete for the day.</p>
                             ) : (
                                 <section className="min-h-0 flex-1 overflow-auto rounded-card border border-border-light bg-bg-primary shadow-card animate-fade-in">
                                     <table className="w-full border-collapse">
@@ -461,7 +480,7 @@ export default function DispatchView() {
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {orderedPlants.map((plant, i) => {
+                                            {boardPlants.map((plant, i) => {
                                                 const yard = yards[i]
                                                 return (
                                                     <PlantRow
@@ -474,6 +493,7 @@ export default function DispatchView() {
                                                         }
                                                         late={lateByPlant.get(plant.plant_code) || []}
                                                         aujsLive={aujs === 'live'}
+                                                        complete={isPlantComplete(feed, now, plant.plant_code)}
                                                         mixerInfo={mixerInfo}
                                                         now={now}
                                                     />

@@ -115,6 +115,16 @@ export function aujsState(feed, now) {
     return 'live'
 }
 
+/** Order statuses in AUJS that still have loads to send: S To Be Shipped and P Shipping. */
+const OPEN_LOAD_STATUSES = ['S', 'P']
+
+/** Plants with nothing left to load today: AUJS is live and has none of their loads to ship. */
+export function isPlantComplete(feed, now, plantCode) {
+    if (aujsState(feed, now) !== 'live') return false
+    const counts = feed.aujs_plants?.[plantCode] || {}
+    return !OPEN_LOAD_STATUSES.some((status) => counts[status] > 0)
+}
+
 /** Loads that have missed the time their truck had to leave the plant, the way AUJS works it out:
  *  time on the job less batch, yard wash and travel. A first load is late with the first truck, a
  *  later one late on spacing. By plant code, most late first. */
