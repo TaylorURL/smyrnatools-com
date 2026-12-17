@@ -168,7 +168,7 @@ function YardChip({ truck, kind, operatorName, now }) {
                     {truck.truck_name}
                 </div>
                 <div
-                    className={`max-w-[88px] truncate text-[11px] ${signal ? 'font-medium text-status-warning' : 'text-text-tertiary'}`}
+                    className={`whitespace-nowrap text-[11px] ${signal ? 'font-medium text-status-warning' : 'text-text-tertiary'}`}
                 >
                     {sub}
                 </div>
@@ -199,9 +199,7 @@ function LateOrders({ late }) {
                     title={`${l.customer}, load ${l.load}`}
                 >
                     <span className="font-mono text-text-primary">#{l.order}</span>
-                    <span className="min-w-0 flex-1 truncate">
-                        {l.kind === 'first' ? 'First truck' : `Spacing, load ${l.load}`}
-                    </span>
+                    <span className="flex-1">{l.kind === 'first' ? 'First truck' : `Spacing, load ${l.load}`}</span>
                     {open && <span className="tabular-nums text-status-danger">{l.minutesLate} min</span>}
                 </div>
             ))}
@@ -225,15 +223,15 @@ function PlantRow({ plant, yard, sites, late, aujsLive, mixerInfo, now }) {
     return (
         <tr className="border-b border-border-light last:border-b-0">
             <td
-                className={`py-1 pl-4 pr-3 align-middle ${late.length ? 'shadow-[inset_3px_0_0_var(--status-danger)]' : ''}`}
+                className={`w-px whitespace-nowrap py-1 pl-4 pr-3 align-middle ${late.length ? 'shadow-[inset_3px_0_0_var(--status-danger)]' : ''}`}
             >
                 <div className="flex items-baseline gap-2">
                     <span className="font-mono text-[11.5px] text-text-tertiary">{plant.plant_code}</span>
-                    <span className="truncate font-heading text-[14.5px] font-semibold text-text-primary">
+                    <span className="font-heading text-[14.5px] font-semibold text-text-primary">
                         {plant.plant_name}
                     </span>
                 </div>
-                <div className="truncate text-[12px] text-text-tertiary">{counts}</div>
+                <div className="text-[12px] text-text-tertiary">{counts}</div>
             </td>
             <td className="px-3 py-1 align-middle">
                 {chips.length ? (
@@ -252,7 +250,7 @@ function PlantRow({ plant, yard, sites, late, aujsLive, mixerInfo, now }) {
                     <span className="text-[12.5px] text-text-tertiary">Yard clear</span>
                 )}
             </td>
-            <td className="px-3 py-1 align-middle">
+            <td className="w-px whitespace-nowrap px-3 py-1 align-middle">
                 {yard.shut.length ? (
                     yard.shut.map((truck) => (
                         <div
@@ -261,9 +259,7 @@ function PlantRow({ plant, yard, sites, late, aujsLive, mixerInfo, now }) {
                             title={`${mixerInfo.get(truck.mixer_id)?.operatorName || 'No operator'}, shut off since ${formatClockTime(truck.shut_off_at)}`}
                         >
                             <span className="w-[52px] shrink-0 font-mono text-text-primary">{truck.truck_name}</span>
-                            <span className="min-w-0 flex-1 truncate text-text-secondary">
-                                {formatClockTime(truck.shut_off_at)}
-                            </span>
+                            <span className="flex-1 text-text-secondary">{formatClockTime(truck.shut_off_at)}</span>
                             <span className="tabular-nums text-text-secondary">
                                 {shortDuration(now - new Date(truck.shut_off_at).getTime())}
                             </span>
@@ -273,7 +269,7 @@ function PlantRow({ plant, yard, sites, late, aujsLive, mixerInfo, now }) {
                     <span className="text-[12.5px] text-text-tertiary">None</span>
                 )}
             </td>
-            <td className="px-3 py-1 align-middle">
+            <td className="w-px whitespace-nowrap px-3 py-1 align-middle">
                 {sites.length ? (
                     sites.map((truck) => (
                         <div
@@ -282,7 +278,7 @@ function PlantRow({ plant, yard, sites, late, aujsLive, mixerInfo, now }) {
                             title={`${mixerInfo.get(truck.mixer_id)?.operatorName || 'No operator'}, ${truck.site_address || 'job site'}, since ${formatClockTime(truck.site_since)}`}
                         >
                             <span className="w-[52px] shrink-0 font-mono text-text-primary">{truck.truck_name}</span>
-                            <span className="min-w-0 flex-1 truncate text-text-secondary">
+                            <span className="flex-1 text-text-secondary">
                                 {String(truck.site_address || 'Job site').split(',')[0]}
                             </span>
                             <span className="font-medium tabular-nums text-status-danger">
@@ -294,7 +290,7 @@ function PlantRow({ plant, yard, sites, late, aujsLive, mixerInfo, now }) {
                     <span className="text-[12.5px] text-text-tertiary">None</span>
                 )}
             </td>
-            <td className="px-3 py-1 align-middle">
+            <td className="w-px whitespace-nowrap px-3 py-1 align-middle">
                 {!aujsLive ? (
                     <span className="text-[12.5px] text-text-tertiary">No schedule</span>
                 ) : late.length ? (
@@ -429,29 +425,22 @@ export default function DispatchView() {
                         <p className="m-0 text-sm text-text-secondary">No plants in this region.</p>
                     ) : (
                         <section className="min-h-0 flex-1 overflow-auto rounded-card border border-border-light bg-bg-primary shadow-card animate-fade-in">
-                            <table className="w-full min-w-[1000px] table-fixed border-collapse">
-                                <colgroup>
-                                    <col className="w-[210px]" />
-                                    <col />
-                                    <col className="w-[175px]" />
-                                    <col className="w-[195px]" />
-                                    <col className="w-[220px]" />
-                                </colgroup>
+                            <table className="w-full border-collapse">
                                 <thead className="sticky top-0 z-[1] bg-bg-primary">
                                     <tr>
-                                        <th scope="col" className={`${head} pl-4`}>
+                                        <th scope="col" className={`${head} w-px whitespace-nowrap pl-4`}>
                                             Plant
                                         </th>
                                         <th scope="col" className={head}>
                                             In yard, longest first
                                         </th>
-                                        <th scope="col" className={head}>
+                                        <th scope="col" className={`${head} w-px whitespace-nowrap`}>
                                             Shut off in yard
                                         </th>
-                                        <th scope="col" className={head}>
+                                        <th scope="col" className={`${head} w-px whitespace-nowrap`}>
                                             On a job site over 1 hr
                                         </th>
-                                        <th scope="col" className={head}>
+                                        <th scope="col" className={`${head} w-px whitespace-nowrap`}>
                                             AUJS schedule
                                         </th>
                                     </tr>
