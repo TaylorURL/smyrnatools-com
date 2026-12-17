@@ -86,7 +86,7 @@ export default function DispatchScoresView({ plants, scores, isLoading }) {
                 />
                 <Stat label="yard stays" value={visits} />
                 <Stat label="over 20 minutes" value={idle} tone={idle ? 'text-status-danger' : undefined} />
-                <Stat label="past 20 minutes in all" value={minutesText(overMinutes)} />
+                <Stat label="total time over 20 minutes" value={minutesText(overMinutes)} />
             </div>
             {!isLoading && (
                 <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-6 lg:px-8">
@@ -104,19 +104,19 @@ export default function DispatchScoresView({ plants, scores, isLoading }) {
                                         Score
                                     </th>
                                     <th scope="col" className={`${head} w-px whitespace-nowrap text-right`}>
-                                        Yard stays
+                                        Yard Stays
                                     </th>
                                     <th scope="col" className={`${head} w-px whitespace-nowrap text-right`}>
-                                        Over 20 min
+                                        Over 20 Minutes
                                     </th>
                                     <th scope="col" className={`${head} w-px whitespace-nowrap text-right`}>
-                                        Average stay
+                                        Average Stay
                                     </th>
                                     <th scope="col" className={`${head} w-px whitespace-nowrap text-right`}>
-                                        Longest stay
+                                        Longest Stay
                                     </th>
                                     <th scope="col" className={`${head} w-px whitespace-nowrap pr-4 text-right`}>
-                                        Past 20 min in all
+                                        Total Time Over 20 Minutes
                                     </th>
                                 </tr>
                             </thead>

@@ -23,7 +23,7 @@ const TAB_KEY = 'dispatch.tab'
 const SCORE_PERIOD_KEY = 'dispatch.scorePeriod'
 const TABS = [
     { id: 'live', label: 'Live' },
-    { id: 'scores', label: 'Yard scores' }
+    { id: 'scores', label: 'Yard Scores' }
 ]
 const HOURS_TEXT = 'Runs Monday to Friday 7 AM to 5 PM and Saturday 7 AM to noon.'
 
@@ -447,16 +447,16 @@ export default function DispatchView() {
                                                     Plant
                                                 </th>
                                                 <th scope="col" className={head}>
-                                                    In yard, longest first
+                                                    In Yard (Longest First)
                                                 </th>
                                                 <th scope="col" className={`${head} w-px whitespace-nowrap`}>
-                                                    Shut off in yard
+                                                    Shut Off in Yard
                                                 </th>
                                                 <th scope="col" className={`${head} w-px whitespace-nowrap`}>
-                                                    On a job site over 1 hr
+                                                    On a Job Site Over 1 Hour
                                                 </th>
                                                 <th scope="col" className={`${head} w-px whitespace-nowrap`}>
-                                                    AUJS schedule
+                                                    AUJS Schedule
                                                 </th>
                                             </tr>
                                         </thead>
