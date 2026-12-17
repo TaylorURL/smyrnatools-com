@@ -18,6 +18,8 @@ import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_
 const TIME_ZONE = 'America/Chicago'
 /** A Samsara timestamp older than this is replaced by the time the snapshot arrived. */
 const MAX_LOCATION_LAG_MS = 120_000
+/** A truck off this long in a yard is shut off: its stay on the clock is over. */
+const SHUT_OFF_MS = 15 * 60_000
 /** Samsara places that are never a job site: ready-mix yards (RMX_TX_<code>_<town>) and shops. */
 const NOT_A_SITE_PATTERN = /^(RMX|SHOP)_/
 /** Samsara names its yards RMX_TX_<code>_<town>. */
@@ -50,6 +52,16 @@ interface YardRow {
     site_since: string | null
     site_address: string | null
     updated_at: string
+}
+
+interface YardVisit {
+    samsara_id: string
+    started_at: string
+    truck_name: string
+    mixer_id: string | null
+    plant_code: string
+    ended_at: string | null
+    ended_by: 'left' | 'shut_off' | 'day_end' | null
 }
 
 interface ScheduledLoad {
@@ -201,7 +213,14 @@ function nextRow(
                 ? prevToday.timer_started_at
                 : null
         const arrivedBack = !!prevToday && (!prevToday.in_yard || prevToday.plant_code !== plantCode)
-        timer = runningTimer
+        // Starting again after a shut-off is a new stay, with a clock of its own.
+        const restarted =
+            vehicle.engineOn &&
+            !!prevToday &&
+            !prevToday.engine_on &&
+            !!prevToday.engine_off_since &&
+            now.getTime() - Date.parse(prevToday.engine_off_since) >= SHUT_OFF_MS
+        timer = restarted ? null : runningTimer
         if (!timer && (arrivedBack || vehicle.engineOn)) timer = startTime(vehicle, now)
     }
     // When the engine went off, kept only while every reading since says off. A truck first seen
@@ -250,6 +269,57 @@ function nextRow(
         truck_name: vehicle.name,
         updated_at: now.toISOString()
     }
+}
+
+/** How one tick changes a mixer's yard stays: the stay on its clock now, closed once it has been
+ *  shut off 15 minutes, and the stay it had before, closed when that clock went away. */
+function visitChanges(prev: YardRow | undefined, next: YardRow, now: Date): YardVisit[] {
+    const visits: YardVisit[] = []
+    const base = (row: YardRow) => ({
+        mixer_id: row.mixer_id,
+        plant_code: row.plant_code as string,
+        samsara_id: row.samsara_id,
+        truck_name: row.truck_name
+    })
+    const nextStart = next.in_yard && next.plant_code ? next.timer_started_at : null
+    const prevStart = prev?.in_yard && prev.plant_code ? prev.timer_started_at : null
+    if (nextStart) {
+        const offAt = next.shut_off_at || next.engine_off_since
+        const shutOff =
+            !next.engine_on &&
+            !!next.engine_off_since &&
+            now.getTime() - Date.parse(next.engine_off_since) >= SHUT_OFF_MS &&
+            !!offAt
+        visits.push({
+            ...base(next),
+            ended_at: shutOff ? new Date(Math.max(Date.parse(offAt!), Date.parse(nextStart))).toISOString() : null,
+            ended_by: shutOff ? 'shut_off' : null,
+            started_at: nextStart
+        })
+    }
+    if (prev && prevStart && prevStart !== nextStart) {
+        const lastDay = !sameLocalDay(prev.updated_at, now)
+        visits.push({
+            ...base(prev),
+            ended_at: lastDay ? prev.updated_at : now.toISOString(),
+            ended_by: lastDay ? 'day_end' : 'left',
+            started_at: prevStart
+        })
+    }
+    return visits
+}
+
+/** One entry per stay, keeping the earliest end any change gave it. */
+function uniqueVisits(visits: YardVisit[]): YardVisit[] {
+    const byKey = new Map<string, YardVisit>()
+    for (const visit of visits) {
+        const key = `${visit.samsara_id}|${Date.parse(visit.started_at)}`
+        const held = byKey.get(key)
+        if (!held || (visit.ended_at && (!held.ended_at || Date.parse(visit.ended_at) < Date.parse(held.ended_at)))) {
+            byKey.set(key, visit)
+        }
+    }
+    return [...byKey.values()]
 }
 
 Deno.serve(async (req) => {
@@ -347,6 +417,7 @@ Deno.serve(async (req) => {
 
     const upserts: YardRow[] = []
     const seen = new Set<string>()
+    const visits: YardVisit[] = []
     let inYard = 0
     for (const vehicle of vehicles) {
         const match = vehicle.placeName.match(PLACE_CODE_PATTERN)
@@ -357,23 +428,31 @@ Deno.serve(async (req) => {
         if (!plantCode && !previous.has(vehicle.id)) continue
         seen.add(vehicle.id)
         if (plantCode) inYard += 1
-        upserts.push(nextRow(vehicle, plantCode, mixerId, previous.get(vehicle.id), now))
+        const next = nextRow(vehicle, plantCode, mixerId, previous.get(vehicle.id), now)
+        visits.push(...visitChanges(previous.get(vehicle.id), next, now))
+        upserts.push(next)
     }
     for (const row of previous.values()) {
         if (!row.in_yard || seen.has(row.samsara_id)) continue
-        upserts.push({
+        const gone: YardRow = {
             ...row,
             in_yard: false,
             is_moving: true,
             site_since: null,
             timer_started_at: null,
             updated_at: now.toISOString()
-        })
+        }
+        visits.push(...visitChanges(row, gone, now))
+        upserts.push(gone)
     }
 
     if (upserts.length) {
         const { error } = await supabase.from('dispatch_yard_trucks').upsert(upserts, { onConflict: 'samsara_id' })
         if (error) return errorResponse('Could not save yard state', headers, 500)
+    }
+    if (visits.length) {
+        const { error } = await supabase.rpc('record_dispatch_yard_visits', { visits: uniqueVisits(visits) })
+        if (error) return errorResponse('Could not save yard visits', headers, 500)
     }
     await supabase
         .from('dispatch_feed')
