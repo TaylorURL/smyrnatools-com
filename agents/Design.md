@@ -86,7 +86,7 @@ Three IBM Plex families, self-hosted from `public/fonts`: `font-heading` (Plex S
 - Large metric: `font-heading text-[28px] font-semibold tabular-nums`.
 - Label: `text-xs font-medium text-text-secondary`.
 
-- Never set labels, column headings, tabs or buttons in widely spaced capitals; write new copy in sentence case. The login page keeps its own type.
+- Never set labels, column headings, tabs or buttons in widely spaced capitals. Table column headings and tabs are in Title Case with whole words ("Average Stay", "On a Job Site Over 1 Hour"); other copy is in sentence case. The login page keeps its own type.
 - Put `tabular-nums` on every numeric column.
 
 ## Patterns
