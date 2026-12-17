@@ -42,21 +42,6 @@ function feedMeta(state, feed) {
     }
 }
 
-/** Downloads the Dispatch Feed Chrome extension, installed once on the dispatch desk. */
-function ExtensionDownloadLink() {
-    return (
-        <a
-            href="/dispatch-feed.zip"
-            download
-            title="Install once in Chrome on the dispatch desk: unzip, open chrome://extensions, turn on Developer mode, Load unpacked"
-            className="btn-secondary inline-flex items-center gap-2 no-underline"
-        >
-            <i className="fas fa-puzzle-piece text-[12px]" aria-hidden="true" />
-            Dispatch Feed extension
-        </a>
-    )
-}
-
 function StatusDot({ state }) {
     const cls =
         state === 'live'
@@ -303,12 +288,7 @@ export default function DispatchView() {
                         {feedMeta(state, feed)}
                     </span>
                 }
-                actions={
-                    <>
-                        <ParkedSwitch showParked={showParked} onChange={changeShowParked} />
-                        <ExtensionDownloadLink />
-                    </>
-                }
+                actions={<ParkedSwitch showParked={showParked} onChange={changeShowParked} />}
             />
             <div className="flex shrink-0 flex-wrap items-baseline gap-x-6 gap-y-1 px-4 pt-3 pb-2 sm:px-6 lg:px-8">
                 <Count label="in yard" value={yardTrucks.length} />
