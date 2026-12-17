@@ -99,7 +99,7 @@ function bridge() {
                 if (!YARD_PATTERN.test(placeName) && !watch.has(String(node.id))) continue
                 vehicles.push({
                     address: (loc && loc.formatted) || '',
-                    engineOn: node.engineState === 'on',
+                    engineState: String(node.engineState || ''),
                     id: String(node.id),
                     isMoving: !!node.isMoving,
                     locationTime: loc && loc.time ? Number(loc.time) : null,
