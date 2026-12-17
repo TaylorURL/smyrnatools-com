@@ -141,24 +141,18 @@ const CHIP_CLS = {
     over: 'border-status-danger/30 bg-status-danger/[0.06]',
     parked: 'border-border-light bg-bg-secondary',
     running: 'border-border-light bg-bg-primary',
-    shut: 'border-border-light bg-bg-secondary',
     warning: 'border-status-warning/30 bg-status-warning/[0.06]'
 }
 
-/** One yard truck: its number, operator or shut-off time, and its clock. */
+/** One yard truck: its number, operator and clock. */
 function YardChip({ truck, kind, operatorName, now }) {
     const ms = kind === 'clock' ? elapsedMs(truck.timer_started_at, now) : null
-    const state = kind === 'shut' ? 'shut' : timerState(ms)
+    const state = timerState(ms)
     const signal = noSignalNote(truck, now)
-    const sub = signal
-        ? 'No signal'
-        : kind === 'shut'
-          ? `Off ${formatClockTime(truck.shut_off_at)}`
-          : shortName(operatorName)
+    const sub = signal ? 'No signal' : shortName(operatorName)
     const title = [
         operatorName || 'No operator',
         kind === 'clock' && `in since ${formatClockTime(truck.timer_started_at)}`,
-        kind === 'shut' && `shut off in the yard since ${formatClockTime(truck.shut_off_at)}`,
         kind === 'parked' && 'parked, clock not started',
         signal
     ]
@@ -172,9 +166,6 @@ function YardChip({ truck, kind, operatorName, now }) {
             <div className="leading-tight">
                 <div className="flex items-center gap-1.5 font-mono text-[12px] font-medium text-text-primary">
                     {truck.truck_name}
-                    {kind === 'shut' && (
-                        <i className="fas fa-power-off text-[9px] text-text-tertiary" aria-label="Shut off" />
-                    )}
                 </div>
                 <div
                     className={`max-w-[88px] truncate text-[11px] ${signal ? 'font-medium text-status-warning' : 'text-text-tertiary'}`}
@@ -229,18 +220,8 @@ function LateOrders({ late }) {
 }
 
 function PlantRow({ plant, yard, sites, late, aujsLive, mixerInfo, now }) {
-    const chips = [
-        ...yard.clocks.map((t) => [t, 'clock']),
-        ...yard.shut.map((t) => [t, 'shut']),
-        ...yard.parkedShown.map((t) => [t, 'parked'])
-    ]
-    const counts = [
-        `${yard.clocks.length} in yard`,
-        yard.shut.length && `${yard.shut.length} shut off`,
-        `${yard.parked.length} parked`
-    ]
-        .filter(Boolean)
-        .join(' · ')
+    const chips = [...yard.clocks.map((t) => [t, 'clock']), ...yard.parkedShown.map((t) => [t, 'parked'])]
+    const counts = [`${yard.clocks.length} in yard`, `${yard.parked.length} parked`].filter(Boolean).join(' · ')
     return (
         <tr className="border-b border-border-light last:border-b-0">
             <td
@@ -269,6 +250,27 @@ function PlantRow({ plant, yard, sites, late, aujsLive, mixerInfo, now }) {
                     </div>
                 ) : (
                     <span className="text-[12.5px] text-text-tertiary">Yard clear</span>
+                )}
+            </td>
+            <td className="px-3 py-1 align-middle">
+                {yard.shut.length ? (
+                    yard.shut.map((truck) => (
+                        <div
+                            key={truck.samsara_id}
+                            className="flex items-baseline gap-2 text-[12.5px]"
+                            title={`${mixerInfo.get(truck.mixer_id)?.operatorName || 'No operator'}, shut off since ${formatClockTime(truck.shut_off_at)}`}
+                        >
+                            <span className="w-[52px] shrink-0 font-mono text-text-primary">{truck.truck_name}</span>
+                            <span className="min-w-0 flex-1 truncate text-text-secondary">
+                                {formatClockTime(truck.shut_off_at)}
+                            </span>
+                            <span className="tabular-nums text-text-secondary">
+                                {shortDuration(now - new Date(truck.shut_off_at).getTime())}
+                            </span>
+                        </div>
+                    ))
+                ) : (
+                    <span className="text-[12.5px] text-text-tertiary">None</span>
                 )}
             </td>
             <td className="px-3 py-1 align-middle">
@@ -427,12 +429,13 @@ export default function DispatchView() {
                         <p className="m-0 text-sm text-text-secondary">No plants in this region.</p>
                     ) : (
                         <section className="min-h-0 flex-1 overflow-auto rounded-card border border-border-light bg-bg-primary shadow-card animate-fade-in">
-                            <table className="w-full min-w-[900px] table-fixed border-collapse">
+                            <table className="w-full min-w-[1000px] table-fixed border-collapse">
                                 <colgroup>
                                     <col className="w-[210px]" />
                                     <col />
-                                    <col className="w-[200px]" />
-                                    <col className="w-[230px]" />
+                                    <col className="w-[175px]" />
+                                    <col className="w-[195px]" />
+                                    <col className="w-[220px]" />
                                 </colgroup>
                                 <thead className="sticky top-0 z-[1] bg-bg-primary">
                                     <tr>
@@ -441,6 +444,9 @@ export default function DispatchView() {
                                         </th>
                                         <th scope="col" className={head}>
                                             In yard, longest first
+                                        </th>
+                                        <th scope="col" className={head}>
+                                            Shut off in yard
                                         </th>
                                         <th scope="col" className={head}>
                                             On a job site over 1 hr
