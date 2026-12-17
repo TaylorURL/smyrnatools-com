@@ -13,7 +13,6 @@ import {
     isSameDispatchDay,
     timerState
 } from '../../utils/dispatch/DispatchTimerUtility'
-import { samsaraBridgeBookmark } from '../../utils/dispatch/SamsaraBridgeUtility'
 
 const SHOW_PARKED_KEY = 'dispatch.showParked'
 const HOURS_TEXT = 'Runs Monday to Friday 7 AM to 5 PM and Saturday 7 AM to noon.'
@@ -31,34 +30,29 @@ function feedMeta(state, feed) {
         case 'live':
             return `Live from Samsara, last update ${since}`
         case 'signed_out':
-            return 'Samsara is signed out on the dispatch desk. Sign in there and click the Dispatch Feed bookmark.'
+            return 'Samsara is signed out on the dispatch desk. Sign in to Samsara in Chrome there.'
         case 'error':
             return `Samsara feed error${feed?.detail ? `: ${feed.detail}` : ''}`
         case 'stopped':
             return since
-                ? `Feed stopped at ${since}. Open Samsara on the dispatch desk and click the Dispatch Feed bookmark.`
-                : 'Feed not started. Open Samsara on the dispatch desk and click the Dispatch Feed bookmark.'
+                ? `Feed stopped at ${since}. Chrome on the dispatch desk needs to be open with the Dispatch Feed extension and signed in to Smyrna Tools.`
+                : 'Feed not started. Chrome on the dispatch desk needs to be open with the Dispatch Feed extension and signed in to Smyrna Tools.'
         default:
             return `Closed. ${HOURS_TEXT}`
     }
 }
 
-/** The Dispatch Feed bookmark: dragged to the bookmarks bar on the dispatch desk, then clicked on
- *  the Samsara map. React refuses a javascript: href, so the ref sets it. */
-function BridgeBookmarkLink() {
-    const ref = useRef(null)
-    useEffect(() => {
-        ref.current?.setAttribute('href', samsaraBridgeBookmark())
-    }, [])
+/** Downloads the Dispatch Feed Chrome extension, installed once on the dispatch desk. */
+function ExtensionDownloadLink() {
     return (
         <a
-            ref={ref}
-            onClick={(e) => e.preventDefault()}
-            title="Drag to the bookmarks bar, then click it on the Samsara map"
-            className="btn-secondary inline-flex items-center gap-2 no-underline cursor-grab"
+            href="/dispatch-feed.zip"
+            download
+            title="Install once in Chrome on the dispatch desk: unzip, open chrome://extensions, turn on Developer mode, Load unpacked"
+            className="btn-secondary inline-flex items-center gap-2 no-underline"
         >
-            <i className="fas fa-bookmark text-[12px]" aria-hidden="true" />
-            Dispatch Feed
+            <i className="fas fa-puzzle-piece text-[12px]" aria-hidden="true" />
+            Dispatch Feed extension
         </a>
     )
 }
@@ -312,7 +306,7 @@ export default function DispatchView() {
                 actions={
                     <>
                         <ParkedSwitch showParked={showParked} onChange={changeShowParked} />
-                        <BridgeBookmarkLink />
+                        <ExtensionDownloadLink />
                     </>
                 }
             />
