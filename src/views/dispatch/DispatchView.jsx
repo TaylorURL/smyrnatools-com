@@ -148,7 +148,7 @@ function noSignalNote(truck, now) {
 
 /** "Jovanny G." from "Jovanny Galarza". */
 function shortName(name) {
-    if (!name) return 'No operator'
+    if (!name) return 'No Operator'
     const [first, last] = name.trim().split(/\s+/)
     return last ? `${first} ${last[0]}.` : first
 }
@@ -172,7 +172,7 @@ function YardChip({ truck, kind, operatorName, now }) {
     const ms = kind === 'clock' ? elapsedMs(truck.timer_started_at, now) : null
     const state = timerState(ms)
     const signal = noSignalNote(truck, now)
-    const sub = signal ? 'No signal' : shortName(operatorName)
+    const sub = signal ? 'No Signal' : shortName(operatorName)
     const title = [
         operatorName || 'No operator',
         kind === 'clock' && `in since ${formatClockTime(truck.timer_started_at)}`,
