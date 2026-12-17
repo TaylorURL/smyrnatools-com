@@ -85,6 +85,22 @@ function isoOrNull(value: unknown): string | null {
     return Number.isNaN(date.getTime()) ? null : date.toISOString()
 }
 
+/** Today's loads at each plant by schedule status symbol, every status AUJS sends. */
+function statusCounts(body: any): Record<string, Record<string, number>> {
+    const counts: Record<string, Record<string, number>> = {}
+    for (const l of body.loads) {
+        const plant = String(l?.plant ?? '').trim()
+        const status = String(l?.status ?? '')
+            .trim()
+            .toUpperCase()
+            .slice(0, 4)
+        if (!/^\d{3,5}$/.test(plant) || !status) continue
+        counts[plant] ??= {}
+        counts[plant][status] = (counts[plant][status] || 0) + 1
+    }
+    return counts
+}
+
 function parseLoads(body: any): ScheduledLoad[] | null {
     if (!Array.isArray(body?.loads)) return null
     const loads: ScheduledLoad[] = []
@@ -350,11 +366,11 @@ Deno.serve(async (req) => {
                 aujs_status: String(body.status).slice(0, 20)
             }
         } else if (!isOperatingHours(now)) {
-            update = { aujs_detail: null, aujs_loads: [], aujs_status: 'closed' }
+            update = { aujs_detail: null, aujs_loads: [], aujs_plants: {}, aujs_status: 'closed' }
         } else {
             const loads = parseLoads(body)
             if (!loads) return errorResponse('loads must be an array', headers, 400)
-            update = { aujs_detail: null, aujs_loads: loads, aujs_status: 'live' }
+            update = { aujs_detail: null, aujs_loads: loads, aujs_plants: statusCounts(body), aujs_status: 'live' }
         }
         const { error } = await supabase
             .from('dispatch_feed')
