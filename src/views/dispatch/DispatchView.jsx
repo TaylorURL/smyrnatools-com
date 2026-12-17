@@ -78,27 +78,29 @@ function StatusDot({ state }) {
     return <span className={`inline-block h-2 w-2 shrink-0 rounded-full ${cls}`} aria-hidden="true" />
 }
 
-/** Joined Hide and Show buttons for one kind of row or truck on the board. */
-function ShowSwitch({ noun, shown, onChange }) {
-    const option = (value, label) => (
-        <button
-            type="button"
-            aria-pressed={shown === value}
-            onClick={() => onChange(value)}
-            className={`h-9 border-0 px-3 text-[13px] cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${
-                shown === value
-                    ? 'bg-bg-tertiary font-medium text-text-primary'
-                    : 'bg-bg-primary text-text-secondary hover:bg-bg-hover'
-            }`}
-        >
-            {label}
-        </button>
-    )
+/** One labelled on and off switch for what the board shows, with how many there are. */
+function BoardSwitch({ label, count, checked, onChange }) {
     return (
-        <div className="inline-flex overflow-hidden rounded-[4px] border border-border-medium divide-x divide-border-medium">
-            {option(false, `Hide ${noun}`)}
-            {option(true, `Show ${noun}`)}
-        </div>
+        <label className="flex h-full cursor-pointer items-center gap-2 px-3 transition-colors duration-150 hover:bg-bg-hover">
+            <button
+                type="button"
+                role="switch"
+                aria-checked={checked}
+                onClick={() => onChange(!checked)}
+                className={`relative inline-flex h-[18px] w-8 shrink-0 cursor-pointer items-center rounded-full border-none p-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none ${
+                    checked ? 'bg-accent' : 'bg-border-medium'
+                }`}
+            >
+                <span
+                    aria-hidden="true"
+                    className={`absolute top-0.5 h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-[left] duration-150 motion-reduce:transition-none ${
+                        checked ? 'left-4' : 'left-0.5'
+                    }`}
+                />
+            </button>
+            <span className="whitespace-nowrap text-[13px] font-medium text-text-primary">{label}</span>
+            <span className="text-[12px] tabular-nums text-text-tertiary">{count}</span>
+        </label>
     )
 }
 
@@ -428,10 +430,20 @@ export default function DispatchView() {
                     tab === 'scores' ? (
                         <PeriodSwitch period={period} onChange={changePeriod} />
                     ) : (
-                        <>
-                            <ShowSwitch noun="complete" shown={showComplete} onChange={changeShowComplete} />
-                            <ShowSwitch noun="parked" shown={showParked} onChange={changeShowParked} />
-                        </>
+                        <div className="flex h-9 items-stretch overflow-hidden rounded-[4px] border border-border-medium bg-bg-primary divide-x divide-border-medium">
+                            <BoardSwitch
+                                label="Complete plants"
+                                count={completeCount}
+                                checked={showComplete}
+                                onChange={changeShowComplete}
+                            />
+                            <BoardSwitch
+                                label="Parked trucks"
+                                count={parkedCount}
+                                checked={showParked}
+                                onChange={changeShowParked}
+                            />
+                        </div>
                     )
                 }
                 tabs={TABS}
