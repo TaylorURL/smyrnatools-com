@@ -1,0 +1,13 @@
+{
+    "manifest_version": 3,
+    "name": "Smyrna Dispatch Feed",
+    "version": "1.0.0",
+    "description": "Sends the trucks in each plant yard from Samsara to the Dispatch and Realtime page on Smyrna Tools during plant hours.",
+    "permissions": ["alarms", "storage"],
+    "host_permissions": ["https://cloud.samsara.com/*", "https://www.smyrnatools.com/*"],
+    "background": { "service_worker": "BackgroundWorker.js" },
+    "content_scripts": [
+        { "matches": ["https://cloud.samsara.com/*"], "js": ["SamsaraFeedScript.js"], "run_at": "document_idle" },
+        { "matches": ["https://www.smyrnatools.com/*"], "js": ["SmyrnaRelayScript.js"], "run_at": "document_start" }
+    ]
+}
