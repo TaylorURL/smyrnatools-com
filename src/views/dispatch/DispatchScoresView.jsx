@@ -37,9 +37,10 @@ function scoreTone(score) {
     return { bar: 'bg-status-danger', text: 'text-status-danger' }
 }
 
-/** "14m" or "1h 05m". */
-function minutesText(minutes) {
-    const total = Math.round(Number(minutes) || 0)
+/** "14m" or "1h 05m". Time over the limit rounds up, so any stay past 20 minutes shows. */
+function minutesText(minutes, roundUp = false) {
+    const value = Number(minutes) || 0
+    const total = roundUp ? Math.ceil(value) : Math.round(value)
     if (total < 60) return `${total}m`
     return `${Math.floor(total / 60)}h ${String(total % 60).padStart(2, '0')}m`
 }
@@ -86,7 +87,7 @@ export default function DispatchScoresView({ plants, scores, isLoading }) {
                 />
                 <Stat label="yard stays" value={visits} />
                 <Stat label="over 20 minutes" value={idle} tone={idle ? 'text-status-danger' : undefined} />
-                <Stat label="total time over 20 minutes" value={minutesText(overMinutes)} />
+                <Stat label="total time over 20 minutes" value={minutesText(overMinutes, true)} />
             </div>
             {!isLoading && (
                 <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-6 lg:px-8">
@@ -176,7 +177,7 @@ export default function DispatchScoresView({ plants, scores, isLoading }) {
                                                 {row ? minutesText(row.longest_minutes) : ''}
                                             </td>
                                             <td className={`${cell} pr-4 text-right text-text-primary`}>
-                                                {row ? minutesText(row.over_minutes) : ''}
+                                                {row ? minutesText(row.over_minutes, true) : ''}
                                             </td>
                                         </tr>
                                     )
