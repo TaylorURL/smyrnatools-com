@@ -14,17 +14,20 @@ import { usePreferences } from '../../hooks/preferences/usePreferences'
 import {
     aujsState,
     compareTrucks,
+    elapsedMs,
     formatClockTime,
     hasSignal,
     isEngineOff,
     isOnYardClock,
     isPlantComplete,
+    isReplaced,
     isSameDispatchDay,
     lateLoadsByPlant,
     rotationStage,
-    yardsByPlant
+    timerState,
+    yardsLeftByPlant
 } from '../../utils/dispatch/DispatchTimerUtility'
-import DispatchScoresView, { PeriodSwitch, scoreOf, scoreTone } from './DispatchScoresView'
+import DispatchScoresView, { PeriodSwitch } from './DispatchScoresView'
 
 const SHOW_PARKED_KEY = 'dispatch.showParked'
 const SHOW_COMPLETE_KEY = 'dispatch.showComplete'
@@ -100,7 +103,7 @@ function LateJobs({ late }) {
     )
 }
 
-function PlantRow({ plant, yard, sites, late, rotation, yardsLeft, score, aujsLive, complete, mixerInfo, now }) {
+function PlantRow({ plant, yard, sites, late, rotation, yardsLeft, aujsLive, complete, mixerInfo, now }) {
     const chips = [...yard.clocks.map((t) => [t, 'clock']), ...yard.parkedShown.map((t) => [t, 'parked'])]
     const counts = [`${yard.clocks.length} in yard`, `${yard.parked.length} parked`].filter(Boolean).join(' · ')
     return (
@@ -139,7 +142,12 @@ function PlantRow({ plant, yard, sites, late, rotation, yardsLeft, score, aujsLi
                 )}
             </td>
             <td className="w-px whitespace-nowrap px-3 py-1 align-top">
-                <TodayScore row={score} />
+                <span
+                    key={yard.shut.length}
+                    className={`font-heading text-[18px] font-semibold tabular-nums animate-fade-in-fast motion-reduce:animate-none ${yard.shut.length ? 'text-text-primary' : 'text-text-tertiary'}`}
+                >
+                    {yard.shut.length}
+                </span>
             </td>
             <td className="w-px whitespace-nowrap px-3 py-1 align-top">
                 {sites.length ? (
@@ -184,25 +192,6 @@ function PlantRow({ plant, yard, sites, late, rotation, yardsLeft, score, aujsLi
     )
 }
 
-/** A plant's yard score so far today, with how many of its stays it rests on. */
-function TodayScore({ row }) {
-    const score = scoreOf(row)
-    if (score === null) return <span className="text-[12.5px] text-text-tertiary">No Yard Stays</span>
-    return (
-        <div className="leading-tight">
-            <span
-                key={score}
-                className={`font-heading text-[18px] font-semibold tabular-nums animate-fade-in-fast motion-reduce:animate-none ${scoreTone(score).text}`}
-            >
-                {score}%
-            </span>
-            <div className="text-[11.5px] text-text-tertiary">
-                {row.visits - row.idle} of {row.visits} {row.visits === 1 ? 'stay' : 'stays'} under 20 minutes
-            </div>
-        </div>
-    )
-}
-
 function Count({ label, value, tone }) {
     return (
         <span className="inline-flex items-baseline gap-1.5">
@@ -222,7 +211,9 @@ function Count({ label, value, tone }) {
  *  schedule. Sized to fit one screen. */
 export default function DispatchView() {
     const { preferences } = usePreferences()
-    const { feed, isLoading, mixerInfo, now, plants, trucks } = useDispatchYard(preferences.selectedRegion?.code || '')
+    const { feed, isLoading, mixerInfo, now, plants, startUps, trucks } = useDispatchYard(
+        preferences.selectedRegion?.code || ''
+    )
     const [fitRef, fitHeight] = useFitToScreen()
     const [showParked, setShowParked] = useState(() => localStorage.getItem(SHOW_PARKED_KEY) === 'true')
     const [showComplete, setShowComplete] = useState(() => localStorage.getItem(SHOW_COMPLETE_KEY) === 'true')
@@ -249,26 +240,29 @@ export default function DispatchView() {
 
     const today = useMemo(() => trucks.filter((t) => isSameDispatchDay(t.updated_at, now)), [trucks, now])
 
-    // Only a truck running with a live signal is waiting in the yard; one shut off, or that Samsara
-    // has lost, is parked until it is heard running.
+    // Only a truck running with a live signal is waiting in the yard. One shut off 15 minutes is listed
+    // as shut off; one off for less, or that Samsara has lost, is parked until it is heard running.
     const yardByPlant = useMemo(() => {
         const groups = new Map()
         const group = (code) => {
-            if (!groups.has(code)) groups.set(code, { clocks: [], parked: [] })
+            if (!groups.has(code)) groups.set(code, { clocks: [], parked: [], shut: [] })
             return groups.get(code)
         }
         for (const truck of today) {
             if (!truck.in_yard) continue
             const g = group(truck.plant_code)
-            if (isOnYardClock(truck, now)) g.clocks.push(truck)
+            if (isEngineOff(truck, now) && isSameDispatchDay(truck.shut_off_at, now)) {
+                if (!isReplaced(truck, startUps)) g.shut.push(truck)
+            } else if (isOnYardClock(truck, now)) g.clocks.push(truck)
             else g.parked.push(truck)
         }
         for (const g of groups.values()) {
             g.clocks.sort((a, b) => compareTrucks(a, b, now))
+            g.shut.sort((a, b) => new Date(a.shut_off_at) - new Date(b.shut_off_at))
             g.parked.sort((a, b) => String(a.truck_name).localeCompare(String(b.truck_name)))
         }
         return groups
-    }, [today, now])
+    }, [today, now, startUps])
 
     const rotationByPlant = useMemo(() => {
         const groups = new Map()
@@ -307,7 +301,7 @@ export default function DispatchView() {
     }, [today, now, mixerInfo])
 
     const lateByPlant = useMemo(() => lateLoadsByPlant(feed, now), [feed, now])
-    const yards = useMemo(() => yardsByPlant(feed, now), [feed, now])
+    const yardsLeft = useMemo(() => yardsLeftByPlant(feed, now), [feed, now])
     const aujs = aujsState(feed, now)
 
     const orderedPlants = useMemo(() => plants.filter((p) => p.plant_code !== 'HQ').sort(byPlantCode), [plants])
@@ -317,12 +311,13 @@ export default function DispatchView() {
         ? orderedPlants
         : orderedPlants.filter((p) => !isPlantComplete(feed, now, p.plant_code))
     const { scores, isLoading: scoresLoading } = useDispatchScores(plantCodes, period, feed?.last_push_at)
-    const { scores: todayScores } = useDispatchScores(plantCodes, 'today', feed?.last_push_at)
 
-    const empty = { clocks: [], parked: [] }
-    const parkedCount = boardPlants.reduce((n, p) => n + (yardByPlant.get(p.plant_code) || empty).parked.length, 0)
-    const yardage = (field) =>
-        Math.round(boardPlants.reduce((n, p) => n + (Number(yards[p.plant_code]?.[field]) || 0), 0))
+    const empty = { clocks: [], parked: [], shut: [] }
+    const yards = boardPlants.map((p) => yardByPlant.get(p.plant_code) || empty)
+    const clocks = yards.flatMap((y) => y.clocks)
+    const over = clocks.filter((t) => timerState(elapsedMs(t.timer_started_at, now)) === 'over').length
+    const shutCount = yards.reduce((n, y) => n + y.shut.length, 0)
+    const parkedCount = yards.reduce((n, y) => n + y.parked.length, 0)
     const siteCount = boardPlants.reduce(
         (n, p) => n + (sitesByPlant.get(String(p.plant_code).toUpperCase())?.length || 0),
         0
@@ -375,11 +370,14 @@ export default function DispatchView() {
             ) : (
                 <TabFadeIn animationKey="live" className="flex min-h-0 flex-1 flex-col">
                     <div className="flex shrink-0 flex-wrap items-baseline gap-x-7 gap-y-1 px-4 pb-3 pt-3 sm:px-6 lg:px-8">
-                        <Count label="Total Yardage" value={yardage('total').toLocaleString()} />
-                        <Count label="Remaining Yardage" value={yardage('remaining').toLocaleString()} />
                         <Count label="Trucks in Rotation" value={rotationTotal} />
                         <Count label="Plants Behind Schedule" value={behind} tone={danger(behind)} />
-                        <Count label="Trucks Delayed (1+ Hour on Site)" value={siteCount} tone={danger(siteCount)} />
+                        <Count label="Over 20 Minutes in Yard" value={over} tone={danger(over)} />
+                        <Count label="Shut Off in Yard" value={shutCount} />
+                        <Count label="Delayed Operators" value={siteCount} tone={danger(siteCount)} />
+                        <Count label="Clocks Running" value={clocks.length} />
+                        <Count label="Parked" value={parkedCount} />
+                        <Count label="Complete for the Day" value={completeCount} />
                     </div>
                     {isLoading ? (
                         <BoardSkeleton />
@@ -411,8 +409,8 @@ export default function DispatchView() {
                                                 />
                                                 <DispatchColumnHead
                                                     className={`${head} w-px whitespace-nowrap`}
-                                                    label="Yard Score"
-                                                    note="The share of today's yard stays that ended in under 20 minutes."
+                                                    label="Shut Off in Yard"
+                                                    note="Trucks shut off in the yard today that no other truck there replaced within 30 minutes."
                                                 />
                                                 <DispatchColumnHead
                                                     className={`${head} w-px whitespace-nowrap`}
@@ -439,8 +437,12 @@ export default function DispatchView() {
                                                             []
                                                         }
                                                         late={lateByPlant.get(plant.plant_code) || []}
-                                                        yardsLeft={yards[plant.plant_code]?.remaining ?? null}
-                                                        score={todayScores.get(plant.plant_code)}
+                                                        yardsLeft={
+                                                            aujs === 'live' &&
+                                                            !Number.isNaN(yardsLeft.get(plant.plant_code))
+                                                                ? yardsLeft.get(plant.plant_code) || 0
+                                                                : null
+                                                        }
                                                         rotation={rotationByPlant.get(
                                                             String(plant.plant_code).toUpperCase()
                                                         )}
