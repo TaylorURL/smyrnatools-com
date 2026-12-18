@@ -6,6 +6,7 @@ import {
     ADMIN_ITEMS,
     ASSET_ITEMS,
     ICONS,
+    MATERIAL_LOGISTICS_ITEMS,
     PEOPLE_ITEMS,
     TOOLS_ITEMS
 } from '../../constants/navigation/NavigationConstants'
@@ -18,6 +19,7 @@ export const sidebarBackground = (accentColor) => `color-mix(in srgb, ${accentCo
 
 const GROUPS = [
     { items: TOOLS_ITEMS, key: 'hasTools', label: 'Tools' },
+    { items: MATERIAL_LOGISTICS_ITEMS, key: 'hasLogistics', label: 'Material Logistics' },
     { items: ASSET_ITEMS, key: 'hasAssets', label: 'Fleet' },
     { items: PEOPLE_ITEMS, key: 'hasPeople', label: 'People' },
     { items: ADMIN_ITEMS, key: 'hasAdmin', label: 'Admin' }
