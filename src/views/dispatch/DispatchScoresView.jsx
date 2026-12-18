@@ -79,7 +79,7 @@ export default function DispatchScoresView({ plants, scores, isLoading }) {
     const overMinutes = rows.reduce((n, r) => n + Number(r.row?.over_minutes || 0), 0)
     const fleetScore = visits ? Math.round((100 * (visits - idle)) / visits) : null
     const head = 'border-b border-border-light px-3 py-2 text-left text-[12px] font-medium text-text-tertiary'
-    const cell = 'w-px whitespace-nowrap px-3 py-2 align-middle text-[13px] tabular-nums'
+    const cell = 'w-px whitespace-nowrap px-3 py-2 align-top text-[13px] tabular-nums'
 
     return (
         <>
@@ -167,7 +167,7 @@ export default function DispatchScoresView({ plants, scores, isLoading }) {
                                             <td className={`${cell} text-text-secondary`}>
                                                 {rankOf.get(plant.plant_code) || ''}
                                             </td>
-                                            <td className="px-3 py-2 align-middle">
+                                            <td className="px-3 py-2 align-top">
                                                 {score === null ? (
                                                     <span className="text-[12.5px] text-text-tertiary">
                                                         No Yard Stays

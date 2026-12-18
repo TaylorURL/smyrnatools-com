@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import { BoardSkeleton } from '../../components/dispatch/DispatchBoardStates'
 import DispatchColumnHead from '../../components/dispatch/DispatchColumnHead'
+import DispatchPlantStatus from '../../components/dispatch/DispatchPlantStatus'
 import DispatchRotationCell from '../../components/dispatch/DispatchRotationCell'
 import { BoardSwitch, SettingsMenu } from '../../components/dispatch/DispatchSettingsMenu'
 import DispatchYardChip from '../../components/dispatch/DispatchYardChip'
@@ -23,8 +24,8 @@ import {
     isSameDispatchDay,
     lateLoadsByPlant,
     rotationStage,
-    timerState
-} from '../../utils/dispatch/DispatchTimerUtility'
+    timerState,
+    yardsLeftByPlant} from '../../utils/dispatch/DispatchTimerUtility'
 import DispatchScoresView, { PeriodSwitch } from './DispatchScoresView'
 
 const SHOW_PARKED_KEY = 'dispatch.showParked'
@@ -101,7 +102,7 @@ function LateJobs({ late }) {
     )
 }
 
-function PlantRow({ plant, yard, sites, late, rotation, aujsLive, complete, mixerInfo, now }) {
+function PlantRow({ plant, yard, sites, late, rotation, yardsLeft, aujsLive, complete, mixerInfo, now }) {
     const chips = [...yard.clocks.map((t) => [t, 'clock']), ...yard.parkedShown.map((t) => [t, 'parked'])]
     const counts = [`${yard.clocks.length} in yard`, `${yard.parked.length} parked`].filter(Boolean).join(' · ')
     return (
@@ -109,7 +110,7 @@ function PlantRow({ plant, yard, sites, late, rotation, aujsLive, complete, mixe
             className={`border-b border-border-light transition-colors duration-300 ease-out animate-fade-in motion-reduce:animate-none last:border-b-0 ${complete ? 'bg-bg-secondary' : ''}`}
         >
             <td
-                className={`w-px whitespace-nowrap py-1 pl-4 pr-3 align-middle ${late.length ? 'shadow-[inset_3px_0_0_var(--status-danger)]' : ''}`}
+                className={`w-px whitespace-nowrap py-1 pl-4 pr-3 align-top ${late.length ? 'shadow-[inset_3px_0_0_var(--status-danger)]' : ''}`}
             >
                 <div className="flex items-baseline gap-2">
                     <span className="font-mono text-[11.5px] text-text-tertiary">{plant.plant_code}</span>
@@ -119,10 +120,10 @@ function PlantRow({ plant, yard, sites, late, rotation, aujsLive, complete, mixe
                 </div>
                 <div className="text-[12px] text-text-tertiary">{counts}</div>
             </td>
-            <td className="w-px whitespace-nowrap px-3 py-1 align-middle">
+            <td className="w-px whitespace-nowrap px-3 py-1 align-top">
                 <DispatchRotationCell rotation={rotation} />
             </td>
-            <td className="px-3 py-1 align-middle">
+            <td className="px-3 py-1 align-top">
                 {chips.length ? (
                     <div className="flex flex-wrap items-center gap-1.5">
                         {chips.map(([truck, kind]) => (
@@ -139,7 +140,7 @@ function PlantRow({ plant, yard, sites, late, rotation, aujsLive, complete, mixe
                     <span className="text-[12.5px] text-text-tertiary">Yard Clear</span>
                 )}
             </td>
-            <td className="w-px whitespace-nowrap px-3 py-1 align-middle">
+            <td className="w-px whitespace-nowrap px-3 py-1 align-top">
                 <span
                     key={yard.shut.length}
                     className={`font-heading text-[18px] font-semibold tabular-nums animate-fade-in-fast motion-reduce:animate-none ${yard.shut.length ? 'text-text-primary' : 'text-text-tertiary'}`}
@@ -147,7 +148,7 @@ function PlantRow({ plant, yard, sites, late, rotation, aujsLive, complete, mixe
                     {yard.shut.length}
                 </span>
             </td>
-            <td className="w-px whitespace-nowrap px-3 py-1 align-middle">
+            <td className="w-px whitespace-nowrap px-3 py-1 align-top">
                 {sites.length ? (
                     <InlineMoreList
                         items={sites}
@@ -173,16 +174,18 @@ function PlantRow({ plant, yard, sites, late, rotation, aujsLive, complete, mixe
                     <span className="text-[12.5px] text-text-tertiary">None</span>
                 )}
             </td>
-            <td className="w-px whitespace-nowrap px-3 py-1 align-middle">
-                {!aujsLive ? (
-                    <span className="text-[12.5px] text-text-tertiary">No Schedule</span>
-                ) : complete ? (
-                    <span className="text-[12.5px] font-medium text-text-secondary">Complete for the Day</span>
-                ) : late.length ? (
-                    <LateJobs late={late} />
-                ) : (
-                    <span className="text-[12px] font-medium text-status-active">On Schedule</span>
-                )}
+            <td className="w-px whitespace-nowrap px-3 py-1 align-top">
+                <DispatchPlantStatus running={!!rotation?.trucks.length} yardsLeft={yardsLeft}>
+                    {!aujsLive ? (
+                        <span className="text-[12.5px] text-text-tertiary">No Schedule</span>
+                    ) : complete ? (
+                        <span className="text-[12.5px] font-medium text-text-secondary">Complete for the Day</span>
+                    ) : late.length ? (
+                        <LateJobs late={late} />
+                    ) : (
+                        <span className="text-[12px] font-medium text-status-active">On Schedule</span>
+                    )}
+                </DispatchPlantStatus>
             </td>
         </tr>
     )
@@ -297,6 +300,7 @@ export default function DispatchView() {
     }, [today, now, mixerInfo])
 
     const lateByPlant = useMemo(() => lateLoadsByPlant(feed, now), [feed, now])
+    const yardsLeft = useMemo(() => yardsLeftByPlant(feed, now), [feed, now])
     const aujs = aujsState(feed, now)
 
     const orderedPlants = useMemo(() => plants.filter((p) => p.plant_code !== 'HQ').sort(byPlantCode), [plants])
@@ -414,8 +418,8 @@ export default function DispatchView() {
                                                 />
                                                 <DispatchColumnHead
                                                     className={`${head} w-px whitespace-nowrap`}
-                                                    label="AUJS Schedule"
-                                                    note="Jobs past their AUJS leave time, and how late the worst one is."
+                                                    label="Status"
+                                                    note="Whether the plant has trucks working, the yards it still has to load and where it stands on the AUJS schedule."
                                                 />
                                             </tr>
                                         </thead>
@@ -432,6 +436,11 @@ export default function DispatchView() {
                                                             []
                                                         }
                                                         late={lateByPlant.get(plant.plant_code) || []}
+                                                        yardsLeft={
+                                                            aujs === 'live'
+                                                                ? yardsLeft.get(plant.plant_code) || 0
+                                                                : null
+                                                        }
                                                         rotation={rotationByPlant.get(
                                                             String(plant.plant_code).toUpperCase()
                                                         )}

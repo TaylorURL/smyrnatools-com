@@ -52,6 +52,7 @@
                 load: Number(row.scheduleLoadId) || null,
                 onJob,
                 order: row.orderNumber,
+                quantity: Number(row.quantity) || 0,
                 plant: String(row.ticketedPlantId ?? ''),
                 status: String(row.scheduleStatusSymbol || ''),
                 ticketed: Number(row.loadsTicketed) || 0
