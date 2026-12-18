@@ -361,12 +361,42 @@
         // cancels it; if none comes within the window (longer than the retries), it reports once.
         var RECOVERY_WINDOW_MS = 15000;
         var pending = {};
+        // A broken endpoint fails on its own while the rest of the page is served; a connection
+        // that drops takes unrelated paths down together. Several distinct paths failing at once
+        // is the second case, and fewer than three is not enough to tell the two apart.
+        var BURST_PATHS = 3;
+        var BURST_WINDOW_MS = 5000;
+        var heldAt = {};
+        var lastSuccessAt = 0;
+        function forgetOldFailures(now) {
+          for (var old in heldAt) {
+            if (now - heldAt[old] > RECOVERY_WINDOW_MS + BURST_WINDOW_MS) delete heldAt[old];
+          }
+        }
+        function partOfBurst(failedAt) {
+          var paths = 0;
+          for (var other in heldAt) {
+            if (Math.abs(heldAt[other] - failedAt) <= BURST_WINDOW_MS) paths += 1;
+          }
+          return paths >= BURST_PATHS;
+        }
         function holdNetworkFailure(path, message) {
           if (pending[path]) return;
+          var failedAt = Date.now();
+          forgetOldFailures(failedAt);
+          heldAt[path] = failedAt;
           hold("network", message);
           pending[path] = setTimeout(function () {
             delete pending[path];
-            if (!pageGoingAway) emit("network", message);
+            if (pageGoingAway) return;
+            // Withdrawal below waits for the path itself to answer, which a one-shot load and a
+            // half-minute poll never do. So a failure that went down with several others is
+            // withdrawn too, once the page has reached the network again since.
+            if (partOfBurst(failedAt) && lastSuccessAt > failedAt) {
+              hold("interruption", "Connection dropped and came back while reaching " + path);
+              return;
+            }
+            emit("network", message);
           }, RECOVERY_WINDOW_MS);
         }
         function withdrawNetworkFailure(path) {
@@ -390,6 +420,7 @@
             var path = target.split("?")[0];
             return originalFetch.apply(window, arguments).then(function (response) {
               // Any response means the network worked; a 5xx is reported separately.
+              lastSuccessAt = Date.now();
               withdrawNetworkFailure(path);
               if (response.status >= 500) report("http", "HTTP " + response.status + " from " + path);
               return response;
