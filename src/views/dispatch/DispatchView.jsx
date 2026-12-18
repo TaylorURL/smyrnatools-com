@@ -24,7 +24,7 @@ import {
     rotationStage,
     yardsByPlant
 } from '../../utils/dispatch/DispatchTimerUtility'
-import DispatchScoresView, { PeriodSwitch, scoreOf, scoreTone } from './DispatchScoresView'
+import DispatchScoresView, { PeriodSwitch } from './DispatchScoresView'
 
 const SHOW_PARKED_KEY = 'dispatch.showParked'
 const SCORE_MINUTES_KEY = 'dispatch.scoreMinutes'
@@ -100,7 +100,7 @@ function LateJobs({ late }) {
     )
 }
 
-function PlantRow({ plant, yard, sites, late, rotation, yardsLeft, score, aujsLive, complete, mixerInfo, now }) {
+function PlantRow({ plant, yard, sites, late, rotation, yardsLeft, aujsLive, complete, mixerInfo, now }) {
     const chips = [...yard.clocks.map((t) => [t, 'clock']), ...yard.parkedShown.map((t) => [t, 'parked'])]
     return (
         <tr
@@ -125,9 +125,6 @@ function PlantRow({ plant, yard, sites, late, rotation, yardsLeft, score, aujsLi
                 ) : (
                     <span className="text-[12.5px] text-text-tertiary">Yard Clear</span>
                 )}
-            </td>
-            <td className="w-px whitespace-nowrap px-3 py-1 align-top">
-                <TodayScore row={score} />
             </td>
             <td className="w-px whitespace-nowrap px-3 py-1 align-top">
                 {sites.length ? (
@@ -172,20 +169,6 @@ function PlantRow({ plant, yard, sites, late, rotation, yardsLeft, score, aujsLi
     )
 }
 
-/** A plant's yard score so far today. */
-function TodayScore({ row }) {
-    const score = scoreOf(row)
-    if (score === null) return <span className="text-[12.5px] text-text-tertiary">No Yard Stays</span>
-    return (
-        <span
-            key={score}
-            className={`font-heading text-[18px] font-semibold tabular-nums animate-fade-in-fast motion-reduce:animate-none ${scoreTone(score).text}`}
-        >
-            {score}%
-        </span>
-    )
-}
-
 function Count({ label, value, tone }) {
     return (
         <span className="inline-flex items-baseline gap-1.5">
@@ -201,7 +184,7 @@ function Count({ label, value, tone }) {
 }
 
 /** Every plant on one row: its trucks in rotation, trucks waiting in its yard on a clock that turns
- *  red at 20 minutes, its yard score for the day, its mixers on one job site over an hour, and its
+ *  red at 20 minutes, its mixers on one job site over an hour, and its
  *  status against the AUJS schedule. Sized to fit one screen. */
 export default function DispatchView() {
     const { preferences } = usePreferences()
@@ -296,7 +279,6 @@ export default function DispatchView() {
     const orderedPlants = useMemo(() => plants.filter((p) => p.plant_code !== 'HQ').sort(byPlantCode), [plants])
     const plantCodes = useMemo(() => orderedPlants.map((p) => p.plant_code), [orderedPlants])
     const { scores, isLoading: scoresLoading } = useDispatchScores(plantCodes, period, feed?.last_push_at, scoreMinutes)
-    const { scores: todayScores } = useDispatchScores(plantCodes, 'today', feed?.last_push_at, scoreMinutes)
 
     const empty = { clocks: [], parked: [] }
     const parkedCount = orderedPlants.reduce((n, p) => n + (yardByPlant.get(p.plant_code) || empty).parked.length, 0)
@@ -397,11 +379,6 @@ export default function DispatchView() {
                                                 />
                                                 <DispatchColumnHead
                                                     className={`${head} w-px whitespace-nowrap`}
-                                                    label="Yard Score"
-                                                    note={`The share of today's yard stays that ended in under ${scoreMinutes} minutes.`}
-                                                />
-                                                <DispatchColumnHead
-                                                    className={`${head} w-px whitespace-nowrap`}
                                                     label="Delayed Operators"
                                                     note="Running trucks that have stayed at one job site for more than an hour."
                                                 />
@@ -426,7 +403,6 @@ export default function DispatchView() {
                                                         }
                                                         late={lateByPlant.get(plant.plant_code) || []}
                                                         yardsLeft={yards[plant.plant_code]?.remaining ?? null}
-                                                        score={todayScores.get(plant.plant_code)}
                                                         rotation={rotationByPlant.get(
                                                             String(plant.plant_code).toUpperCase()
                                                         )}
