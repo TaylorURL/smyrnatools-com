@@ -75,7 +75,7 @@ export const MENU_ITEMS = [
     { id: 'Roles', permission: 'roles.view', text: 'Roles' },
     { id: 'Logistics Overview', permission: 'material_logistics.view', text: 'Overview' },
     { id: 'Supplier Ranking', permission: 'material_logistics.view', text: 'Supplier Ranking' },
-    { id: 'Logistics Materials', permission: 'material_logistics.view', text: 'Materials' },
+    { id: 'Logistics Materials', permission: 'material_logistics.view', text: 'Coverage' },
     { id: 'Logistics Map', permission: 'material_logistics.view', text: 'Map' },
     { id: 'Logistics Routes', permission: 'material_logistics.view', text: 'Routes' },
     { id: 'Logistics Plants', permission: 'material_logistics.view', text: 'Plants' },
@@ -84,17 +84,17 @@ export const MENU_ITEMS = [
 ]
 
 /** Navigation item IDs grouped under the "Assets" dropdown. */
-export const ASSET_ITEMS = ['Dispatch', 'Mixers', 'Tractors', 'Trailers', 'Heavy Equipment', 'Pickup Trucks']
+export const ASSET_ITEMS = ['Mixers', 'Tractors', 'Trailers', 'Heavy Equipment', 'Pickup Trucks']
 /** Navigation item IDs grouped under the "People" dropdown. */
 export const PEOPLE_ITEMS = ['Operators', 'Managers']
 /** Navigation item IDs grouped under the "Tools" dropdown. */
-export const TOOLS_ITEMS = []
+export const TOOLS_ITEMS = ['Dispatch']
 /** Material Logistics pages in the sidebar, each mapped to its page inside the app. */
 export const MATERIAL_LOGISTICS_ITEMS = [
+    'Logistics Map',
     'Logistics Overview',
     'Supplier Ranking',
     'Logistics Materials',
-    'Logistics Map',
     'Logistics Routes',
     'Logistics Plants',
     'Logistics Suppliers',
