@@ -58,7 +58,7 @@ const loadUserService = () =>
 /** Only these views survive a switch into an "Office" region. */
 const OFFICE_VISIBLE_VIEWS = new Set(['Dashboard', 'Managers', 'Plants', 'Regions', 'Roles'])
 /** Every view except these survives a switch into an "Aggregate" region. */
-const AGGREGATE_HIDDEN_VIEWS = new Set(['Dispatch and Realtime', 'Mixers', 'Plants', 'Regions'])
+const AGGREGATE_HIDDEN_VIEWS = new Set(['Dispatch', 'Mixers', 'Plants', 'Regions'])
 /** Every view except these survives a switch into any other region type. */
 const DEFAULT_HIDDEN_VIEWS = new Set(['Plants', 'Regions'])
 function AppContent() {
@@ -92,7 +92,7 @@ function AppContent() {
             setSelectedView({ initialStatusFilter: null, view: page })
         }
         if (new URLSearchParams(window.location.search).get('view') === 'dispatch') {
-            setSelectedView({ initialStatusFilter: null, view: 'Dispatch and Realtime' })
+            setSelectedView({ initialStatusFilter: null, view: 'Dispatch' })
         }
         startPageAppliedRef.current = true
     }, [preferencesLoading, userId, rolesLoaded, isGuestOnly, preferences.startPage])
@@ -231,7 +231,7 @@ function AppContent() {
         switch (selectedView.view) {
             case 'Dashboard':
                 return <DashboardView />
-            case 'Dispatch and Realtime':
+            case 'Dispatch':
                 return <DispatchView />
             case 'Mixers':
                 if (selectedMixer) {
