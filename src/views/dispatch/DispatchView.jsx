@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import { BoardSkeleton } from '../../components/dispatch/DispatchBoardStates'
+import DispatchColumnHead from '../../components/dispatch/DispatchColumnHead'
 import DispatchRotationCell from '../../components/dispatch/DispatchRotationCell'
 import { BoardSwitch, SettingsMenu } from '../../components/dispatch/DispatchSettingsMenu'
 import DispatchYardChip from '../../components/dispatch/DispatchYardChip'
@@ -368,7 +369,7 @@ export default function DispatchView() {
                         <Count label="Plants Behind Schedule" value={behind} tone={danger(behind)} />
                         <Count label="Over 20 Minutes in Yard" value={over} tone={danger(over)} />
                         <Count label="Shut Off in Yard" value={shutCount} />
-                        <Count label="On a Job Site Over an Hour" value={siteCount} tone={danger(siteCount)} />
+                        <Count label="Delayed Operators" value={siteCount} tone={danger(siteCount)} />
                         <Count label="Clocks Running" value={clocks.length} />
                         <Count label="Parked" value={parkedCount} />
                         <Count label="Complete for the Day" value={completeCount} />
@@ -386,24 +387,36 @@ export default function DispatchView() {
                                     <table className="w-full border-collapse">
                                         <thead className="sticky top-0 z-[1] bg-bg-primary">
                                             <tr>
-                                                <th scope="col" className={`${head} w-px whitespace-nowrap pl-4`}>
-                                                    Plant
-                                                </th>
-                                                <th scope="col" className={`${head} w-px whitespace-nowrap`}>
-                                                    Trucks in Rotation
-                                                </th>
-                                                <th scope="col" className={head}>
-                                                    In Yard (Longest First)
-                                                </th>
-                                                <th scope="col" className={`${head} w-px whitespace-nowrap`}>
-                                                    Shut Off in Yard
-                                                </th>
-                                                <th scope="col" className={`${head} w-px whitespace-nowrap`}>
-                                                    On a Job Site Over 1 Hour
-                                                </th>
-                                                <th scope="col" className={`${head} w-px whitespace-nowrap`}>
-                                                    AUJS Schedule
-                                                </th>
+                                                <DispatchColumnHead
+                                                    className={`${head} w-px whitespace-nowrap pl-4`}
+                                                    label="Plant"
+                                                    note="The plant, with how many of its trucks are in the yard and how many are parked."
+                                                />
+                                                <DispatchColumnHead
+                                                    className={`${head} w-px whitespace-nowrap`}
+                                                    label="Trucks in Rotation"
+                                                    note="Trucks loading in the yard, on the road or at a job site right now."
+                                                />
+                                                <DispatchColumnHead
+                                                    className={head}
+                                                    label="In Yard (Longest First)"
+                                                    note="Running trucks in the yard, each on a clock that turns red at 20 minutes."
+                                                />
+                                                <DispatchColumnHead
+                                                    className={`${head} w-px whitespace-nowrap`}
+                                                    label="Shut Off in Yard"
+                                                    note="Trucks shut off in the yard today that no other truck there replaced within 30 minutes."
+                                                />
+                                                <DispatchColumnHead
+                                                    className={`${head} w-px whitespace-nowrap`}
+                                                    label="Delayed Operators"
+                                                    note="Running trucks that have stayed at one job site for more than an hour."
+                                                />
+                                                <DispatchColumnHead
+                                                    className={`${head} w-px whitespace-nowrap`}
+                                                    label="AUJS Schedule"
+                                                    note="Jobs past their AUJS leave time, and how late the worst one is."
+                                                />
                                             </tr>
                                         </thead>
                                         <tbody>
