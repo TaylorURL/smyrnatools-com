@@ -4,7 +4,7 @@ import { BoardSkeleton } from '../../components/dispatch/DispatchBoardStates'
 import DispatchColumnHead from '../../components/dispatch/DispatchColumnHead'
 import DispatchPlantStatus from '../../components/dispatch/DispatchPlantStatus'
 import DispatchRotationCell from '../../components/dispatch/DispatchRotationCell'
-import { BoardSwitch, SettingsMenu } from '../../components/dispatch/DispatchSettingsMenu'
+import { BoardNumber, BoardSwitch, SettingsHeading, SettingsMenu } from '../../components/dispatch/DispatchSettingsMenu'
 import DispatchYardChip from '../../components/dispatch/DispatchYardChip'
 import PageHeader from '../../components/layout/PageHeader'
 import TabFadeIn from '../../components/layout/TabFadeIn'
@@ -27,6 +27,7 @@ import {
 import DispatchScoresView, { PeriodSwitch, scoreOf, scoreTone } from './DispatchScoresView'
 
 const SHOW_PARKED_KEY = 'dispatch.showParked'
+const SCORE_MINUTES_KEY = 'dispatch.scoreMinutes'
 const TAB_KEY = 'dispatch.tab'
 const SCORE_PERIOD_KEY = 'dispatch.scorePeriod'
 const TABS = [
@@ -217,6 +218,11 @@ export default function DispatchView() {
     const { feed, isLoading, mixerInfo, now, plants, trucks } = useDispatchYard(preferences.selectedRegion?.code || '')
     const [fitRef, fitHeight] = useFitToScreen()
     const [showParked, setShowParked] = useState(() => localStorage.getItem(SHOW_PARKED_KEY) === 'true')
+    const [scoreMinutes, setScoreMinutes] = useState(() => Number(localStorage.getItem(SCORE_MINUTES_KEY)) || 20)
+    const changeScoreMinutes = (value) => {
+        setScoreMinutes(value)
+        localStorage.setItem(SCORE_MINUTES_KEY, String(value))
+    }
 
     const [tab, setTab] = useState(() => (localStorage.getItem(TAB_KEY) === 'scores' ? 'scores' : 'live'))
     const [period, setPeriod] = useState(() => localStorage.getItem(SCORE_PERIOD_KEY) || 'today')
@@ -299,8 +305,8 @@ export default function DispatchView() {
 
     const orderedPlants = useMemo(() => plants.filter((p) => p.plant_code !== 'HQ').sort(byPlantCode), [plants])
     const plantCodes = useMemo(() => orderedPlants.map((p) => p.plant_code), [orderedPlants])
-    const { scores, isLoading: scoresLoading } = useDispatchScores(plantCodes, period, feed?.last_push_at)
-    const { scores: todayScores } = useDispatchScores(plantCodes, 'today', feed?.last_push_at)
+    const { scores, isLoading: scoresLoading } = useDispatchScores(plantCodes, period, feed?.last_push_at, scoreMinutes)
+    const { scores: todayScores } = useDispatchScores(plantCodes, 'today', feed?.last_push_at, scoreMinutes)
 
     const empty = { clocks: [], parked: [] }
     const parkedCount = orderedPlants.reduce((n, p) => n + (yardByPlant.get(p.plant_code) || empty).parked.length, 0)
@@ -332,11 +338,21 @@ export default function DispatchView() {
                         <PeriodSwitch period={period} onChange={changePeriod} />
                     ) : (
                         <SettingsMenu>
+                            <SettingsHeading>Show on the Board</SettingsHeading>
                             <BoardSwitch
                                 label="Parked Trucks"
                                 count={parkedCount}
                                 checked={showParked}
                                 onChange={changeShowParked}
+                            />
+                            <SettingsHeading>Yard Score</SettingsHeading>
+                            <BoardNumber
+                                label="Counts Stays Under"
+                                unit="minutes"
+                                value={scoreMinutes}
+                                min={1}
+                                max={120}
+                                onChange={changeScoreMinutes}
                             />
                         </SettingsMenu>
                     )
@@ -347,7 +363,12 @@ export default function DispatchView() {
             />
             {tab === 'scores' ? (
                 <TabFadeIn animationKey="scores" className="flex min-h-0 flex-1 flex-col">
-                    <DispatchScoresView plants={orderedPlants} scores={scores} isLoading={isLoading || scoresLoading} />
+                    <DispatchScoresView
+                        plants={orderedPlants}
+                        scores={scores}
+                        isLoading={isLoading || scoresLoading}
+                        limit={scoreMinutes}
+                    />
                 </TabFadeIn>
             ) : (
                 <TabFadeIn animationKey="live" className="flex min-h-0 flex-1 flex-col">
@@ -387,7 +408,7 @@ export default function DispatchView() {
                                                 <DispatchColumnHead
                                                     className={`${head} w-px whitespace-nowrap`}
                                                     label="Yard Score"
-                                                    note="The share of today's yard stays that ended in under 20 minutes."
+                                                    note={`The share of today's yard stays that ended in under ${scoreMinutes} minutes.`}
                                                 />
                                                 <DispatchColumnHead
                                                     className={`${head} w-px whitespace-nowrap`}
