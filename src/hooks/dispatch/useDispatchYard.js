@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { createRealtimeChannel, Database, subscribeRealtimeChannel } from '../../services/database/DatabaseService'
 import { PlantService } from '../../services/plants/PlantService'
+import { dispatchDayStart } from '../../utils/dispatch/DispatchTimerUtility'
 
 /** Every tracked mixer's yard and engine state, the feed's health, each mixer's operator and plant
  *  from Smyrna Tools, and the plants the user may see, kept live over realtime, plus a clock that
@@ -12,6 +13,7 @@ export default function useDispatchYard(regionCode) {
     const [plants, setPlants] = useState([])
     const [allowedPlantCodes, setAllowedPlantCodes] = useState(null)
     const [mixerInfo, setMixerInfo] = useState(() => new Map())
+    const [startUps, setStartUps] = useState([])
     const [isLoading, setIsLoading] = useState(true)
     const [now, setNow] = useState(() => Date.now())
 
@@ -23,6 +25,22 @@ export default function useDispatchYard(regionCode) {
         if (!trucksResult.error) setTrucks(trucksResult.data || [])
         if (!feedResult.error) setFeed(feedResult.data || null)
     }, [])
+
+    // Trucks started up today while parked in a yard, which is how a driver changing trucks shows.
+    const lastPush = feed?.last_push_at
+    useEffect(() => {
+        let cancelled = false
+        Database.from('dispatch_yard_visits')
+            .select('samsara_id, plant_code, started_at')
+            .eq('started_by', 'engine_on')
+            .gte('started_at', dispatchDayStart(Date.now()).toISOString())
+            .then(({ data, error }) => {
+                if (!cancelled && !error) setStartUps(data || [])
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [lastPush])
 
     useEffect(() => {
         let cancelled = false
@@ -89,5 +107,5 @@ export default function useDispatchYard(regionCode) {
         return () => clearInterval(id)
     }, [])
 
-    return { allowedPlantCodes, feed, isLoading, mixerInfo, now, plants, trucks }
+    return { allowedPlantCodes, feed, isLoading, mixerInfo, now, plants, startUps, trucks }
 }

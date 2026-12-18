@@ -18,6 +18,7 @@ import {
     isEngineOff,
     isOnYardClock,
     isPlantComplete,
+    isReplaced,
     isSameDispatchDay,
     lateLoadsByPlant,
     rotationStage,
@@ -138,28 +139,12 @@ function PlantRow({ plant, yard, sites, late, rotation, aujsLive, complete, mixe
                 )}
             </td>
             <td className="w-px whitespace-nowrap px-3 py-1 align-middle">
-                {yard.shut.length ? (
-                    <InlineMoreList
-                        items={yard.shut}
-                        itemKey={(truck) => truck.samsara_id}
-                        itemTitle={(truck) =>
-                            `${mixerInfo.get(truck.mixer_id)?.operatorName || 'No operator'}, shut off since ${formatClockTime(truck.shut_off_at)}`
-                        }
-                        renderItem={(truck) => (
-                            <>
-                                <span className="w-[52px] shrink-0 font-mono text-text-primary">
-                                    {truck.truck_name}
-                                </span>
-                                <span className="flex-1 text-text-secondary">{formatClockTime(truck.shut_off_at)}</span>
-                                <span className="tabular-nums text-text-secondary">
-                                    {shortDuration(now - new Date(truck.shut_off_at).getTime())}
-                                </span>
-                            </>
-                        )}
-                    />
-                ) : (
-                    <span className="text-[12.5px] text-text-tertiary">None</span>
-                )}
+                <span
+                    key={yard.shut.length}
+                    className={`font-heading text-[18px] font-semibold tabular-nums animate-fade-in-fast motion-reduce:animate-none ${yard.shut.length ? 'text-text-primary' : 'text-text-tertiary'}`}
+                >
+                    {yard.shut.length}
+                </span>
             </td>
             <td className="w-px whitespace-nowrap px-3 py-1 align-middle">
                 {sites.length ? (
@@ -221,7 +206,9 @@ function Count({ label, value, tone }) {
  *  schedule. Sized to fit one screen. */
 export default function DispatchView() {
     const { preferences } = usePreferences()
-    const { feed, isLoading, mixerInfo, now, plants, trucks } = useDispatchYard(preferences.selectedRegion?.code || '')
+    const { feed, isLoading, mixerInfo, now, plants, startUps, trucks } = useDispatchYard(
+        preferences.selectedRegion?.code || ''
+    )
     const [fitRef, fitHeight] = useFitToScreen()
     const [showParked, setShowParked] = useState(() => localStorage.getItem(SHOW_PARKED_KEY) === 'true')
     const [showComplete, setShowComplete] = useState(() => localStorage.getItem(SHOW_COMPLETE_KEY) === 'true')
@@ -259,8 +246,9 @@ export default function DispatchView() {
         for (const truck of today) {
             if (!truck.in_yard) continue
             const g = group(truck.plant_code)
-            if (isEngineOff(truck, now) && isSameDispatchDay(truck.shut_off_at, now)) g.shut.push(truck)
-            else if (isOnYardClock(truck, now)) g.clocks.push(truck)
+            if (isEngineOff(truck, now) && isSameDispatchDay(truck.shut_off_at, now)) {
+                if (!isReplaced(truck, startUps)) g.shut.push(truck)
+            } else if (isOnYardClock(truck, now)) g.clocks.push(truck)
             else g.parked.push(truck)
         }
         for (const g of groups.values()) {
@@ -269,7 +257,7 @@ export default function DispatchView() {
             g.parked.sort((a, b) => String(a.truck_name).localeCompare(String(b.truck_name)))
         }
         return groups
-    }, [today, now])
+    }, [today, now, startUps])
 
     const rotationByPlant = useMemo(() => {
         const groups = new Map()
