@@ -43,6 +43,7 @@ export const ICONS = {
     'Logistics Suppliers': 'fa-mountain',
     Logout: 'fa-sign-out-alt',
     Managers: 'fa-user-tie',
+    'Material Logistics': 'fa-route',
     Mixers: 'fa-truck',
     MyAccount: 'fa-user',
     Notifications: 'fa-envelope',
