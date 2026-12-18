@@ -28,7 +28,7 @@ export function PeriodSwitch({ period, onChange }) {
     )
 }
 
-/** Share of yard stays that left the clock within 20 minutes, as a whole percent. */
+/** Share of yard stays that left the clock within the limit, as a whole percent. */
 export function scoreOf(row) {
     return row?.visits ? Math.round((100 * (row.visits - row.idle)) / row.visits) : null
 }
@@ -40,7 +40,7 @@ export function scoreTone(score) {
     return { bar: 'bg-status-danger', text: 'text-status-danger' }
 }
 
-/** "14m" or "1h 05m". Time over the limit rounds up, so any stay past 20 minutes shows. */
+/** "14m" or "1h 05m". Time over the limit rounds up, so any stay past it shows. */
 function minutesText(minutes, roundUp = false) {
     const value = Number(minutes) || 0
     const total = roundUp ? Math.ceil(value) : Math.round(value)
@@ -63,8 +63,8 @@ function Stat({ label, value, tone }) {
 }
 
 /** How well each plant keeps trucks from sitting in its yard: of every stay on a yard clock, the
- *  share that left within 20 minutes, with how many ran over and by how much. */
-export default function DispatchScoresView({ plants, scores, isLoading }) {
+ *  share that left within `limit` minutes, with how many ran over and by how much. */
+export default function DispatchScoresView({ plants, scores, isLoading, limit }) {
     const rows = plants.map((plant) => {
         const row = scores.get(plant.plant_code)
         return { plant, row, score: scoreOf(row) }
@@ -85,13 +85,13 @@ export default function DispatchScoresView({ plants, scores, isLoading }) {
         <>
             <div className="flex shrink-0 flex-wrap items-baseline gap-x-8 gap-y-1 px-4 pb-3 pt-3 sm:px-6 lg:px-8">
                 <Stat
-                    label="Yard Stays Under 20 Minutes"
+                    label={`Yard Stays Under ${limit} Minutes`}
                     value={fleetScore === null ? 'No Stays' : `${fleetScore}%`}
                     tone={scoreTone(fleetScore).text}
                 />
                 <Stat label="Yard Stays" value={visits} />
-                <Stat label="Over 20 Minutes" value={idle} tone={idle ? 'text-status-danger' : undefined} />
-                <Stat label="Total Time Over 20 Minutes" value={minutesText(overMinutes, true)} />
+                <Stat label={`Over ${limit} Minutes`} value={idle} tone={idle ? 'text-status-danger' : undefined} />
+                <Stat label={`Total Time Over ${limit} Minutes`} value={minutesText(overMinutes, true)} />
             </div>
             {isLoading ? (
                 <BoardSkeleton />
@@ -109,12 +109,12 @@ export default function DispatchScoresView({ plants, scores, isLoading }) {
                                     <DispatchColumnHead
                                         className={`${head} w-px whitespace-nowrap`}
                                         label="Rank"
-                                        note="Where the plant places by the share of yard stays under 20 minutes."
+                                        note={`Where the plant places by the share of yard stays under ${limit} minutes.`}
                                     />
                                     <DispatchColumnHead
                                         className={head}
                                         label="Score"
-                                        note="The share of yard stays that ended in under 20 minutes."
+                                        note={`The share of yard stays that ended in under ${limit} minutes.`}
                                     />
                                     <DispatchColumnHead
                                         className={`${head} w-px whitespace-nowrap text-right`}
@@ -124,8 +124,8 @@ export default function DispatchScoresView({ plants, scores, isLoading }) {
                                     />
                                     <DispatchColumnHead
                                         className={`${head} w-px whitespace-nowrap text-right`}
-                                        label="Over 20 Minutes"
-                                        note="Yard stays that ran past 20 minutes."
+                                        label={`Over ${limit} Minutes`}
+                                        note={`Yard stays that ran past ${limit} minutes.`}
                                         alignRight
                                     />
                                     <DispatchColumnHead
@@ -142,8 +142,8 @@ export default function DispatchScoresView({ plants, scores, isLoading }) {
                                     />
                                     <DispatchColumnHead
                                         className={`${head} w-px whitespace-nowrap pr-4 text-right`}
-                                        label="Total Time Over 20 Minutes"
-                                        note="Minutes past 20, added up across every long stay."
+                                        label={`Total Time Over ${limit} Minutes`}
+                                        note={`Minutes past ${limit}, added up across every long stay.`}
                                         alignRight
                                     />
                                 </tr>

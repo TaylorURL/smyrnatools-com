@@ -6,10 +6,10 @@ import { dispatchDayStart } from '../../utils/dispatch/DispatchTimerUtility'
 /** Days before today each scoring period reaches back. */
 export const SCORE_PERIODS = { month: 29, today: 0, week: 6 }
 
-/** Each plant's yard stays over the period: how many there were, how many ran past 20 minutes on
- *  the clock, and their average, longest and total minutes past 20. Read again whenever
+/** Each plant's yard stays over the period: how many there were, how many ran past `limitMinutes`
+ *  on the clock, and their average, longest and total minutes past it. Read again whenever
  *  `refreshKey` changes, which the page ties to each push from the yard feed. */
-export default function useDispatchScores(plantCodes, period, refreshKey) {
+export default function useDispatchScores(plantCodes, period, refreshKey, limitMinutes) {
     const [scores, setScores] = useState(() => new Map())
     const [isLoading, setIsLoading] = useState(true)
     const key = plantCodes.join(',')
@@ -24,6 +24,7 @@ export default function useDispatchScores(plantCodes, period, refreshKey) {
                 return
             }
             const { data, error } = await Database.rpc('dispatch_yard_scores', {
+                limit_minutes: limitMinutes,
                 plant_codes: codes,
                 since: dispatchDayStart(Date.now(), SCORE_PERIODS[period]).toISOString()
             })
@@ -35,7 +36,7 @@ export default function useDispatchScores(plantCodes, period, refreshKey) {
         return () => {
             cancelled = true
         }
-    }, [key, period, refreshKey])
+    }, [key, period, refreshKey, limitMinutes])
 
     return { isLoading, scores }
 }
