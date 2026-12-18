@@ -48,6 +48,7 @@
                 (Number(row.travelToJobMinutes) || 0)
             return {
                 customer: String(row.customerName || '').trim(),
+                notes: String(row.dispatchNotes || '').slice(0, 200),
                 leaveBy: onJob ? new Date(new Date(onJob).getTime() - leadMinutes * 60000).toISOString() : null,
                 load: Number(row.scheduleLoadId) || null,
                 onJob,
