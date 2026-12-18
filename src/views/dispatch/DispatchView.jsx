@@ -102,7 +102,6 @@ function LateJobs({ late }) {
 
 function PlantRow({ plant, yard, sites, late, rotation, yardsLeft, score, aujsLive, complete, mixerInfo, now }) {
     const chips = [...yard.clocks.map((t) => [t, 'clock']), ...yard.parkedShown.map((t) => [t, 'parked'])]
-    const counts = [`${yard.clocks.length} in yard`, `${yard.parked.length} parked`].filter(Boolean).join(' · ')
     return (
         <tr
             className={`border-b border-border-light transition-colors duration-300 ease-out animate-fade-in motion-reduce:animate-none last:border-b-0 ${complete ? 'bg-bg-secondary' : ''}`}
@@ -116,7 +115,6 @@ function PlantRow({ plant, yard, sites, late, rotation, yardsLeft, score, aujsLi
                         {plant.plant_name}
                     </span>
                 </div>
-                <div className="text-[12px] text-text-tertiary">{counts}</div>
             </td>
             <td className="w-px whitespace-nowrap px-3 py-1 align-top">
                 <DispatchRotationCell rotation={rotation} />
@@ -392,7 +390,7 @@ export default function DispatchView() {
                                                 <DispatchColumnHead
                                                     className={`${head} w-px whitespace-nowrap pl-4`}
                                                     label="Plant"
-                                                    note="The plant, with how many of its trucks are in the yard and how many are parked."
+                                                    note="The plant's number and name."
                                                 />
                                                 <DispatchColumnHead
                                                     className={`${head} w-px whitespace-nowrap`}
