@@ -299,11 +299,13 @@ function nextRow(
             !prevToday.engine_on &&
             !!prevToday.engine_off_since &&
             now.getTime() - Date.parse(prevToday.engine_off_since) >= SHUT_OFF_MS
-        // So is coming back after Samsara lost the truck for a while.
+        // So is coming back after Samsara lost the truck for a while: the truck had already gone
+        // silent at the last reading. A gap in the feed itself, when no readings came in at all,
+        // leaves every stay running.
         const regained =
             !!prevToday?.location_at &&
             !!vehicle.locationTime &&
-            vehicle.locationTime - Date.parse(prevToday.location_at) >= NO_SIGNAL_MS
+            Date.parse(prevToday.updated_at) - Date.parse(prevToday.location_at) >= NO_SIGNAL_MS
         stay = restarted || regained ? null : runningTimer
         if (!stay && (arrivedBack || vehicle.engineOn)) stay = startTime(vehicle, now)
     }
