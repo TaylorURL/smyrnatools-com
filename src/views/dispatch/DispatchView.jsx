@@ -102,7 +102,6 @@ function LateJobs({ late }) {
 
 function PlantRow({ plant, yard, sites, late, rotation, yardsLeft, score, aujsLive, complete, mixerInfo, now }) {
     const chips = [...yard.clocks.map((t) => [t, 'clock']), ...yard.parkedShown.map((t) => [t, 'parked'])]
-    const counts = [`${yard.clocks.length} in yard`, `${yard.parked.length} parked`].filter(Boolean).join(' · ')
     return (
         <tr
             className={`border-b border-border-light transition-colors duration-300 ease-out animate-fade-in motion-reduce:animate-none last:border-b-0 ${complete ? 'bg-bg-secondary' : ''}`}
@@ -116,7 +115,6 @@ function PlantRow({ plant, yard, sites, late, rotation, yardsLeft, score, aujsLi
                         {plant.plant_name}
                     </span>
                 </div>
-                <div className="text-[12px] text-text-tertiary">{counts}</div>
             </td>
             <td className="w-px whitespace-nowrap px-3 py-1 align-top">
                 <DispatchRotationCell rotation={rotation} />
@@ -184,22 +182,17 @@ function PlantRow({ plant, yard, sites, late, rotation, yardsLeft, score, aujsLi
     )
 }
 
-/** A plant's yard score so far today, with how many of its stays it rests on. */
+/** A plant's yard score so far today. */
 function TodayScore({ row }) {
     const score = scoreOf(row)
     if (score === null) return <span className="text-[12.5px] text-text-tertiary">No Yard Stays</span>
     return (
-        <div className="leading-tight">
-            <span
-                key={score}
-                className={`font-heading text-[18px] font-semibold tabular-nums animate-fade-in-fast motion-reduce:animate-none ${scoreTone(score).text}`}
-            >
-                {score}%
-            </span>
-            <div className="text-[11.5px] text-text-tertiary">
-                {row.visits - row.idle} of {row.visits} {row.visits === 1 ? 'stay' : 'stays'} under 20 minutes
-            </div>
-        </div>
+        <span
+            key={score}
+            className={`font-heading text-[18px] font-semibold tabular-nums animate-fade-in-fast motion-reduce:animate-none ${scoreTone(score).text}`}
+        >
+            {score}%
+        </span>
     )
 }
 
@@ -397,7 +390,7 @@ export default function DispatchView() {
                                                 <DispatchColumnHead
                                                     className={`${head} w-px whitespace-nowrap pl-4`}
                                                     label="Plant"
-                                                    note="The plant, with how many of its trucks are in the yard and how many are parked."
+                                                    note="The plant's number and name."
                                                 />
                                                 <DispatchColumnHead
                                                     className={`${head} w-px whitespace-nowrap`}
