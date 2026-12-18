@@ -11,6 +11,8 @@ import {
     HEARTBEAT_INTERVAL_MS,
     HEARTBEAT_MAX_RETRIES,
     HEARTBEAT_TIMEOUT_MS,
+    ONLINE_LIST_RECOVERY_ATTEMPTS,
+    ONLINE_LIST_RECOVERY_DELAY_MS,
     ONLINE_LIST_RETRY_DELAY_MS,
     STALE_THRESHOLD
 } from '../../utils/presence/UserPresenceUtility'
@@ -33,17 +35,20 @@ async function postPresence(endpoint, body = {}, options) {
 }
 
 let _hasActiveDevicesCol = null
-/** Checks once whether `users_presence` has `active_devices`; device tracking is skipped if not. */
+/** Checks once whether `users_presence` has `active_devices`; device tracking is skipped if not.
+ *  Only an answer from the server is remembered: a read lost to a dropped connection says nothing
+ *  about the column, and remembering it as absent would turn device tracking off for the rest of
+ *  the visit. */
 async function checkActiveDevicesCol() {
     if (_hasActiveDevicesCol !== null) return _hasActiveDevicesCol
     try {
         const { error } = await Database.from('users_presence').select('active_devices').limit(0)
         _hasActiveDevicesCol = !error
+        return _hasActiveDevicesCol
     } catch (err) {
         console.error('Failed to check active_devices column:', err)
-        _hasActiveDevicesCol = false
+        return false
     }
-    return _hasActiveDevicesCol
 }
 
 async function mergeActiveDevice(userId, device, options) {
@@ -105,6 +110,8 @@ class UserPresenceService {
         this._refreshing = false
         this._refreshQueued = false
         this._refreshRun = 0
+        this._recoveryTimer = null
+        this._recoveryAttempts = 0
         this._userMetaCache = {}
     }
 
@@ -225,6 +232,7 @@ class UserPresenceService {
         this._clearInterval('heartbeatInterval')
         this._clearInterval('cleanupInterval')
         this._clearInterval('activityRefreshInterval')
+        this._cancelOnlineListRecovery()
     }
 
     async setUserOnline(userId) {
@@ -316,6 +324,10 @@ class UserPresenceService {
         if (isOnline) {
             this.setUserOnline(this.currentUserId)
             this._startPollers()
+            // The connection is back, so the list is read now rather than at the next minute tick:
+            // a read lost to the drop would otherwise show who was online before it for a minute.
+            this._cancelOnlineListRecovery()
+            this.refreshOnlineUsers(true)
         } else {
             this._stopPollers()
         }
@@ -358,6 +370,30 @@ class UserPresenceService {
             clearInterval(this[name])
             this[name] = null
         }
+    }
+
+    /** Reads the online list again shortly after a read that already failed twice, so a drop of a
+     *  few seconds doesn't leave the list as it was until the minute timer comes round. A run of
+     *  failures gets ONLINE_LIST_RECOVERY_ATTEMPTS of these and then waits for that timer, so a
+     *  connection that stays down is not read over and over. */
+    _scheduleOnlineListRecovery() {
+        if (this._recoveryTimer || this.pageIsGoingAway) return
+        if (this._recoveryAttempts >= ONLINE_LIST_RECOVERY_ATTEMPTS) return
+        this._recoveryAttempts += 1
+        this._recoveryTimer = setTimeout(() => {
+            this._recoveryTimer = null
+            if (this.pageIsGoingAway) return
+            this.refreshOnlineUsers(true)
+        }, ONLINE_LIST_RECOVERY_DELAY_MS)
+    }
+
+    /** Drops a pending recovery read and lets the next run of failures have the full set again. */
+    _cancelOnlineListRecovery() {
+        if (this._recoveryTimer) {
+            clearTimeout(this._recoveryTimer)
+            this._recoveryTimer = null
+        }
+        this._recoveryAttempts = 0
     }
 
     cleanup() {
@@ -444,8 +480,10 @@ class UserPresenceService {
             if (error) {
                 this.isOnlineUsersLoading = false
                 this._notifyOnlineUsersListeners()
+                this._scheduleOnlineListRecovery()
                 return
             }
+            this._cancelOnlineListRecovery()
             let presenceList = presences || []
             if (this.currentUserId && !presenceList.some((p) => p.user_id === this.currentUserId)) {
                 presenceList = [

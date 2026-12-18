@@ -19,6 +19,15 @@ export const HEARTBEAT_MAX_RETRIES = 1
  *  list showing who was online before it. */
 export const ONLINE_LIST_RETRY_DELAY_MS = 1500
 
+/** Ms before the online list tries again after a read that already failed twice. A drop lasting
+ *  several seconds outlives both attempts, and the next read would otherwise come only from the
+ *  next presence change or the minute timer, leaving the list showing who was online before it. */
+export const ONLINE_LIST_RECOVERY_DELAY_MS = 5000
+
+/** How many recovery reads a run of failures gets before the list waits for the minute timer
+ *  again, so a connection that stays down is not read over and over. */
+export const ONLINE_LIST_RECOVERY_ATTEMPTS = 3
+
 /** Throttle window (ms) so user-activity events don't spam the server. */
 export const ACTIVITY_THROTTLE_MS = 30000
 
