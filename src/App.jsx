@@ -36,6 +36,7 @@ const DashboardView = lazyWithRecovery(() => import('./views/dashboards/Dashboar
 const DispatchView = lazyWithRecovery(() => import('./views/dispatch/DispatchView'))
 const EquipmentsView = lazyWithRecovery(() => import('./views/equipment/EquipmentsView'))
 const ManagersView = lazyWithRecovery(() => import('./views/managers/ManagersView'))
+const MaterialLogisticsView = lazyWithRecovery(() => import('./views/material-logistics/MaterialLogisticsView'))
 const MixerDetailView = lazyWithRecovery(() => import('./views/mixers/MixerDetailView'))
 const MixersView = lazyWithRecovery(() => import('./views/mixers/MixersView'))
 const MyAccountView = lazyWithRecovery(() => import('./views/accounts/MyAccountView'))
@@ -56,7 +57,7 @@ const loadUserService = () =>
 // Dashboard. MyAccount and Notifications are never checked.
 
 /** Only these views survive a switch into an "Office" region. */
-const OFFICE_VISIBLE_VIEWS = new Set(['Dashboard', 'Managers', 'Plants', 'Regions', 'Roles'])
+const OFFICE_VISIBLE_VIEWS = new Set(['Dashboard', 'Managers', 'Material Logistics', 'Plants', 'Regions', 'Roles'])
 /** Every view except these survives a switch into an "Aggregate" region. */
 const AGGREGATE_HIDDEN_VIEWS = new Set(['Dispatch', 'Mixers', 'Plants', 'Regions'])
 /** Every view except these survives a switch into any other region type. */
@@ -267,6 +268,8 @@ function AppContent() {
                 )
             case 'Managers':
                 return <ManagersView title={title} />
+            case 'Material Logistics':
+                return <MaterialLogisticsView />
             case 'Tractors':
                 return <TractorsView title="Tractor Fleet" setSelectedView={handleSetSelectedView} />
             case 'Trailers':

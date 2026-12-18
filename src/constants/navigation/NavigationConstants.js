@@ -1,5 +1,5 @@
 /** Menu items visible only for Office-type regions. */
-export const OFFICE_VISIBLE_ITEMS = ['Dashboard', 'Managers', 'Plants', 'Regions']
+export const OFFICE_VISIBLE_ITEMS = ['Dashboard', 'Managers', 'Material Logistics', 'Plants', 'Regions']
 /** Menu items hidden for Aggregate-type regions. */
 export const AGGREGATE_HIDDEN_ITEMS = ['Dispatch', 'Mixers', 'Plants', 'Regions']
 /** Menu items hidden for every region type without its own list. */
@@ -19,6 +19,7 @@ export const ICONS = {
     'Heavy Equipment': 'fa-snowplow',
     Logout: 'fa-sign-out-alt',
     Managers: 'fa-user-tie',
+    'Material Logistics': 'fa-route',
     Mixers: 'fa-truck',
     MyAccount: 'fa-user',
     Notifications: 'fa-envelope',
@@ -44,6 +45,7 @@ export const MENU_ITEMS = [
     { id: 'Pickup Trucks', permission: 'pickup_trucks.view', text: 'Pickup Trucks' },
     { id: 'Operators', permission: 'operators.view', text: 'Operators' },
     { id: 'Managers', permission: 'managers.view', text: 'Managers' },
+    { id: 'Material Logistics', permission: 'dashboard.view', text: 'Material Logistics' },
     { id: 'Plants', permission: 'plants.view', text: 'Plants' },
     { id: 'Regions', permission: 'regions.view', text: 'Regions' },
     { id: 'Roles', permission: 'roles.view', text: 'Roles' }
@@ -54,6 +56,6 @@ export const ASSET_ITEMS = ['Dispatch', 'Mixers', 'Tractors', 'Trailers', 'Heavy
 /** Navigation item IDs grouped under the "People" dropdown. */
 export const PEOPLE_ITEMS = ['Operators', 'Managers']
 /** Navigation item IDs grouped under the "Tools" dropdown. */
-export const TOOLS_ITEMS = []
+export const TOOLS_ITEMS = ['Material Logistics']
 /** Navigation item IDs grouped under the "Admin" category (two-level mode). */
 export const ADMIN_ITEMS = ['Plants', 'Regions', 'Roles']
