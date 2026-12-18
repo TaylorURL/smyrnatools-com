@@ -122,6 +122,20 @@ export function rotationStage(truck, now) {
     return truck.engine_on ? 'road' : null
 }
 
+const REPLACED_BEFORE_MS = 5 * 60 * 1000
+const REPLACED_WITHIN_MS = 30 * 60 * 1000
+
+/** True when, around the time a truck shut off in its yard, another truck parked in that same yard
+ *  started up: from 5 minutes before the shut-off to 30 minutes after, the driver changing trucks. */
+export function isReplaced(truck, startUps) {
+    const off = new Date(truck.shut_off_at).getTime()
+    return startUps.some((s) => {
+        if (s.samsara_id === truck.samsara_id || s.plant_code !== truck.plant_code) return false
+        const at = new Date(s.started_at).getTime()
+        return at >= off - REPLACED_BEFORE_MS && at <= off + REPLACED_WITHIN_MS
+    })
+}
+
 /** True once a truck's engine has read off without a break for 15 minutes. */
 export function isEngineOff(truck, now) {
     if (truck.engine_on || !truck.engine_off_since) return false
@@ -149,11 +163,18 @@ export function isPlantComplete(feed, now, plantCode) {
     return !OPEN_LOAD_STATUSES.some((status) => counts[status] > 0)
 }
 
-/** Each plant's yards on today's AUJS schedule, `{ total, remaining }` by plant code: shipped plus
- *  still to load. Empty until AUJS has sent today's schedule with load sizes. */
-export function yardsByPlant(feed, now) {
-    if (!feed?.aujs_pushed_at || !isSameDispatchDay(feed.aujs_pushed_at, now)) return {}
-    return feed.aujs_yards || {}
+/** Yards each plant still has to load today: every AUJS load not yet ticketed. By plant code; NaN for
+ *  a plant with a load of unknown size. */
+export function yardsLeftByPlant(feed, now) {
+    const byPlant = new Map()
+    if (aujsState(feed, now) !== 'live') return byPlant
+    for (const load of feed.aujs_loads || []) {
+        if (load.load != null && load.load <= load.ticketed) continue
+        // A load AUJS sent without its size leaves the plant's total unknown.
+        const yards = load.quantity == null ? NaN : Number(load.quantity) || 0
+        byPlant.set(load.plant, (byPlant.get(load.plant) || 0) + yards)
+    }
+    return byPlant
 }
 
 /** Loads that have missed the time their truck had to leave the plant, the way AUJS works it out:
