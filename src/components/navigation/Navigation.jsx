@@ -1,6 +1,12 @@
 import React, { useMemo, useState } from 'react'
 
-import { ADMIN_ITEMS, ASSET_ITEMS, PEOPLE_ITEMS, TOOLS_ITEMS } from '../../constants/navigation/NavigationConstants'
+import {
+    ADMIN_ITEMS,
+    ASSET_ITEMS,
+    MATERIAL_LOGISTICS_ITEMS,
+    PEOPLE_ITEMS,
+    TOOLS_ITEMS
+} from '../../constants/navigation/NavigationConstants'
 import { useIsMobile } from '../../hooks/devices/useIsMobile'
 import { useIsTablet } from '../../hooks/devices/useIsTablet'
 import { useSharedMessages } from '../../hooks/messages/useSharedMessages'
@@ -62,6 +68,7 @@ export default function Navigation({
         () => ({
             hasAdmin: visibleMenuItems.some((i) => ADMIN_ITEMS.includes(i.id)),
             hasAssets: visibleMenuItems.some((i) => ASSET_ITEMS.includes(i.id)),
+            hasLogistics: visibleMenuItems.some((i) => MATERIAL_LOGISTICS_ITEMS.includes(i.id)),
             hasPeople: visibleMenuItems.some((i) => PEOPLE_ITEMS.includes(i.id)),
             hasTools: visibleMenuItems.some((i) => TOOLS_ITEMS.includes(i.id))
         }),
@@ -75,6 +82,7 @@ export default function Navigation({
                     !ASSET_ITEMS.includes(i.id) &&
                     !(groupFlags.hasPeople && PEOPLE_ITEMS.includes(i.id)) &&
                     !(groupFlags.hasTools && TOOLS_ITEMS.includes(i.id)) &&
+                    !MATERIAL_LOGISTICS_ITEMS.includes(i.id) &&
                     !(groupFlags.hasAdmin && ADMIN_ITEMS.includes(i.id))
             ),
         [visibleMenuItems, groupFlags]

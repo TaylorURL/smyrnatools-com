@@ -10,6 +10,7 @@ import VersionUpdateBanner from './components/shell/VersionUpdateBanner'
 import WebOverlay from './components/shell/WebOverlay'
 import TutorialManager from './components/tutorials/TutorialManager'
 import { VALID_START_PAGE_IDS } from './constants/accounts/MyAccountConstants'
+import { MATERIAL_LOGISTICS_PAGES } from './constants/navigation/NavigationConstants'
 import { useAuthSession } from './hooks/auth/useAuthSession'
 import useDispatchRelay from './hooks/dispatch/useDispatchRelay'
 import { useOfflineDetection } from './hooks/network/useOfflineDetection'
@@ -57,7 +58,14 @@ const loadUserService = () =>
 // Dashboard. MyAccount and Notifications are never checked.
 
 /** Only these views survive a switch into an "Office" region. */
-const OFFICE_VISIBLE_VIEWS = new Set(['Dashboard', 'Managers', 'Material Logistics', 'Plants', 'Regions', 'Roles'])
+const OFFICE_VISIBLE_VIEWS = new Set([
+    'Dashboard',
+    'Managers',
+    'Plants',
+    'Regions',
+    'Roles',
+    ...Object.keys(MATERIAL_LOGISTICS_PAGES)
+])
 /** Every view except these survives a switch into an "Aggregate" region. */
 const AGGREGATE_HIDDEN_VIEWS = new Set(['Dispatch', 'Mixers', 'Plants', 'Regions'])
 /** Every view except these survives a switch into any other region type. */
@@ -229,6 +237,15 @@ function AppContent() {
         if (!rolesLoaded) return null
         if (isGuestOnly) return null
         if (webViewURL) return <WebOverlay url={webViewURL} onClose={handleCloseWebView} />
+        // Every Material Logistics page is one running app, so switching pages never reloads it.
+        if (MATERIAL_LOGISTICS_PAGES[selectedView.view]) {
+            return (
+                <MaterialLogisticsView
+                    page={MATERIAL_LOGISTICS_PAGES[selectedView.view]}
+                    onPageChange={handleViewSelection}
+                />
+            )
+        }
         switch (selectedView.view) {
             case 'Dashboard':
                 return <DashboardView />
@@ -268,8 +285,6 @@ function AppContent() {
                 )
             case 'Managers':
                 return <ManagersView title={title} />
-            case 'Material Logistics':
-                return <MaterialLogisticsView />
             case 'Tractors':
                 return <TractorsView title="Tractor Fleet" setSelectedView={handleSetSelectedView} />
             case 'Trailers':
