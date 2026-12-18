@@ -25,7 +25,8 @@ import {
     lateLoadsByPlant,
     rotationStage,
     timerState,
-    yardsLeftByPlant} from '../../utils/dispatch/DispatchTimerUtility'
+    yardsLeftByPlant
+} from '../../utils/dispatch/DispatchTimerUtility'
 import DispatchScoresView, { PeriodSwitch } from './DispatchScoresView'
 
 const SHOW_PARKED_KEY = 'dispatch.showParked'
