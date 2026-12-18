@@ -14,14 +14,10 @@ function centralClock(date) {
         hour: '2-digit',
         hourCycle: 'h23',
         minute: '2-digit',
-        timeZone: TIME_ZONE,
-        weekday: 'short'
+        timeZone: TIME_ZONE
     }).formatToParts(date)
     const get = (type) => parts.find((p) => p.type === type)?.value ?? ''
-    return {
-        minutes: Number(get('hour')) * 60 + Number(get('minute')),
-        weekday: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'))
-    }
+    return { minutes: Number(get('hour')) * 60 + Number(get('minute')) }
 }
 
 /** Midnight plant time at the start of the day `daysBack` days before `now`. */
@@ -31,12 +27,10 @@ export function dispatchDayStart(now, daysBack = 0) {
     return new Date(date.getTime() - sinceMidnight - daysBack * 86400000)
 }
 
-/** Monday to Friday 7 AM to 5 PM and Saturday 7 AM to noon, plant time. */
+/** Every day, 6 AM to 5 PM plant time. */
 export function isDispatchOpen(date = new Date()) {
-    const { weekday, minutes } = centralClock(date)
-    if (weekday >= 1 && weekday <= 5) return minutes >= 420 && minutes < 1020
-    if (weekday === 6) return minutes >= 420 && minutes < 720
-    return false
+    const { minutes } = centralClock(date)
+    return minutes >= 360 && minutes < 1020
 }
 
 /** Milliseconds a truck has been in the yard on its clock. Null when the clock has not started. */

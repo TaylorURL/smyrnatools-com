@@ -191,11 +191,10 @@ async function dayYards(
     return yards
 }
 
-/** Local weekday (0 Sunday) and minutes since midnight in the plants' time zone. */
-function localClock(date: Date): { weekday: number; minutes: number; day: string } {
+/** Local date and minutes since midnight in the plants' time zone. */
+function localClock(date: Date): { minutes: number; day: string } {
     const parts = new Intl.DateTimeFormat('en-US', {
         timeZone: TIME_ZONE,
-        weekday: 'short',
         hour: '2-digit',
         minute: '2-digit',
         year: 'numeric',
@@ -204,20 +203,16 @@ function localClock(date: Date): { weekday: number; minutes: number; day: string
         hourCycle: 'h23'
     }).formatToParts(date)
     const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
-    const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'))
     return {
-        weekday,
         minutes: parseInt(get('hour'), 10) * 60 + parseInt(get('minute'), 10),
         day: `${get('year')}-${get('month')}-${get('day')}`
     }
 }
 
-/** Monday to Friday 7 AM to 5 PM, Saturday 7 AM to noon. */
+/** Every day, 6 AM to 5 PM plant time. */
 function isOperatingHours(date: Date): boolean {
-    const { weekday, minutes } = localClock(date)
-    if (weekday >= 1 && weekday <= 5) return minutes >= 420 && minutes < 1020
-    if (weekday === 6) return minutes >= 420 && minutes < 720
-    return false
+    const { minutes } = localClock(date)
+    return minutes >= 360 && minutes < 1020
 }
 
 function sameLocalDay(iso: string | null, now: Date): boolean {
