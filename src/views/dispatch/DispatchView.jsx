@@ -13,9 +13,8 @@ import {
     aujsState,
     compareTrucks,
     elapsedMs,
-    feedState,
     formatClockTime,
-    isDispatchOpen,
+    hasSignal,
     isEngineOff,
     isOnYardClock,
     isPlantComplete,
@@ -34,84 +33,27 @@ const TABS = [
     { id: 'live', label: 'Live' },
     { id: 'scores', label: 'Yard Scores' }
 ]
-const HOURS_TEXT = 'Yard clocks and the AUJS schedule run Monday to Friday 7 AM to 5 PM and Saturday 7 AM to noon.'
 
-function feedMeta(state, feed) {
-    const since = feed?.last_push_at ? formatClockTime(feed.last_push_at) : null
-    switch (state) {
-        case 'live':
-            return `Live from Samsara, last update ${since}`
-        case 'signed_out':
-            return 'Samsara is signed out on the dispatch desk. Sign in to Samsara in Chrome there.'
-        case 'error':
-            return `Samsara feed error${feed?.detail ? `: ${feed.detail}` : ''}`
-        case 'stopped':
-            return since
-                ? `Feed stopped at ${since}. Chrome on the dispatch desk needs to be open with the Dispatch Feed extension and signed in to Smyrna Tools.`
-                : 'Feed not started. Chrome on the dispatch desk needs to be open with the Dispatch Feed extension and signed in to Smyrna Tools.'
-        default:
-            return null
-    }
-}
-
-function aujsMeta(state, feed) {
-    const since = feed?.aujs_pushed_at ? formatClockTime(feed.aujs_pushed_at) : null
-    switch (state) {
-        case 'live':
-            return `· AUJS schedule, last update ${since}`
-        case 'signed_out':
-            return '· AUJS is signed out on the dispatch desk. Sign in to AUJS in Chrome there.'
-        case 'error':
-            return `· AUJS schedule error${feed?.aujs_detail ? `: ${feed.aujs_detail}` : ''}`
-        default:
-            return since ? `· AUJS schedule stopped at ${since}` : '· AUJS schedule not started'
-    }
-}
-
-function StatusDot({ state }) {
-    const cls =
-        state === 'live'
-            ? 'bg-status-active shadow-glow animate-pulse-slow motion-reduce:animate-none'
-            : state === 'closed'
-              ? 'bg-status-spare'
-              : 'bg-status-danger'
-    return <span className={`inline-block h-2 w-2 shrink-0 rounded-full ${cls}`} aria-hidden="true" />
-}
-
-/** A plant's trucks shut off in its yard: the one off longest, and a button that opens the rest. */
-function ShutOffList({ trucks, mixerInfo, now }) {
+/** A list kept to one line: its first row, with a More button at the end of that row that opens the
+ *  rest, and Show Less at the end of the last row to close them. */
+function InlineMoreList({ items, itemKey, itemTitle, renderItem }) {
     const [open, setOpen] = useState(false)
-    const shown = open ? trucks : trucks.slice(0, 1)
-    const toggle = (label) => (
-        <button
-            type="button"
-            aria-expanded={open}
-            onClick={() => setOpen(!open)}
-            className="ml-1 cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 text-[12px] font-medium text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        >
-            {label}
-        </button>
-    )
-    return (
-        <>
-            {shown.map((truck, index) => (
-                <div
-                    key={truck.samsara_id}
-                    className="flex items-baseline gap-2 text-[12.5px]"
-                    title={`${mixerInfo.get(truck.mixer_id)?.operatorName || 'No operator'}, shut off since ${formatClockTime(truck.shut_off_at)}`}
+    const shown = open ? items : items.slice(0, 1)
+    return shown.map((item, index) => (
+        <div key={itemKey(item)} className="flex items-baseline gap-2 text-[12.5px]" title={itemTitle(item)}>
+            {renderItem(item)}
+            {items.length > 1 && index === shown.length - 1 && (
+                <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => setOpen(!open)}
+                    className="ml-1 cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 text-[12px] font-medium text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
-                    <span className="w-[52px] shrink-0 font-mono text-text-primary">{truck.truck_name}</span>
-                    <span className="flex-1 text-text-secondary">{formatClockTime(truck.shut_off_at)}</span>
-                    <span className="tabular-nums text-text-secondary">
-                        {shortDuration(now - new Date(truck.shut_off_at).getTime())}
-                    </span>
-                    {trucks.length > 1 &&
-                        index === shown.length - 1 &&
-                        toggle(open ? 'Show Less' : `${trucks.length - 1} More`)}
-                </div>
-            ))}
-        </>
-    )
+                    {open ? 'Show Less' : `${items.length - 1} More`}
+                </button>
+            )}
+        </div>
+    ))
 }
 
 /** Keeps the page exactly as tall as the scrolling area it sits in, so it fits one screen. */
@@ -197,28 +139,50 @@ function PlantRow({ plant, yard, sites, late, rotation, aujsLive, complete, mixe
             </td>
             <td className="w-px whitespace-nowrap px-3 py-1 align-middle">
                 {yard.shut.length ? (
-                    <ShutOffList trucks={yard.shut} mixerInfo={mixerInfo} now={now} />
+                    <InlineMoreList
+                        items={yard.shut}
+                        itemKey={(truck) => truck.samsara_id}
+                        itemTitle={(truck) =>
+                            `${mixerInfo.get(truck.mixer_id)?.operatorName || 'No operator'}, shut off since ${formatClockTime(truck.shut_off_at)}`
+                        }
+                        renderItem={(truck) => (
+                            <>
+                                <span className="w-[52px] shrink-0 font-mono text-text-primary">
+                                    {truck.truck_name}
+                                </span>
+                                <span className="flex-1 text-text-secondary">{formatClockTime(truck.shut_off_at)}</span>
+                                <span className="tabular-nums text-text-secondary">
+                                    {shortDuration(now - new Date(truck.shut_off_at).getTime())}
+                                </span>
+                            </>
+                        )}
+                    />
                 ) : (
                     <span className="text-[12.5px] text-text-tertiary">None</span>
                 )}
             </td>
             <td className="w-px whitespace-nowrap px-3 py-1 align-middle">
                 {sites.length ? (
-                    sites.map((truck) => (
-                        <div
-                            key={truck.samsara_id}
-                            className="flex items-baseline gap-2 text-[12.5px]"
-                            title={`${mixerInfo.get(truck.mixer_id)?.operatorName || 'No operator'}, ${truck.site_address || 'job site'}, since ${formatClockTime(truck.site_since)}`}
-                        >
-                            <span className="w-[52px] shrink-0 font-mono text-text-primary">{truck.truck_name}</span>
-                            <span className="flex-1 text-text-secondary">
-                                {String(truck.site_address || 'Job site').split(',')[0]}
-                            </span>
-                            <span className="font-medium tabular-nums text-status-danger">
-                                {shortDuration(now - new Date(truck.site_since).getTime())}
-                            </span>
-                        </div>
-                    ))
+                    <InlineMoreList
+                        items={sites}
+                        itemKey={(truck) => truck.samsara_id}
+                        itemTitle={(truck) =>
+                            `${mixerInfo.get(truck.mixer_id)?.operatorName || 'No operator'}, ${truck.site_address || 'job site'}, since ${formatClockTime(truck.site_since)}`
+                        }
+                        renderItem={(truck) => (
+                            <>
+                                <span className="w-[52px] shrink-0 font-mono text-text-primary">
+                                    {truck.truck_name}
+                                </span>
+                                <span className="flex-1 text-text-secondary">
+                                    {String(truck.site_address || 'Job site').split(',')[0]}
+                                </span>
+                                <span className="font-medium tabular-nums text-status-danger">
+                                    {shortDuration(now - new Date(truck.site_since).getTime())}
+                                </span>
+                            </>
+                        )}
+                    />
                 ) : (
                     <span className="text-[12.5px] text-text-tertiary">None</span>
                 )}
@@ -265,7 +229,6 @@ export default function DispatchView() {
         setShowComplete(value)
         localStorage.setItem(SHOW_COMPLETE_KEY, String(value))
     }
-    const state = feedState(feed, now)
 
     const [tab, setTab] = useState(() => (localStorage.getItem(TAB_KEY) === 'scores' ? 'scores' : 'live'))
     const [period, setPeriod] = useState(() => localStorage.getItem(SCORE_PERIOD_KEY) || 'today')
@@ -331,7 +294,11 @@ export default function DispatchView() {
         for (const truck of today) {
             if (truck.in_yard || !truck.site_since || !isSameDispatchDay(truck.site_since, now)) continue
             if (now - new Date(truck.site_since).getTime() < JOB_SITE_LIMIT_MS) continue
-            const code = String(mixerInfo.get(truck.mixer_id)?.assignedPlant || '').toUpperCase()
+            // A truck Samsara has lost, or that has been shut off, is not working the job.
+            if (!hasSignal(truck, now) || isEngineOff(truck, now)) continue
+            const code = String(
+                truck.last_plant_code || mixerInfo.get(truck.mixer_id)?.assignedPlant || ''
+            ).toUpperCase()
             if (!code) continue
             if (!groups.has(code)) groups.set(code, [])
             groups.get(code).push(truck)
@@ -378,18 +345,6 @@ export default function DispatchView() {
         >
             <PageHeader
                 title="Dispatch and Realtime"
-                meta={
-                    <span className="inline-flex items-center gap-2">
-                        <StatusDot state={state} />
-                        {feedMeta(state, feed)}
-                        {aujs !== 'closed' && (
-                            <span className={aujs === 'live' ? 'text-text-secondary' : 'text-status-warning'}>
-                                {aujsMeta(aujs, feed)}
-                            </span>
-                        )}
-                        {!isDispatchOpen(new Date(now)) && <span className="text-text-tertiary">· {HOURS_TEXT}</span>}
-                    </span>
-                }
                 actions={
                     tab === 'scores' ? (
                         <PeriodSwitch period={period} onChange={changePeriod} />
