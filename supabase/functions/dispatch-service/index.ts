@@ -65,6 +65,7 @@ interface YardVisit {
     plant_code: string
     ended_at: string | null
     ended_by: 'left' | 'shut_off' | 'no_signal' | 'day_end' | null
+    started_by?: 'arrived' | 'engine_on'
 }
 
 interface ScheduledLoad {
@@ -319,11 +320,16 @@ function visitChanges(prev: YardRow | undefined, next: YardRow, now: Date, opera
             !!offAt
         const silent = !!next.location_at && now.getTime() - Date.parse(next.location_at) >= NO_SIGNAL_MS
         const endAt = shutOff ? offAt! : silent ? next.location_at! : null
+        // A stay that begins with a truck already parked in that same yard is a start-up there,
+        // which is how a driver changing trucks shows.
+        const parkedHere =
+            !!prev && prev.in_yard && prev.plant_code === next.plant_code && sameLocalDay(prev.updated_at, now)
         visits.push({
             ...base(next),
             ended_at: endAt ? new Date(Math.max(Date.parse(endAt), Date.parse(nextStart))).toISOString() : null,
             ended_by: shutOff ? 'shut_off' : silent ? 'no_signal' : null,
-            started_at: nextStart
+            started_at: nextStart,
+            ...(nextStart !== prevStart ? { started_by: parkedHere ? 'engine_on' : 'arrived' } : {})
         })
     }
     if (prev && prevStart && prevStart !== nextStart) {
