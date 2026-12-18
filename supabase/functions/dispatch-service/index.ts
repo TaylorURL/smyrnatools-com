@@ -10,10 +10,10 @@ import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_
 // page can mark a plant behind schedule the moment one of its loads misses its leave time.
 // Takes the yard snapshot the Samsara bridge reads on the dispatch desk. The bridge hands it to a
 // signed-in Smyrna Tools tab, which posts it here under that user's session. It keeps
-// `dispatch_yard_trucks` current for every mixer it has matched: a truck's yard clock starts when
-// it rolls into a plant's yard, or when its engine first turns on there in the morning, and clears
-// when it leaves; the moment a running truck shuts off, in a yard or anywhere else, is kept until
-// it starts again.
+// `dispatch_yard_trucks` current for every mixer it has matched, at every hour: in plant hours a
+// truck's yard clock starts when it rolls into a plant's yard, or when its engine first turns on
+// there in the morning, and clears when it leaves; the moment a running truck shuts off, in a yard
+// or anywhere else, is kept until it starts again.
 
 const TIME_ZONE = 'America/Chicago'
 /** A Samsara timestamp older than this is replaced by the time the snapshot arrived. */
@@ -42,6 +42,7 @@ interface YardRow {
     truck_name: string
     mixer_id: string | null
     plant_code: string | null
+    last_plant_code: string | null
     place_name: string | null
     in_yard: boolean
     engine_on: boolean
@@ -218,11 +219,13 @@ function nextRow(
     plantCode: string | null,
     mixerId: string,
     prev: YardRow | undefined,
-    now: Date
+    now: Date,
+    operating: boolean
 ): YardRow {
     const prevToday = prev && sameLocalDay(prev.updated_at, now) ? prev : undefined
     let timer: string | null = null
-    if (plantCode) {
+    // Yard clocks run only in plant hours; the rest of a truck's state is kept at any hour.
+    if (plantCode && operating) {
         const runningTimer =
             prevToday &&
             prevToday.in_yard &&
@@ -278,6 +281,7 @@ function nextRow(
         engine_off_since: offSince,
         engine_on: vehicle.engineOn,
         in_yard: !!plantCode,
+        last_plant_code: plantCode || prevToday?.last_plant_code || null,
         is_moving: vehicle.isMoving,
         location_at: vehicle.locationTime ? new Date(vehicle.locationTime).toISOString() : null,
         location_label: vehicle.address || vehicle.placeName || null,
@@ -296,7 +300,7 @@ function nextRow(
 
 /** How one tick changes a mixer's yard stays: the stay on its clock now, closed once it has been
  *  shut off 15 minutes, and the stay it had before, closed when that clock went away. */
-function visitChanges(prev: YardRow | undefined, next: YardRow, now: Date): YardVisit[] {
+function visitChanges(prev: YardRow | undefined, next: YardRow, now: Date, operating: boolean): YardVisit[] {
     const visits: YardVisit[] = []
     const base = (row: YardRow) => ({
         mixer_id: row.mixer_id,
@@ -327,7 +331,7 @@ function visitChanges(prev: YardRow | undefined, next: YardRow, now: Date): Yard
         visits.push({
             ...base(prev),
             ended_at: lastDay ? prev.updated_at : now.toISOString(),
-            ended_by: lastDay ? 'day_end' : 'left',
+            ended_by: lastDay || !operating ? 'day_end' : 'left',
             started_at: prevStart
         })
     }
@@ -401,14 +405,8 @@ Deno.serve(async (req) => {
         return jsonResponse({ ok: true }, headers)
     }
 
+    // Trucks are followed at every hour, so job sites stay current overnight and on Sundays.
     const operating = isOperatingHours(now)
-    if (!operating) {
-        await supabase
-            .from('dispatch_feed')
-            .update({ detail: null, last_push_at: now.toISOString(), status: 'closed' })
-            .eq('id', 1)
-        return jsonResponse({ ok: true, operating }, headers)
-    }
 
     const vehicles = parseSnapshot(body)
     if (!vehicles) return errorResponse('vehicles must be an array', headers, 400)
@@ -453,8 +451,8 @@ Deno.serve(async (req) => {
         if (!plantCode && !previous.has(vehicle.id)) continue
         seen.add(vehicle.id)
         if (plantCode) inYard += 1
-        const next = nextRow(vehicle, plantCode, mixerId, previous.get(vehicle.id), now)
-        visits.push(...visitChanges(previous.get(vehicle.id), next, now))
+        const next = nextRow(vehicle, plantCode, mixerId, previous.get(vehicle.id), now, operating)
+        visits.push(...visitChanges(previous.get(vehicle.id), next, now, operating))
         upserts.push(next)
     }
     for (const row of previous.values()) {
@@ -467,7 +465,7 @@ Deno.serve(async (req) => {
             timer_started_at: null,
             updated_at: now.toISOString()
         }
-        visits.push(...visitChanges(row, gone, now))
+        visits.push(...visitChanges(row, gone, now, operating))
         upserts.push(gone)
     }
 
