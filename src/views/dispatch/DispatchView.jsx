@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
-import { BoardSkeleton, ClosedNotice } from '../../components/dispatch/DispatchBoardStates'
+import { BoardSkeleton } from '../../components/dispatch/DispatchBoardStates'
+import DispatchRotationCell from '../../components/dispatch/DispatchRotationCell'
 import { BoardSwitch, SettingsMenu } from '../../components/dispatch/DispatchSettingsMenu'
+import DispatchYardChip from '../../components/dispatch/DispatchYardChip'
 import PageHeader from '../../components/layout/PageHeader'
 import TabFadeIn from '../../components/layout/TabFadeIn'
 import useDispatchScores from '../../hooks/dispatch/useDispatchScores'
@@ -13,13 +15,13 @@ import {
     elapsedMs,
     feedState,
     formatClockTime,
-    formatElapsed,
+    isDispatchOpen,
     isEngineOff,
     isOnYardClock,
     isPlantComplete,
     isSameDispatchDay,
     lateLoadsByPlant,
-    NO_SIGNAL_MS,
+    rotationStage,
     timerState
 } from '../../utils/dispatch/DispatchTimerUtility'
 import DispatchScoresView, { PeriodSwitch } from './DispatchScoresView'
@@ -32,14 +34,7 @@ const TABS = [
     { id: 'live', label: 'Live' },
     { id: 'scores', label: 'Yard Scores' }
 ]
-const HOURS_TEXT = 'Runs Monday to Friday 7 AM to 5 PM and Saturday 7 AM to noon.'
-
-const TIMER_TEXT_CLS = {
-    over: 'text-status-danger',
-    parked: 'text-text-tertiary',
-    running: 'text-text-primary',
-    warning: 'text-status-warning'
-}
+const HOURS_TEXT = 'Yard clocks and the AUJS schedule run Monday to Friday 7 AM to 5 PM and Saturday 7 AM to noon.'
 
 function feedMeta(state, feed) {
     const since = feed?.last_push_at ? formatClockTime(feed.last_push_at) : null
@@ -55,7 +50,7 @@ function feedMeta(state, feed) {
                 ? `Feed stopped at ${since}. Chrome on the dispatch desk needs to be open with the Dispatch Feed extension and signed in to Smyrna Tools.`
                 : 'Feed not started. Chrome on the dispatch desk needs to be open with the Dispatch Feed extension and signed in to Smyrna Tools.'
         default:
-            return `Closed. ${HOURS_TEXT}`
+            return null
     }
 }
 
@@ -139,76 +134,14 @@ function byPlantCode(a, b) {
     return String(a.plant_code).localeCompare(String(b.plant_code), undefined, { numeric: true })
 }
 
-/** A truck Samsara has not heard from in this long shows when it was last heard, since its engine
- *  state may no longer be true. */
 /** A mixer stopped at one job site this long is listed under its plant. */
 const JOB_SITE_LIMIT_MS = 60 * 60 * 1000
-
-function noSignalNote(truck, now) {
-    if (!truck.location_at || now - new Date(truck.location_at).getTime() < NO_SIGNAL_MS) return null
-    return `No signal since ${formatClockTime(truck.location_at)}`
-}
-
-/** "Jovanny G." from "Jovanny Galarza". */
-function shortName(name) {
-    if (!name) return 'No Operator'
-    const [first, last] = name.trim().split(/\s+/)
-    return last ? `${first} ${last[0]}.` : first
-}
 
 /** "47m" or "1h 05m". */
 function shortDuration(ms) {
     const minutes = Math.max(0, Math.round(ms / 60000))
     if (minutes < 60) return `${minutes}m`
     return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`
-}
-
-const CHIP_CLS = {
-    over: 'border-status-danger/30 bg-status-danger/[0.06]',
-    parked: 'border-border-light bg-bg-secondary',
-    running: 'border-border-light bg-bg-primary',
-    warning: 'border-status-warning/30 bg-status-warning/[0.06]'
-}
-
-/** One yard truck: its number, operator and clock. */
-function YardChip({ truck, kind, operatorName, now }) {
-    const ms = kind === 'clock' ? elapsedMs(truck.timer_started_at, now) : null
-    const state = timerState(ms)
-    const signal = noSignalNote(truck, now)
-    const sub = signal ? 'No Signal' : !truck.engine_on ? 'Engine Off' : shortName(operatorName)
-    const title = [
-        operatorName || 'No operator',
-        kind === 'clock' && `in since ${formatClockTime(truck.timer_started_at)}`,
-        kind === 'parked' && 'parked, clock not started',
-        signal
-    ]
-        .filter(Boolean)
-        .join(', ')
-    return (
-        <div
-            className={`inline-flex shrink-0 items-center gap-2 rounded-[5px] border px-2 py-[3px] transition-colors duration-300 ease-out animate-pop-in motion-reduce:animate-none motion-reduce:transition-none ${CHIP_CLS[state]}`}
-            title={title}
-        >
-            <div className="leading-tight">
-                <div className="flex items-center gap-1.5 font-mono text-[12px] font-medium text-text-primary">
-                    {truck.truck_name}
-                </div>
-                <div
-                    className={`whitespace-nowrap text-[11px] ${signal ? 'font-medium text-status-warning' : 'text-text-tertiary'}`}
-                >
-                    {sub}
-                </div>
-            </div>
-            {kind === 'clock' && (
-                <span
-                    className={`font-heading text-[15px] font-semibold leading-none tabular-nums ${TIMER_TEXT_CLS[state]}`}
-                    aria-label={`${formatElapsed(ms)} in the yard`}
-                >
-                    {formatElapsed(ms)}
-                </span>
-            )}
-        </div>
-    )
 }
 
 /** How many of a plant's jobs AUJS has behind, and how far behind the worst one is. */
@@ -224,7 +157,7 @@ function LateJobs({ late }) {
     )
 }
 
-function PlantRow({ plant, yard, sites, late, aujsLive, complete, mixerInfo, now }) {
+function PlantRow({ plant, yard, sites, late, rotation, aujsLive, complete, mixerInfo, now }) {
     const chips = [...yard.clocks.map((t) => [t, 'clock']), ...yard.parkedShown.map((t) => [t, 'parked'])]
     const counts = [`${yard.clocks.length} in yard`, `${yard.parked.length} parked`].filter(Boolean).join(' · ')
     return (
@@ -242,11 +175,14 @@ function PlantRow({ plant, yard, sites, late, aujsLive, complete, mixerInfo, now
                 </div>
                 <div className="text-[12px] text-text-tertiary">{counts}</div>
             </td>
+            <td className="w-px whitespace-nowrap px-3 py-1 align-middle">
+                <DispatchRotationCell rotation={rotation} />
+            </td>
             <td className="px-3 py-1 align-middle">
                 {chips.length ? (
                     <div className="flex flex-wrap items-center gap-1.5">
                         {chips.map(([truck, kind]) => (
-                            <YardChip
+                            <DispatchYardChip
                                 key={truck.samsara_id}
                                 truck={truck}
                                 kind={kind}
@@ -321,9 +257,7 @@ function Count({ label, value, tone }) {
  *  schedule. Sized to fit one screen. */
 export default function DispatchView() {
     const { preferences } = usePreferences()
-    const { feed, isLoading, isOpen, mixerInfo, now, plants, trucks } = useDispatchYard(
-        preferences.selectedRegion?.code || ''
-    )
+    const { feed, isLoading, mixerInfo, now, plants, trucks } = useDispatchYard(preferences.selectedRegion?.code || '')
     const [fitRef, fitHeight] = useFitToScreen()
     const [showParked, setShowParked] = useState(() => localStorage.getItem(SHOW_PARKED_KEY) === 'true')
     const [showComplete, setShowComplete] = useState(() => localStorage.getItem(SHOW_COMPLETE_KEY) === 'true')
@@ -374,6 +308,24 @@ export default function DispatchView() {
         return groups
     }, [today, now])
 
+    const rotationByPlant = useMemo(() => {
+        const groups = new Map()
+        for (const truck of trucks) {
+            const stage = rotationStage(truck, now)
+            if (!stage) continue
+            const plant = truck.in_yard
+                ? truck.plant_code
+                : truck.last_plant_code || mixerInfo.get(truck.mixer_id)?.assignedPlant
+            const code = String(plant || '').toUpperCase()
+            if (!code) continue
+            if (!groups.has(code)) groups.set(code, { loading: 0, road: 0, site: 0, trucks: [] })
+            const g = groups.get(code)
+            g[stage] += 1
+            g.trucks.push({ stage, truck })
+        }
+        return groups
+    }, [trucks, now, mixerInfo])
+
     const sitesByPlant = useMemo(() => {
         const groups = new Map()
         for (const truck of today) {
@@ -410,6 +362,10 @@ export default function DispatchView() {
         0
     )
     const behind = boardPlants.filter((p) => lateByPlant.has(p.plant_code)).length
+    const rotationTotal = boardPlants.reduce(
+        (n, p) => n + (rotationByPlant.get(String(p.plant_code).toUpperCase())?.trucks.length || 0),
+        0
+    )
     const danger = (n) => (n ? 'text-status-danger' : undefined)
     const head = 'border-b border-border-light px-3 py-2 text-left text-[12px] font-medium text-text-tertiary'
 
@@ -431,6 +387,7 @@ export default function DispatchView() {
                                 {aujsMeta(aujs, feed)}
                             </span>
                         )}
+                        {!isDispatchOpen(new Date(now)) && <span className="text-text-tertiary">· {HOURS_TEXT}</span>}
                     </span>
                 }
                 actions={
@@ -461,13 +418,10 @@ export default function DispatchView() {
                 <TabFadeIn animationKey="scores" className="flex min-h-0 flex-1 flex-col">
                     <DispatchScoresView plants={orderedPlants} scores={scores} isLoading={isLoading || scoresLoading} />
                 </TabFadeIn>
-            ) : !isOpen ? (
-                <TabFadeIn animationKey="closed" className="flex min-h-0 flex-1 flex-col">
-                    <ClosedNotice hoursText={HOURS_TEXT} />
-                </TabFadeIn>
             ) : (
                 <TabFadeIn animationKey="live" className="flex min-h-0 flex-1 flex-col">
                     <div className="flex shrink-0 flex-wrap items-baseline gap-x-7 gap-y-1 px-4 pb-3 pt-3 sm:px-6 lg:px-8">
+                        <Count label="Trucks in Rotation" value={rotationTotal} />
                         <Count label="Plants Behind Schedule" value={behind} tone={danger(behind)} />
                         <Count label="Over 20 Minutes in Yard" value={over} tone={danger(over)} />
                         <Count label="Shut Off in Yard" value={shutCount} />
@@ -491,6 +445,9 @@ export default function DispatchView() {
                                             <tr>
                                                 <th scope="col" className={`${head} w-px whitespace-nowrap pl-4`}>
                                                     Plant
+                                                </th>
+                                                <th scope="col" className={`${head} w-px whitespace-nowrap`}>
+                                                    Trucks in Rotation
                                                 </th>
                                                 <th scope="col" className={head}>
                                                     In Yard (Longest First)
@@ -519,6 +476,9 @@ export default function DispatchView() {
                                                             []
                                                         }
                                                         late={lateByPlant.get(plant.plant_code) || []}
+                                                        rotation={rotationByPlant.get(
+                                                            String(plant.plant_code).toUpperCase()
+                                                        )}
                                                         aujsLive={aujs === 'live'}
                                                         complete={isPlantComplete(feed, now, plant.plant_code)}
                                                         mixerInfo={mixerInfo}

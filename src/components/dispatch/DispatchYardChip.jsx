@@ -1,0 +1,76 @@
+import React from 'react'
+
+import {
+    elapsedMs,
+    formatClockTime,
+    formatElapsed,
+    NO_SIGNAL_MS,
+    timerState
+} from '../../utils/dispatch/DispatchTimerUtility'
+
+const TIMER_TEXT_CLS = {
+    over: 'text-status-danger',
+    parked: 'text-text-tertiary',
+    running: 'text-text-primary',
+    warning: 'text-status-warning'
+}
+
+function noSignalNote(truck, now) {
+    if (!truck.location_at || now - new Date(truck.location_at).getTime() < NO_SIGNAL_MS) return null
+    return `No signal since ${formatClockTime(truck.location_at)}`
+}
+
+/** "Jovanny G." from "Jovanny Galarza". */
+function shortName(name) {
+    if (!name) return 'No Operator'
+    const [first, last] = name.trim().split(/\s+/)
+    return last ? `${first} ${last[0]}.` : first
+}
+
+const CHIP_CLS = {
+    over: 'border-status-danger/30 bg-status-danger/[0.06]',
+    parked: 'border-border-light bg-bg-secondary',
+    running: 'border-border-light bg-bg-primary',
+    warning: 'border-status-warning/30 bg-status-warning/[0.06]'
+}
+
+/** One yard truck: its number, operator and clock. */
+export default function DispatchYardChip({ truck, kind, operatorName, now }) {
+    const ms = kind === 'clock' ? elapsedMs(truck.timer_started_at, now) : null
+    const state = timerState(ms)
+    const signal = noSignalNote(truck, now)
+    const sub = signal ? 'No Signal' : !truck.engine_on ? 'Engine Off' : shortName(operatorName)
+    const title = [
+        operatorName || 'No operator',
+        kind === 'clock' && `in since ${formatClockTime(truck.timer_started_at)}`,
+        kind === 'parked' && 'parked, clock not started',
+        signal
+    ]
+        .filter(Boolean)
+        .join(', ')
+    return (
+        <div
+            className={`inline-flex shrink-0 items-center gap-2 rounded-[5px] border px-2 py-[3px] transition-colors duration-300 ease-out animate-pop-in motion-reduce:animate-none motion-reduce:transition-none ${CHIP_CLS[state]}`}
+            title={title}
+        >
+            <div className="leading-tight">
+                <div className="flex items-center gap-1.5 font-mono text-[12px] font-medium text-text-primary">
+                    {truck.truck_name}
+                </div>
+                <div
+                    className={`whitespace-nowrap text-[11px] ${signal ? 'font-medium text-status-warning' : 'text-text-tertiary'}`}
+                >
+                    {sub}
+                </div>
+            </div>
+            {kind === 'clock' && (
+                <span
+                    className={`font-heading text-[15px] font-semibold leading-none tabular-nums ${TIMER_TEXT_CLS[state]}`}
+                    aria-label={`${formatElapsed(ms)} in the yard`}
+                >
+                    {formatElapsed(ms)}
+                </span>
+            )}
+        </div>
+    )
+}

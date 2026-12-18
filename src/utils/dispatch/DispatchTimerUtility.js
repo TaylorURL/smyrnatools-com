@@ -92,7 +92,6 @@ export function formatClockTime(iso) {
 
 /** 'live', 'stopped', 'signed_out', 'error' or 'closed' for the feed row at `now`. */
 export function feedState(feed, now) {
-    if (!isDispatchOpen(new Date(now))) return 'closed'
     if (!feed?.last_push_at || now - new Date(feed.last_push_at).getTime() > FEED_STALE_MS) return 'stopped'
     if (feed.status === 'signed_out' || feed.status === 'error') return feed.status
     return 'live'
@@ -110,6 +109,17 @@ export function hasSignal(truck, now) {
  *  still hearing from it. A truck that is off or silent is parked. */
 export function isOnYardClock(truck, now) {
     return !!truck.timer_started_at && truck.engine_on && hasSignal(truck, now)
+}
+
+/** Where a truck is in its plant's rotation right now: `loading` running in the yard, `road` running
+ *  between the yard and a job, `site` on a job site. Null for a truck that is shut off or parked in
+ *  a yard, at a shop, or not heard from, so a driver who swaps trucks counts once. */
+export function rotationStage(truck, now) {
+    if (!isSameDispatchDay(truck.updated_at, now) || !hasSignal(truck, now)) return null
+    if (String(truck.place_name || '').startsWith('SHOP_')) return null
+    if (truck.in_yard) return truck.engine_on ? 'loading' : null
+    if (truck.site_since) return 'site'
+    return truck.engine_on ? 'road' : null
 }
 
 /** True once a truck's engine has read off without a break for 15 minutes. */
