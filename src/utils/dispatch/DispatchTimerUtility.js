@@ -163,6 +163,17 @@ export function isPlantComplete(feed, now, plantCode) {
     return !OPEN_LOAD_STATUSES.some((status) => counts[status] > 0)
 }
 
+/** Yards each plant still has to load today: every AUJS load not yet ticketed. By plant code. */
+export function yardsLeftByPlant(feed, now) {
+    const byPlant = new Map()
+    if (aujsState(feed, now) !== 'live') return byPlant
+    for (const load of feed.aujs_loads || []) {
+        if (load.load != null && load.load <= load.ticketed) continue
+        byPlant.set(load.plant, (byPlant.get(load.plant) || 0) + (Number(load.quantity) || 0))
+    }
+    return byPlant
+}
+
 /** Loads that have missed the time their truck had to leave the plant, the way AUJS works it out:
  *  time on the job less batch, yard wash and travel. A first load is late with the first truck, a
  *  later one late on spacing. By plant code, most late first. */
