@@ -19,7 +19,12 @@ export const sidebarBackground = (accentColor) => `color-mix(in srgb, ${accentCo
 
 const GROUPS = [
     { items: TOOLS_ITEMS, key: 'hasTools', label: 'Tools' },
-    { items: MATERIAL_LOGISTICS_ITEMS, key: 'hasLogistics', label: 'Material Logistics' },
+    {
+        items: MATERIAL_LOGISTICS_ITEMS,
+        key: 'hasLogistics',
+        label: 'Tools',
+        submenu: { icon: ICONS['Material Logistics'], label: 'Material Logistics' }
+    },
     { items: ASSET_ITEMS, key: 'hasAssets', label: 'Fleet' },
     { items: PEOPLE_ITEMS, key: 'hasPeople', label: 'People' },
     { items: ADMIN_ITEMS, key: 'hasAdmin', label: 'Admin' }
@@ -81,6 +86,63 @@ function SidebarItem({
                 />
             )}
         </button>
+    )
+}
+
+/** A rail item that opens a list of pages under it. It starts closed; while closed, it is highlighted
+ *  when one of its pages is open. In compact mode it opens its first page instead. */
+function SidebarSubmenu({ icon, label, items, selectedView, compact, onMenuClick }) {
+    const [open, setOpen] = useState(false)
+    const holdsActive = items.some((item) => item.id === selectedView)
+    return (
+        <>
+            <button
+                type="button"
+                onClick={() => (compact ? onMenuClick(items[0].id) : setOpen((value) => !value))}
+                className={itemClass(holdsActive && (compact || !open), compact)}
+                aria-expanded={compact ? undefined : open}
+                aria-label={compact ? label : undefined}
+                title={compact ? label : undefined}
+            >
+                <i
+                    className={`fas ${icon} w-4 shrink-0 text-center text-[13px] ${holdsActive ? 'text-white' : 'text-white/45 group-hover:text-white/80'}`}
+                    aria-hidden="true"
+                />
+                {!compact && (
+                    <span className={`min-w-0 flex-1 truncate text-[13px] ${holdsActive ? 'font-medium' : ''}`}>
+                        {label}
+                    </span>
+                )}
+                {!compact && (
+                    <i
+                        className={`fas fa-chevron-right text-[10px] text-white/45 transition-transform duration-200 ease-out motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}
+                        aria-hidden="true"
+                    />
+                )}
+            </button>
+            {!compact && open && (
+                <div className="flex animate-fade-in-fast flex-col gap-px motion-reduce:animate-none">
+                    {items.map((item) => {
+                        const isActive = item.id === selectedView
+                        return (
+                            <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => onMenuClick(item.id)}
+                                className={`${itemClass(isActive, false)} pl-[38px]`}
+                                aria-current={isActive ? 'page' : undefined}
+                            >
+                                <span
+                                    className={`min-w-0 flex-1 truncate text-[13px] ${isActive ? 'font-medium' : ''}`}
+                                >
+                                    {item.text}
+                                </span>
+                            </button>
+                        )
+                    })}
+                </div>
+            )}
+        </>
     )
 }
 
@@ -272,27 +334,39 @@ export function SidebarContent({
                         onClick={() => onMenuClick('Dashboard')}
                     />
                 )}
-                {GROUPS.map(({ items, key, label }) =>
+                {GROUPS.map(({ items, key, label, submenu }) =>
                     groupFlags[key] ? (
                         <div key={key} className={compact ? 'mt-3 border-t border-white/[0.08] pt-3' : 'mt-5'}>
                             {!compact && (
                                 <div className="px-2.5 pb-1.5 text-[11px] font-medium text-white/40">{label}</div>
                             )}
                             <div className="flex flex-col gap-px">
-                                {items.map((id) => {
-                                    const item = visibleMenuItems.find((i) => i.id === id)
-                                    if (!item) return null
-                                    return (
-                                        <SidebarItem
-                                            key={id}
-                                            icon={ICONS[id]}
-                                            label={item.text}
-                                            isActive={selectedView === id}
-                                            compact={compact}
-                                            onClick={() => onMenuClick(id)}
-                                        />
-                                    )
-                                })}
+                                {submenu ? (
+                                    <SidebarSubmenu
+                                        {...submenu}
+                                        items={items
+                                            .map((id) => visibleMenuItems.find((i) => i.id === id))
+                                            .filter(Boolean)}
+                                        selectedView={selectedView}
+                                        compact={compact}
+                                        onMenuClick={onMenuClick}
+                                    />
+                                ) : (
+                                    items.map((id) => {
+                                        const item = visibleMenuItems.find((i) => i.id === id)
+                                        if (!item) return null
+                                        return (
+                                            <SidebarItem
+                                                key={id}
+                                                icon={ICONS[id]}
+                                                label={item.text}
+                                                isActive={selectedView === id}
+                                                compact={compact}
+                                                onClick={() => onMenuClick(id)}
+                                            />
+                                        )
+                                    })
+                                )}
                             </div>
                         </div>
                     ) : null
