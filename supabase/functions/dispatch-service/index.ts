@@ -48,6 +48,7 @@ interface YardRow {
     engine_on: boolean
     is_moving: boolean
     timer_started_at: string | null
+    yard_since: string | null
     location_at: string | null
     shut_off_at: string | null
     engine_off_since: string | null
@@ -269,9 +270,11 @@ function startTime(vehicle: SnapshotVehicle, now: Date): string {
     return now.toISOString()
 }
 
-/** The next state of one mixer. In a yard, its clock runs from when it rolled in, or from when its
- *  engine first turned on there that day; out of a yard it has no clock. Wherever it is, the moment
- *  its engine goes from on to off is kept until it turns back on. */
+/** The next state of one mixer. In a yard, its stay runs from when it rolled in, or from when its
+ *  engine first turned on there that day, and is followed at every hour; in plant hours that stay
+ *  is its clock, so a truck already waiting when the plant opens shows its whole wait. Out of a
+ *  yard it has no stay. Wherever it is, the moment its engine goes from on to off is kept until it
+ *  turns back on. */
 function nextRow(
     vehicle: SnapshotVehicle,
     plantCode: string | null,
@@ -281,15 +284,12 @@ function nextRow(
     operating: boolean
 ): YardRow {
     const prevToday = prev && sameLocalDay(prev.updated_at, now) ? prev : undefined
-    let timer: string | null = null
-    // Yard clocks run only in plant hours; the rest of a truck's state is kept at any hour.
-    if (plantCode && operating) {
+    let stay: string | null = null
+    if (plantCode) {
+        const prevStay = prevToday?.yard_since ?? prevToday?.timer_started_at ?? null
         const runningTimer =
-            prevToday &&
-            prevToday.in_yard &&
-            prevToday.plant_code === plantCode &&
-            sameLocalDay(prevToday.timer_started_at, now)
-                ? prevToday.timer_started_at
+            prevToday && prevToday.in_yard && prevToday.plant_code === plantCode && sameLocalDay(prevStay, now)
+                ? prevStay
                 : null
         const arrivedBack = !!prevToday && (!prevToday.in_yard || prevToday.plant_code !== plantCode)
         // Starting again after a shut-off is a new stay, with a clock of its own.
@@ -304,9 +304,11 @@ function nextRow(
             !!prevToday?.location_at &&
             !!vehicle.locationTime &&
             vehicle.locationTime - Date.parse(prevToday.location_at) >= NO_SIGNAL_MS
-        timer = restarted || regained ? null : runningTimer
-        if (!timer && (arrivedBack || vehicle.engineOn)) timer = startTime(vehicle, now)
+        stay = restarted || regained ? null : runningTimer
+        if (!stay && (arrivedBack || vehicle.engineOn)) stay = startTime(vehicle, now)
     }
+    // Yard clocks show only in plant hours; the stay under them is kept at any hour.
+    const timer = operating ? stay : null
     // When the engine went off, kept only while every reading since says off. A truck first seen
     // off counts from now, so it is never called off on a guess.
     let offSince: string | null = null
@@ -352,6 +354,7 @@ function nextRow(
         site_since: siteSince,
         timer_started_at: timer,
         truck_name: vehicle.name,
+        yard_since: stay,
         updated_at: now.toISOString()
     }
 }
@@ -533,7 +536,8 @@ Deno.serve(async (req) => {
             is_moving: true,
             site_since: null,
             timer_started_at: null,
-            updated_at: now.toISOString()
+            updated_at: now.toISOString(),
+            yard_since: null
         }
         visits.push(...visitChanges(row, gone, now, operating))
         upserts.push(gone)

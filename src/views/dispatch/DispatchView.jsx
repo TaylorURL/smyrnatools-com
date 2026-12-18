@@ -5,7 +5,7 @@ import DispatchColumnHead from '../../components/dispatch/DispatchColumnHead'
 import DispatchPlantStatus from '../../components/dispatch/DispatchPlantStatus'
 import DispatchRotationCell from '../../components/dispatch/DispatchRotationCell'
 import { BoardNumber, BoardSwitch, SettingsHeading, SettingsMenu } from '../../components/dispatch/DispatchSettingsMenu'
-import DispatchYardChip from '../../components/dispatch/DispatchYardChip'
+import DispatchYardChips from '../../components/dispatch/DispatchYardChips'
 import PageHeader from '../../components/layout/PageHeader'
 import TabFadeIn from '../../components/layout/TabFadeIn'
 import useDispatchScores from '../../hooks/dispatch/useDispatchScores'
@@ -121,17 +121,7 @@ function PlantRow({ plant, yard, sites, late, rotation, yardsLeft, score, aujsLi
             </td>
             <td className="px-3 py-1 align-top">
                 {chips.length ? (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                        {chips.map(([truck, kind]) => (
-                            <DispatchYardChip
-                                key={truck.samsara_id}
-                                truck={truck}
-                                kind={kind}
-                                operatorName={mixerInfo.get(truck.mixer_id)?.operatorName}
-                                now={now}
-                            />
-                        ))}
-                    </div>
+                    <DispatchYardChips chips={chips} mixerInfo={mixerInfo} now={now} />
                 ) : (
                     <span className="text-[12.5px] text-text-tertiary">Yard Clear</span>
                 )}
