@@ -73,6 +73,7 @@ interface ScheduledLoad {
     order: string
     load: number | null
     ticketed: number
+    quantity: number
     status: string
     customer: string
     onJob: string | null
@@ -122,6 +123,7 @@ function parseLoads(body: any): ScheduledLoad[] | null {
             onJob: isoOrNull(l?.onJob),
             order: String(l?.order ?? '').slice(0, 20),
             plant,
+            quantity: Number(l?.quantity) > 0 ? Number(l.quantity) : 0,
             status,
             ticketed: Number(l?.ticketed) || 0
         })
