@@ -29,11 +29,11 @@ export function PeriodSwitch({ period, onChange }) {
 }
 
 /** Share of yard stays that left the clock within 20 minutes, as a whole percent. */
-function scoreOf(row) {
+export function scoreOf(row) {
     return row?.visits ? Math.round((100 * (row.visits - row.idle)) / row.visits) : null
 }
 
-function scoreTone(score) {
+export function scoreTone(score) {
     if (score === null) return { bar: 'bg-border-light', text: 'text-text-tertiary' }
     if (score >= 90) return { bar: 'bg-status-active', text: 'text-status-active' }
     if (score >= 75) return { bar: 'bg-status-warning', text: 'text-status-warning' }
