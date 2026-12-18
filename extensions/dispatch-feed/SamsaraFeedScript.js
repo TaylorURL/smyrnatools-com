@@ -1,4 +1,4 @@
-// Runs in Samsara tabs. In the one tab the feed opened, every 20 seconds during plant hours, it reads
+// Runs in Samsara tabs. In the one tab the feed opened, every 20 seconds at every hour, it reads
 // every vehicle's location and engine state from the GraphQL endpoint the map itself uses, under
 // whoever is signed in there, keeps the trucks sitting in a Texas plant yard plus the mixers
 // dispatch-service asks to watch wherever they are, and hands them to the background worker.

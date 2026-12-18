@@ -1,6 +1,7 @@
-// Keeps the dispatch feed running in the dispatch desk's Chrome with nobody touching it. During plant
-// hours it keeps three pinned tabs open, the Samsara fleet list, AUJS Load Scheduling and the Smyrna
-// Tools Dispatch page, reopening any that closes and keeping Chrome from putting them to sleep. It
+// Keeps the dispatch feed running in the dispatch desk's Chrome with nobody touching it. At every
+// hour it keeps the Samsara fleet list and the Smyrna Tools Dispatch page open as pinned tabs, and in
+// plant hours AUJS Load Scheduling as well, reopening any that closes and keeping Chrome from putting
+// them to sleep. It
 // tells the Samsara and AUJS tabs when to read and carries each snapshot to the Smyrna Tools tab,
 // which posts it to dispatch-service under that tab's session. It holds no secret.
 
@@ -55,11 +56,10 @@ async function ensureTab(key, url, prefix) {
 let checking = null
 
 function check() {
-    if (!isOperatingHours(new Date())) return Promise.resolve()
     if (!checking) {
         checking = (async () => {
             await ensureTab('samsaraTabId', SAMSARA_URL, SAMSARA_PREFIX)
-            await ensureTab('aujsTabId', AUJS_URL, AUJS_PATTERN)
+            if (isOperatingHours(new Date())) await ensureTab('aujsTabId', AUJS_URL, AUJS_PATTERN)
             await ensureTab('smyrnaTabId', SMYRNA_URL, SMYRNA_PREFIX)
         })()
             .catch(() => {})
@@ -83,9 +83,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message?.type === 'dispatch-feed-should-read') {
-        storedTabId('samsaraTabId').then((id) =>
-            sendResponse({ read: isOperatingHours(new Date()) && sender.tab?.id === id })
-        )
+        storedTabId('samsaraTabId').then((id) => sendResponse({ read: sender.tab?.id === id }))
         return true
     }
     if (message?.type === 'dispatch-aujs-should-read') {
