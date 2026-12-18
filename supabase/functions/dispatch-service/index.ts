@@ -73,7 +73,7 @@ interface ScheduledLoad {
     order: string
     load: number | null
     ticketed: number
-    quantity: number | null
+    quantity: number
     status: string
     customer: string
     onJob: string | null
@@ -91,17 +91,9 @@ function isoOrNull(value: unknown): string | null {
 }
 
 /** Today's loads at each plant by schedule status symbol, every status AUJS sends. */
-/** A test order (a COD test, usually at 403) or one with no real customer: its customer or dispatch
- *  notes say TEST, or the customer is a single character. It is not real work for the plant. */
-function isTestOrder(l: any): boolean {
-    const customer = String(l?.customer ?? '').trim()
-    return customer.length < 2 || /\btest\b/i.test(customer) || /\btest\b/i.test(String(l?.notes ?? ''))
-}
-
 function statusCounts(body: any): Record<string, Record<string, number>> {
     const counts: Record<string, Record<string, number>> = {}
     for (const l of body.loads) {
-        if (isTestOrder(l)) continue
         const plant = String(l?.plant ?? '').trim()
         const status = String(l?.status ?? '')
             .trim()
@@ -123,9 +115,7 @@ function parseLoads(body: any): ScheduledLoad[] | null {
             .trim()
             .toUpperCase()
         const leaveBy = isoOrNull(l?.leaveBy)
-        // Only loads still to ship or shipping count: a cancelled order is neither, and test orders
-        // are not real work.
-        if (!/^\d{3,5}$/.test(plant) || !SHIPPING_STATUSES.has(status) || !leaveBy || isTestOrder(l)) continue
+        if (!/^\d{3,5}$/.test(plant) || !SHIPPING_STATUSES.has(status) || !leaveBy) continue
         loads.push({
             customer: String(l?.customer ?? '').slice(0, 80),
             leaveBy,
@@ -133,62 +123,12 @@ function parseLoads(body: any): ScheduledLoad[] | null {
             onJob: isoOrNull(l?.onJob),
             order: String(l?.order ?? '').slice(0, 20),
             plant,
-            quantity: Number(l?.quantity) > 0 ? Number(l.quantity) : null,
+            quantity: Number(l?.quantity) > 0 ? Number(l.quantity) : 0,
             status,
             ticketed: Number(l?.ticketed) || 0
         })
     }
     return loads
-}
-
-/** Keeps every load seen today, so a shipped order still counts once AUJS drops it, and works out
- *  each plant's yards: shipped (any load seen ticketed today) plus still to load. A plant with a
- *  load of unknown size is left out. Null when the loads could not be saved or read. */
-async function dayYards(
-    supabase: any,
-    loads: ScheduledLoad[],
-    shipDate: string
-): Promise<Record<string, { total: number; remaining: number }> | null> {
-    const rows = loads
-        .filter((l) => l.load != null && l.order)
-        .map((l) => ({
-            load_number: l.load,
-            order_number: l.order,
-            plant_code: l.plant,
-            quantity: l.quantity,
-            ship_date: shipDate,
-            ticketed: (l.load as number) <= l.ticketed,
-            updated_at: new Date().toISOString()
-        }))
-    if (rows.length) {
-        const { error } = await supabase
-            .from('dispatch_aujs_loads')
-            .upsert(rows, { onConflict: 'ship_date,plant_code,order_number,load_number' })
-        if (error) return null
-    }
-    const { data, error } = await supabase
-        .from('dispatch_aujs_loads')
-        .select('plant_code, order_number, load_number, quantity, ticketed')
-        .eq('ship_date', shipDate)
-    if (error) return null
-    const shippedNow = new Map(rows.map((r) => [`${r.plant_code}|${r.order_number}|${r.load_number}`, r.ticketed]))
-    const yards: Record<string, { total: number; remaining: number }> = {}
-    const unknown = new Set<string>()
-    for (const row of data ?? []) {
-        const key = `${row.plant_code}|${row.order_number}|${row.load_number}`
-        const open = shippedNow.get(key) === false
-        // A load no longer on the schedule counts only if it was seen ticketed.
-        if (!open && !row.ticketed) continue
-        if (row.quantity == null) {
-            unknown.add(row.plant_code)
-            continue
-        }
-        const plant = (yards[row.plant_code] ??= { remaining: 0, total: 0 })
-        plant.total += Number(row.quantity)
-        if (open) plant.remaining += Number(row.quantity)
-    }
-    for (const plant of unknown) delete yards[plant]
-    return yards
 }
 
 /** Local weekday (0 Sunday) and minutes since midnight in the plants' time zone. */
@@ -451,14 +391,7 @@ Deno.serve(async (req) => {
         } else {
             const loads = parseLoads(body)
             if (!loads) return errorResponse('loads must be an array', headers, 400)
-            const yards = await dayYards(supabase, loads, localClock(now).day)
-            update = {
-                aujs_detail: null,
-                aujs_loads: loads,
-                aujs_plants: statusCounts(body),
-                aujs_status: 'live',
-                ...(yards ? { aujs_yards: yards } : {})
-            }
+            update = { aujs_detail: null, aujs_loads: loads, aujs_plants: statusCounts(body), aujs_status: 'live' }
         }
         const { error } = await supabase
             .from('dispatch_feed')
