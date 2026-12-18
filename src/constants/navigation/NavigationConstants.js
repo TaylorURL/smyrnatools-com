@@ -84,11 +84,11 @@ export const MENU_ITEMS = [
 ]
 
 /** Navigation item IDs grouped under the "Assets" dropdown. */
-export const ASSET_ITEMS = ['Dispatch', 'Mixers', 'Tractors', 'Trailers', 'Heavy Equipment', 'Pickup Trucks']
+export const ASSET_ITEMS = ['Mixers', 'Tractors', 'Trailers', 'Heavy Equipment', 'Pickup Trucks']
 /** Navigation item IDs grouped under the "People" dropdown. */
 export const PEOPLE_ITEMS = ['Operators', 'Managers']
 /** Navigation item IDs grouped under the "Tools" dropdown. */
-export const TOOLS_ITEMS = []
+export const TOOLS_ITEMS = ['Dispatch']
 /** Material Logistics pages in the sidebar, each mapped to its page inside the app. */
 export const MATERIAL_LOGISTICS_ITEMS = [
     'Logistics Map',
