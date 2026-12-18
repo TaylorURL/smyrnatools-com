@@ -23,7 +23,7 @@ const GROUPS = [
         items: MATERIAL_LOGISTICS_ITEMS,
         key: 'hasLogistics',
         label: 'Tools',
-        submenu: { icon: ICONS['Material Logistics'], label: 'Material Logistics' }
+        submenu: { icon: ICONS['Material Logistics'], label: 'Materials' }
     },
     { items: ASSET_ITEMS, key: 'hasAssets', label: 'Fleet' },
     { items: PEOPLE_ITEMS, key: 'hasPeople', label: 'People' },
