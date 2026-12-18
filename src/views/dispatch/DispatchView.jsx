@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
+import { BoardSkeleton, ClosedNotice } from '../../components/dispatch/DispatchBoardStates'
 import { BoardSwitch, SettingsMenu } from '../../components/dispatch/DispatchSettingsMenu'
 import PageHeader from '../../components/layout/PageHeader'
+import TabFadeIn from '../../components/layout/TabFadeIn'
 import useDispatchScores from '../../hooks/dispatch/useDispatchScores'
 import useDispatchYard from '../../hooks/dispatch/useDispatchYard'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
@@ -13,9 +15,11 @@ import {
     formatClockTime,
     formatElapsed,
     isEngineOff,
+    isOnYardClock,
     isPlantComplete,
     isSameDispatchDay,
     lateLoadsByPlant,
+    NO_SIGNAL_MS,
     timerState
 } from '../../utils/dispatch/DispatchTimerUtility'
 import DispatchScoresView, { PeriodSwitch } from './DispatchScoresView'
@@ -137,7 +141,6 @@ function byPlantCode(a, b) {
 
 /** A truck Samsara has not heard from in this long shows when it was last heard, since its engine
  *  state may no longer be true. */
-const NO_SIGNAL_MS = 10 * 60 * 1000
 /** A mixer stopped at one job site this long is listed under its plant. */
 const JOB_SITE_LIMIT_MS = 60 * 60 * 1000
 
@@ -172,7 +175,7 @@ function YardChip({ truck, kind, operatorName, now }) {
     const ms = kind === 'clock' ? elapsedMs(truck.timer_started_at, now) : null
     const state = timerState(ms)
     const signal = noSignalNote(truck, now)
-    const sub = signal ? 'No Signal' : shortName(operatorName)
+    const sub = signal ? 'No Signal' : !truck.engine_on ? 'Engine Off' : shortName(operatorName)
     const title = [
         operatorName || 'No operator',
         kind === 'clock' && `in since ${formatClockTime(truck.timer_started_at)}`,
@@ -183,7 +186,7 @@ function YardChip({ truck, kind, operatorName, now }) {
         .join(', ')
     return (
         <div
-            className={`inline-flex shrink-0 items-center gap-2 rounded-[5px] border px-2 py-[3px] ${CHIP_CLS[state]}`}
+            className={`inline-flex shrink-0 items-center gap-2 rounded-[5px] border px-2 py-[3px] transition-colors duration-300 ease-out animate-pop-in motion-reduce:animate-none motion-reduce:transition-none ${CHIP_CLS[state]}`}
             title={title}
         >
             <div className="leading-tight">
@@ -225,7 +228,9 @@ function PlantRow({ plant, yard, sites, late, aujsLive, complete, mixerInfo, now
     const chips = [...yard.clocks.map((t) => [t, 'clock']), ...yard.parkedShown.map((t) => [t, 'parked'])]
     const counts = [`${yard.clocks.length} in yard`, `${yard.parked.length} parked`].filter(Boolean).join(' · ')
     return (
-        <tr className={`border-b border-border-light last:border-b-0 ${complete ? 'bg-bg-secondary' : ''}`}>
+        <tr
+            className={`border-b border-border-light transition-colors duration-300 ease-out animate-fade-in motion-reduce:animate-none last:border-b-0 ${complete ? 'bg-bg-secondary' : ''}`}
+        >
             <td
                 className={`w-px whitespace-nowrap py-1 pl-4 pr-3 align-middle ${late.length ? 'shadow-[inset_3px_0_0_var(--status-danger)]' : ''}`}
             >
@@ -301,7 +306,8 @@ function Count({ label, value, tone }) {
     return (
         <span className="inline-flex items-baseline gap-1.5">
             <span
-                className={`font-heading text-[20px] font-semibold leading-none tabular-nums ${tone || 'text-text-primary'}`}
+                key={value}
+                className={`font-heading text-[20px] font-semibold leading-none tabular-nums transition-colors duration-300 animate-fade-in-fast motion-reduce:animate-none ${tone || 'text-text-primary'}`}
             >
                 {value}
             </span>
@@ -315,7 +321,9 @@ function Count({ label, value, tone }) {
  *  schedule. Sized to fit one screen. */
 export default function DispatchView() {
     const { preferences } = usePreferences()
-    const { feed, isLoading, mixerInfo, now, plants, trucks } = useDispatchYard(preferences.selectedRegion?.code || '')
+    const { feed, isLoading, isOpen, mixerInfo, now, plants, trucks } = useDispatchYard(
+        preferences.selectedRegion?.code || ''
+    )
     const [fitRef, fitHeight] = useFitToScreen()
     const [showParked, setShowParked] = useState(() => localStorage.getItem(SHOW_PARKED_KEY) === 'true')
     const [showComplete, setShowComplete] = useState(() => localStorage.getItem(SHOW_COMPLETE_KEY) === 'true')
@@ -343,8 +351,8 @@ export default function DispatchView() {
 
     const today = useMemo(() => trucks.filter((t) => isSameDispatchDay(t.updated_at, now)), [trucks, now])
 
-    // A truck shut off in the yard is no longer waiting there, so it has no clock and counts toward
-    // nothing over 20 minutes.
+    // Only a truck running with a live signal is waiting in the yard. One shut off 15 minutes is listed
+    // as shut off; one off for less, or that Samsara has lost, is parked until it is heard running.
     const yardByPlant = useMemo(() => {
         const groups = new Map()
         const group = (code) => {
@@ -355,7 +363,7 @@ export default function DispatchView() {
             if (!truck.in_yard) continue
             const g = group(truck.plant_code)
             if (isEngineOff(truck, now) && isSameDispatchDay(truck.shut_off_at, now)) g.shut.push(truck)
-            else if (truck.timer_started_at && !isEngineOff(truck, now)) g.clocks.push(truck)
+            else if (isOnYardClock(truck, now)) g.clocks.push(truck)
             else g.parked.push(truck)
         }
         for (const g of groups.values()) {
@@ -389,7 +397,7 @@ export default function DispatchView() {
     const boardPlants = showComplete
         ? orderedPlants
         : orderedPlants.filter((p) => !isPlantComplete(feed, now, p.plant_code))
-    const { scores, isLoading: scoresLoading } = useDispatchScores(plantCodes, period)
+    const { scores, isLoading: scoresLoading } = useDispatchScores(plantCodes, period, feed?.last_push_at)
 
     const empty = { clocks: [], parked: [], shut: [] }
     const yards = boardPlants.map((p) => yardByPlant.get(p.plant_code) || empty)
@@ -450,9 +458,15 @@ export default function DispatchView() {
                 onTabChange={changeTab}
             />
             {tab === 'scores' ? (
-                <DispatchScoresView plants={orderedPlants} scores={scores} isLoading={isLoading || scoresLoading} />
+                <TabFadeIn animationKey="scores" className="flex min-h-0 flex-1 flex-col">
+                    <DispatchScoresView plants={orderedPlants} scores={scores} isLoading={isLoading || scoresLoading} />
+                </TabFadeIn>
+            ) : !isOpen ? (
+                <TabFadeIn animationKey="closed" className="flex min-h-0 flex-1 flex-col">
+                    <ClosedNotice hoursText={HOURS_TEXT} />
+                </TabFadeIn>
             ) : (
-                <>
+                <TabFadeIn animationKey="live" className="flex min-h-0 flex-1 flex-col">
                     <div className="flex shrink-0 flex-wrap items-baseline gap-x-7 gap-y-1 px-4 pb-3 pt-3 sm:px-6 lg:px-8">
                         <Count label="Plants Behind Schedule" value={behind} tone={danger(behind)} />
                         <Count label="Over 20 Minutes in Yard" value={over} tone={danger(over)} />
@@ -462,7 +476,9 @@ export default function DispatchView() {
                         <Count label="Parked" value={parkedCount} />
                         <Count label="Complete for the Day" value={completeCount} />
                     </div>
-                    {!isLoading && (
+                    {isLoading ? (
+                        <BoardSkeleton />
+                    ) : (
                         <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-6 lg:px-8">
                             {orderedPlants.length === 0 ? (
                                 <p className="m-0 text-sm text-text-secondary">No plants in this region.</p>
@@ -516,7 +532,7 @@ export default function DispatchView() {
                             )}
                         </div>
                     )}
-                </>
+                </TabFadeIn>
             )}
         </div>
     )
