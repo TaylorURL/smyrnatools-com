@@ -1,6 +1,7 @@
 import React from 'react'
 
 import { BoardSkeleton } from '../../components/dispatch/DispatchBoardStates'
+import DispatchColumnHead from '../../components/dispatch/DispatchColumnHead'
 
 const PERIOD_LABELS = { month: '30 Days', today: 'Today', week: '7 Days' }
 
@@ -100,30 +101,51 @@ export default function DispatchScoresView({ plants, scores, isLoading }) {
                         <table className="w-full border-collapse">
                             <thead className="sticky top-0 z-[1] bg-bg-primary">
                                 <tr>
-                                    <th scope="col" className={`${head} w-px whitespace-nowrap pl-4`}>
-                                        Plant
-                                    </th>
-                                    <th scope="col" className={`${head} w-px whitespace-nowrap`}>
-                                        Rank
-                                    </th>
-                                    <th scope="col" className={head}>
-                                        Score
-                                    </th>
-                                    <th scope="col" className={`${head} w-px whitespace-nowrap text-right`}>
-                                        Yard Stays
-                                    </th>
-                                    <th scope="col" className={`${head} w-px whitespace-nowrap text-right`}>
-                                        Over 20 Minutes
-                                    </th>
-                                    <th scope="col" className={`${head} w-px whitespace-nowrap text-right`}>
-                                        Average Stay
-                                    </th>
-                                    <th scope="col" className={`${head} w-px whitespace-nowrap text-right`}>
-                                        Longest Stay
-                                    </th>
-                                    <th scope="col" className={`${head} w-px whitespace-nowrap pr-4 text-right`}>
-                                        Total Time Over 20 Minutes
-                                    </th>
+                                    <DispatchColumnHead
+                                        className={`${head} w-px whitespace-nowrap pl-4`}
+                                        label="Plant"
+                                        note="The plant whose yard the trucks waited in."
+                                    />
+                                    <DispatchColumnHead
+                                        className={`${head} w-px whitespace-nowrap`}
+                                        label="Rank"
+                                        note="Where the plant places by the share of yard stays under 20 minutes."
+                                    />
+                                    <DispatchColumnHead
+                                        className={head}
+                                        label="Score"
+                                        note="The share of yard stays that ended in under 20 minutes."
+                                    />
+                                    <DispatchColumnHead
+                                        className={`${head} w-px whitespace-nowrap text-right`}
+                                        label="Yard Stays"
+                                        note="Times a truck waited in the yard for a minute or more."
+                                        alignRight
+                                    />
+                                    <DispatchColumnHead
+                                        className={`${head} w-px whitespace-nowrap text-right`}
+                                        label="Over 20 Minutes"
+                                        note="Yard stays that ran past 20 minutes."
+                                        alignRight
+                                    />
+                                    <DispatchColumnHead
+                                        className={`${head} w-px whitespace-nowrap text-right`}
+                                        label="Average Stay"
+                                        note="How long a yard stay lasted on average."
+                                        alignRight
+                                    />
+                                    <DispatchColumnHead
+                                        className={`${head} w-px whitespace-nowrap text-right`}
+                                        label="Longest Stay"
+                                        note="The longest any one truck waited in the yard."
+                                        alignRight
+                                    />
+                                    <DispatchColumnHead
+                                        className={`${head} w-px whitespace-nowrap pr-4 text-right`}
+                                        label="Total Time Over 20 Minutes"
+                                        note="Minutes past 20, added up across every long stay."
+                                        alignRight
+                                    />
                                 </tr>
                             </thead>
                             <tbody>
