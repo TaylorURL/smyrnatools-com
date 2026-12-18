@@ -217,9 +217,9 @@ function Count({ label, value, tone }) {
     )
 }
 
-/** Every plant on one row: trucks waiting in its yard on a clock that turns red at 20 minutes, trucks
- *  shut off there, its mixers on one job site over an hour, and whether AUJS has it behind
- *  schedule. Sized to fit one screen. */
+/** Every plant on one row: its trucks in rotation, trucks waiting in its yard on a clock that turns
+ *  red at 20 minutes, its yard score for the day, its mixers on one job site over an hour, and its
+ *  status against the AUJS schedule. Sized to fit one screen. */
 export default function DispatchView() {
     const { preferences } = usePreferences()
     const { feed, isLoading, mixerInfo, now, plants, trucks } = useDispatchYard(preferences.selectedRegion?.code || '')
@@ -427,8 +427,8 @@ export default function DispatchView() {
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {boardPlants.map((plant, i) => {
-                                                const yard = yards[i]
+                                            {boardPlants.map((plant) => {
+                                                const yard = yardByPlant.get(plant.plant_code) || empty
                                                 return (
                                                     <PlantRow
                                                         key={plant.plant_code}
