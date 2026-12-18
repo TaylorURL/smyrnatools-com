@@ -184,22 +184,17 @@ function PlantRow({ plant, yard, sites, late, rotation, yardsLeft, score, aujsLi
     )
 }
 
-/** A plant's yard score so far today, with how many of its stays it rests on. */
+/** A plant's yard score so far today. */
 function TodayScore({ row }) {
     const score = scoreOf(row)
     if (score === null) return <span className="text-[12.5px] text-text-tertiary">No Yard Stays</span>
     return (
-        <div className="leading-tight">
-            <span
-                key={score}
-                className={`font-heading text-[18px] font-semibold tabular-nums animate-fade-in-fast motion-reduce:animate-none ${scoreTone(score).text}`}
-            >
-                {score}%
-            </span>
-            <div className="text-[11.5px] text-text-tertiary">
-                {row.visits - row.idle} of {row.visits} {row.visits === 1 ? 'stay' : 'stays'} under 20 minutes
-            </div>
-        </div>
+        <span
+            key={score}
+            className={`font-heading text-[18px] font-semibold tabular-nums animate-fade-in-fast motion-reduce:animate-none ${scoreTone(score).text}`}
+        >
+            {score}%
+        </span>
     )
 }
 
