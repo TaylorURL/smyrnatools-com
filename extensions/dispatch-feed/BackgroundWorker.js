@@ -14,21 +14,17 @@ const AUJS_URL = 'http://srm-c03.aujs.local:8181/load-scheduling'
 const AUJS_PATTERN = /^http:\/\/srm-c0[23]\.aujs\.local:8181\//
 const CHECK_ALARM = 'dispatch-feed-check'
 
-/** Monday to Friday 7 AM to 5 PM and Saturday 7 AM to noon, plant time. */
+/** Every day, 6 AM to 5 PM plant time. */
 function isOperatingHours(date) {
     const parts = new Intl.DateTimeFormat('en-US', {
         hour: '2-digit',
         hourCycle: 'h23',
         minute: '2-digit',
-        timeZone: 'America/Chicago',
-        weekday: 'short'
+        timeZone: 'America/Chicago'
     }).formatToParts(date)
     const get = (type) => parts.find((p) => p.type === type).value
-    const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'))
     const minutes = Number(get('hour')) * 60 + Number(get('minute'))
-    if (weekday >= 1 && weekday <= 5) return minutes >= 420 && minutes < 1020
-    if (weekday === 6) return minutes >= 420 && minutes < 720
-    return false
+    return minutes >= 360 && minutes < 1020
 }
 
 async function storedTabId(key) {
