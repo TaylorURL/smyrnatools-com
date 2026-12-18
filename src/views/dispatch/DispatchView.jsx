@@ -344,7 +344,7 @@ export default function DispatchView() {
             style={fitHeight ? { height: fitHeight } : undefined}
         >
             <PageHeader
-                title="Dispatch and Realtime"
+                title="Dispatch"
                 actions={
                     tab === 'scores' ? (
                         <PeriodSwitch period={period} onChange={changePeriod} />
