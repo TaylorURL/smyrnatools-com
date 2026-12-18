@@ -438,7 +438,8 @@ export default function DispatchView() {
                                                         }
                                                         late={lateByPlant.get(plant.plant_code) || []}
                                                         yardsLeft={
-                                                            aujs === 'live'
+                                                            aujs === 'live' &&
+                                                            !Number.isNaN(yardsLeft.get(plant.plant_code))
                                                                 ? yardsLeft.get(plant.plant_code) || 0
                                                                 : null
                                                         }
