@@ -18,12 +18,16 @@ import CountBubble from '../badges/CountBubble'
 export const sidebarBackground = (accentColor) => `color-mix(in srgb, ${accentColor} 20%, #0e0f11)`
 
 const GROUPS = [
-    { items: TOOLS_ITEMS, key: 'hasTools', label: 'Tools' },
     {
-        items: MATERIAL_LOGISTICS_ITEMS,
-        key: 'hasLogistics',
+        items: TOOLS_ITEMS,
+        key: 'hasTools',
         label: 'Tools',
-        submenu: { icon: ICONS['Material Logistics'], label: 'Material Logistics' }
+        submenu: {
+            icon: ICONS['Material Logistics'],
+            items: MATERIAL_LOGISTICS_ITEMS,
+            key: 'hasLogistics',
+            label: 'Materials'
+        }
     },
     { items: ASSET_ITEMS, key: 'hasAssets', label: 'Fleet' },
     { items: PEOPLE_ITEMS, key: 'hasPeople', label: 'People' },
@@ -335,37 +339,37 @@ export function SidebarContent({
                     />
                 )}
                 {GROUPS.map(({ items, key, label, submenu }) =>
-                    groupFlags[key] ? (
+                    groupFlags[key] || (submenu && groupFlags[submenu.key]) ? (
                         <div key={key} className={compact ? 'mt-3 border-t border-white/[0.08] pt-3' : 'mt-5'}>
                             {!compact && (
                                 <div className="px-2.5 pb-1.5 text-[11px] font-medium text-white/40">{label}</div>
                             )}
                             <div className="flex flex-col gap-px">
-                                {submenu ? (
+                                {items.map((id) => {
+                                    const item = visibleMenuItems.find((i) => i.id === id)
+                                    if (!item) return null
+                                    return (
+                                        <SidebarItem
+                                            key={id}
+                                            icon={ICONS[id]}
+                                            label={item.text}
+                                            isActive={selectedView === id}
+                                            compact={compact}
+                                            onClick={() => onMenuClick(id)}
+                                        />
+                                    )
+                                })}
+                                {submenu && groupFlags[submenu.key] && (
                                     <SidebarSubmenu
-                                        {...submenu}
-                                        items={items
+                                        icon={submenu.icon}
+                                        label={submenu.label}
+                                        items={submenu.items
                                             .map((id) => visibleMenuItems.find((i) => i.id === id))
                                             .filter(Boolean)}
                                         selectedView={selectedView}
                                         compact={compact}
                                         onMenuClick={onMenuClick}
                                     />
-                                ) : (
-                                    items.map((id) => {
-                                        const item = visibleMenuItems.find((i) => i.id === id)
-                                        if (!item) return null
-                                        return (
-                                            <SidebarItem
-                                                key={id}
-                                                icon={ICONS[id]}
-                                                label={item.text}
-                                                isActive={selectedView === id}
-                                                compact={compact}
-                                                onClick={() => onMenuClick(id)}
-                                            />
-                                        )
-                                    })
                                 )}
                             </div>
                         </div>
