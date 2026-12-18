@@ -26,6 +26,41 @@ export function BoardSwitch({ label, count, checked, onChange }) {
     )
 }
 
+/** A heading over one group of rows in the Settings menu. */
+export function SettingsHeading({ children }) {
+    return <div className="px-3 pb-1 pt-2 text-xs font-medium text-text-secondary">{children}</div>
+}
+
+/** One row of the Settings menu that holds a whole number, kept between `min` and `max`. */
+export function BoardNumber({ label, unit, value, min, max, onChange }) {
+    const [draft, setDraft] = useState(String(value))
+    useEffect(() => setDraft(String(value)), [value])
+    const commit = (text) => {
+        const number = Math.round(Number(text))
+        if (Number.isFinite(number) && number >= min && number <= max) onChange(number)
+        else setDraft(String(value))
+    }
+    return (
+        <label className="flex items-center gap-3 px-3 py-2">
+            <span className="flex-1 text-[13px] font-medium text-text-primary">{label}</span>
+            <input
+                type="number"
+                inputMode="numeric"
+                min={min}
+                max={max}
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                onBlur={(event) => commit(event.target.value)}
+                onKeyDown={(event) => {
+                    if (event.key === 'Enter') commit(event.currentTarget.value)
+                }}
+                className="h-7 w-14 rounded-[4px] border border-border-medium bg-bg-primary px-2 text-right text-[13px] tabular-nums text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            />
+            <span className="text-[12px] text-text-tertiary">{unit}</span>
+        </label>
+    )
+}
+
 /** A Settings button that opens what the board shows, closed by a click outside or Escape. */
 export function SettingsMenu({ children }) {
     const [open, setOpen] = useState(false)
@@ -59,7 +94,6 @@ export function SettingsMenu({ children }) {
             </button>
             {open && (
                 <div className="absolute right-0 top-full z-20 mt-2 w-64 overflow-hidden rounded-card border border-border-light bg-bg-secondary py-1 shadow-modal animate-fade-in-fast">
-                    <div className="px-3 pb-1 pt-2 text-xs font-medium text-text-secondary">Show on the Board</div>
                     {children}
                 </div>
             )}

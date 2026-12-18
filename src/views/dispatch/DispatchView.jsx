@@ -4,7 +4,7 @@ import { BoardSkeleton } from '../../components/dispatch/DispatchBoardStates'
 import DispatchColumnHead from '../../components/dispatch/DispatchColumnHead'
 import DispatchPlantStatus from '../../components/dispatch/DispatchPlantStatus'
 import DispatchRotationCell from '../../components/dispatch/DispatchRotationCell'
-import { BoardSwitch, SettingsMenu } from '../../components/dispatch/DispatchSettingsMenu'
+import { BoardNumber, BoardSwitch, SettingsHeading, SettingsMenu } from '../../components/dispatch/DispatchSettingsMenu'
 import DispatchYardChip from '../../components/dispatch/DispatchYardChip'
 import PageHeader from '../../components/layout/PageHeader'
 import TabFadeIn from '../../components/layout/TabFadeIn'
@@ -27,7 +27,7 @@ import {
 import DispatchScoresView, { PeriodSwitch, scoreOf, scoreTone } from './DispatchScoresView'
 
 const SHOW_PARKED_KEY = 'dispatch.showParked'
-const SHOW_COMPLETE_KEY = 'dispatch.showComplete'
+const SCORE_MINUTES_KEY = 'dispatch.scoreMinutes'
 const TAB_KEY = 'dispatch.tab'
 const SCORE_PERIOD_KEY = 'dispatch.scorePeriod'
 const TABS = [
@@ -218,10 +218,10 @@ export default function DispatchView() {
     const { feed, isLoading, mixerInfo, now, plants, trucks } = useDispatchYard(preferences.selectedRegion?.code || '')
     const [fitRef, fitHeight] = useFitToScreen()
     const [showParked, setShowParked] = useState(() => localStorage.getItem(SHOW_PARKED_KEY) === 'true')
-    const [showComplete, setShowComplete] = useState(() => localStorage.getItem(SHOW_COMPLETE_KEY) === 'true')
-    const changeShowComplete = (value) => {
-        setShowComplete(value)
-        localStorage.setItem(SHOW_COMPLETE_KEY, String(value))
+    const [scoreMinutes, setScoreMinutes] = useState(() => Number(localStorage.getItem(SCORE_MINUTES_KEY)) || 20)
+    const changeScoreMinutes = (value) => {
+        setScoreMinutes(value)
+        localStorage.setItem(SCORE_MINUTES_KEY, String(value))
     }
 
     const [tab, setTab] = useState(() => (localStorage.getItem(TAB_KEY) === 'scores' ? 'scores' : 'live'))
@@ -305,23 +305,19 @@ export default function DispatchView() {
 
     const orderedPlants = useMemo(() => plants.filter((p) => p.plant_code !== 'HQ').sort(byPlantCode), [plants])
     const plantCodes = useMemo(() => orderedPlants.map((p) => p.plant_code), [orderedPlants])
-    const completeCount = orderedPlants.filter((p) => isPlantComplete(feed, now, p.plant_code)).length
-    const boardPlants = showComplete
-        ? orderedPlants
-        : orderedPlants.filter((p) => !isPlantComplete(feed, now, p.plant_code))
-    const { scores, isLoading: scoresLoading } = useDispatchScores(plantCodes, period, feed?.last_push_at)
-    const { scores: todayScores } = useDispatchScores(plantCodes, 'today', feed?.last_push_at)
+    const { scores, isLoading: scoresLoading } = useDispatchScores(plantCodes, period, feed?.last_push_at, scoreMinutes)
+    const { scores: todayScores } = useDispatchScores(plantCodes, 'today', feed?.last_push_at, scoreMinutes)
 
     const empty = { clocks: [], parked: [] }
-    const parkedCount = boardPlants.reduce((n, p) => n + (yardByPlant.get(p.plant_code) || empty).parked.length, 0)
+    const parkedCount = orderedPlants.reduce((n, p) => n + (yardByPlant.get(p.plant_code) || empty).parked.length, 0)
     const yardage = (field) =>
-        Math.round(boardPlants.reduce((n, p) => n + (Number(yards[p.plant_code]?.[field]) || 0), 0))
-    const siteCount = boardPlants.reduce(
+        Math.round(orderedPlants.reduce((n, p) => n + (Number(yards[p.plant_code]?.[field]) || 0), 0))
+    const siteCount = orderedPlants.reduce(
         (n, p) => n + (sitesByPlant.get(String(p.plant_code).toUpperCase())?.length || 0),
         0
     )
-    const behind = boardPlants.filter((p) => lateByPlant.has(p.plant_code)).length
-    const rotationTotal = boardPlants.reduce(
+    const behind = orderedPlants.filter((p) => lateByPlant.has(p.plant_code)).length
+    const rotationTotal = orderedPlants.reduce(
         (n, p) => n + (rotationByPlant.get(String(p.plant_code).toUpperCase())?.trucks.length || 0),
         0
     )
@@ -342,17 +338,21 @@ export default function DispatchView() {
                         <PeriodSwitch period={period} onChange={changePeriod} />
                     ) : (
                         <SettingsMenu>
-                            <BoardSwitch
-                                label="Complete Plants"
-                                count={completeCount}
-                                checked={showComplete}
-                                onChange={changeShowComplete}
-                            />
+                            <SettingsHeading>Show on the Board</SettingsHeading>
                             <BoardSwitch
                                 label="Parked Trucks"
                                 count={parkedCount}
                                 checked={showParked}
                                 onChange={changeShowParked}
+                            />
+                            <SettingsHeading>Yard Score</SettingsHeading>
+                            <BoardNumber
+                                label="Counts Stays Under"
+                                unit="minutes"
+                                value={scoreMinutes}
+                                min={1}
+                                max={120}
+                                onChange={changeScoreMinutes}
                             />
                         </SettingsMenu>
                     )
@@ -363,7 +363,12 @@ export default function DispatchView() {
             />
             {tab === 'scores' ? (
                 <TabFadeIn animationKey="scores" className="flex min-h-0 flex-1 flex-col">
-                    <DispatchScoresView plants={orderedPlants} scores={scores} isLoading={isLoading || scoresLoading} />
+                    <DispatchScoresView
+                        plants={orderedPlants}
+                        scores={scores}
+                        isLoading={isLoading || scoresLoading}
+                        limit={scoreMinutes}
+                    />
                 </TabFadeIn>
             ) : (
                 <TabFadeIn animationKey="live" className="flex min-h-0 flex-1 flex-col">
@@ -380,8 +385,6 @@ export default function DispatchView() {
                         <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-6 lg:px-8">
                             {orderedPlants.length === 0 ? (
                                 <p className="m-0 text-sm text-text-secondary">No plants in this region.</p>
-                            ) : boardPlants.length === 0 ? (
-                                <p className="m-0 text-sm text-text-secondary">Every plant is complete for the day.</p>
                             ) : (
                                 <section className="min-h-0 flex-1 overflow-auto rounded-card border border-border-light bg-bg-primary shadow-card animate-fade-in">
                                     <table className="w-full border-collapse">
@@ -405,7 +408,7 @@ export default function DispatchView() {
                                                 <DispatchColumnHead
                                                     className={`${head} w-px whitespace-nowrap`}
                                                     label="Yard Score"
-                                                    note="The share of today's yard stays that ended in under 20 minutes."
+                                                    note={`The share of today's yard stays that ended in under ${scoreMinutes} minutes.`}
                                                 />
                                                 <DispatchColumnHead
                                                     className={`${head} w-px whitespace-nowrap`}
@@ -420,7 +423,7 @@ export default function DispatchView() {
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {boardPlants.map((plant) => {
+                                            {orderedPlants.map((plant) => {
                                                 const yard = yardByPlant.get(plant.plant_code) || empty
                                                 return (
                                                     <PlantRow
