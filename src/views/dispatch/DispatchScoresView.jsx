@@ -1,5 +1,7 @@
 import React from 'react'
 
+import { BoardSkeleton } from '../../components/dispatch/DispatchBoardStates'
+
 const PERIOD_LABELS = { month: '30 Days', today: 'Today', week: '7 Days' }
 
 /** Joined buttons that pick how far back the yard scores reach. */
@@ -49,7 +51,8 @@ function Stat({ label, value, tone }) {
     return (
         <span className="inline-flex items-baseline gap-2">
             <span
-                className={`font-heading text-[20px] font-semibold leading-none tabular-nums ${tone || 'text-text-primary'}`}
+                key={value}
+                className={`font-heading text-[20px] font-semibold leading-none tabular-nums animate-fade-in-fast motion-reduce:animate-none ${tone || 'text-text-primary'}`}
             >
                 {value}
             </span>
@@ -89,7 +92,9 @@ export default function DispatchScoresView({ plants, scores, isLoading }) {
                 <Stat label="Over 20 Minutes" value={idle} tone={idle ? 'text-status-danger' : undefined} />
                 <Stat label="Total Time Over 20 Minutes" value={minutesText(overMinutes, true)} />
             </div>
-            {!isLoading && (
+            {isLoading ? (
+                <BoardSkeleton />
+            ) : (
                 <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-6 lg:px-8">
                     <section className="min-h-0 flex-1 overflow-auto rounded-card border border-border-light bg-bg-primary shadow-card animate-fade-in">
                         <table className="w-full border-collapse">
@@ -127,7 +132,7 @@ export default function DispatchScoresView({ plants, scores, isLoading }) {
                                     return (
                                         <tr
                                             key={plant.plant_code}
-                                            className="border-b border-border-light last:border-b-0"
+                                            className="border-b border-border-light animate-fade-in motion-reduce:animate-none last:border-b-0"
                                         >
                                             <td className={`${cell} pl-4`}>
                                                 <span className="mr-2 font-mono text-[11.5px] text-text-tertiary">
@@ -154,7 +159,7 @@ export default function DispatchScoresView({ plants, scores, isLoading }) {
                                                         </span>
                                                         <div className="h-2 min-w-[80px] max-w-[420px] flex-1 overflow-hidden rounded-full bg-bg-tertiary">
                                                             <div
-                                                                className={`h-full rounded-full ${tone.bar}`}
+                                                                className={`h-full rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none ${tone.bar}`}
                                                                 // eslint-disable-next-line react/forbid-dom-props
                                                                 style={{ width: `${score}%` }}
                                                             />

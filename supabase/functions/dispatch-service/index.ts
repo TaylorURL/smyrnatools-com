@@ -20,6 +20,8 @@ const TIME_ZONE = 'America/Chicago'
 const MAX_LOCATION_LAG_MS = 120_000
 /** A truck off this long in a yard is shut off: its stay on the clock is over. */
 const SHUT_OFF_MS = 15 * 60_000
+/** A truck Samsara has not heard from this long is no longer counted as waiting in the yard. */
+const NO_SIGNAL_MS = 10 * 60_000
 /** Samsara places that are never a job site: ready-mix yards (RMX_TX_<code>_<town>) and shops. */
 const NOT_A_SITE_PATTERN = /^(RMX|SHOP)_/
 /** Samsara names its yards RMX_TX_<code>_<town>. */
@@ -61,7 +63,7 @@ interface YardVisit {
     mixer_id: string | null
     plant_code: string
     ended_at: string | null
-    ended_by: 'left' | 'shut_off' | 'day_end' | null
+    ended_by: 'left' | 'shut_off' | 'no_signal' | 'day_end' | null
 }
 
 interface ScheduledLoad {
@@ -236,7 +238,12 @@ function nextRow(
             !prevToday.engine_on &&
             !!prevToday.engine_off_since &&
             now.getTime() - Date.parse(prevToday.engine_off_since) >= SHUT_OFF_MS
-        timer = restarted ? null : runningTimer
+        // So is coming back after Samsara lost the truck for a while.
+        const regained =
+            !!prevToday?.location_at &&
+            !!vehicle.locationTime &&
+            vehicle.locationTime - Date.parse(prevToday.location_at) >= NO_SIGNAL_MS
+        timer = restarted || regained ? null : runningTimer
         if (!timer && (arrivedBack || vehicle.engineOn)) timer = startTime(vehicle, now)
     }
     // When the engine went off, kept only while every reading since says off. A truck first seen
@@ -306,10 +313,12 @@ function visitChanges(prev: YardRow | undefined, next: YardRow, now: Date): Yard
             !!next.engine_off_since &&
             now.getTime() - Date.parse(next.engine_off_since) >= SHUT_OFF_MS &&
             !!offAt
+        const silent = !!next.location_at && now.getTime() - Date.parse(next.location_at) >= NO_SIGNAL_MS
+        const endAt = shutOff ? offAt! : silent ? next.location_at! : null
         visits.push({
             ...base(next),
-            ended_at: shutOff ? new Date(Math.max(Date.parse(offAt!), Date.parse(nextStart))).toISOString() : null,
-            ended_by: shutOff ? 'shut_off' : null,
+            ended_at: endAt ? new Date(Math.max(Date.parse(endAt), Date.parse(nextStart))).toISOString() : null,
+            ended_by: shutOff ? 'shut_off' : silent ? 'no_signal' : null,
             started_at: nextStart
         })
     }

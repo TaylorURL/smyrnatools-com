@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { createRealtimeChannel, Database, subscribeRealtimeChannel } from '../../services/database/DatabaseService'
 import { PlantService } from '../../services/plants/PlantService'
+import { isDispatchOpen } from '../../utils/dispatch/DispatchTimerUtility'
 
 /** Every tracked mixer's yard and engine state, the feed's health, each mixer's operator and plant
  *  from Smyrna Tools, and the plants the user may see, kept live over realtime, plus a clock that
@@ -65,7 +66,13 @@ export default function useDispatchYard(regionCode) {
         }
     }, [load, regionCode])
 
+    const isOpen = isDispatchOpen(new Date(now))
+
+    // Live only in dispatch hours: outside them nothing is listened to and the clock ticks once a
+    // minute, just to notice the next opening.
     useEffect(() => {
+        if (!isOpen) return undefined
+        load()
         const channel = createRealtimeChannel('dispatch-yard')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'dispatch_yard_trucks' }, (payload) => {
                 const row = payload.new
@@ -82,12 +89,12 @@ export default function useDispatchYard(regionCode) {
         return () => {
             Database.removeChannel(channel)
         }
-    }, [load])
+    }, [isOpen, load])
 
     useEffect(() => {
-        const id = setInterval(() => setNow(Date.now()), 1000)
+        const id = setInterval(() => setNow(Date.now()), isOpen ? 1000 : 60000)
         return () => clearInterval(id)
-    }, [])
+    }, [isOpen])
 
-    return { allowedPlantCodes, feed, isLoading, mixerInfo, now, plants, trucks }
+    return { allowedPlantCodes, feed, isLoading, isOpen, mixerInfo, now, plants, trucks }
 }

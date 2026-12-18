@@ -98,6 +98,20 @@ export function feedState(feed, now) {
     return 'live'
 }
 
+/** A truck Samsara has not heard from this long has no signal. */
+export const NO_SIGNAL_MS = 10 * 60 * 1000
+
+/** True while Samsara has heard from the truck within the last 10 minutes. */
+export function hasSignal(truck, now) {
+    return !!truck.location_at && now - new Date(truck.location_at).getTime() < NO_SIGNAL_MS
+}
+
+/** True while a yard truck is waiting on its clock: clock started, engine reading on, and Samsara
+ *  still hearing from it. A truck that is off or silent is parked. */
+export function isOnYardClock(truck, now) {
+    return !!truck.timer_started_at && truck.engine_on && hasSignal(truck, now)
+}
+
 /** True once a truck's engine has read off without a break for 15 minutes. */
 export function isEngineOff(truck, now) {
     if (truck.engine_on || !truck.engine_off_since) return false
