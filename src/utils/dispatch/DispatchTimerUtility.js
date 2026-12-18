@@ -118,7 +118,7 @@ export function rotationStage(truck, now) {
     if (!isSameDispatchDay(truck.updated_at, now) || !hasSignal(truck, now)) return null
     if (String(truck.place_name || '').startsWith('SHOP_')) return null
     if (truck.in_yard) return truck.engine_on ? 'loading' : null
-    if (truck.site_since) return 'site'
+    if (truck.site_since) return isEngineOff(truck, now) ? null : 'site'
     return truck.engine_on ? 'road' : null
 }
 
