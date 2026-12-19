@@ -366,8 +366,11 @@
         // is the second case, and fewer than three is not enough to tell the two apart.
         var BURST_PATHS = 3;
         var BURST_WINDOW_MS = 5000;
+        // How long the question "does this path answer now" is given before it counts as a no.
+        var REACH_TIMEOUT_MS = 5000;
         var heldAt = {};
         var lastSuccessAt = 0;
+        var reachWaiting = null;
         function forgetOldFailures(now) {
           for (var old in heldAt) {
             if (now - heldAt[old] > RECOVERY_WINDOW_MS + BURST_WINDOW_MS) delete heldAt[old];
@@ -379,6 +382,37 @@
             if (Math.abs(heldAt[other] - failedAt) <= BURST_WINDOW_MS) paths += 1;
           }
           return paths >= BURST_PATHS;
+        }
+        // Asks the path once, outside the wrapper so the question cannot file a report of its own.
+        // What comes back does not matter: an answer of any kind means the request left the
+        // browser and arrived, which a dropped connection cannot do. One question serves every
+        // path waiting on it, since they are all asking whether the connection is there.
+        function pathAnswers(path, answer) {
+          if (reachWaiting) {
+            reachWaiting.push(answer);
+            return;
+          }
+          reachWaiting = [answer];
+          var settled = false;
+          function settle(reached) {
+            if (settled) return;
+            settled = true;
+            var waiting = reachWaiting;
+            reachWaiting = null;
+            if (reached) lastSuccessAt = Date.now();
+            for (var i = 0; i < waiting.length; i++) waiting[i](reached);
+          }
+          setTimeout(function () { settle(false); }, REACH_TIMEOUT_MS);
+          try {
+            var ask = window.__reporter && window.__reporter.unwatchedFetch;
+            if (!ask) {
+              settle(false);
+              return;
+            }
+            ask(path, { method: "GET", mode: "no-cors", cache: "no-store" }).then(function () { settle(true); }, function () { settle(false); });
+          } catch (ignored) {
+            settle(false);
+          }
         }
         function holdNetworkFailure(path, message) {
           if (pending[path]) return;
@@ -392,11 +426,25 @@
             // Withdrawal below waits for the path itself to answer, which a one-shot load and a
             // half-minute poll never do. So a failure that went down with several others is
             // withdrawn too, once the page has reached the network again since.
-            if (partOfBurst(failedAt) && lastSuccessAt > failedAt) {
+            if (!partOfBurst(failedAt)) {
+              emit("network", message);
+              return;
+            }
+            if (lastSuccessAt > failedAt) {
               hold("interruption", "Connection dropped and came back while reaching " + path);
               return;
             }
-            emit("network", message);
+            // A first load whose requests all went down together asks nothing again, so there is
+            // no later success to read and the drop would file one fault per path. Ask the path
+            // itself before reporting silence as a fault.
+            pathAnswers(path, function (reached) {
+              if (pageGoingAway) return;
+              if (reached) {
+                hold("interruption", "Connection dropped and came back while reaching " + path);
+                return;
+              }
+              emit("network", message);
+            });
           }, RECOVERY_WINDOW_MS);
         }
         function withdrawNetworkFailure(path) {
