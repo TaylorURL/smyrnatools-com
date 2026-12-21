@@ -162,6 +162,17 @@ function dayYards(body: any): Record<string, { total: number; remaining: number 
     return plants
 }
 
+/** A snapshot with the day's orders stands this long against ones sent without them. */
+const YARDS_STAND_MS = 10 * 60_000
+
+/** True while a snapshot with today's orders is recent enough to keep. A desk tab still running an
+ *  extension older than 1.3.0 sends the loads alone, and must not clear what the newer one sent. */
+async function hasRecentYards(supabase: any, now: Date): Promise<boolean> {
+    const { data } = await supabase.from('dispatch_feed').select('aujs_yards_at').eq('id', 1).maybeSingle()
+    const at = data?.aujs_yards_at
+    return !!at && now.getTime() - new Date(at).getTime() < YARDS_STAND_MS
+}
+
 /** Local date and minutes since midnight in the plants' time zone. */
 function localClock(date: Date): { minutes: number; day: string } {
     const parts = new Intl.DateTimeFormat('en-US', {
@@ -421,11 +432,19 @@ Deno.serve(async (req) => {
         } else {
             const loads = parseLoads(body)
             if (!loads) return errorResponse('loads must be an array', headers, 400)
-            update = {
-                aujs_detail: null,
-                aujs_loads: loads,
-                aujs_status: 'live',
-                aujs_yards: dayYards(body) ?? {}
+            const yards = dayYards(body)
+            if (yards) {
+                update = {
+                    aujs_detail: null,
+                    aujs_loads: loads,
+                    aujs_status: 'live',
+                    aujs_yards: yards,
+                    aujs_yards_at: now.toISOString()
+                }
+            } else if (await hasRecentYards(supabase, now)) {
+                update = { aujs_detail: null, aujs_status: 'live' }
+            } else {
+                update = { aujs_detail: null, aujs_loads: loads, aujs_status: 'live', aujs_yards: {} }
             }
         }
         const { error } = await supabase
