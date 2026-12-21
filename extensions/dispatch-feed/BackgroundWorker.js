@@ -1,9 +1,10 @@
 // Keeps the dispatch feed running in the dispatch desk's Chrome with nobody touching it. At every
 // hour it keeps the Samsara fleet list and the Smyrna Tools Dispatch page open as pinned tabs, and in
 // plant hours AUJS Load Scheduling as well, reopening any that closes and keeping Chrome from putting
-// them to sleep. It
-// tells the Samsara and AUJS tabs when to read and carries each snapshot to the Smyrna Tools tab,
-// which posts it to dispatch-service under that tab's session. It holds no secret.
+// them to sleep. After Chrome restarts it takes back the pinned tabs Chrome restored, and it closes
+// any second pinned copy of the same page. It tells the Samsara and AUJS tabs when to read and
+// carries each snapshot to the Smyrna Tools tab, which posts it to dispatch-service under that tab's
+// session. It holds no secret.
 
 const SAMSARA_URL = 'https://cloud.samsara.com/o/10007924/fleet/list'
 const SAMSARA_PREFIX = 'https://cloud.samsara.com/'
@@ -12,6 +13,7 @@ const SMYRNA_PREFIX = 'https://www.smyrnatools.com/'
 const AUJS_URL = 'http://srm-c03.aujs.local:8181/load-scheduling'
 /** Either AUJS server will do; a tab on server 2 is left there. */
 const AUJS_PATTERN = /^http:\/\/srm-c0[23]\.aujs\.local:8181\//
+const AUJS_PAGE_PATTERN = /^http:\/\/srm-c0[23]\.aujs\.local:8181\/load-scheduling/
 const CHECK_ALARM = 'dispatch-feed-check'
 
 /** Every day, 6 AM to 5 PM plant time. */
@@ -27,24 +29,35 @@ function isOperatingHours(date) {
     return minutes >= 360 && minutes < 1020
 }
 
+/** Tab ids last only until Chrome restarts, and so does session storage. */
 async function storedTabId(key) {
-    return (await chrome.storage.local.get(key))[key]
+    return (await chrome.storage.session.get(key))[key]
 }
 
-/** The feed's tab for `key`: the one it opened before if it still exists, sent back to `url` if
- *  it has wandered off the site, or a new pinned tab. */
-async function ensureTab(key, url, prefix) {
-    const onSite = (address) => (prefix instanceof RegExp ? prefix.test(address) : address.startsWith(prefix))
+function matches(tab, address) {
+    const at = tab.pendingUrl || tab.url || ''
+    return address instanceof RegExp ? address.test(at) : at.startsWith(address)
+}
+
+/** Keeps one pinned tab for `key`: the one already in use, sent back to `url` if it has wandered off
+ *  the site; else a pinned tab Chrome kept through a restart or an update, loaded again so this
+ *  version's scripts run in it; else a new one. Other pinned tabs on the same page are closed. */
+async function ensureTab(key, url, site, page = url) {
     const id = await storedTabId(key)
     let tab = id ? await chrome.tabs.get(id).catch(() => null) : null
+    const copies = (await chrome.tabs.query({ pinned: true })).filter((t) => t.id !== id && matches(t, page))
     if (!tab) {
-        tab = await chrome.tabs.create({ active: false, pinned: true, url })
-        await chrome.storage.local.set({ [key]: tab.id })
-    } else if (!onSite(tab.pendingUrl || tab.url || '')) {
+        const kept = copies.shift()
+        tab = kept
+            ? await chrome.tabs.update(kept.id, { url })
+            : await chrome.tabs.create({ active: false, pinned: true, url })
+        await chrome.storage.session.set({ [key]: tab.id })
+    } else if (!matches(tab, site)) {
         tab = await chrome.tabs.update(tab.id, { url })
     } else if (tab.discarded) {
         await chrome.tabs.reload(tab.id)
     }
+    if (copies.length) await chrome.tabs.remove(copies.map((t) => t.id))
     if (tab.autoDiscardable !== false) await chrome.tabs.update(tab.id, { autoDiscardable: false })
     return tab.id
 }
@@ -55,7 +68,7 @@ function check() {
     if (!checking) {
         checking = (async () => {
             await ensureTab('samsaraTabId', SAMSARA_URL, SAMSARA_PREFIX)
-            if (isOperatingHours(new Date())) await ensureTab('aujsTabId', AUJS_URL, AUJS_PATTERN)
+            if (isOperatingHours(new Date())) await ensureTab('aujsTabId', AUJS_URL, AUJS_PATTERN, AUJS_PAGE_PATTERN)
             await ensureTab('smyrnaTabId', SMYRNA_URL, SMYRNA_PREFIX)
         })()
             .catch(() => {})
