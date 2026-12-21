@@ -7,7 +7,7 @@ import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
 import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 
 // Also takes the day's AUJS load schedule and orders from the same desk. It keeps each order in `dispatch_orders`
-// for the Dispatch report, and the day as it stands on `dispatch_feed`, so the
+// as history, and the day as it stands on `dispatch_feed`, so the
 // page can show each plant's yards and mark it behind schedule the moment a load misses its leave time.
 // Takes the yard snapshot the Samsara bridge reads on the dispatch desk. The bridge hands it to a
 // signed-in Smyrna Tools tab, which posts it here under that user's session. It keeps
