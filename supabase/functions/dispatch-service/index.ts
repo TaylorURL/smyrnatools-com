@@ -6,7 +6,8 @@ import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
 // @ts-ignore
 import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 
-// Also takes the day's AUJS load schedule and orders from the same desk and keeps them on `dispatch_feed`, so the
+// Also takes the day's AUJS load schedule and orders from the same desk. It keeps each order in `dispatch_orders`
+// for the Dispatch report, and the day as it stands on `dispatch_feed`, so the
 // page can show each plant's yards and mark it behind schedule the moment a load misses its leave time.
 // Takes the yard snapshot the Samsara bridge reads on the dispatch desk. The bridge hands it to a
 // signed-in Smyrna Tools tab, which posts it here under that user's session. It keeps
@@ -126,39 +127,78 @@ function parseLoads(body: any): ScheduledLoad[] | null {
 /** Order statuses with nothing left to load: Complete, Cancelled, Deleted and Stop Shipping. */
 const CLOSED_STATUSES = new Set(['C', 'M', 'D', 'X'])
 
-/** Each plant's yards for the day as AUJS has them ordered, Will Call and On Hold included: `total` is
- *  shipped plus still to load. The load schedule's quantity is what an order has left, so an order in
- *  progress that is no longer on it was closed and has nothing left. Null when the orders were not sent. */
-function dayYards(body: any): Record<string, { total: number; remaining: number }> | null {
+interface DayOrder {
+    id: string
+    number: string | null
+    plant: string
+    customer: string
+    status: string
+    shipped: number
+    remaining: number
+    ticketed: number
+    load: number | null
+    on_job: string | null
+    minutes_late: number
+}
+
+/** The day's orders as AUJS has them, Will Call and On Hold included. The load schedule's quantity is what
+ *  an order has left, so an order in progress that is no longer on it was closed and has nothing left. Null
+ *  when the orders were not sent. */
+function dayOrders(body: any, now: Date): DayOrder[] | null {
     if (!Array.isArray(body?.orders) || !Array.isArray(body?.loads)) return null
     const yards = (value: unknown) => Math.max(0, Number(value) || 0)
-    const isClosed = (status: unknown) =>
-        CLOSED_STATUSES.has(
-            String(status ?? '')
-                .trim()
-                .toUpperCase()
-        )
-    const left = new Map<string, number>()
-    for (const l of body.loads) left.set(String(l?.orderId), isClosed(l?.status) ? 0 : yards(l?.quantity))
+    const symbol = (value: unknown) =>
+        String(value ?? '')
+            .trim()
+            .toUpperCase()
+    const isClosed = (status: unknown) => CLOSED_STATUSES.has(symbol(status))
+    const scheduled = new Map<string, any>()
+    for (const l of body.loads) scheduled.set(String(l?.orderId), l)
 
-    const plants: Record<string, { total: number; remaining: number }> = {}
-    const counted = new Set<string>()
-    const add = (order: any, id: string, shipped: number, remaining: number) => {
-        const code = String(order?.plant ?? '').trim()
-        if (counted.has(id) || !/^\d{3,5}$/.test(code) || isTestOrder(order)) return
-        counted.add(id)
-        const plant = (plants[code] ??= { remaining: 0, total: 0 })
-        plant.total += shipped + remaining
-        plant.remaining += remaining
+    const orders = new Map<string, DayOrder>()
+    const add = (order: any, id: string, status: string, shipped: number, remaining: number) => {
+        const plant = String(order?.plant ?? '').trim()
+        if (orders.has(id) || !/^\d{3,5}$/.test(plant) || isTestOrder(order)) return
+        const next = scheduled.get(id)
+        const leaveBy = SHIPPING_STATUSES.has(symbol(next?.status)) ? isoOrNull(next?.leaveBy) : null
+        orders.set(id, {
+            customer: String(order?.customer ?? '').slice(0, 80),
+            id,
+            load: Number(next?.load) || null,
+            minutes_late: leaveBy ? Math.max(0, Math.floor((now.getTime() - Date.parse(leaveBy)) / 60_000)) : 0,
+            number: next?.order ? String(next.order).slice(0, 20) : null,
+            on_job: isoOrNull(next?.onJob),
+            plant,
+            remaining,
+            shipped,
+            status,
+            ticketed: Number(next?.ticketed) || 0
+        })
     }
     for (const o of body.orders) {
         const id = String(o?.id)
         const shipped = yards(o?.shipped)
-        if (o?.status === 'in_progress') add(o, id, shipped, left.get(id) ?? 0)
-        else if (!isClosed(o?.status)) add(o, id, shipped, yards(o?.ordered))
+        if (o?.status === 'in_progress') {
+            const next = scheduled.get(id)
+            const closed = !next || isClosed(next.status)
+            add(o, id, next ? symbol(next.status) : 'C', shipped, closed ? 0 : yards(next.quantity))
+        } else if (!isClosed(o?.status)) add(o, id, symbol(o?.status), shipped, yards(o?.ordered))
     }
     // An order confirmed to ship with nothing ticketed yet is only on the load schedule.
-    for (const l of body.loads) if (!isClosed(l?.status)) add(l, String(l?.orderId), 0, yards(l?.quantity))
+    for (const l of body.loads) {
+        if (!isClosed(l?.status)) add(l, String(l?.orderId), symbol(l?.status), 0, yards(l?.quantity))
+    }
+    return [...orders.values()]
+}
+
+/** Each plant's yards for the day: `total` is shipped plus still to load. */
+function yardsByPlant(orders: DayOrder[]): Record<string, { total: number; remaining: number }> {
+    const plants: Record<string, { total: number; remaining: number }> = {}
+    for (const order of orders) {
+        const plant = (plants[order.plant] ??= { remaining: 0, total: 0 })
+        plant.total += order.shipped + order.remaining
+        plant.remaining += order.remaining
+    }
     return plants
 }
 
@@ -422,6 +462,7 @@ Deno.serve(async (req) => {
 
     if (body.source === 'aujs') {
         let update: Record<string, unknown>
+        let orders: DayOrder[] | null = null
         if (body.status) {
             update = {
                 aujs_detail: String(body.detail || '').slice(0, 300),
@@ -432,13 +473,13 @@ Deno.serve(async (req) => {
         } else {
             const loads = parseLoads(body)
             if (!loads) return errorResponse('loads must be an array', headers, 400)
-            const yards = dayYards(body)
-            if (yards) {
+            orders = dayOrders(body, now)
+            if (orders) {
                 update = {
                     aujs_detail: null,
                     aujs_loads: loads,
                     aujs_status: 'live',
-                    aujs_yards: yards,
+                    aujs_yards: yardsByPlant(orders),
                     aujs_yards_at: now.toISOString()
                 }
             } else if (await hasRecentYards(supabase, now)) {
@@ -452,6 +493,13 @@ Deno.serve(async (req) => {
             .update({ ...update, aujs_pushed_at: now.toISOString() })
             .eq('id', 1)
         if (error) return errorResponse('Could not save the load schedule', headers, 500)
+        if (orders) {
+            const { error: ordersError } = await supabase.rpc('record_dispatch_orders', {
+                day: localClock(now).day,
+                orders
+            })
+            if (ordersError) return errorResponse("Could not save the day's orders", headers, 500)
+        }
         return jsonResponse({ ok: true }, headers)
     }
 

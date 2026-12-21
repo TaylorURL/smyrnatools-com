@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { BoardSkeleton } from '../../components/dispatch/DispatchBoardStates'
 import DispatchColumnHead from '../../components/dispatch/DispatchColumnHead'
 import DispatchPlantStatus from '../../components/dispatch/DispatchPlantStatus'
+import DispatchReportDialog from '../../components/dispatch/DispatchReportDialog'
 import DispatchRotationCell from '../../components/dispatch/DispatchRotationCell'
 import { BoardNumber, BoardSwitch, SettingsHeading, SettingsMenu } from '../../components/dispatch/DispatchSettingsMenu'
 import DispatchYardChips from '../../components/dispatch/DispatchYardChips'
@@ -196,6 +197,7 @@ export default function DispatchView() {
     const [fitRef, fitHeight] = useFitToScreen()
     const [showParked, setShowParked] = useState(() => localStorage.getItem(SHOW_PARKED_KEY) === 'true')
     const [scoreMinutes, setScoreMinutes] = useState(() => Number(localStorage.getItem(SCORE_MINUTES_KEY)) || 20)
+    const [isReportOpen, setIsReportOpen] = useState(false)
     const changeScoreMinutes = (value) => {
         setScoreMinutes(value)
         localStorage.setItem(SCORE_MINUTES_KEY, String(value))
@@ -314,28 +316,33 @@ export default function DispatchView() {
             <PageHeader
                 title="Dispatch"
                 actions={
-                    tab === 'scores' ? (
-                        <PeriodSwitch period={period} onChange={changePeriod} />
-                    ) : (
-                        <SettingsMenu>
-                            <SettingsHeading>Show on the Board</SettingsHeading>
-                            <BoardSwitch
-                                label="Parked Trucks"
-                                count={parkedCount}
-                                checked={showParked}
-                                onChange={changeShowParked}
-                            />
-                            <SettingsHeading>Yard Score</SettingsHeading>
-                            <BoardNumber
-                                label="Counts Stays Under"
-                                unit="minutes"
-                                value={scoreMinutes}
-                                min={1}
-                                max={120}
-                                onChange={changeScoreMinutes}
-                            />
-                        </SettingsMenu>
-                    )
+                    <>
+                        {tab === 'scores' ? (
+                            <PeriodSwitch period={period} onChange={changePeriod} />
+                        ) : (
+                            <SettingsMenu>
+                                <SettingsHeading>Show on the Board</SettingsHeading>
+                                <BoardSwitch
+                                    label="Parked Trucks"
+                                    count={parkedCount}
+                                    checked={showParked}
+                                    onChange={changeShowParked}
+                                />
+                                <SettingsHeading>Yard Score</SettingsHeading>
+                                <BoardNumber
+                                    label="Counts Stays Under"
+                                    unit="minutes"
+                                    value={scoreMinutes}
+                                    min={1}
+                                    max={120}
+                                    onChange={changeScoreMinutes}
+                                />
+                            </SettingsMenu>
+                        )}
+                        <button type="button" onClick={() => setIsReportOpen(true)} className="btn-secondary">
+                            Export
+                        </button>
+                    </>
                 }
                 tabs={TABS}
                 activeTab={tab}
@@ -427,6 +434,13 @@ export default function DispatchView() {
                         </div>
                     )}
                 </TabFadeIn>
+            )}
+            {isReportOpen && (
+                <DispatchReportDialog
+                    limit={scoreMinutes}
+                    plants={orderedPlants}
+                    onClose={() => setIsReportOpen(false)}
+                />
             )}
         </div>
     )
