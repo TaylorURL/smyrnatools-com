@@ -133,21 +133,13 @@ export function aujsState(feed, now) {
     return 'live'
 }
 
-/** Order statuses in AUJS that still have loads to send: S To Be Shipped and P Shipping. */
-const OPEN_LOAD_STATUSES = ['S', 'P']
-
-/** Plants with nothing left to load today: AUJS is live and has none of their loads to ship. */
-export function isPlantComplete(feed, now, plantCode) {
-    if (aujsState(feed, now) !== 'live') return false
-    const counts = feed.aujs_plants?.[plantCode] || {}
-    return !OPEN_LOAD_STATUSES.some((status) => counts[status] > 0)
-}
-
-/** Each plant's yards on today's AUJS schedule, `{ total, remaining }` by plant code: shipped plus
- *  still to load. Empty until AUJS has sent today's schedule with load sizes. */
+/** Each plant's yards ordered in AUJS today, `{ total, remaining }` by plant code: shipped plus still
+ *  to load. A plant with no orders is not in it. Null when AUJS has not sent today's orders, or has
+ *  stopped sending them while the plants are open. */
 export function yardsByPlant(feed, now) {
-    if (!feed?.aujs_pushed_at || !isSameDispatchDay(feed.aujs_pushed_at, now)) return {}
-    return feed.aujs_yards || {}
+    if (!feed?.aujs_pushed_at || !isSameDispatchDay(feed.aujs_pushed_at, now)) return null
+    if (!['live', 'closed'].includes(aujsState(feed, now))) return null
+    return Object.keys(feed.aujs_yards || {}).length ? feed.aujs_yards : null
 }
 
 /** Loads that have missed the time their truck had to leave the plant, the way AUJS works it out:

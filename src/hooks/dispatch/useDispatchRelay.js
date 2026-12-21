@@ -32,6 +32,7 @@ export default function useDispatchRelay(userId) {
                       ? { loads: Array.isArray(data.loads) ? data.loads : [] }
                       : { vehicles: Array.isArray(data.vehicles) ? data.vehicles : [] }
                 if (aujs) payload.source = 'aujs'
+                if (aujs && !data.status && Array.isArray(data.orders)) payload.orders = data.orders
                 const { res, json } = await APIUtility.post('/dispatch-service/feed', payload)
                 reply(!!res?.ok, Array.isArray(json?.watch) ? json.watch : undefined)
             } catch {
