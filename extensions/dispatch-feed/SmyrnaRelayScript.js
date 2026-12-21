@@ -27,6 +27,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
             detail: message.detail,
             id,
             loads: message.loads,
+            orders: message.orders,
             source,
             status: message.status,
             type: 'smyrna-dispatch-snapshot',

@@ -6,8 +6,8 @@ import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
 // @ts-ignore
 import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 
-// Also takes the day's AUJS load schedule from the same desk and keeps it on `dispatch_feed`, so the
-// page can mark a plant behind schedule the moment one of its loads misses its leave time.
+// Also takes the day's AUJS load schedule and orders from the same desk and keeps them on `dispatch_feed`, so the
+// page can show each plant's yards and mark it behind schedule the moment a load misses its leave time.
 // Takes the yard snapshot the Samsara bridge reads on the dispatch desk. The bridge hands it to a
 // signed-in Smyrna Tools tab, which posts it here under that user's session. It keeps
 // `dispatch_yard_trucks` current for every mixer it has matched, at every hour: in plant hours a
@@ -74,7 +74,6 @@ interface ScheduledLoad {
     order: string
     load: number | null
     ticketed: number
-    quantity: number | null
     status: string
     customer: string
     onJob: string | null
@@ -91,28 +90,11 @@ function isoOrNull(value: unknown): string | null {
     return Number.isNaN(date.getTime()) ? null : date.toISOString()
 }
 
-/** Today's loads at each plant by schedule status symbol, every status AUJS sends. */
 /** A test order (a COD test, usually at 403) or one with no real customer: its customer or dispatch
  *  notes say TEST, or the customer is a single character. It is not real work for the plant. */
 function isTestOrder(l: any): boolean {
     const customer = String(l?.customer ?? '').trim()
     return customer.length < 2 || /\btest\b/i.test(customer) || /\btest\b/i.test(String(l?.notes ?? ''))
-}
-
-function statusCounts(body: any): Record<string, Record<string, number>> {
-    const counts: Record<string, Record<string, number>> = {}
-    for (const l of body.loads) {
-        if (isTestOrder(l)) continue
-        const plant = String(l?.plant ?? '').trim()
-        const status = String(l?.status ?? '')
-            .trim()
-            .toUpperCase()
-            .slice(0, 4)
-        if (!/^\d{3,5}$/.test(plant) || !status) continue
-        counts[plant] ??= {}
-        counts[plant][status] = (counts[plant][status] || 0) + 1
-    }
-    return counts
 }
 
 function parseLoads(body: any): ScheduledLoad[] | null {
@@ -134,7 +116,6 @@ function parseLoads(body: any): ScheduledLoad[] | null {
             onJob: isoOrNull(l?.onJob),
             order: String(l?.order ?? '').slice(0, 20),
             plant,
-            quantity: Number(l?.quantity) > 0 ? Number(l.quantity) : null,
             status,
             ticketed: Number(l?.ticketed) || 0
         })
@@ -142,54 +123,43 @@ function parseLoads(body: any): ScheduledLoad[] | null {
     return loads
 }
 
-/** Keeps every load seen today, so a shipped order still counts once AUJS drops it, and works out
- *  each plant's yards: shipped (any load seen ticketed today) plus still to load. A plant with a
- *  load of unknown size is left out. Null when the loads could not be saved or read. */
-async function dayYards(
-    supabase: any,
-    loads: ScheduledLoad[],
-    shipDate: string
-): Promise<Record<string, { total: number; remaining: number }> | null> {
-    const rows = loads
-        .filter((l) => l.load != null && l.order)
-        .map((l) => ({
-            load_number: l.load,
-            order_number: l.order,
-            plant_code: l.plant,
-            quantity: l.quantity,
-            ship_date: shipDate,
-            ticketed: (l.load as number) <= l.ticketed,
-            updated_at: new Date().toISOString()
-        }))
-    if (rows.length) {
-        const { error } = await supabase
-            .from('dispatch_aujs_loads')
-            .upsert(rows, { onConflict: 'ship_date,plant_code,order_number,load_number' })
-        if (error) return null
+/** Order statuses with nothing left to load: Complete, Cancelled, Deleted and Stop Shipping. */
+const CLOSED_STATUSES = new Set(['C', 'M', 'D', 'X'])
+
+/** Each plant's yards for the day as AUJS has them ordered, Will Call and On Hold included: `total` is
+ *  shipped plus still to load. The load schedule's quantity is what an order has left, so an order in
+ *  progress that is no longer on it was closed and has nothing left. Null when the orders were not sent. */
+function dayYards(body: any): Record<string, { total: number; remaining: number }> | null {
+    if (!Array.isArray(body?.orders) || !Array.isArray(body?.loads)) return null
+    const yards = (value: unknown) => Math.max(0, Number(value) || 0)
+    const isClosed = (status: unknown) =>
+        CLOSED_STATUSES.has(
+            String(status ?? '')
+                .trim()
+                .toUpperCase()
+        )
+    const left = new Map<string, number>()
+    for (const l of body.loads) left.set(String(l?.orderId), isClosed(l?.status) ? 0 : yards(l?.quantity))
+
+    const plants: Record<string, { total: number; remaining: number }> = {}
+    const counted = new Set<string>()
+    const add = (order: any, id: string, shipped: number, remaining: number) => {
+        const code = String(order?.plant ?? '').trim()
+        if (counted.has(id) || !/^\d{3,5}$/.test(code) || isTestOrder(order)) return
+        counted.add(id)
+        const plant = (plants[code] ??= { remaining: 0, total: 0 })
+        plant.total += shipped + remaining
+        plant.remaining += remaining
     }
-    const { data, error } = await supabase
-        .from('dispatch_aujs_loads')
-        .select('plant_code, order_number, load_number, quantity, ticketed')
-        .eq('ship_date', shipDate)
-    if (error) return null
-    const shippedNow = new Map(rows.map((r) => [`${r.plant_code}|${r.order_number}|${r.load_number}`, r.ticketed]))
-    const yards: Record<string, { total: number; remaining: number }> = {}
-    const unknown = new Set<string>()
-    for (const row of data ?? []) {
-        const key = `${row.plant_code}|${row.order_number}|${row.load_number}`
-        const open = shippedNow.get(key) === false
-        // A load no longer on the schedule counts only if it was seen ticketed.
-        if (!open && !row.ticketed) continue
-        if (row.quantity == null) {
-            unknown.add(row.plant_code)
-            continue
-        }
-        const plant = (yards[row.plant_code] ??= { remaining: 0, total: 0 })
-        plant.total += Number(row.quantity)
-        if (open) plant.remaining += Number(row.quantity)
+    for (const o of body.orders) {
+        const id = String(o?.id)
+        const shipped = yards(o?.shipped)
+        if (o?.status === 'in_progress') add(o, id, shipped, left.get(id) ?? 0)
+        else if (!isClosed(o?.status)) add(o, id, shipped, yards(o?.ordered))
     }
-    for (const plant of unknown) delete yards[plant]
-    return yards
+    // An order confirmed to ship with nothing ticketed yet is only on the load schedule.
+    for (const l of body.loads) if (!isClosed(l?.status)) add(l, String(l?.orderId), 0, yards(l?.quantity))
+    return plants
 }
 
 /** Local date and minutes since midnight in the plants' time zone. */
@@ -447,17 +417,15 @@ Deno.serve(async (req) => {
                 aujs_status: String(body.status).slice(0, 20)
             }
         } else if (!isOperatingHours(now)) {
-            update = { aujs_detail: null, aujs_loads: [], aujs_plants: {}, aujs_status: 'closed' }
+            update = { aujs_detail: null, aujs_loads: [], aujs_status: 'closed' }
         } else {
             const loads = parseLoads(body)
             if (!loads) return errorResponse('loads must be an array', headers, 400)
-            const yards = await dayYards(supabase, loads, localClock(now).day)
             update = {
                 aujs_detail: null,
                 aujs_loads: loads,
-                aujs_plants: statusCounts(body),
                 aujs_status: 'live',
-                ...(yards ? { aujs_yards: yards } : {})
+                aujs_yards: dayYards(body) ?? {}
             }
         }
         const { error } = await supabase
