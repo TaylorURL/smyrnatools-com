@@ -1,7 +1,7 @@
 // Runs inside AUJS's own page. It notes the headers the page itself sends to its API, keeping them in
-// this page only, and when the feed script in the same tab asks, reads the day's load schedule for
-// every district plant with them: GET only, the same request the Load Scheduler makes. Only the
-// loads leave this page; the headers never do.
+// this page only, and when the feed script in the same tab asks, reads the day's load schedule and
+// orders for every district plant with them: GET only, the same requests the Load Scheduler makes.
+// Only the loads and orders leave this page; the headers never do.
 
 ;(() => {
     const KEPT_HEADERS = ['Authorization', 'database', 'seat_token']
@@ -26,10 +26,10 @@
         return Number.isNaN(date.getTime()) ? null : date.toISOString()
     }
 
-    async function readLoads() {
-        if (!headers.Authorization) return { detail: 'AUJS has not loaded yet', status: 'waiting' }
+    /** One of the Load Scheduler's lists for today: `{ rows }`, or the `status` and `detail` of why not. */
+    async function readReport(name) {
         const url =
-            `${location.protocol}//${location.hostname}:8484/api/v1/reports/load-schedules` +
+            `${location.protocol}//${location.hostname}:8484/api/v1/reports/${name}` +
             `?shipDate=${localDate(new Date())}&plantIds=${PLANT_IDS}&systemTypeId=1`
         const res = await fetch(url, {
             headers: { ...headers, Accept: 'application/json', form_id: LOAD_SCHEDULING_FORM_ID }
@@ -39,8 +39,50 @@
         if (!res.ok) return { detail: `AUJS answered ${res.status}`, status: 'error' }
         const json = await res.json()
         const rows = Array.isArray(json) ? json : json?.data
-        if (!Array.isArray(rows)) return { detail: 'AUJS returned no load schedule', status: 'error' }
-        const loads = rows.map((row) => {
+        return Array.isArray(rows) ? { rows } : { detail: `AUJS returned no ${name}`, status: 'error' }
+    }
+
+    /** Today's orders with yards ordered and shipped: those with a load ticketed, then those with none.
+     *  Null when AUJS did not return both lists, so half a day is never taken for all of it. */
+    async function readOrders() {
+        const [progress, unshipped] = await Promise.all(
+            ['orders-in-progress', 'unshipped-orders'].map((name) => readReport(name).catch(() => ({})))
+        )
+        if (!progress.rows || !unshipped.rows) return null
+        const order = (row, fields) => ({
+            customer: String(row.customerName || '').trim(),
+            notes: String(row.dispatchNotes || '').slice(0, 200),
+            ...fields
+        })
+        return [
+            ...progress.rows.map((row) =>
+                order(row, {
+                    id: row.orderId,
+                    ordered: Number(row.scheduleQuantity) || 0,
+                    plant: String(row.scheduledPlantId ?? ''),
+                    shipped: Number(row.ticketedQuantity) || 0,
+                    status: 'in_progress'
+                })
+            ),
+            ...unshipped.rows.map((row) =>
+                order(row, {
+                    id: row.id,
+                    ordered: Number(row.quantity) || 0,
+                    plant: String(row.plantId ?? ''),
+                    shipped: 0,
+                    status: String(row.symbol || '')
+                })
+            )
+        ]
+    }
+
+    /** The load schedule holds one row per order, its next load; `quantity` is the yards the order has
+     *  left, not the size of that load. */
+    async function readLoads() {
+        if (!headers.Authorization) return { detail: 'AUJS has not loaded yet', status: 'waiting' }
+        const [schedule, orders] = await Promise.all([readReport('load-schedules'), readOrders()])
+        if (!schedule.rows) return schedule
+        const loads = schedule.rows.map((row) => {
             const onJob = toIso(row.onJob)
             const leadMinutes =
                 (Number(row.batchTimeMinutes) || 0) +
@@ -53,13 +95,14 @@
                 load: Number(row.scheduleLoadId) || null,
                 onJob,
                 order: row.orderNumber,
+                orderId: row.orderId,
                 quantity: Number(row.quantity) || 0,
                 plant: String(row.ticketedPlantId ?? ''),
                 status: String(row.scheduleStatusSymbol || ''),
                 ticketed: Number(row.loadsTicketed) || 0
             }
         })
-        return { loads }
+        return orders ? { loads, orders } : { loads }
     }
 
     window.addEventListener('message', async (event) => {

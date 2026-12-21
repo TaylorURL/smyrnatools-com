@@ -18,7 +18,6 @@ import {
     hasSignal,
     isEngineOff,
     isOnYardClock,
-    isPlantComplete,
     isSameDispatchDay,
     lateLoadsByPlant,
     rotationStage,
@@ -100,7 +99,10 @@ function LateJobs({ late }) {
     )
 }
 
-function PlantRow({ plant, yard, sites, late, rotation, yardsLeft, aujsLive, complete, mixerInfo, now }) {
+function PlantRow({ plant, yard, sites, late, rotation, yards, aujsLive, mixerInfo, now }) {
+    const ordered = yards?.[plant.plant_code]
+    const noOrders = aujsLive && !!yards && !ordered
+    const complete = aujsLive && !!ordered && ordered.remaining <= 0
     const chips = [...yard.clocks.map((t) => [t, 'clock']), ...yard.parkedShown.map((t) => [t, 'parked'])]
     return (
         <tr
@@ -153,9 +155,11 @@ function PlantRow({ plant, yard, sites, late, rotation, yardsLeft, aujsLive, com
                 )}
             </td>
             <td className="w-px whitespace-nowrap px-3 py-1 align-top">
-                <DispatchPlantStatus running={!!rotation?.trucks.length} yardsLeft={yardsLeft}>
+                <DispatchPlantStatus running={!!rotation?.trucks.length} yardsLeft={ordered?.remaining}>
                     {!aujsLive ? (
                         <span className="text-[12.5px] text-text-tertiary">No Schedule</span>
+                    ) : noOrders ? (
+                        <span className="text-[12.5px] text-text-tertiary">No Orders</span>
                     ) : complete ? (
                         <span className="text-[12.5px] font-medium text-text-secondary">Complete for the Day</span>
                     ) : late.length ? (
@@ -283,7 +287,11 @@ export default function DispatchView() {
     const empty = { clocks: [], parked: [] }
     const parkedCount = orderedPlants.reduce((n, p) => n + (yardByPlant.get(p.plant_code) || empty).parked.length, 0)
     const yardage = (field) =>
-        Math.round(orderedPlants.reduce((n, p) => n + (Number(yards[p.plant_code]?.[field]) || 0), 0))
+        yards
+            ? Math.round(
+                  orderedPlants.reduce((n, p) => n + (Number(yards[p.plant_code]?.[field]) || 0), 0)
+              ).toLocaleString()
+            : '\u2013'
     const siteCount = orderedPlants.reduce(
         (n, p) => n + (sitesByPlant.get(String(p.plant_code).toUpperCase())?.length || 0),
         0
@@ -345,8 +353,8 @@ export default function DispatchView() {
             ) : (
                 <TabFadeIn animationKey="live" className="flex min-h-0 flex-1 flex-col">
                     <div className="flex shrink-0 flex-wrap items-baseline gap-x-7 gap-y-1 px-4 pb-3 pt-3 sm:px-6 lg:px-8">
-                        <Count label="Total Yardage" value={yardage('total').toLocaleString()} />
-                        <Count label="Remaining Yardage" value={yardage('remaining').toLocaleString()} />
+                        <Count label="Total Yardage" value={yardage('total')} />
+                        <Count label="Remaining Yardage" value={yardage('remaining')} />
                         <Count label="Trucks in Rotation" value={rotationTotal} />
                         <Count label="Plants Behind Schedule" value={behind} tone={danger(behind)} />
                         <Count label="Trucks Delayed (1+ Hour on Site)" value={siteCount} tone={danger(siteCount)} />
@@ -402,12 +410,11 @@ export default function DispatchView() {
                                                             []
                                                         }
                                                         late={lateByPlant.get(plant.plant_code) || []}
-                                                        yardsLeft={yards[plant.plant_code]?.remaining ?? null}
+                                                        yards={yards}
                                                         rotation={rotationByPlant.get(
                                                             String(plant.plant_code).toUpperCase()
                                                         )}
                                                         aujsLive={aujs === 'live'}
-                                                        complete={isPlantComplete(feed, now, plant.plant_code)}
                                                         mixerInfo={mixerInfo}
                                                         now={now}
                                                     />
