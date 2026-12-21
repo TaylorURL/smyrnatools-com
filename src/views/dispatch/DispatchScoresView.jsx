@@ -135,15 +135,9 @@ export default function DispatchScoresView({ plants, scores, isLoading, limit })
                                         alignRight
                                     />
                                     <DispatchColumnHead
-                                        className={`${head} w-px whitespace-nowrap text-right`}
+                                        className={`${head} w-px whitespace-nowrap pr-4 text-right`}
                                         label="Longest Stay"
                                         note="The longest any one truck waited in the yard."
-                                        alignRight
-                                    />
-                                    <DispatchColumnHead
-                                        className={`${head} w-px whitespace-nowrap pr-4 text-right`}
-                                        label={`Total Time Over ${limit} Minutes`}
-                                        note={`Minutes past ${limit}, added up across every long stay.`}
                                         alignRight
                                     />
                                 </tr>
@@ -200,11 +194,8 @@ export default function DispatchScoresView({ plants, scores, isLoading, limit })
                                             <td className={`${cell} text-right text-text-primary`}>
                                                 {row ? minutesText(row.avg_minutes) : ''}
                                             </td>
-                                            <td className={`${cell} text-right text-text-primary`}>
-                                                {row ? minutesText(row.longest_minutes) : ''}
-                                            </td>
                                             <td className={`${cell} pr-4 text-right text-text-primary`}>
-                                                {row ? minutesText(row.over_minutes, true) : ''}
+                                                {row ? minutesText(row.longest_minutes) : ''}
                                             </td>
                                         </tr>
                                     )
