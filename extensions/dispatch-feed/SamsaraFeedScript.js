@@ -11,7 +11,7 @@
         'query DispatchYard($orgId: int64!, $first: int64, $after: string, $assetTypes: [AssetTypeEnum!]) {' +
         ' organization(id: $orgId) { devicesConnection(first: $first, after: $after, assetTypes: $assetTypes) {' +
         ' pageInfo { hasNextPage endCursor }' +
-        ' edges { node { id name isMoving engineState location { time formatted address { name } } } } } } }'
+        ' edges { node { id name isMoving engineState location { time latitude longitude formatted address { name } } } } } } }'
 
     const orgMatch = location.pathname.match(/\/o\/(\d+)/)
     const orgId = orgMatch ? Number(orgMatch[1]) : 10007924
@@ -53,6 +53,8 @@
                     engineState: String(node.engineState || ''),
                     id: String(node.id),
                     isMoving: !!node.isMoving,
+                    latitude: loc?.latitude ?? null,
+                    longitude: loc?.longitude ?? null,
                     locationTime: loc?.time ? Number(loc.time) : null,
                     name: node.name,
                     placeName
