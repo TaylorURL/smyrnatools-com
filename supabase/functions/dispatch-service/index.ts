@@ -27,6 +27,8 @@ const NO_SIGNAL_MS = 10 * 60_000
 const NOT_A_SITE_PATTERN = /^(RMX|SHOP)_/
 /** Samsara names its yards RMX_TX_<code>_<town>. */
 const PLACE_CODE_PATTERN = /^RMX_[A-Z]{2}_(\d{3,5})_/
+/** AUJS tickets name a plant by the same code: "14005 - SAN LEON", "14115-Junction RMC". */
+const TICKET_PLANT_PATTERN = /^(\d{5})(?!\d)/
 
 interface SnapshotVehicle {
     id: string
@@ -202,6 +204,41 @@ function yardsByPlant(orders: DayOrder[]): Record<string, { total: number; remai
     return plants
 }
 
+interface PlantLoads {
+    yards: number
+    loads: number
+    first: string
+    last: string
+}
+
+/** What each plant has loaded today by its AUJS tickets: yards, loads, and when the first and last were
+ *  ticketed. A load counts at the plant that loaded it, whichever plant took the order. Null when the
+ *  tickets were not sent. */
+function loadsByPlant(body: any, plantBySamsaraCode: Map<string, string>): Record<string, PlantLoads> | null {
+    if (!Array.isArray(body?.tickets)) return null
+    const testOrders = new Set<string>()
+    for (const o of body.orders ?? []) if (isTestOrder(o)) testOrders.add(String(o?.id))
+    for (const l of body.loads ?? []) if (isTestOrder(l)) testOrders.add(String(l?.orderId))
+
+    const plants: Record<string, PlantLoads> = {}
+    for (const t of body.tickets) {
+        const code = String(t?.plant ?? '').match(TICKET_PLANT_PATTERN)?.[1]
+        const plantCode = code && plantBySamsaraCode.get(code)
+        const first = isoOrNull(t?.first)
+        const last = isoOrNull(t?.last)
+        const yards = Number(t?.yards)
+        const loads = Number(t?.loads)
+        if (!plantCode || !first || !last || !(yards > 0) || !(loads > 0)) continue
+        if (isTestOrder(t) || testOrders.has(String(t.orderId))) continue
+        const plant = (plants[plantCode] ??= { first, last, loads: 0, yards: 0 })
+        plant.yards += yards
+        plant.loads += loads
+        if (first < plant.first) plant.first = first
+        if (last > plant.last) plant.last = last
+    }
+    return plants
+}
+
 /** A snapshot with the day's orders stands this long against ones sent without them. */
 const YARDS_STAND_MS = 10 * 60_000
 
@@ -248,6 +285,18 @@ function samsaraCode(plantCode: string): string | null {
     if (/^\d{5}$/.test(code)) return code
     if (/^\d{3}$/.test(code)) return `140${code.slice(1)}`
     return null
+}
+
+/** Each plant's code in Smyrna Tools by its Samsara code, the codes it shares a yard with included. */
+function plantsBySamsaraCode(plants: any[] | null): Map<string, string> {
+    const byCode = new Map<string, string>()
+    for (const plant of plants ?? []) {
+        for (const code of [plant.plant_code, ...(plant.colocated_alias_codes ?? [])]) {
+            const sc = samsaraCode(code)
+            if (sc && !byCode.has(sc)) byCode.set(sc, plant.plant_code)
+        }
+    }
+    return byCode
 }
 
 function digitsOf(value: string): string {
@@ -487,6 +536,13 @@ Deno.serve(async (req) => {
             } else {
                 update = { aujs_detail: null, aujs_loads: loads, aujs_status: 'live', aujs_yards: {} }
             }
+            if (Array.isArray(body.tickets)) {
+                const { data: plants, error } = await supabase
+                    .from('plants')
+                    .select('plant_code, colocated_alias_codes')
+                if (error) return errorResponse('Could not read plants', headers, 500)
+                update.aujs_plants = loadsByPlant(body, plantsBySamsaraCode(plants))
+            }
         }
         const { error } = await supabase
             .from('dispatch_feed')
@@ -534,13 +590,7 @@ Deno.serve(async (req) => {
         return errorResponse('Could not read plants, mixers or yard state', headers, 500)
     }
 
-    const plantBySamsaraCode = new Map<string, string>()
-    for (const plant of plants ?? []) {
-        for (const code of [plant.plant_code, ...(plant.colocated_alias_codes ?? [])]) {
-            const sc = samsaraCode(code)
-            if (sc && !plantBySamsaraCode.has(sc)) plantBySamsaraCode.set(sc, plant.plant_code)
-        }
-    }
+    const plantBySamsaraCode = plantsBySamsaraCode(plants)
     const mixersByNumber = new Map<string, string>()
     for (const mixer of mixers ?? []) {
         const digits = digitsOf(mixer.truck_number)

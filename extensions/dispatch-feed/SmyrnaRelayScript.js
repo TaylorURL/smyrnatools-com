@@ -30,6 +30,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
             orders: message.orders,
             source,
             status: message.status,
+            tickets: message.tickets,
             type: 'smyrna-dispatch-snapshot',
             vehicles: message.vehicles,
             via: 'dispatch-feed-extension'
