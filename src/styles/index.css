@@ -857,7 +857,7 @@ html.dark select,
 html.dark textarea {
     background-color: var(--bg-sunken);
     color: var(--text-primary);
-    border-color: var(--border-light);
+    border-color: var(--border-medium);
 }
 
 html.dark input::placeholder,
