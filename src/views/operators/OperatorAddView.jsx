@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 
 import ConfirmDialog from '../../components/dialogs/ConfirmDialog'
+import Toggle from '../../components/layout/Toggle'
 import PlantPickerField from '../../components/plants/PlantPickerField'
 import AddViewSection, { AddViewActions } from '../../components/sections/AddViewSection'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
@@ -9,6 +10,9 @@ import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
 import ValidationUtility from '../../utils/validations/ValidationUtility'
+
+const SECTION_TITLE_CLS =
+    'm-0 border-b border-border-light pb-2 font-heading text-[15px] font-semibold text-text-primary'
 
 /** Form to add an operator. A name already on the roster asks for confirmation before saving. */
 function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, allowedPlantCodes }) {
@@ -167,12 +171,9 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
             <AddViewSection title="Add operator" onClose={onClose} error={error}>
                 <form onSubmit={handleSubmit}>
                     <div className="space-y-4">
-                        <div className="border-b border-border-light pb-2 font-heading text-[15px] font-semibold tracking-tight text-text-primary [&>i]:hidden">
-                            <i className="fas fa-user"></i>
-                            <span>Basic Information</span>
-                        </div>
+                        <h3 className={SECTION_TITLE_CLS}>Basic Information</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="flex flex-col gap-1.5">
+                            <div className="flex flex-col gap-2">
                                 <label htmlFor="name">Name*</label>
                                 <input
                                     id="name"
@@ -183,7 +184,7 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
                                     required
                                 />
                             </div>
-                            <div className="flex flex-col gap-1.5">
+                            <div className="flex flex-col gap-2">
                                 <label htmlFor="phone">Phone</label>
                                 <input
                                     id="phone"
@@ -196,10 +197,7 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
                         </div>
                     </div>
                     <div className="space-y-4">
-                        <div className="border-b border-border-light pb-2 font-heading text-[15px] font-semibold tracking-tight text-text-primary [&>i]:hidden">
-                            <i className="fas fa-building"></i>
-                            <span>Assignment & Status</span>
-                        </div>
+                        <h3 className={SECTION_TITLE_CLS}>Assignment & Status</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <PlantPickerField
                                 closePicker={() => setIsPlantModalOpen(false)}
@@ -212,7 +210,7 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
                                     setIsPlantModalOpen(false)
                                 }}
                             />
-                            <div className="flex flex-col gap-1.5">
+                            <div className="flex flex-col gap-2">
                                 <label htmlFor="status">Status</label>
                                 <select id="status" value={status} onChange={(e) => setStatus(e.target.value)}>
                                     <option value="Active">Active</option>
@@ -223,10 +221,8 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
                                     <option value="No Hire">No Hire</option>
                                 </select>
                             </div>
-                        </div>
-                        {status === 'Pending Start' && (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="flex flex-col gap-1.5">
+                            {status === 'Pending Start' && (
+                                <div className="flex flex-col gap-2">
                                     <label htmlFor="pendingStartDate">Pending Start Date</label>
                                     <input
                                         id="pendingStartDate"
@@ -236,16 +232,13 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
                                         className="[color-scheme:light] dark:[color-scheme:dark]"
                                     />
                                 </div>
-                            </div>
-                        )}
+                            )}
+                        </div>
                     </div>
                     <div className="space-y-4">
-                        <div className="border-b border-border-light pb-2 font-heading text-[15px] font-semibold tracking-tight text-text-primary [&>i]:hidden">
-                            <i className="fas fa-briefcase"></i>
-                            <span>Position & Training</span>
-                        </div>
+                        <h3 className={SECTION_TITLE_CLS}>Position & Training</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="flex flex-col gap-1.5">
+                            <div className="flex flex-col gap-2">
                                 <label htmlFor="position">Position</label>
                                 <select id="position" value={position} onChange={(e) => setPosition(e.target.value)}>
                                     <option value="">Select Position</option>
@@ -254,7 +247,7 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
                                 </select>
                             </div>
                             {hasTrainingPermission && (
-                                <div className="flex flex-col gap-1.5">
+                                <div className="flex flex-col gap-2">
                                     <label htmlFor="isTrainer">Trainer Status</label>
                                     <select
                                         id="isTrainer"
@@ -272,10 +265,8 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
                                     </select>
                                 </div>
                             )}
-                        </div>
-                        {hasTrainingPermission && (status === 'Training' || status === 'Pending Start') && (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="flex flex-col gap-1.5">
+                            {hasTrainingPermission && (status === 'Training' || status === 'Pending Start') && (
+                                <div className="flex flex-col gap-2">
                                     <label htmlFor="assignedTrainer">Assigned Trainer</label>
                                     <select
                                         id="assignedTrainer"
@@ -293,27 +284,25 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
                                             ))}
                                     </select>
                                     {operators.filter((op) => op.isTrainer).length === 0 && (
-                                        <span className="text-[12px] text-text-tertiary">No trainers available</span>
+                                        <span className="text-[12px] text-text-secondary">No trainers available</span>
                                     )}
                                 </div>
-                            </div>
-                        )}
+                            )}
+                        </div>
                     </div>
                     <div className="space-y-4">
-                        <div className="border-b border-border-light pb-2 font-heading text-[15px] font-semibold tracking-tight text-text-primary [&>i]:hidden">
-                            <i className="fas fa-car"></i>
-                            <span>CDL Restrictions</span>
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                            <label className="flex items-center gap-2 cursor-pointer">
-                                <input
-                                    type="checkbox"
+                        <h3 className={SECTION_TITLE_CLS}>CDL Restrictions</h3>
+                        <div className="flex flex-col gap-2">
+                            <label className="flex cursor-pointer items-center gap-3">
+                                <Toggle
+                                    aria-describedby="automaticRestrictionHelp"
                                     checked={automaticRestriction}
-                                    onChange={(e) => setAutomaticRestriction(e.target.checked)}
+                                    label="Automatic Only"
+                                    onChange={setAutomaticRestriction}
                                 />
                                 <span>Automatic Only</span>
                             </label>
-                            <span className="text-[12px] text-text-tertiary">
+                            <span id="automaticRestrictionHelp" className="text-[12px] text-text-secondary">
                                 Enable if the operator has a CDL restriction for automatic transmission only
                             </span>
                         </div>

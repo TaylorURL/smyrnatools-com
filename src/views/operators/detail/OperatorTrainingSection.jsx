@@ -15,10 +15,10 @@ function OperatorTrainingSection({
     trainers
 }) {
     return (
-        <DetailViewSection.Section id="training" title="Training" icon="fas fa-graduation-cap">
+        <DetailViewSection.Section id="training" title="Training" icon="fas fa-graduation-cap" keepHalfWidth>
             <DetailViewSection.Card title="Training Details" icon="fas fa-chalkboard-teacher">
                 <div className="form-group">
-                    <label>Trainer Status</label>
+                    <label htmlFor="trainer-status">Trainer Status</label>
                     <select
                         id="trainer-status"
                         className={DETAIL_SELECT_CLS}
@@ -39,8 +39,9 @@ function OperatorTrainingSection({
                 </div>
                 {(status === 'Training' || status === 'Pending Start') && (
                     <div className="form-group">
-                        <label>Assigned Trainer</label>
+                        <label htmlFor="operator-assigned-trainer">Assigned Trainer</label>
                         <select
+                            id="operator-assigned-trainer"
                             value={assignedTrainer}
                             onChange={(e) => setAssignedTrainer(e.target.value)}
                             className={DETAIL_SELECT_CLS}

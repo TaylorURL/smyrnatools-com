@@ -67,12 +67,12 @@ function OperatorDetailView({ operatorId, onClose, allowedPlantCodes }) {
             onBack={handleBackClick}
             headerActions={
                 <>
-                    <button type="button" className="global-button-secondary" onClick={() => setShowComments(true)}>
-                        <i className="fas fa-comments"></i>
+                    <button type="button" className="btn-secondary" onClick={() => setShowComments(true)}>
+                        <i className="fas fa-comments" aria-hidden="true"></i>
                         <span>Comments</span>
                     </button>
-                    <button type="button" className="global-button-secondary" onClick={() => setShowHistory(true)}>
-                        <i className="fas fa-history"></i>
+                    <button type="button" className="btn-secondary" onClick={() => setShowHistory(true)}>
+                        <i className="fas fa-history" aria-hidden="true"></i>
                         <span>History</span>
                     </button>
                 </>
@@ -95,28 +95,28 @@ function OperatorDetailView({ operatorId, onClose, allowedPlantCodes }) {
                         <>
                             <button
                                 type="button"
-                                className="global-button-primary flex-1 justify-center"
+                                className="btn-primary flex-1 justify-center"
                                 onClick={handleSave}
                                 disabled={isSaving || !canEditOperator}
                             >
-                                <i className="fas fa-save"></i>
+                                <i className="fas fa-save" aria-hidden="true"></i>
                                 <span>{isSaving ? 'Saving...' : 'Save'}</span>
                             </button>
                             {canDeleteOperator && (
                                 <button
                                     type="button"
-                                    className="global-button-danger flex-1 justify-center"
+                                    className="btn-danger flex-1 justify-center"
                                     onClick={() => setShowDeleteConfirmation(true)}
                                     disabled={isSaving || !canEditOperator}
                                 >
-                                    <i className="fas fa-trash-alt"></i>
+                                    <i className="fas fa-trash-alt" aria-hidden="true"></i>
                                     <span>Delete</span>
                                 </button>
                             )}
                         </>
                     ) : (
-                        <div className="flex items-center gap-1.5 text-text-secondary text-[12px] font-medium">
-                            <i className="fas fa-lock text-[11px]"></i>
+                        <div className="flex items-center gap-2 text-[12px] font-medium text-text-secondary">
+                            <i className="fas fa-lock" aria-hidden="true"></i>
                             <span>View-Only Mode</span>
                         </div>
                     )}
