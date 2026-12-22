@@ -256,6 +256,7 @@ export default function AssetListRow({
                                     size="xs"
                                     icon="exclamation-triangle"
                                     title="Duplicate VIN"
+                                    role="img"
                                     aria-label="Duplicate VIN"
                                 />
                             )}
@@ -284,6 +285,7 @@ export default function AssetListRow({
                                 size="xs"
                                 icon="exclamation-triangle"
                                 title={col.warningTitle}
+                                role="img"
                                 aria-label={col.warningTitle}
                             />
                         )}
@@ -307,6 +309,7 @@ export default function AssetListRow({
                                     size="xs"
                                     icon="exclamation-triangle"
                                     title={col.warningTitle}
+                                    role="img"
                                     aria-label={col.warningTitle}
                                 />
                             )}

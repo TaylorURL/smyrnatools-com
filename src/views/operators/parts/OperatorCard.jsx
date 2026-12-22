@@ -45,6 +45,7 @@ function OperatorCard({
                             tone="warning"
                             icon="exclamation-triangle"
                             title="Duplicate name"
+                            role="img"
                             aria-label="Duplicate name"
                         />
                     )}
@@ -53,6 +54,7 @@ function OperatorCard({
                             tone="accent"
                             icon="calendar-alt"
                             title="Has scheduled days off"
+                            role="img"
                             aria-label="Has scheduled days off"
                         />
                     )}
