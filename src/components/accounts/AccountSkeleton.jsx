@@ -1,13 +1,19 @@
 import React from 'react'
 
 import { StatGroup } from '../layout/Panel'
-import Skeleton, { SkeletonStack } from '../layout/Skeleton'
+import Skeleton from '../layout/Skeleton'
 
 /** Shown until the account profile and sessions load. It copies the real layout's shape so
  *  nothing jumps when the content swaps in. */
 export default function AccountSkeleton() {
     return (
-        <div className="absolute inset-0 overflow-hidden bg-bg-secondary">
+        <div
+            role="status"
+            aria-busy="true"
+            aria-live="polite"
+            className="absolute inset-0 overflow-hidden bg-bg-secondary"
+        >
+            <span className="sr-only">Loading…</span>
             <div className="px-4 pt-4 md:px-6 md:pt-6">
                 <div className="flex h-9 items-center gap-2">
                     <Skeleton className="mr-auto h-6 w-32 md:h-7" />
@@ -50,10 +56,10 @@ export default function AccountSkeleton() {
                                 <div className="flex h-11 items-center border-b border-border-light px-4">
                                     <Skeleton className="h-4 w-32" />
                                 </div>
-                                <div className="p-4">
-                                    <SkeletonStack count={3} gapClassName="gap-4">
-                                        <Skeleton className="h-9 w-full" />
-                                    </SkeletonStack>
+                                <div className="flex flex-col gap-4 p-4">
+                                    {[1, 2, 3].map((row) => (
+                                        <Skeleton key={row} className="h-9 w-full" />
+                                    ))}
                                 </div>
                             </div>
                         ))}
