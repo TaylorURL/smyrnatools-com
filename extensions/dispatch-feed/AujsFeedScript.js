@@ -1,6 +1,6 @@
 // Runs in AUJS tabs. In the one tab the feed opened, every 30 seconds during plant hours, it asks the
-// page hook for the day's load schedule and orders and hands them to the background worker. A tab still
-// on the sign-in screen is reported as signed out; nobody is ever signed in from here.
+// page hook for the day's load schedule, orders and tickets and hands them to the background worker. A
+// tab still on the sign-in screen is reported as signed out; nobody is ever signed in from here.
 
 ;(() => {
     const INTERVAL_MS = 30000
@@ -38,7 +38,12 @@
             if (result.status === 'waiting') return
             const message = result.status
                 ? { detail: result.detail, status: result.status, type: 'dispatch-aujs-snapshot' }
-                : { loads: result.loads, orders: result.orders, type: 'dispatch-aujs-snapshot' }
+                : {
+                      loads: result.loads,
+                      orders: result.orders,
+                      tickets: result.tickets,
+                      type: 'dispatch-aujs-snapshot'
+                  }
             await chrome.runtime.sendMessage(message)
         } catch {
             // The extension was reloaded or the worker is restarting; the next tick tries again.

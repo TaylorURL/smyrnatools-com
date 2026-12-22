@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import { BoardSkeleton } from '../../components/dispatch/DispatchBoardStates'
 import DispatchColumnHead from '../../components/dispatch/DispatchColumnHead'
+import DispatchLoadingRateCell from '../../components/dispatch/DispatchLoadingRateCell'
 import DispatchPlantStatus from '../../components/dispatch/DispatchPlantStatus'
 import DispatchRotationCell from '../../components/dispatch/DispatchRotationCell'
 import { BoardNumber, BoardSwitch, SettingsHeading, SettingsMenu } from '../../components/dispatch/DispatchSettingsMenu'
@@ -20,6 +21,7 @@ import {
     isOnYardClock,
     isSameDispatchDay,
     lateLoadsByPlant,
+    loadingRate,
     rotationStage,
     yardsByPlant
 } from '../../utils/dispatch/DispatchTimerUtility'
@@ -99,7 +101,7 @@ function LateJobs({ late }) {
     )
 }
 
-function PlantRow({ plant, yard, sites, late, rotation, yards, aujsLive, mixerInfo, now }) {
+function PlantRow({ plant, yard, sites, late, rotation, rate, yards, aujsLive, mixerInfo, now }) {
     const ordered = yards?.[plant.plant_code]
     const noOrders = aujsLive && !!yards && !ordered
     const complete = aujsLive && !!ordered && ordered.remaining <= 0
@@ -120,6 +122,9 @@ function PlantRow({ plant, yard, sites, late, rotation, yards, aujsLive, mixerIn
             </td>
             <td className="w-px whitespace-nowrap px-3 py-1 align-top">
                 <DispatchRotationCell rotation={rotation} />
+            </td>
+            <td className="w-px whitespace-nowrap px-3 py-1 align-top">
+                <DispatchLoadingRateCell rate={rate} />
             </td>
             <td className="px-3 py-1 align-top">
                 {chips.length ? (
@@ -187,8 +192,8 @@ function Count({ label, value, tone }) {
     )
 }
 
-/** Every plant on one row: its trucks in rotation, trucks waiting in its yard on a clock that turns
- *  red at 20 minutes, its mixers on one job site over an hour, and its
+/** Every plant on one row: its trucks in rotation, what it loads an hour, trucks waiting in its yard
+ *  on a clock that turns red at 20 minutes, its mixers on one job site over an hour, and its
  *  status against the AUJS schedule. Sized to fit one screen. */
 export default function DispatchView() {
     const { preferences } = usePreferences()
@@ -381,6 +386,11 @@ export default function DispatchView() {
                                                     note="Trucks loading in the yard, on the road or at a job site right now."
                                                 />
                                                 <DispatchColumnHead
+                                                    className={`${head} w-px whitespace-nowrap`}
+                                                    label="Loaded per Hour"
+                                                    note="Yards and trucks the plant has loaded an hour today, from its first truck to its last."
+                                                />
+                                                <DispatchColumnHead
                                                     className={head}
                                                     label="In Yard (Longest First)"
                                                     note="Running trucks in the yard, each on a clock that turns red at 20 minutes."
@@ -414,6 +424,7 @@ export default function DispatchView() {
                                                         rotation={rotationByPlant.get(
                                                             String(plant.plant_code).toUpperCase()
                                                         )}
+                                                        rate={loadingRate(feed, plant.plant_code, now)}
                                                         aujsLive={aujs === 'live'}
                                                         mixerInfo={mixerInfo}
                                                         now={now}

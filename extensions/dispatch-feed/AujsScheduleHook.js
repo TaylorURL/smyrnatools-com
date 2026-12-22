@@ -1,13 +1,18 @@
 // Runs inside AUJS's own page. It notes the headers the page itself sends to its API, keeping them in
 // this page only, and when the feed script in the same tab asks, reads the day's load schedule and
-// orders for every district plant with them: GET only, the same requests the Load Scheduler makes.
-// Only the loads and orders leave this page; the headers never do.
+// orders for every district plant, and the day's tickets, with them: GET only, the same requests the
+// Load Scheduler and Ticket Inquiry make. Only what it reads leaves this page; the headers never do.
 
 ;(() => {
     const KEPT_HEADERS = ['Authorization', 'database', 'seat_token']
     const PLANT_IDS = '401,402,403,405,406,407,408,410,453,455,461,468'
+    /** Each AUJS screen names itself in its requests, and AUJS refuses a list asked for under another's name. */
     const LOAD_SCHEDULING_FORM_ID = '17000'
+    const TICKET_INQUIRY_FORM_ID = '222000'
+    /** Tickets are one long list for the whole state, so they are read less often than the rest. */
+    const TICKETS_EVERY_MS = 2 * 60 * 1000
     const headers = {}
+    let ticketsReadAt = 0
 
     const setRequestHeader = XMLHttpRequest.prototype.setRequestHeader
     XMLHttpRequest.prototype.setRequestHeader = function (name, value) {
@@ -26,14 +31,18 @@
         return Number.isNaN(date.getTime()) ? null : date.toISOString()
     }
 
+    function get(path, formId) {
+        return fetch(`${location.protocol}//${location.hostname}:8484/api/v1/${path}`, {
+            headers: { ...headers, Accept: 'application/json', form_id: formId }
+        })
+    }
+
     /** One of the Load Scheduler's lists for today: `{ rows }`, or the `status` and `detail` of why not. */
     async function readReport(name) {
-        const url =
-            `${location.protocol}//${location.hostname}:8484/api/v1/reports/${name}` +
-            `?shipDate=${localDate(new Date())}&plantIds=${PLANT_IDS}&systemTypeId=1`
-        const res = await fetch(url, {
-            headers: { ...headers, Accept: 'application/json', form_id: LOAD_SCHEDULING_FORM_ID }
-        })
+        const res = await get(
+            `reports/${name}?shipDate=${localDate(new Date())}&plantIds=${PLANT_IDS}&systemTypeId=1`,
+            LOAD_SCHEDULING_FORM_ID
+        )
         if (res.status === 401 || res.status === 403)
             return { detail: `AUJS answered ${res.status}`, status: 'signed_out' }
         if (!res.ok) return { detail: `AUJS answered ${res.status}`, status: 'error' }
@@ -76,11 +85,52 @@
         ]
     }
 
+    /** Today's tickets that were not voided, added up for each order at each plant that loaded it: its
+     *  yards, its loads, and when the first and last were ticketed. Null between readings, and when AUJS
+     *  did not return the whole list. */
+    async function readTickets() {
+        if (Date.now() - ticketsReadAt < TICKETS_EVERY_MS) return null
+        const day = localDate(new Date())
+        const res = await get(
+            'inquiry/tickets?systemTypeId=1&billingTypeId=0&chargeOrderFlag=-1' +
+                `&orderShipDateFrom=${day}&orderShipDateFromCheckbox=true` +
+                `&orderShipDateThru=${day}&orderShipDateThruCheckbox=true`,
+            TICKET_INQUIRY_FORM_ID
+        )
+        if (!res.ok) return null
+        const json = await res.json()
+        if (!Array.isArray(json?.data) || json.hasMore) return null
+        const groups = new Map()
+        for (const ticket of json.data) {
+            const at = toIso(ticket.ticketDateTime)
+            const yards = Number(ticket.primaryProductQuantity) || 0
+            if (ticket.ticketVoided || !at || yards <= 0) continue
+            const plant = String(ticket.plantDescription || '').trim()
+            const key = `${ticket.orderId}|${plant}`
+            const group = groups.get(key)
+            if (!group) {
+                const customer = String(ticket.customerName || '').trim()
+                groups.set(key, { customer, first: at, last: at, loads: 1, orderId: ticket.orderId, plant, yards })
+                continue
+            }
+            group.loads += 1
+            group.yards += yards
+            if (at < group.first) group.first = at
+            if (at > group.last) group.last = at
+        }
+        ticketsReadAt = Date.now()
+        return [...groups.values()]
+    }
+
     /** The load schedule holds one row per order, its next load; `quantity` is the yards the order has
      *  left, not the size of that load. */
     async function readLoads() {
         if (!headers.Authorization) return { detail: 'AUJS has not loaded yet', status: 'waiting' }
-        const [schedule, orders] = await Promise.all([readReport('load-schedules'), readOrders()])
+        const [schedule, orders, tickets] = await Promise.all([
+            readReport('load-schedules'),
+            readOrders(),
+            readTickets().catch(() => null)
+        ])
         if (!schedule.rows) return schedule
         const loads = schedule.rows.map((row) => {
             const onJob = toIso(row.onJob)
@@ -102,7 +152,7 @@
                 ticketed: Number(row.loadsTicketed) || 0
             }
         })
-        return orders ? { loads, orders } : { loads }
+        return { loads, ...(orders && { orders }), ...(tickets && { tickets }) }
     }
 
     window.addEventListener('message', async (event) => {
