@@ -534,7 +534,7 @@ html.theme-transitioning *::after {
         padding: var(--control-padding);
         @apply pr-10;
         border: 1px solid var(--border-light);
-        border-radius: 8px;
+        border-radius: 4px;
         background-color: var(--bg-secondary);
         color: var(--text-primary);
         font-size: var(--label-lg-size);
@@ -554,7 +554,7 @@ html.theme-transitioning *::after {
 
     /* 16px field text on phones, which also stops iOS zooming in on focus while still
        allowing pinch zoom. */
-    @media (max-width: 768px) {
+    @media (max-width: 767.98px) {
         input[type='text'],
         input[type='email'],
         input[type='password'],
@@ -916,28 +916,34 @@ html.theme-transitioning *::after {
     }
 
     /* Buttons: 36px tall, 4px corners. Secondary is grey-edged, primary is the accent, danger is
-       red-edged. */
+       red-edged. The detail views' `global-button-*` names draw the same buttons. */
     .btn-secondary,
+    .global-button-secondary,
     .btn-primary,
-    .btn-danger {
-        @apply inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-[4px] border px-3.5 text-[13px] font-medium;
+    .global-button-primary,
+    .btn-danger,
+    .global-button-danger {
+        @apply inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-[4px] border px-3 text-[13px] font-medium;
         transition:
             background-color 150ms,
             border-color 150ms,
             filter 150ms;
     }
 
-    .btn-secondary {
+    .btn-secondary,
+    .global-button-secondary {
         background: var(--bg-primary);
         border-color: var(--border-medium);
         color: var(--text-primary);
     }
 
-    .btn-secondary:hover:not(:disabled) {
+    .btn-secondary:hover:not(:disabled),
+    .global-button-secondary:hover:not(:disabled) {
         background: var(--bg-hover);
     }
 
-    .btn-primary {
+    .btn-primary,
+    .global-button-primary {
         background: var(--accent);
         border-color: var(--accent);
         color: var(--on-accent);
@@ -948,99 +954,45 @@ html.theme-transitioning *::after {
         filter: brightness(1.15);
     }
 
-    .btn-danger {
+    .btn-danger,
+    .global-button-danger {
         background: var(--bg-primary);
         border-color: color-mix(in srgb, var(--status-danger) 40%, transparent);
         color: var(--status-danger);
     }
 
-    .btn-danger:hover:not(:disabled) {
+    .btn-danger:hover:not(:disabled),
+    .global-button-danger:hover:not(:disabled) {
         background: color-mix(in srgb, var(--status-danger) 8%, var(--bg-primary));
         border-color: var(--status-danger);
     }
 
     /* Pressed: one step darker. Last of the states, so it wins over hover. */
     .btn-secondary:active:not(:disabled),
-    .btn-primary:active:not(:disabled),
-    .btn-danger:active:not(:disabled),
     .global-button-secondary:active:not(:disabled),
+    .btn-primary:active:not(:disabled),
     .global-button-primary:active:not(:disabled),
+    .btn-danger:active:not(:disabled),
     .global-button-danger:active:not(:disabled) {
         filter: brightness(0.92);
     }
 
     .btn-secondary:focus-visible,
+    .global-button-secondary:focus-visible,
     .btn-primary:focus-visible,
-    .btn-danger:focus-visible {
-        @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-bg-secondary;
+    .global-button-primary:focus-visible,
+    .btn-danger:focus-visible,
+    .global-button-danger:focus-visible {
+        @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-bg-primary;
     }
 
     .btn-secondary:disabled,
+    .global-button-secondary:disabled,
     .btn-primary:disabled,
-    .btn-danger:disabled {
-        @apply cursor-not-allowed opacity-50;
-    }
-
-    .global-button-secondary {
-        @apply inline-flex h-9 cursor-pointer items-center gap-2 rounded-[4px] px-3.5 text-[13px] font-medium;
-        transition: background 150ms;
-        background: var(--bg-primary);
-        color: var(--text-primary);
-        border: 1px solid var(--border-medium);
-    }
-
-    .global-button-secondary:hover {
-        background: var(--bg-hover);
-    }
-
-    .global-button-secondary:disabled {
-        @apply cursor-not-allowed opacity-50;
-    }
-
-    .global-button-secondary i {
-        @apply text-[0.6875rem];
-    }
-
-    /* The detail views' Save button, styled apart from Delete. */
-    .global-button-primary {
-        @apply inline-flex h-9 cursor-pointer items-center gap-2 rounded-[4px] px-3.5 text-[13px] font-medium;
-        transition:
-            filter 150ms,
-            box-shadow 150ms;
-        background: var(--accent);
-        color: var(--on-accent);
-        border: 1px solid var(--accent);
-    }
-
-    .global-button-primary:disabled {
-        @apply cursor-not-allowed opacity-50;
-    }
-
-    .global-button-primary i {
-        @apply text-[0.6875rem];
-    }
-
-    .global-button-danger {
-        @apply inline-flex h-9 cursor-pointer items-center gap-2 rounded-[4px] px-3.5 text-[13px] font-medium;
-        transition:
-            background 150ms,
-            border-color 150ms;
-        background: var(--bg-primary);
-        color: var(--status-danger);
-        border: 1px solid color-mix(in srgb, var(--status-danger) 35%, transparent);
-    }
-
-    .global-button-danger:hover:not(:disabled) {
-        background: color-mix(in srgb, var(--status-danger) 8%, var(--bg-primary));
-        border-color: var(--status-danger);
-    }
-
+    .global-button-primary:disabled,
+    .btn-danger:disabled,
     .global-button-danger:disabled {
         @apply cursor-not-allowed opacity-50;
-    }
-
-    .global-button-danger i {
-        @apply text-[0.6875rem];
     }
 
     .spare-status-note {
@@ -1113,7 +1065,7 @@ html.theme-transitioning *::after {
         @apply hidden;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 767.98px) {
         .dv-mobile-nav {
             @apply flex-col gap-2 p-3;
             display: flex !important;
@@ -1161,11 +1113,13 @@ html.theme-transitioning *::after {
             @apply !gap-1;
         }
 
+        .dv-header-actions .btn-secondary,
         .dv-header-actions .global-button-secondary {
             min-width: 36px;
             justify-content: center;
         }
 
+        .dv-header-actions .btn-secondary span,
         .dv-header-actions .global-button-secondary span {
             display: none;
         }
