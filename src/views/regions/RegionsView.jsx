@@ -193,7 +193,7 @@ function RegionsView({ title = 'Regions' }) {
                 hidePlantFilter={true}
             />
             {isLoading ? (
-                <AssetListSkeleton viewMode={viewMode} columnCount={LIST_COLUMN_LABELS.length} />
+                <AssetListSkeleton viewMode={viewMode} columnCount={LIST_COLUMN_LABELS.length} rowClass="h-10" />
             ) : filteredRegions.length === 0 ? (
                 <EmptyState
                     icon="fa-map-marker-alt"
