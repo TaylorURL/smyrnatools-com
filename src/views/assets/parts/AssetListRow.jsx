@@ -167,7 +167,7 @@ export default function AssetListRow({
                             )}
                         </div>
                     ) : (
-                        <span className="italic text-text-tertiary">Unassigned</span>
+                        <span className="italic text-text-secondary">Unassigned</span>
                     )}
                 </td>
             )
@@ -179,7 +179,7 @@ export default function AssetListRow({
             return (
                 <td key={col.key} className={cellClass}>
                     {showNAForRetired ? (
-                        <span className="text-text-tertiary">N/A</span>
+                        <span className="text-text-secondary">N/A</span>
                     ) : (
                         <div className="flex items-center">
                             <StarRating value={rating} tone="warning" size="xs" />

@@ -182,7 +182,7 @@ function OperatorSelectModal({
                                 detail={detail}
                                 aside={
                                     operator.smyrnaId && (
-                                        <span className="font-mono text-[12px] tabular-nums text-text-tertiary">
+                                        <span className="font-mono text-[12px] tabular-nums text-text-secondary">
                                             {operator.smyrnaId}
                                         </span>
                                     )
