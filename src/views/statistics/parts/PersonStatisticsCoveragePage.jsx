@@ -5,15 +5,7 @@ import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { TIER_META } from '../../../constants/roles/RoleTierConstants'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { AssetStatisticsEmpty } from './AssetStatisticsEmpty'
-import {
-    BarList,
-    ChartNote,
-    NAME_COLUMN,
-    PanelRow,
-    PLANT_CODE_COLUMN,
-    PLANT_COLUMN,
-    TablePanel
-} from './StatisticsPanels'
+import { BarList, ChartNote, NAME_COLUMN, PLANT_CODE_COLUMN, PLANT_COLUMN, TablePanel } from './StatisticsPanels'
 import { TierTile } from './TierTile'
 
 const plantCount = (count) => `${count} plant${count === 1 ? '' : 's'}`
@@ -100,22 +92,20 @@ export function PersonStatisticsCoveragePage({ stats }) {
                 </ChartNote>
             </Panel>
 
-            <PanelRow>
-                <TablePanel
-                    columns={UNCOVERED_COLUMNS}
-                    empty="Every plant in scope has at least one manager."
-                    note={uncoveredPlants.length > 0 ? plantCount(uncoveredPlants.length) : 'Coverage complete'}
-                    rows={uncoveredPlants}
-                    title="Plants With No Manager Coverage"
-                />
-                <TablePanel
-                    columns={SPOF_COLUMNS}
-                    empty="Every covered plant has at least two managers — no SPOF risk."
-                    note={spofPlants.length > 0 ? plantCount(spofPlants.length) : 'All have backup'}
-                    rows={spofPlants}
-                    title="Single-Point-of-Failure Plants"
-                />
-            </PanelRow>
+            <TablePanel
+                columns={UNCOVERED_COLUMNS}
+                empty="Every plant in scope has at least one manager."
+                note={uncoveredPlants.length > 0 ? plantCount(uncoveredPlants.length) : 'Coverage complete'}
+                rows={uncoveredPlants}
+                title="Plants With No Manager Coverage"
+            />
+            <TablePanel
+                columns={SPOF_COLUMNS}
+                empty="Every covered plant has at least two managers — no SPOF risk."
+                note={spofPlants.length > 0 ? plantCount(spofPlants.length) : 'All have backup'}
+                rows={spofPlants}
+                title="Single-Point-of-Failure Plants"
+            />
 
             <TablePanel
                 columns={ADDITION_COLUMNS}

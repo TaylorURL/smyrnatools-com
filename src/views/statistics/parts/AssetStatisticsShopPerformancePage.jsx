@@ -6,7 +6,7 @@ import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { fmtFloat, fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { AssetWatchlistTable } from './AssetWatchlistTable'
 import { CategoricalBarChart } from './CategoricalBarChart'
-import { ChartNote, ListPanel, PanelRow, PLANT_COLUMN, TablePanel } from './StatisticsPanels'
+import { ChartNote, ListPanel, PLANT_COLUMN, TablePanel } from './StatisticsPanels'
 
 /** Shop sub-status hues, matching `STATUS_PALETTE` in the chart module so a
  *  sub-status keeps one colour between the tiles and the status donut. */
@@ -132,21 +132,19 @@ export function AssetStatisticsShopPerformancePage({ onSelectAsset, stats }) {
                 </Panel>
             )}
 
-            <PanelRow>
-                <Panel title="Days Currently in Shop">
-                    <CategoricalBarChart data={tenureDistribution} />
-                    <ChartNote>
-                        Histogram of how long each asset has been in its current shop sub-status. Tail past 30 days is
-                        where shop intervention pays off the most.
-                    </ChartNote>
-                </Panel>
-                <TablePanel
-                    columns={supportsSubStatuses ? [...SHOP_LOAD_COLUMNS, ...SUB_STATUS_COLUMNS] : SHOP_LOAD_COLUMNS}
-                    empty="No plants currently have shop entries."
-                    rows={shopByPlant}
-                    title="Shop Load by Plant"
-                />
-            </PanelRow>
+            <Panel title="Days Currently in Shop">
+                <CategoricalBarChart data={tenureDistribution} />
+                <ChartNote>
+                    Histogram of how long each asset has been in its current shop sub-status. Tail past 30 days is where
+                    shop intervention pays off the most.
+                </ChartNote>
+            </Panel>
+            <TablePanel
+                columns={supportsSubStatuses ? [...SHOP_LOAD_COLUMNS, ...SUB_STATUS_COLUMNS] : SHOP_LOAD_COLUMNS}
+                empty="No plants currently have shop entries."
+                rows={shopByPlant}
+                title="Shop Load by Plant"
+            />
 
             <ListPanel title="Stuck in Shop" note={`Top ${stuckInShop.length} by days in shop`}>
                 <AssetWatchlistTable

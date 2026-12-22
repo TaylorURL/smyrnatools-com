@@ -7,7 +7,7 @@ import { starLabel } from '../../../utils/statistics/PersonStatisticsUtility'
 import { AssetWatchlistTable } from './AssetWatchlistTable'
 import { CategoricalBarChart } from './CategoricalBarChart'
 import { CleanlinessPlantList } from './CleanlinessPlantList'
-import { ChartNote, ListPanel, PanelRow } from './StatisticsPanels'
+import { ChartNote, ListPanel } from './StatisticsPanels'
 
 function StarStrip({ rating }) {
     return <StarRating value={rating} tone="warning" size="sm" />
@@ -46,15 +46,13 @@ export function AssetStatisticsCleanlinessPage({ onSelectAsset, stats }) {
                 <Stat label="Plants rated" value={fmtInt(cleanlinessByPlant.length)} hint="have at least one rating" />
             </StatGroup>
 
-            <PanelRow>
-                <Panel title="Cleanliness Distribution">
-                    <CategoricalBarChart data={distribution} />
-                    <ChartNote>Below 3 Stars counts as dirty.</ChartNote>
-                </Panel>
-                <Panel title="Average Rating by Plant">
-                    <CleanlinessPlantList rows={cleanlinessByPlant} />
-                </Panel>
-            </PanelRow>
+            <Panel title="Cleanliness Distribution">
+                <CategoricalBarChart data={distribution} />
+                <ChartNote>Below 3 Stars counts as dirty.</ChartNote>
+            </Panel>
+            <Panel title="Average Rating by Plant">
+                <CleanlinessPlantList rows={cleanlinessByPlant} />
+            </Panel>
 
             <ListPanel title="Dirty Fleet" note={`Showing ${dirtyAssets.length}`}>
                 <AssetWatchlistTable

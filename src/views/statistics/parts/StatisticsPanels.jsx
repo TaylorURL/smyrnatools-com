@@ -147,7 +147,7 @@ export function BarList({ max, rows }) {
         <div className="flex flex-col gap-2">
             {rows.map(({ code, count, name, note, value }) => (
                 <div key={code || name} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
-                    <div className="flex min-w-0 grow basis-auto gap-2 md:basis-40">
+                    <div className="flex min-w-0 grow basis-auto gap-2 md:basis-40 lg:w-52 lg:flex-none lg:basis-auto">
                         {code && (
                             <span className="min-w-8 shrink-0 font-mono tabular-nums md:min-w-12 text-text-primary">
                                 {code}
@@ -155,8 +155,8 @@ export function BarList({ max, rows }) {
                         )}
                         <span className="min-w-0 text-text-secondary [overflow-wrap:anywhere]">{name}</span>
                     </div>
-                    <div className="ml-auto flex shrink-0 items-center gap-2">
-                        <div className="h-4 w-24 overflow-hidden rounded-[3px] bg-bg-tertiary">
+                    <div className="ml-auto flex shrink-0 items-center gap-2 lg:flex-1">
+                        <div className="h-4 w-24 overflow-hidden lg:flex-1 rounded-[3px] bg-bg-tertiary">
                             <div
                                 className="h-full bg-accent [html.dark_&]:bg-accent-hover"
                                 style={{ width: `${max > 0 ? (count / max) * 100 : 0}%` }}

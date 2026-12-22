@@ -9,7 +9,7 @@ import {
 } from '../../../utils/statistics/PersonStatisticsFormatUtility'
 import { AssetStatisticsEmpty } from './AssetStatisticsEmpty'
 import { PersonStatisticsHiringRosterPanels } from './PersonStatisticsHiringRosterPanels'
-import { NAME_COLUMN, PanelRow, PLANT_CODE_COLUMN, TablePanel } from './StatisticsPanels'
+import { NAME_COLUMN, PLANT_CODE_COLUMN, TablePanel } from './StatisticsPanels'
 
 const POSITION_COLUMN = { label: 'Position', value: (row) => row.position }
 const PENDING_COLUMNS = [
@@ -130,25 +130,23 @@ export function PersonStatisticsHiringTrainingPage({ stats }) {
                 title="Pending Starts"
             />
 
-            <PanelRow>
-                <TablePanel
-                    columns={TRAINING_COLUMNS}
-                    empty="Nobody is in training right now."
-                    note={`${inTraining.length} active`}
-                    rows={inTraining}
-                    title="Currently in Training"
-                />
-                <TablePanel
-                    columns={TRAINER_COLUMNS}
-                    empty="No trainers flagged on the roster."
-                    note={`${trainers.length} trainers`}
-                    rows={trainers}
-                    title="Trainer Roster"
-                />
-            </PanelRow>
+            <TablePanel
+                columns={TRAINING_COLUMNS}
+                empty="Nobody is in training right now."
+                note={`${inTraining.length} active`}
+                rows={inTraining}
+                title="Currently in Training"
+            />
+            <TablePanel
+                columns={TRAINER_COLUMNS}
+                empty="No trainers flagged on the roster."
+                note={`${trainers.length} trainers`}
+                rows={trainers}
+                title="Trainer Roster"
+            />
 
             {periodActive && (
-                <PanelRow>
+                <>
                     <TablePanel
                         columns={HIRED_COLUMNS}
                         empty="No hires inside the selected window."
@@ -163,7 +161,7 @@ export function PersonStatisticsHiringTrainingPage({ stats }) {
                         rows={terminatedInPeriod}
                         title="Terminations in Period"
                     />
-                </PanelRow>
+                </>
             )}
 
             <PersonStatisticsHiringRosterPanels

@@ -6,7 +6,7 @@ import { fmtFloat, fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtili
 import { AssetStatisticsEmpty } from './AssetStatisticsEmpty'
 import { AssetWatchlistTable } from './AssetWatchlistTable'
 import { CategoricalBarChart } from './CategoricalBarChart'
-import { BarList, ChartNote, ListPanel, PanelRow } from './StatisticsPanels'
+import { BarList, ChartNote, ListPanel } from './StatisticsPanels'
 
 /** Hours, for types with `verification.hasHours`: totals, per plant, most hours and hours per year.
  *  Averages use only assets with hours entered; a tile shows how many are missing. */
@@ -64,32 +64,30 @@ export function AssetStatisticsHoursPage({ onSelectAsset, stats }) {
                 <Stat label="Missing data" value={fmtInt(hoursUnrecorded)} hint="assets with no hours" />
             </StatGroup>
 
-            <PanelRow>
-                <Panel title="Hours Distribution">
-                    <CategoricalBarChart data={hoursDistribution} />
-                    <ChartNote>
-                        Buckets are narrow at the front, where new arrivals and stale telemetry sit, and wider at the
-                        tail, where replacement candidates sit.
-                    </ChartNote>
-                </Panel>
-                <Panel title="Average Hours by Plant">
-                    {hoursByPlant.length === 0 ? (
-                        <AssetStatisticsEmpty message="No hours recorded against any plant." />
-                    ) : (
-                        // Sorted highest first.
-                        <BarList
-                            max={hoursByPlant[0].avg}
-                            rows={hoursByPlant.map((row) => ({
-                                code: row.code,
-                                count: row.avg,
-                                name: row.name,
-                                note: `${row.samples} rec`,
-                                value: `${fmtInt(Math.round(row.avg))}h`
-                            }))}
-                        />
-                    )}
-                </Panel>
-            </PanelRow>
+            <Panel title="Hours Distribution">
+                <CategoricalBarChart data={hoursDistribution} />
+                <ChartNote>
+                    Buckets are narrow at the front, where new arrivals and stale telemetry sit, and wider at the tail,
+                    where replacement candidates sit.
+                </ChartNote>
+            </Panel>
+            <Panel title="Average Hours by Plant">
+                {hoursByPlant.length === 0 ? (
+                    <AssetStatisticsEmpty message="No hours recorded against any plant." />
+                ) : (
+                    // Sorted highest first.
+                    <BarList
+                        max={hoursByPlant[0].avg}
+                        rows={hoursByPlant.map((row) => ({
+                            code: row.code,
+                            count: row.avg,
+                            name: row.name,
+                            note: `${row.samples} rec`,
+                            value: `${fmtInt(Math.round(row.avg))}h`
+                        }))}
+                    />
+                )}
+            </Panel>
 
             <ListPanel title="Highest-Hour Assets" note={`Top ${topByHours.length}`}>
                 <AssetWatchlistTable
