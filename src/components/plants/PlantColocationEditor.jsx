@@ -3,8 +3,7 @@ import React, { useMemo, useState } from 'react'
 import Badge from '../badges/Badge'
 import { DIALOG_INPUT } from '../dialogs/Dialog'
 import DialogListRow from '../dialogs/DialogListRow'
-import DialogSearchField from '../dialogs/DialogSearchField'
-import { PlantChip, PlantRowCode, PlantRowGrid, PlantRowsEmpty } from './PlantCodeList'
+import { PlantChip, PlantRowCode, PlantRowGrid, PlantRowsEmpty, PlantSearchField } from './PlantCodeList'
 
 /** Cleans a typed alias code: trimmed, uppercased, letters, digits, dashes and underscores only
  *  (like "14008B"). Empty input is rejected. */
@@ -109,9 +108,9 @@ export default function PlantColocationEditor({ candidates = [], disabled = fals
 
             <div className="flex flex-col gap-2">
                 <div className="text-xs font-medium text-text-secondary">Add a Sibling Plant</div>
-                <DialogSearchField
-                    type="search"
-                    className="sm:w-80"
+                <PlantSearchField
+                    clearLabel="Clear filter"
+                    disabled={disabled}
                     label="Filter sibling plant candidates"
                     placeholder="Filter plants by code or name…"
                     value={filterText}
