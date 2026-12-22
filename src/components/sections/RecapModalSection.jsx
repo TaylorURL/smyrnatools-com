@@ -74,6 +74,7 @@ function RecapModalSection({ plantCode, plantName, mixers, operators = [], isAll
             tall
             eyebrow={isAllPlants ? 'All plants' : [`Plant ${plantCode}`, plantName].filter(Boolean).join(' · ')}
             title="Recap"
+            bodyLabel="Recap"
             bodyClassName="p-0"
             toolbar={
                 <RecapFiltersToolbar
