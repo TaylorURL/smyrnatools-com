@@ -4,13 +4,13 @@ import React from 'react'
  *  shut down otherwise; the yards it still has to load; then its schedule standing. */
 export default function DispatchPlantStatus({ running, yardsLeft, children }) {
     return (
-        <div className="leading-tight">
-            <div className="flex flex-wrap items-center gap-x-1.5 text-[12.5px] font-medium">
+        <div className="text-[12px] leading-tight">
+            <div className="flex flex-wrap items-center gap-x-1 font-medium">
                 <span
                     aria-hidden="true"
-                    className={`inline-block h-2 w-2 rounded-full ${running ? 'bg-status-active' : 'bg-text-tertiary'}`}
+                    className={`mr-1 inline-block h-2 w-2 rounded-full ${running ? 'bg-status-active' : 'bg-text-tertiary'}`}
                 />
-                <span className={running ? 'text-text-primary' : 'text-text-tertiary'}>
+                <span className={running ? 'text-text-primary' : 'text-text-secondary'}>
                     {running ? 'Running' : 'Shut Down'}
                 </span>
                 {yardsLeft != null && (

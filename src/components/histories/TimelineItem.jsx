@@ -14,10 +14,13 @@ export function Timeline({ children, title }) {
 }
 
 /** One history entry, laid out the same on every tab: its date, what happened, then a duration or
- *  buttons in `end`. On a phone the date and `end` share the line above the entry. */
-export default function TimelineItem({ badge, children, date, dotColor, end, isCurrent, label }) {
+ *  buttons in `end`. On a phone the date and `end` share the line above the entry. The date column
+ *  holds a range of two dates; `narrowDate` sizes it for one. */
+export default function TimelineItem({ badge, children, date, dotColor, end, isCurrent, label, narrowDate = false }) {
     return (
-        <li className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 border-b border-border-light py-3 last:border-b-0 md:grid-cols-[264px_minmax(0,1fr)_auto]">
+        <li
+            className={`grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 border-b border-border-light py-3 last:border-b-0 ${narrowDate ? 'md:grid-cols-[152px_minmax(0,1fr)_auto]' : 'md:grid-cols-[264px_minmax(0,1fr)_auto]'}`}
+        >
             <div className="text-[12px] tabular-nums text-text-secondary">{date}</div>
             <div className="col-span-2 row-start-2 min-w-0 md:col-span-1 md:row-start-auto">
                 <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-text-primary">

@@ -145,6 +145,7 @@ function HistoryViewSection({ item, onClose, type }) {
                                 key={width}
                                 date={<Skeleton className="h-3 w-28" />}
                                 label={<Skeleton className="h-3 w-40" />}
+                                narrowDate
                             >
                                 <Skeleton className={`mt-2 h-3 ${width}`} />
                             </TimelineItem>

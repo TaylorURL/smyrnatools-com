@@ -1,26 +1,30 @@
 import React from 'react'
 
-import Skeleton, { SkeletonStack } from '../layout/Skeleton'
+import EmptyState from '../layout/EmptyState'
+import Skeleton from '../layout/Skeleton'
 
-/** The board's card while it first loads: rows shaped like plant rows. */
-export function BoardSkeleton() {
-    return (
-        <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 md:px-6">
-            <section className="rounded-card border border-border-light bg-bg-primary p-4 shadow-card">
-                <SkeletonStack count={8} gapClassName="gap-4">
-                    {(index) => (
-                        <div className="flex items-center gap-4">
-                            <Skeleton className="h-8 w-40" />
-                            <Skeleton
-                                className={`h-8 ${index % 3 === 0 ? 'w-64' : index % 3 === 1 ? 'w-40' : 'w-24'}`}
-                            />
-                            <div className="flex-1" />
-                            <Skeleton className="h-4 w-32" />
-                            <Skeleton className="h-4 w-28" />
-                        </div>
-                    )}
-                </SkeletonStack>
-            </section>
-        </div>
-    )
+/** Rows that stand in for the plants while a board first loads, under its real headings and as tall
+ *  as a plant's row. `labels` names every column after Plant, as the plant rows do. */
+export function LoadingRows({ labels }) {
+    return Array.from({ length: 8 }, (_, row) => (
+        <tr key={row} className="border-b border-border-light last:border-b-0">
+            <td className="h-11 py-1 pl-4 pr-3">
+                {row === 0 && (
+                    <span role="status" className="sr-only">
+                        Loading…
+                    </span>
+                )}
+                <Skeleton className="h-4 w-24 max-w-full" />
+            </td>
+            {labels.map((label) => (
+                <td key={label} data-label={label} className="h-11 px-3 py-1">
+                    <Skeleton className="h-4 w-20 max-w-full" />
+                </td>
+            ))}
+        </tr>
+    ))
+}
+
+export function NoPlants() {
+    return <EmptyState icon="fa-industry" title="No plants in this region." />
 }

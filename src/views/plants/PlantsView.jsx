@@ -264,8 +264,8 @@ function PlantsView({ title = 'Plants' }) {
                         <ColocationMark plant={plant} />
                     </span>
                 </td>
-                <td className="font-medium">{getPlantName(plant)}</td>
-                <td className="text-text-secondary">{region?.regionName || 'N/A'}</td>
+                <td className="font-medium max-md:min-w-40">{getPlantName(plant)}</td>
+                <td className="text-text-secondary max-md:min-w-44">{region?.regionName || 'N/A'}</td>
                 <td>
                     <Badge tone={meta.tone} icon={meta.icon}>
                         {plantType}

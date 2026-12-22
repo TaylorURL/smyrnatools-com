@@ -38,7 +38,6 @@ module.exports = {
                 mono: ['var(--font-mono)', 'ui-monospace', 'monospace']
             },
             boxShadow: {
-                card: 'var(--shadow-card)',
                 raised: 'var(--shadow-raised)',
                 modal: 'var(--shadow-modal)',
                 glow: 'var(--shadow-glow)'

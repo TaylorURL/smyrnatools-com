@@ -175,7 +175,7 @@ function RegionSwitcher({ accentColor, regionCode, permittedRegions, onChange, c
                     open
                         ? 'border-white/25 bg-white/[0.1]'
                         : 'border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.08]'
-                } ${compact ? 'h-9 justify-center overflow-hidden' : 'h-12 gap-3 px-3'}`}
+                } ${compact ? 'h-9 justify-center overflow-hidden' : 'min-h-12 gap-3 px-3 py-1'}`}
             >
                 {compact ? (
                     <span className="font-mono text-xs font-medium">{current ? regionCodeOf(current) : '···'}</span>
@@ -183,7 +183,7 @@ function RegionSwitcher({ accentColor, regionCode, permittedRegions, onChange, c
                     <>
                         <span className="flex min-w-0 flex-1 flex-col leading-tight">
                             <span className="text-xs text-white/[0.68]">Region</span>{' '}
-                            <span className="truncate text-[13px] font-medium">
+                            <span className="break-words text-[13px] font-medium">
                                 {current ? regionNameOf(current) : 'Loading…'}
                             </span>
                         </span>
@@ -211,14 +211,14 @@ function RegionSwitcher({ accentColor, regionCode, permittedRegions, onChange, c
                                 key={code}
                                 onClick={() => choose(code)}
                                 title={regionNameOf(r)}
-                                className={`flex w-full items-center gap-2 rounded-[4px] px-2 text-left cursor-pointer transition-colors duration-150 ${RAIL_FOCUS} ${touch ? 'h-11' : 'h-9'} ${
+                                className={`flex w-full items-center gap-2 rounded-[4px] px-2 py-2 text-left cursor-pointer transition-colors duration-150 ${RAIL_FOCUS} ${touch ? 'min-h-11' : 'min-h-9'} ${
                                     selected
                                         ? 'bg-white/[0.11] text-white'
                                         : 'text-white/[0.68] hover:bg-white/[0.06] hover:text-white'
                                 }`}
                             >
                                 <span
-                                    className={`min-w-0 flex-1 truncate text-[13px] ${selected ? 'font-medium' : ''}`}
+                                    className={`min-w-0 flex-1 break-words text-[13px] ${selected ? 'font-medium' : ''}`}
                                 >
                                     {regionNameOf(r)}
                                 </span>

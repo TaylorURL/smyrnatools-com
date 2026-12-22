@@ -4,7 +4,7 @@ import { formatClockTime } from '../../utils/dispatch/DispatchTimerUtility'
 
 /** Yards a plant has loaded an hour today, over the trucks it has loaded an hour. */
 export default function DispatchLoadingRateCell({ rate }) {
-    if (!rate) return <span className="text-[12.5px] text-text-tertiary">{'\u2013'}</span>
+    if (!rate) return <span className="text-[13px] text-text-secondary">{'\u2013'}</span>
     const loaded = `${Math.round(rate.yards * 10) / 10} yards in ${rate.loads} ${rate.loads === 1 ? 'truck' : 'trucks'}`
     const title =
         rate.loads === 1
@@ -12,7 +12,7 @@ export default function DispatchLoadingRateCell({ rate }) {
             : `${loaded}, ${formatClockTime(rate.first)} to ${formatClockTime(rate.last)}`
     if (rate.yardsPerHour === null) {
         return (
-            <span className="text-[12.5px] text-text-tertiary" title={title}>
+            <span className="text-[13px] text-text-secondary" title={title}>
                 Just Started
             </span>
         )
@@ -22,12 +22,12 @@ export default function DispatchLoadingRateCell({ rate }) {
         <div className="leading-tight" title={title}>
             <span
                 key={yards}
-                className="font-heading text-[18px] font-semibold tabular-nums text-text-primary animate-fade-in-fast motion-reduce:animate-none"
+                className="font-heading text-[20px] font-semibold leading-none tabular-nums text-text-primary animate-fade-in-fast motion-reduce:animate-none"
             >
                 {yards}
             </span>
-            <span className="ml-1 text-[12.5px] text-text-secondary">Yards</span>
-            <div className="text-[11.5px] tabular-nums text-text-tertiary">{rate.loadsPerHour.toFixed(1)} Trucks</div>
+            <span className="ml-1 text-[13px] text-text-secondary">Yards</span>
+            <div className="text-[12px] tabular-nums text-text-secondary">{rate.loadsPerHour.toFixed(1)} Trucks</div>
         </div>
     )
 }

@@ -77,10 +77,12 @@ function OperatorListRow({
                     createdAt={operator.createdAt}
                 />
             </td>
-            <td className="text-text-secondary">{renderStarsOrNA(operator)}</td>
+            <td className="text-text-secondary">
+                <div className="flex items-center">{renderStarsOrNA(operator)}</div>
+            </td>
             <td className="text-text-secondary">{trainerName || '—'}</td>
             <td>
-                <div className="flex items-center">
+                <div className="-ml-3 flex items-center">
                     <button
                         type="button"
                         onClick={(e) => {

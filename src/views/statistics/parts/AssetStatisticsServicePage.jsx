@@ -102,6 +102,7 @@ export function AssetStatisticsServicePage({ onSelectAsset, stats }) {
                     headerLabel="Last serviced"
                     onSelect={onSelectAsset}
                     rows={overdueServiceList}
+                    stackParts
                     valueAccessor={(row) => row.daysSinceService}
                     valueFormatter={(value, row) =>
                         [

@@ -1,27 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react'
 
+import Toggle from '../layout/Toggle'
+
 /** One row of the Settings menu: what it shows, how many there are, and its on and off switch. */
 export function BoardSwitch({ label, count, checked, onChange }) {
     return (
         <label className="flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors duration-150 hover:bg-bg-hover">
             <span className="flex-1 text-[13px] font-medium text-text-primary">{label}</span>
-            <span className="text-[12px] tabular-nums text-text-tertiary">{count}</span>
-            <button
-                type="button"
-                role="switch"
-                aria-checked={checked}
-                onClick={() => onChange(!checked)}
-                className={`relative inline-flex h-[18px] w-8 shrink-0 cursor-pointer items-center rounded-full border-none p-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary motion-reduce:transition-none ${
-                    checked ? 'bg-accent' : 'bg-border-medium'
-                }`}
-            >
-                <span
-                    aria-hidden="true"
-                    className={`absolute top-0.5 h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-[left] duration-150 motion-reduce:transition-none ${
-                        checked ? 'left-4' : 'left-0.5'
-                    }`}
-                />
-            </button>
+            <span className="text-[12px] tabular-nums text-text-secondary">{count}</span>
+            <Toggle checked={checked} label={`${label} ${count}`} onChange={onChange} size="small" />
         </label>
     )
 }
@@ -41,7 +28,7 @@ export function BoardNumber({ label, unit, value, min, max, onChange }) {
         else setDraft(String(value))
     }
     return (
-        <label className="flex items-center gap-3 px-3 py-2">
+        <label className="flex items-center gap-3 px-3 py-1">
             <span className="flex-1 text-[13px] font-medium text-text-primary">{label}</span>
             <input
                 type="number"
@@ -54,9 +41,9 @@ export function BoardNumber({ label, unit, value, min, max, onChange }) {
                 onKeyDown={(event) => {
                     if (event.key === 'Enter') commit(event.currentTarget.value)
                 }}
-                className="h-7 w-14 rounded-[4px] border border-border-medium bg-bg-primary px-2 text-right text-[13px] tabular-nums text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="h-9 w-14 rounded-[4px] border border-border-medium bg-bg-primary px-2 text-right text-[13px] tabular-nums text-text-primary focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
             />
-            <span className="text-[12px] text-text-tertiary">{unit}</span>
+            <span className="text-[12px] text-text-secondary">{unit}</span>
         </label>
     )
 }
@@ -93,7 +80,7 @@ export function SettingsMenu({ children }) {
                 Settings
             </button>
             {open && (
-                <div className="absolute right-0 top-full z-20 mt-2 w-64 overflow-hidden rounded-card border border-border-light bg-bg-secondary py-1 shadow-modal animate-fade-in-fast">
+                <div className="absolute right-0 top-full z-20 mt-2 w-72 overflow-hidden rounded-card border border-border-light bg-bg-secondary py-1 shadow-modal animate-fade-in-fast">
                     {children}
                 </div>
             )}

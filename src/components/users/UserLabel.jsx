@@ -73,7 +73,7 @@ function UserLabel({
     const hoverClass = interactive
         ? 'transition-colors duration-150 hover:text-text-primary rounded-[4px] px-1 -mx-1 hover:bg-bg-hover'
         : ''
-    const baseClass = `inline-flex items-center gap-2 text-text-primary ${sizeStyles.fontSize} ${hoverClass} ${className}`
+    const baseClass = `inline-flex max-w-full items-center gap-2 text-text-primary ${sizeStyles.fontSize} ${hoverClass} ${className}`
     const initialsBaseClass = `inline-flex shrink-0 items-center justify-center rounded-full font-semibold ${sizeStyles.initialsFontSize} ${sizeStyles.initialsSize}`
 
     if (isLoading) {

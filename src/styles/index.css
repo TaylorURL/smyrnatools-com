@@ -155,7 +155,6 @@
     color-scheme: light;
     --background-color: #f4f4f1;
     --text-color: #2b2e33;
-    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
     --font-heading: 'IBM Plex Sans Condensed', 'IBM Plex Sans', 'Plex Fallback', system-ui, sans-serif;
     --font-body: 'IBM Plex Sans', 'Plex Fallback', system-ui, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -227,8 +226,7 @@
     --ring-autofill: 0 0 0 1000px var(--bg-secondary) inset;
     --ring-light: 0 0 0 3px rgba(255, 255, 255, 0.08);
 
-    /* Shadows for cards, bars, dialogs and the live dot, used by the shadow-* classes. */
-    --shadow-card: 0 1px 2px rgba(21, 23, 26, 0.04);
+    /* Shadows for bars, dialogs and the live dot, used by the shadow-* classes. */
     --shadow-raised: 0 1px 3px rgba(21, 23, 26, 0.07);
     --shadow-modal: 0 18px 48px rgba(21, 23, 26, 0.2), 0 0 0 1px rgba(21, 23, 26, 0.06);
     --shadow-glow: 0 0 6px currentColor;
@@ -275,7 +273,6 @@ html.dark {
     color-scheme: dark;
     --background-color: #0f1011;
     --text-color: #ededeb;
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.8);
     --bg-primary: #17181a;
     --bg-secondary: #0f1011;
     --bg-tertiary: #1f2023;
@@ -288,7 +285,6 @@ html.dark {
     --status-shop: #5c9de8;
     --status-spare: #9aa0a8;
     --text-tertiary: #7e8388;
-    --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.02);
     --shadow-raised: 0 1px 3px rgba(0, 0, 0, 0.5);
     --shadow-modal: 0 18px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.07);
     --accent-dark: color-mix(in srgb, var(--accent) 70%, white);
@@ -849,10 +845,6 @@ html.dark .bg-white {
     background-color: var(--bg-primary);
 }
 
-html.dark .shadow-sm {
-    --tw-shadow: var(--shadow-sm);
-}
-
 html.dark input,
 html.dark select,
 html.dark textarea {
@@ -896,21 +888,25 @@ html.dark textarea::placeholder {
         display: block;
     }
     .dispatch-board tbody tr {
+        position: relative;
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        padding: 6px 0;
+        padding: 8px 0;
     }
     .dispatch-board tbody td {
         text-align: left;
         padding-left: 16px;
     }
+    /* Static, so a late plant's bar runs the height of the row instead of its name. */
     .dispatch-board tbody td:first-child {
+        position: static;
         grid-column: 1 / -1;
     }
     .dispatch-board tbody td[data-label]::before {
         content: attr(data-label);
         display: block;
-        font-size: 11px;
-        color: var(--text-tertiary);
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-secondary);
     }
 }
