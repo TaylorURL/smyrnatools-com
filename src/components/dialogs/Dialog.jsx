@@ -196,14 +196,14 @@ export default function Dialog({
 /** A label above a control, the way every dialog form lays out a field. */
 export function DialogField({ children, hint, htmlFor, label }) {
     return (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
             {label && (
                 <label htmlFor={htmlFor} className="text-[12px] font-medium text-text-secondary">
                     {label}
                 </label>
             )}
             {children}
-            {hint && <p className="m-0 text-[12px] text-text-tertiary">{hint}</p>}
+            {hint && <p className="m-0 text-[12px] text-text-secondary">{hint}</p>}
         </div>
     )
 }
@@ -211,6 +211,6 @@ export function DialogField({ children, hint, htmlFor, label }) {
 /** Field classes for inputs in a dialog; the accent border and ring are the focus mark. Keep
  *  them in step with `.add-view-form` in index.css, which draws the add forms' fields. */
 export const DIALOG_INPUT =
-    'w-full h-9 rounded-[4px] border border-border-medium bg-bg-primary px-3 text-[13px] text-text-primary placeholder:text-text-tertiary outline-none transition-colors duration-150 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 disabled:cursor-not-allowed disabled:bg-bg-tertiary disabled:text-text-tertiary'
+    'w-full h-9 rounded-[4px] border border-border-medium bg-bg-primary px-3 text-[13px] text-text-primary placeholder:text-text-tertiary outline-none transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent disabled:cursor-not-allowed disabled:bg-bg-tertiary disabled:text-text-tertiary'
 export const DIALOG_TEXTAREA =
-    'w-full min-h-[96px] rounded-[4px] border border-border-medium bg-bg-primary px-3 py-2 text-[13px] leading-relaxed text-text-primary placeholder:text-text-tertiary outline-none transition-colors duration-150 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 resize-y disabled:cursor-not-allowed disabled:bg-bg-tertiary disabled:text-text-tertiary'
+    'w-full min-h-[96px] rounded-[4px] border border-border-medium bg-bg-primary px-3 py-2 text-[13px] leading-relaxed text-text-primary placeholder:text-text-tertiary outline-none transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent resize-y disabled:cursor-not-allowed disabled:bg-bg-tertiary disabled:text-text-tertiary'
