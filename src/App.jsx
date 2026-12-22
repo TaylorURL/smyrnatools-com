@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 
+import EmptyState from './components/layout/EmptyState'
 import AppFooter from './components/shell/AppFooter'
 import LockedOverlay from './components/shell/LockedOverlay'
 import OfflineOverlay from './components/shell/OfflineOverlay'
@@ -316,12 +317,11 @@ function AppContent() {
                 )
             default:
                 return (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center md:px-6">
-                        <h2 className="m-0 font-heading text-[20px] font-semibold text-text-primary">View Not Found</h2>
-                        <p className="m-0 max-w-md text-sm text-text-secondary">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                        <EmptyState title="View Not Found">
                             No view is registered under the name &quot;{selectedView.view}&quot;. Choose one from the
                             navigation above.
-                        </p>
+                        </EmptyState>
                     </div>
                 )
         }
