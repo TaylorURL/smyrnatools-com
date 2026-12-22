@@ -135,7 +135,7 @@ export default function Dialog({
                         {title && (
                             <h2
                                 id={titleId}
-                                className="m-0 truncate font-heading text-[20px] font-semibold leading-tight tracking-tight text-text-primary"
+                                className="m-0 break-words font-heading text-[20px] font-semibold leading-tight tracking-tight text-text-primary"
                             >
                                 {title}
                             </h2>
