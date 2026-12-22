@@ -1,7 +1,6 @@
 import React from 'react'
 
-/** Save and Delete buttons. Save needs edit rights; Delete needs IT Access, even without edit rights.
- *  With neither, it draws nothing: ManagerReadOnlyBanner already says the record is view-only. */
+/** Save and Delete buttons. Save needs edit rights; Delete needs IT Access, even without edit rights. */
 export default function ManagerDetailFooterActions({
     isReadOnly,
     canEditManager,
@@ -11,6 +10,14 @@ export default function ManagerDetailFooterActions({
     onRequestDelete
 }) {
     const showSave = !isReadOnly && canEditManager
+    if (!showSave && !canDeleteManager) {
+        return (
+            <div className="flex items-center gap-2 text-[12px] font-medium text-text-secondary">
+                <i className="fas fa-lock" aria-hidden="true"></i>
+                <span>View-Only Mode</span>
+            </div>
+        )
+    }
     return (
         <>
             {showSave && (
