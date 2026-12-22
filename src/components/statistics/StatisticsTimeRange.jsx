@@ -1,40 +1,11 @@
-/* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
 import { STATISTICS_PERIODS } from '../../hooks/statistics/useStatisticsPeriod'
 import { formatPeriodLabel, shiftAnchor } from '../../utils/plans/PlanStatisticsUtility'
 import { getTodayDate } from '../../utils/plans/PlanUtility'
+import Switcher from '../layout/Switcher'
 
-/** Period row — joined buttons; the chosen period is pressed in (darker
- *  fill, darker text), the same as every other switcher in the app. */
-function PeriodSelector({ period, setPeriod }) {
-    return (
-        <div
-            role="group"
-            aria-label="Statistics time period"
-            className="inline-flex h-9 items-stretch overflow-hidden rounded-[4px] border border-border-medium bg-bg-primary"
-        >
-            {STATISTICS_PERIODS.map(({ id, label }) => {
-                const isActive = period === id
-                return (
-                    <button
-                        type="button"
-                        key={id}
-                        onClick={() => setPeriod(id)}
-                        aria-pressed={isActive}
-                        className={`border-0 border-r border-solid border-border-light px-3 text-[13px] cursor-pointer transition-colors duration-150 last:border-r-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none ${
-                            isActive
-                                ? 'bg-bg-tertiary font-medium text-text-primary'
-                                : 'bg-transparent text-text-secondary hover:bg-bg-hover hover:text-text-primary'
-                        }`}
-                    >
-                        {label}
-                    </button>
-                )
-            })}
-        </div>
-    )
-}
+const PERIOD_OPTIONS = STATISTICS_PERIODS.map(({ id, label }) => ({ label, value: id }))
 
 /** Calendar nav arrows + label + Today shortcut, or a date-range picker
  *  when the period is Custom. Hidden entirely for `allTime`. */
@@ -117,7 +88,17 @@ export function StatisticsTimeRange({
 }) {
     return (
         <div className="flex flex-wrap items-center gap-2">
-            <PeriodSelector period={period} setPeriod={setPeriod} />
+            {/* Seven periods are wider than a phone, so the row scrolls. */}
+            <div className="max-w-full overflow-x-auto [scrollbar-width:none]">
+                <div className="w-max">
+                    <Switcher
+                        ariaLabel="Statistics time period"
+                        onChange={setPeriod}
+                        options={PERIOD_OPTIONS}
+                        value={period}
+                    />
+                </div>
+            </div>
             <PeriodNavigator
                 anchor={anchor}
                 customEnd={customEnd}
