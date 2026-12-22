@@ -3,6 +3,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react'
 import { useIsMobile } from '../../hooks/devices/useIsMobile'
 import { useRevealOnLoad } from '../../hooks/motion/useRevealOnLoad'
 import PageHeader from '../layout/PageHeader'
+import Switcher from '../layout/Switcher'
 import PlantDropdownModal from '../plants/PlantDropdownModal'
 import PlantFilterButton from '../plants/PlantFilterButton'
 import { FilterSelect } from './top-section/FilterSelect'
@@ -11,7 +12,11 @@ import { ResetButton } from './top-section/ResetButton'
 import { SearchInput } from './top-section/SearchInput'
 import TopSectionBadge from './top-section/TopSectionBadge'
 import TopSectionSkeleton from './top-section/TopSectionSkeleton'
-import { ViewToggle } from './top-section/ViewToggle'
+
+const VIEW_OPTIONS = [
+    { icon: 'fa-list', label: 'List', value: 'list' },
+    { icon: 'fa-grip', label: 'Grid', value: 'grid' }
+]
 
 /** The toolbar above every list: counts and actions, then search and filters. It stays at the top
  *  while the list scrolls. With a `title` it draws the page header too, which scrolls away. */
@@ -95,7 +100,15 @@ function TopSection({
 
     const filters = [
         !hideViewModeToggle && {
-            control: <ViewToggle viewMode={viewMode} onChange={onViewModeChange} iconOnly={!isMobile} />,
+            control: (
+                <Switcher
+                    options={VIEW_OPTIONS}
+                    value={viewMode}
+                    onChange={onViewModeChange}
+                    ariaLabel="View mode"
+                    iconOnly={!isMobile}
+                />
+            ),
             fullWidth: true,
             label: 'View Mode'
         },
