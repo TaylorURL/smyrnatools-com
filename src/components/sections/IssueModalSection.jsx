@@ -210,6 +210,7 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
                             author={getCreatorName(issue)}
                             createdAt={issue.time_created}
                             text={issue.issue}
+                            textLeads
                             permanent={issue.permanent}
                             resolved={!!issue.time_completed}
                             autoResolved={issue.auto_resolved === true}
