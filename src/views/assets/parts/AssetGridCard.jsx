@@ -153,7 +153,7 @@ function AssetGridCard({
                 })}
             </dl>
 
-            <div className="-mx-2 -mb-2 mt-auto flex items-center border-t border-border-light pt-2">
+            <div className="-mb-2 mt-auto flex items-center border-t border-border-light pt-2 [&>:first-child]:-ml-2">
                 <CardFooterAction
                     count={item.commentsCount}
                     countTone="accent"
