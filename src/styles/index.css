@@ -178,7 +178,9 @@
     --danger: #dc3545;
     --warning: #ffc107;
     --success: #198754;
+    /* Text on the accent. useAccentColor switches to the dark one on a light accent, in both themes. */
     --on-accent: #ffffff;
+    --on-accent-dark: #15171a;
     --video-scrim-start: #0a1929;
     /* The dark layer behind dialogs. It stays dark in every theme. */
     --scrim: rgba(15, 23, 42, 0.65);
