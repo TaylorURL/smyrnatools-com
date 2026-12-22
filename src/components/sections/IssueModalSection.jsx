@@ -1,26 +1,23 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { SEVERITY_TO_BAR, SEVERITY_TO_TONE } from '../../constants/issues/IssueModalConstants'
-import { NOTE_ACTION_CLS, NOTE_COMPOSER_TEXTAREA } from '../../constants/notes/NotePopupStyleConstants'
 import { UserService } from '../../services/users/UserService'
-import { formatDate } from '../../utils/issues/IssueModalUtility'
 import Badge from '../badges/Badge'
 import ConfirmDialog from '../dialogs/ConfirmDialog'
 import Dialog, { DIALOG_TEXTAREA } from '../dialogs/Dialog'
-import { SkeletonStack } from '../layout/Skeleton'
-import TabButton from '../layout/TabButton'
+import EmptyState from '../layout/EmptyState'
+import Skeleton, { SkeletonStack } from '../layout/Skeleton'
+import Switcher from '../layout/Switcher'
 import ErrorMessage from '../shell/ErrorMessage'
 import DockedPanel from './DockedPanel'
-import { IssueRowSkeleton } from './issue-modal/IssueRowSkeleton'
-import SegmentedChoice from './issue-modal/SegmentedChoice'
 import SendIssueMessageModal from './issue-modal/SendIssueMessageModal'
 import KeepPermanentSwitch from './notes/KeepPermanentSwitch'
-import NoteCountChip from './notes/NoteCountChip'
-import NotePopupEyebrow from './notes/NotePopupEyebrow'
-import NoteStatusChip from './notes/NoteStatusChip'
-import ResolvedNoteLine from './notes/ResolvedNoteLine'
+import NoteAction from './notes/NoteAction'
+import NoteRow from './notes/NoteRow'
+import NoteRowSkeleton from './notes/NoteRowSkeleton'
+import NoteTabs from './notes/NoteTabs'
 
-const SEVERITY_OPTIONS = ['Low', 'Medium', 'High'].map((sev) => ({ id: sev, label: sev }))
+const SEVERITY_OPTIONS = ['Low', 'Medium', 'High'].map((sev) => ({ label: sev, value: sev }))
 
 /** Issues for one asset with a composer. `displayMode: 'panel'` shows it as a card beside the
  *  list instead of a dialog. */
@@ -162,34 +159,19 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
     const isPanel = displayMode === 'panel'
     const isSubmitDisabled = isSubmitting || !newIssue.trim()
     const title = 'Issues'
-    const eyebrow = <NotePopupEyebrow itemType={itemType} itemLabel={itemNumber || itemId} />
+    const eyebrow = [itemType, itemNumber || itemId].filter(Boolean).join(' ')
     const noun = String(itemType || 'item').toLowerCase()
 
-    // Open and Resolved tabs sit on the toolbar's bottom line, pulled down by its 16px padding
-    // plus 1px, as in the history popup.
     const toolbar = (
-        <div className="-mb-[17px] flex gap-5 overflow-x-auto pb-px">
-            {[
+        <NoteTabs
+            activeTab={activeTab}
+            isLoading={isLoading}
+            onChange={setActiveTab}
+            tabs={[
                 { count: openIssues.length, id: 'open', label: 'Open' },
                 { count: resolvedIssues.length, id: 'resolved', label: 'Resolved' }
-            ].map((tab) => (
-                <TabButton
-                    key={tab.id}
-                    label={
-                        <>
-                            {tab.label}
-                            {!isLoading && (
-                                <span className="ml-1.5">
-                                    <NoteCountChip count={tab.count} />
-                                </span>
-                            )}
-                        </>
-                    }
-                    isActive={activeTab === tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                />
-            ))}
-        </div>
+            ]}
+        />
     )
 
     // Newest first with the composer below on the Open tab. "Keep" is chosen only when reporting
@@ -204,93 +186,67 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
 
             {isLoading ? (
                 <SkeletonStack count={3} gapClassName="gap-0">
-                    {() => <IssueRowSkeleton />}
+                    {() => <NoteRowSkeleton lead={<Skeleton className="w-1 self-stretch" rounded="rounded-full" />} />}
                 </SkeletonStack>
             ) : displayIssues.length === 0 ? (
-                <div className="flex flex-col items-center gap-1 px-6 py-10 text-center">
-                    <p className="m-0 text-[15px] font-medium text-text-primary">
-                        {activeTab === 'open' ? 'No open issues' : 'No resolved issues yet'}
-                    </p>
-                    <p className="m-0 text-[13px] text-text-secondary">
-                        {activeTab === 'open'
-                            ? 'Report one below when something needs fixing.'
-                            : 'Issues marked resolved, including ones that timed out, show up here.'}
-                    </p>
-                </div>
+                <EmptyState icon="fa-wrench" title={activeTab === 'open' ? 'No open issues' : 'No resolved issues yet'}>
+                    {activeTab === 'open'
+                        ? 'Report one below when something needs fixing.'
+                        : 'Issues marked resolved, including ones that timed out, show up here.'}
+                </EmptyState>
             ) : (
                 <ul className="m-0 list-none p-0">
-                    {displayIssues.map((issue) => {
-                        const isResolved = !!issue.time_completed
-                        return (
-                            <li
-                                key={issue.id}
-                                className="flex items-start gap-3 border-b border-border-light px-6 py-3.5 transition-colors duration-150 last:border-b-0 hover:bg-bg-hover motion-reduce:transition-none"
-                            >
+                    {displayIssues.map((issue) => (
+                        <NoteRow
+                            key={issue.id}
+                            lead={
                                 <span
                                     aria-hidden="true"
-                                    className={`w-1 shrink-0 self-stretch rounded-[2px] ${
+                                    className={`w-1 shrink-0 self-stretch rounded-full ${
                                         SEVERITY_TO_BAR[issue.severity] || SEVERITY_TO_BAR.Medium
                                     }`}
                                 />
-                                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                                    <p className="m-0 whitespace-pre-wrap break-words text-[13px] font-medium leading-5 text-text-primary">
-                                        {issue.issue}
-                                    </p>
-                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                        <Badge tone={SEVERITY_TO_TONE[issue.severity] || 'warning'} size="xs">
-                                            {issue.severity}
-                                        </Badge>
-                                        <span className="text-[12px] tabular-nums text-text-tertiary">
-                                            {getCreatorName(issue)} · {formatDate(issue.time_created)}
-                                        </span>
-                                        <NoteStatusChip
-                                            createdAt={issue.time_created}
-                                            permanent={issue.permanent}
-                                            resolved={isResolved}
-                                        />
-                                    </div>
-                                    {isResolved && (
-                                        <ResolvedNoteLine
-                                            autoResolved={issue.auto_resolved === true}
-                                            when={formatDate(issue.time_completed)}
-                                        />
-                                    )}
-                                </div>
-                                <div className="-mr-1.5 flex shrink-0 items-center">
-                                    {!isResolved && (
+                            }
+                            author={getCreatorName(issue)}
+                            createdAt={issue.time_created}
+                            text={issue.issue}
+                            permanent={issue.permanent}
+                            resolved={!!issue.time_completed}
+                            autoResolved={issue.auto_resolved === true}
+                            resolvedAt={issue.time_completed}
+                            actions={
+                                <>
+                                    {!issue.time_completed && (
                                         <>
-                                            <button
-                                                type="button"
+                                            <NoteAction
+                                                label="Mark resolved"
                                                 onClick={() => handleCompleteIssue(issue.id)}
-                                                aria-label="Mark resolved"
-                                                className={`${NOTE_ACTION_CLS} font-semibold text-status-active hover:bg-bg-tertiary`}
+                                                tone="success"
                                             >
                                                 Resolve
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => setMessageIssue(issue)}
-                                                aria-label="Send message"
-                                                className={`${NOTE_ACTION_CLS} text-text-secondary hover:bg-bg-tertiary hover:text-text-primary`}
-                                            >
+                                            </NoteAction>
+                                            <NoteAction label="Send message" onClick={() => setMessageIssue(issue)}>
                                                 Message
-                                            </button>
+                                            </NoteAction>
                                         </>
                                     )}
                                     {canDelete && (
-                                        <button
-                                            type="button"
+                                        <NoteAction
+                                            label="Delete issue"
                                             onClick={() => handleDeleteIssue(issue.id)}
-                                            aria-label="Delete issue"
-                                            className={`${NOTE_ACTION_CLS} text-text-tertiary hover:bg-bg-tertiary hover:text-status-danger`}
+                                            tone="danger"
                                         >
                                             Delete
-                                        </button>
+                                        </NoteAction>
                                     )}
-                                </div>
-                            </li>
-                        )
-                    })}
+                                </>
+                            }
+                        >
+                            <Badge tone={SEVERITY_TO_TONE[issue.severity] || 'warning'} size="xs">
+                                {issue.severity}
+                            </Badge>
+                        </NoteRow>
+                    ))}
                 </ul>
             )}
         </>
@@ -298,8 +254,8 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
 
     const composer =
         activeTab === 'open' ? (
-            <form onSubmit={handleAddIssue} className="flex w-full flex-col gap-2.5" aria-label="Report a new issue">
-                <span className="text-[12px] font-semibold text-text-secondary">Report a new issue</span>
+            <form onSubmit={handleAddIssue} className="flex w-full flex-col gap-2" aria-label="Report a new issue">
+                <span className="text-[12px] font-medium text-text-secondary">Report a new issue</span>
                 <ErrorMessage message={error} onDismiss={() => setError(null)} />
                 <textarea
                     value={newIssue}
@@ -308,18 +264,13 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
                     aria-label="Describe the issue"
                     disabled={isSubmitting}
                     rows="3"
-                    className={`${DIALOG_TEXTAREA} ${NOTE_COMPOSER_TEXTAREA}`}
+                    className={`${DIALOG_TEXTAREA} !min-h-[72px]`}
                 />
                 <div className="flex items-center gap-3">
                     <span className="text-[12px] font-medium text-text-secondary">Severity</span>
-                    <SegmentedChoice
-                        ariaLabel="Severity"
-                        onChange={setSeverity}
-                        options={SEVERITY_OPTIONS}
-                        value={severity}
-                    />
+                    <Switcher ariaLabel="Severity" onChange={setSeverity} options={SEVERITY_OPTIONS} value={severity} />
                 </div>
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-3">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                     <KeepPermanentSwitch
                         checked={permanent}
                         disabled={isSubmitting}
@@ -359,14 +310,7 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
     if (isPanel) {
         return (
             <>
-                <DockedPanel
-                    onClose={onClose}
-                    eyebrow={eyebrow}
-                    title={title}
-                    toolbar={toolbar}
-                    footer={composer}
-                    bodyClassName="p-0"
-                >
+                <DockedPanel onClose={onClose} eyebrow={eyebrow} title={title} toolbar={toolbar} footer={composer}>
                     {body}
                 </DockedPanel>
                 {overlays}

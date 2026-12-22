@@ -6,6 +6,7 @@ import MessageService from '../../../services/messages/MessageService'
 import { UserService } from '../../../services/users/UserService'
 import Badge from '../../badges/Badge'
 import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../../dialogs/Dialog'
+import EmptyState from '../../layout/EmptyState'
 import ErrorMessage from '../../shell/ErrorMessage'
 import { RecipientFieldSkeleton } from './RecipientFieldSkeleton'
 
@@ -112,22 +113,19 @@ function SendIssueMessageModal({ issue, itemNumber, itemType, creatorName, onClo
             footer={footer}
         >
             {sent ? (
-                <div className="flex flex-col items-center gap-1 py-6 text-center">
-                    <p className="m-0 text-[15px] font-medium text-text-primary">Message sent</p>
-                    <p className="m-0 text-[13px] text-text-secondary">
-                        {selectedManager?.firstName} {selectedManager?.lastName} will be notified.
-                    </p>
-                </div>
+                <EmptyState icon="fa-paper-plane" title="Message sent">
+                    {selectedManager?.firstName} {selectedManager?.lastName} will be notified.
+                </EmptyState>
             ) : (
                 <div className="flex flex-col gap-4">
-                    <div className="rounded-[4px] border border-border-light bg-bg-secondary px-4 py-3">
+                    <div className="rounded-card border border-border-light bg-bg-secondary px-4 py-3">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <Badge tone={SEVERITY_TO_TONE[issue.severity] || 'warning'} size="sm">
                                 {issue.severity}
                             </Badge>
-                            <span className="text-[12px] text-text-tertiary">Reported by {creatorName}</span>
+                            <span className="text-[12px] text-text-secondary">Reported by {creatorName}</span>
                         </div>
-                        <p className="m-0 mt-1.5 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-text-primary">
+                        <p className="m-0 mt-2 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-text-primary">
                             {issue.issue}
                         </p>
                     </div>
@@ -151,7 +149,7 @@ function SendIssueMessageModal({ issue, itemNumber, itemType, creatorName, onClo
                                                 {selectedManager.firstName} {selectedManager.lastName}
                                             </span>
                                             {recipientMeta(selectedManager) && (
-                                                <span className="text-text-tertiary">
+                                                <span className="text-text-secondary">
                                                     {' · '}
                                                     {recipientMeta(selectedManager)}
                                                 </span>
@@ -161,7 +159,7 @@ function SendIssueMessageModal({ issue, itemNumber, itemType, creatorName, onClo
                                         <span className="flex-1 text-text-tertiary">Select a recipient</span>
                                     )}
                                     <i
-                                        className={`fas fa-chevron-down text-[10px] text-text-secondary transition-transform duration-150 motion-reduce:transition-none ${
+                                        className={`fas fa-chevron-down text-[12px] text-text-secondary transition-transform duration-150 motion-reduce:transition-none ${
                                             managerDropdownOpen ? 'rotate-180' : ''
                                         }`}
                                         aria-hidden="true"
@@ -171,7 +169,7 @@ function SendIssueMessageModal({ issue, itemNumber, itemType, creatorName, onClo
                                     <div
                                         role="listbox"
                                         aria-label="Recipients"
-                                        className="mt-1 max-h-[220px] overflow-y-auto rounded-[4px] border border-border-medium bg-bg-primary"
+                                        className="mt-1 max-h-[220px] overflow-y-auto rounded-card border border-border-medium bg-bg-primary"
                                     >
                                         {managers.length === 0 ? (
                                             <p className="m-0 px-3 py-3 text-center text-[13px] text-text-secondary">
