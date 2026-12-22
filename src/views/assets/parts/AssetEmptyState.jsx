@@ -13,7 +13,7 @@ export default function AssetEmptyState({ config, filters, onAdd }) {
             title={config.emptyState.title}
             action={
                 !filters.searchText && (
-                    <button type="button" onClick={onAdd} className="btn-primary">
+                    <button type="button" onClick={onAdd} className="btn-secondary">
                         <i className="fas fa-plus text-[12px]" aria-hidden="true" />
                         {config.emptyState.addLabel}
                     </button>
