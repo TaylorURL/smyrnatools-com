@@ -70,14 +70,18 @@ export function CategoricalBarChart({ data, valueKey = 'count', xKey = 'label' }
         interval: 0,
         stroke: 'var(--border-medium)',
         tick: <CategoryTick beside={beside} room={room} />,
-        tickLine: false
+        tickLine: false,
+        type: 'category',
+        ...(beside ? { width: Math.max(...lines.flat().map(widthOf)) + 8 } : { height: nameLines * LINE_HEIGHT + 12 })
     }
     const valueAxis = {
         allowDecimals: false,
         axisLine: false,
         tick: { fill: 'var(--text-secondary)', fontSize: 12 },
         tickFormatter: fmtInt,
-        tickLine: false
+        tickLine: false,
+        type: 'number',
+        ...(!beside && { width: VALUE_AXIS_WIDTH })
     }
     return (
         <div
@@ -92,16 +96,8 @@ export function CategoricalBarChart({ data, valueKey = 'count', xKey = 'label' }
                     margin={{ bottom: 0, left: 0, right: beside ? 16 : RIGHT_MARGIN, top: beside ? 0 : 12 }}
                 >
                     <CartesianGrid stroke="var(--border-light)" horizontal={!beside} vertical={beside} />
-                    {beside ? (
-                        <XAxis type="number" {...valueAxis} />
-                    ) : (
-                        <XAxis {...nameAxis} height={nameLines * LINE_HEIGHT + 12} />
-                    )}
-                    {beside ? (
-                        <YAxis type="category" {...nameAxis} width={Math.max(...lines.flat().map(widthOf)) + 8} />
-                    ) : (
-                        <YAxis {...valueAxis} width={VALUE_AXIS_WIDTH} />
-                    )}
+                    <XAxis {...(beside ? valueAxis : nameAxis)} />
+                    <YAxis {...(beside ? nameAxis : valueAxis)} />
                     <Tooltip
                         contentStyle={PLAN_STATS_CHART_TOOLTIP_STYLE}
                         cursor={{ fill: 'var(--bg-hover)' }}
