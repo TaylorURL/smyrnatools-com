@@ -11,9 +11,6 @@ const SIZES = {
     xl: 'md:max-w-[960px]'
 }
 
-/** Pixels hidden at the bottom of the window before it counts as a keyboard, not a browser bar. */
-const KEYBOARD_MIN_HEIGHT = 120
-
 /** Open dialogs, oldest first. Only the last one answers Escape and Tab, so
  *  a picker or a confirmation opened over another dialog closes on its own. */
 const openStack = []
@@ -107,25 +104,6 @@ export default function Dialog({
         }
     }, [open])
 
-    // A phone's keyboard covers the page without resizing it, so the sheet is lifted by the part it hides.
-    useEffect(() => {
-        const viewport = window.visualViewport
-        if (!open || !viewport) return undefined
-        const clearKeyboard = () => {
-            const panel = panelRef.current
-            if (!panel) return
-            const scrim = panel.parentElement
-            const hidden = Math.round(scrim.clientHeight - viewport.height * viewport.scale)
-            const keyboardOpen = hidden > KEYBOARD_MIN_HEIGHT
-            scrim.style.paddingBottom = keyboardOpen ? `${hidden}px` : ''
-            const field = document.activeElement
-            if (keyboardOpen && field !== panel && panel.contains(field)) field.scrollIntoView({ block: 'center' })
-        }
-        clearKeyboard()
-        viewport.addEventListener('resize', clearKeyboard)
-        return () => viewport.removeEventListener('resize', clearKeyboard)
-    }, [open])
-
     if (!open || typeof document === 'undefined' || !document.body) return null
     const hasBody = Children.toArray(children).length > 0
 
@@ -146,7 +124,7 @@ export default function Dialog({
                 aria-describedby={description ? descriptionId : undefined}
                 tabIndex={-1}
                 className={`flex w-full ${SIZES[size] || SIZES.md} ${
-                    tall ? 'h-[92%] md:h-[min(100%,88vh,880px)]' : 'max-h-[92%] md:max-h-[min(100%,88vh,880px)]'
+                    tall ? 'h-[92dvh] md:h-[min(100%,88dvh,880px)]' : 'max-h-[92dvh] md:max-h-[min(100%,88dvh,880px)]'
                 } flex-col overflow-hidden rounded-t-modal border-t border-border-light bg-bg-primary pb-[env(safe-area-inset-bottom,0px)] shadow-modal outline-none focus-visible:outline-none animate-dialog-in motion-reduce:animate-none md:rounded-modal md:border md:pb-0`}
             >
                 <header className="flex shrink-0 items-start gap-4 px-6 pb-4 pt-5">
