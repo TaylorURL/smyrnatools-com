@@ -159,7 +159,7 @@ function PlantsDetailView({ plant, onClose, onDelete, onUpdate }) {
                 <>
                     <button
                         type="button"
-                        className="global-button-primary flex-1 justify-center"
+                        className="btn-primary flex-1 justify-center"
                         onClick={handleSave}
                         disabled={isSaving}
                     >
@@ -168,7 +168,7 @@ function PlantsDetailView({ plant, onClose, onDelete, onUpdate }) {
                     </button>
                     <button
                         type="button"
-                        className="global-button-danger flex-1 justify-center"
+                        className="btn-danger flex-1 justify-center"
                         onClick={() => setShowDeleteConfirmation(true)}
                         disabled={isSaving}
                     >
@@ -185,64 +185,61 @@ function PlantsDetailView({ plant, onClose, onDelete, onUpdate }) {
         >
             <DetailViewSection.Section id="info" title="Plant Information" icon="fas fa-industry">
                 <DetailViewSection.Card title="Basic Information" icon="fas fa-id-card">
-                    <div className="flex flex-col gap-1.5">
-                        <label>Plant Code</label>
-                        <input
-                            type="text"
-                            className="w-full h-9 rounded-[4px] border border-border-medium bg-bg-primary px-3 text-[13px] text-text-primary outline-none focus-visible:outline-none transition-colors focus:border-accent"
-                            value={plantCode}
-                            disabled
-                        />
+                    <div className="form-group">
+                        <label htmlFor="plant-code">Plant Code</label>
+                        <input id="plant-code" type="text" className="form-control" value={plantCode} disabled />
                     </div>
-                    <div className="flex flex-col gap-1.5">
-                        <label>Plant Name</label>
+                    <div className="form-group">
+                        <label htmlFor="plant-name">Plant Name</label>
                         <input
+                            id="plant-name"
                             type="text"
-                            className="w-full h-9 rounded-[4px] border border-border-medium bg-bg-primary px-3 text-[13px] text-text-primary outline-none focus-visible:outline-none transition-colors focus:border-accent"
+                            className="form-control"
                             value={plantName}
                             onChange={(e) => setPlantName(e.target.value)}
                         />
                     </div>
                 </DetailViewSection.Card>
                 <DetailViewSection.Card title="Address & Location" icon="fas fa-location-dot">
-                    <div className="flex flex-col gap-1.5">
-                        <label>Street Address</label>
+                    <div className="form-group col-span-full">
+                        <label htmlFor="plant-address">Street Address</label>
                         <input
+                            id="plant-address"
                             type="text"
-                            className="w-full h-9 rounded-[4px] border border-border-medium bg-bg-primary px-3 text-[13px] text-text-primary outline-none focus-visible:outline-none transition-colors focus:border-accent"
+                            className="form-control"
                             placeholder="123 Industry Blvd, Houston, TX 77001"
                             value={plantAddress}
                             onChange={(e) => setPlantAddress(e.target.value)}
                         />
-                        <p className="text-[11.5px] text-text-tertiary">
+                        <p className="m-0 mt-2 text-xs text-text-secondary">
                             Drives the Schedule tab&apos;s map and seeds driving-time estimates. Leave blank to clear.
                         </p>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div className="flex flex-col gap-1.5">
-                            <label>Latitude</label>
-                            <input
-                                type="text"
-                                inputMode="decimal"
-                                className="w-full h-9 rounded-[4px] border border-border-medium bg-bg-primary px-3 text-[13px] font-mono text-text-primary outline-none focus-visible:outline-none transition-colors focus:border-accent"
-                                placeholder="29.7604"
-                                value={latitudeInput}
-                                onChange={(e) => setLatitudeInput(e.target.value)}
-                            />
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                            <label>Longitude</label>
-                            <input
-                                type="text"
-                                inputMode="decimal"
-                                className="w-full h-9 rounded-[4px] border border-border-medium bg-bg-primary px-3 text-[13px] font-mono text-text-primary outline-none focus-visible:outline-none transition-colors focus:border-accent"
-                                placeholder="-95.3698"
-                                value={longitudeInput}
-                                onChange={(e) => setLongitudeInput(e.target.value)}
-                            />
-                        </div>
+                    <div className="form-group">
+                        <label htmlFor="plant-latitude">Latitude</label>
+                        <input
+                            id="plant-latitude"
+                            type="text"
+                            inputMode="decimal"
+                            className="form-control font-mono"
+                            placeholder="29.7604"
+                            value={latitudeInput}
+                            onChange={(e) => setLatitudeInput(e.target.value)}
+                        />
                     </div>
-                    <p className="text-[11.5px] text-text-tertiary">
+                    <div className="form-group">
+                        <label htmlFor="plant-longitude">Longitude</label>
+                        <input
+                            id="plant-longitude"
+                            type="text"
+                            inputMode="decimal"
+                            className="form-control font-mono"
+                            placeholder="-95.3698"
+                            value={longitudeInput}
+                            onChange={(e) => setLongitudeInput(e.target.value)}
+                        />
+                    </div>
+                    <p className="m-0 text-xs text-text-secondary">
                         Optional. Provide explicit coordinates to skip geocoding, or leave blank to let the system
                         resolve from the address.
                     </p>
@@ -250,21 +247,21 @@ function PlantsDetailView({ plant, onClose, onDelete, onUpdate }) {
             </DetailViewSection.Section>
             <DetailViewSection.Section id="managers" title="Managers" icon="fas fa-user-tie">
                 <DetailViewSection.Card title="Attached Managers" icon="fas fa-users">
-                    <div className="text-[12px] text-text-secondary mb-3">
+                    <p className="m-0 max-w-prose text-[13px] text-text-secondary">
                         Attach one or more users from the Managers list to this plant. Saved on the next{' '}
                         <span className="font-semibold text-text-primary">Save</span>.
-                    </div>
+                    </p>
                     <PlantManagersEditor managerIds={managerIds} onChange={setManagerIds} disabled={isSaving} />
                 </DetailViewSection.Card>
             </DetailViewSection.Section>
             <DetailViewSection.Section id="colocation" title="Co-location" icon="fas fa-link">
                 <DetailViewSection.Card title="Same Physical Location" icon="fas fa-link">
-                    <div className="text-[12px] text-text-secondary mb-3">
+                    <p className="m-0 max-w-prose text-[13px] text-text-secondary">
                         Check every plant code that shares this physical site. Statistics that compare plant-vs-plant
                         flow (Help &amp; Cross-Loading, etc.) treat co-located plants as one location instead of
                         counting same-site loads as cross-plant help. Saved on the next{' '}
                         <span className="font-semibold text-text-primary">Save</span>.
-                    </div>
+                    </p>
                     <PlantColocationEditor
                         candidates={candidateSiblings}
                         disabled={isSaving}

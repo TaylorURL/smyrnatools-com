@@ -13,6 +13,9 @@ const formatUserLabel = (user) => {
     return name || user?.email || user?.id || 'Unknown user'
 }
 
+/** Boxes and search field share these columns: one in the dialog, several across a wide record. */
+const COLUMNS = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-2'
+
 /** Picks a plant's managers; the caller holds `managerIds`. The results list is portaled to
  *  `document.body` so the card or dialog around it can't clip it. */
 export default function PlantManagersEditor({ managerIds, onChange, disabled = false }) {
@@ -151,7 +154,7 @@ export default function PlantManagersEditor({ managerIds, onChange, disabled = f
                 style={dropdownStyle}
             >
                 {pickerResults.length === 0 ? (
-                    <div className="px-2.5 py-2 text-[13px] text-text-secondary">No matching users</div>
+                    <div className="px-3 py-2 text-[13px] text-text-secondary">No matching users</div>
                 ) : (
                     pickerResults.map((user) => (
                         <button
@@ -163,11 +166,11 @@ export default function PlantManagersEditor({ managerIds, onChange, disabled = f
                                 event.preventDefault()
                                 attachManager(user.id)
                             }}
-                            className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-[4px] border-none bg-transparent px-2.5 text-left text-[13px] transition-colors duration-150 ease-out motion-reduce:transition-none hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+                            className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-[4px] border-none bg-transparent px-3 text-left text-[13px] transition-colors duration-150 ease-out motion-reduce:transition-none hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
                         >
                             <span className="min-w-0 truncate text-text-primary">{formatUserLabel(user)}</span>
                             {user.email && (
-                                <span className="min-w-0 flex-1 truncate text-[12px] text-text-tertiary">
+                                <span className="min-w-0 flex-1 truncate text-[12px] text-text-secondary">
                                     {user.email}
                                     {user.roleName ? ` · ${user.roleName}` : ''}
                                 </span>
@@ -183,29 +186,27 @@ export default function PlantManagersEditor({ managerIds, onChange, disabled = f
     return (
         <div className="flex flex-col gap-3">
             {attachedManagers.length === 0 ? (
-                <div className="flex min-h-9 items-center rounded-[4px] border border-dashed border-border-medium px-3 text-[13px] text-text-tertiary">
-                    No managers attached yet.
-                </div>
+                <p className="m-0 text-[13px] text-text-secondary">No managers attached yet.</p>
             ) : (
-                <ul className="m-0 flex list-none flex-col overflow-hidden rounded-card border border-border-light p-0">
+                <ul className={`m-0 list-none p-0 ${COLUMNS}`}>
                     {attachedManagers.map(({ id, user }) => (
                         <li
                             key={id}
-                            className="flex items-center justify-between gap-2 border-b border-border-light bg-bg-primary px-3 py-2 last:border-b-0"
+                            className="flex items-center justify-between gap-2 rounded-card border border-border-light bg-bg-primary px-3 py-2"
                         >
                             <div className="min-w-0 flex-1">
                                 <div className="truncate text-[13px] font-medium text-text-primary">
                                     {user ? formatUserLabel(user) : id}
                                 </div>
                                 {user?.email && (
-                                    <div className="truncate text-[12px] text-text-tertiary">{user.email}</div>
+                                    <div className="truncate text-[12px] text-text-secondary">{user.email}</div>
                                 )}
                             </div>
                             <button
                                 type="button"
                                 onClick={() => removeManager(id)}
                                 disabled={disabled}
-                                className="btn-secondary !h-8 !px-2.5 !text-[12px]"
+                                className="btn-secondary"
                                 title="Remove manager"
                             >
                                 Remove
@@ -214,7 +215,7 @@ export default function PlantManagersEditor({ managerIds, onChange, disabled = f
                     ))}
                 </ul>
             )}
-            <div>
+            <div className={COLUMNS}>
                 <input
                     ref={inputRef}
                     type="text"
