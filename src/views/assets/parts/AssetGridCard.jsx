@@ -101,12 +101,11 @@ function AssetGridCard({
                     {`${displayStatus || '---'}${statusDays ? ` · ${statusDays}d` : ''}`}
                 </Badge>
             </div>
-            <div className="mb-2 flex h-9 items-center gap-2 text-[13px]">
+            <div className="mb-2 flex min-h-9 items-center gap-2 text-[13px]">
                 <span className="shrink-0 text-text-secondary">{config.singularLabel}</span>
                 {(config.hasOperatorAssignment || config.hasTractorAssignment) && (
                     <span
-                        className={`min-w-0 flex-1 truncate ${subtitleName ? 'text-text-primary' : 'italic text-text-tertiary'}`}
-                        title={subtitleName || undefined}
+                        className={`min-w-0 flex-1 break-words ${subtitleName ? 'text-text-primary' : 'italic text-text-tertiary'}`}
                     >
                         {subtitleName || 'Not assigned'}
                     </span>
