@@ -57,7 +57,7 @@ export default function ReplyBar({ onSend, otherName }) {
                 type="button"
                 onClick={handleSend}
                 disabled={!canSend}
-                className="btn-primary w-9 justify-center px-0"
+                className="btn-secondary w-9 justify-center px-0"
                 aria-label="Send message"
             >
                 <i
