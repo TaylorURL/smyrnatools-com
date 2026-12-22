@@ -3,10 +3,10 @@ import React from 'react'
 import { CARD_GRID } from '../../../constants/sections/TopSectionConstants'
 import AssetGridCard from './AssetGridCard'
 
-const BASE_DELAY_MS = 80
-const MIN_DELAY_MS = BASE_DELAY_MS / 2
+const CARD_DELAY_MS = 40
+const LAST_DELAYED_CARD = 12
 
-/** The asset grid. Each card fades in a little after the last, faster for long lists. */
+/** The asset grid. The first cards fade in one after another, the rest together. */
 export default function AssetGridSection({
     config,
     getDisplayStatus,
@@ -22,8 +22,6 @@ export default function AssetGridSection({
     plants,
     tractors
 }) {
-    const delayDecrement = Math.max(0, (BASE_DELAY_MS - MIN_DELAY_MS) / Math.max(itemsToRender.length, 1))
-
     return (
         <div className={CARD_GRID}>
             {itemsToRender.map((item, index) => {
@@ -33,13 +31,12 @@ export default function AssetGridSection({
                 const isVerified =
                     typeof item.isVerified === 'function' ? item.isVerified(item.latestHistoryDate) : undefined
                 const number = config.getModalIdentifier(item)
-                const staggerDelay = Math.max(MIN_DELAY_MS, BASE_DELAY_MS - delayDecrement * index)
 
                 return (
                     <div
                         key={item.id}
-                        className="h-full animate-fade-in-up"
-                        style={{ animationDelay: `${index * staggerDelay}ms` }}
+                        className="h-full animate-fade-in-up motion-reduce:animate-none"
+                        style={{ animationDelay: `${Math.min(index, LAST_DELAYED_CARD) * CARD_DELAY_MS}ms` }}
                     >
                         <AssetGridCard
                             config={config}
