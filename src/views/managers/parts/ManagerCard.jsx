@@ -1,10 +1,10 @@
 import React from 'react'
 
 import Badge from '../../../components/badges/Badge'
+import CardField from '../../../components/sections/CardField'
 import CardSection from '../../../components/sections/CardSection'
 import { formatCentralCalendarDate } from '../../../utils/plans/PlanUtility'
 import { getRoleColor } from '../../../utils/roles/RoleColorUtility'
-import { CardField } from '../../operators/parts/OperatorCard'
 
 function ManagerCard({ manager, plantName, onSelect }) {
     return (

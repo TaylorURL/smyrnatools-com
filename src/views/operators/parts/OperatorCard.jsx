@@ -3,19 +3,10 @@ import React from 'react'
 import Badge from '../../../components/badges/Badge'
 import PhoneLink from '../../../components/people/PhoneLink'
 import StarRating from '../../../components/ratings/StarRating'
+import CardField from '../../../components/sections/CardField'
 import CardSection from '../../../components/sections/CardSection'
 import DateUtility from '../../../utils/dates/DateUtility'
 import { getOperatorStatusTone } from '../../../utils/operators/OperatorStatusUtility'
-
-/** One labelled value on an operator or manager card; `wide` takes the whole row. */
-export function CardField({ children, label, wide }) {
-    return (
-        <div className={`min-w-0 ${wide ? 'col-span-2' : ''}`}>
-            <dt className="text-xs text-text-secondary">{label}</dt>
-            <dd className="m-0 break-words text-[13px] text-text-primary">{children}</dd>
-        </div>
-    )
-}
 
 function OperatorCard({
     operator,
