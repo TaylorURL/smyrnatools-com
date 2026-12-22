@@ -138,7 +138,7 @@ function AssetGridCard({
                         <CardField key={field.label} label={field.label} wide={isMonospace}>
                             <span className="flex min-h-5 flex-wrap items-center gap-x-2">
                                 {field.type === 'stars' ? (
-                                    <StarRating value={value || 0} tone="warning" size="sm" />
+                                    <StarRating value={value || 0} tone="warning" size="sm" className="h-5" />
                                 ) : (
                                     <span
                                         className={`min-w-0 break-words tabular-nums ${isMonospace ? 'font-mono' : ''}`}

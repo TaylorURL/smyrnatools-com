@@ -6,6 +6,19 @@ import CardSection from '../../../components/sections/CardSection'
 import { formatCentralCalendarDate } from '../../../utils/plans/PlanUtility'
 import { getRoleColor } from '../../../utils/roles/RoleColorUtility'
 
+/** An email that may break after its @, so a long one does not break inside a word. */
+const breakAfterAt = (email) => {
+    const end = email.indexOf('@') + 1
+    if (end === 0) return email
+    return (
+        <>
+            {email.slice(0, end)}
+            <wbr />
+            {email.slice(end)}
+        </>
+    )
+}
+
 function ManagerCard({ manager, plantName, onSelect }) {
     return (
         <CardSection
@@ -16,7 +29,7 @@ function ManagerCard({ manager, plantName, onSelect }) {
         >
             <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3">
                 <CardField label="Plant">{plantName || 'None'}</CardField>
-                <CardField label="Role" wide="phone">
+                <CardField label="Role" wide>
                     <Badge
                         variant="custom"
                         bg={getRoleColor(manager)}
@@ -27,7 +40,7 @@ function ManagerCard({ manager, plantName, onSelect }) {
                     </Badge>
                 </CardField>
                 <CardField label="Email" wide>
-                    {manager.email || 'Not Assigned'}
+                    {manager.email ? breakAfterAt(manager.email) : 'Not Assigned'}
                 </CardField>
                 <CardField label="Last Login">
                     {manager.lastLoginAt

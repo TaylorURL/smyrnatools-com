@@ -25,7 +25,6 @@ Read this before any visual change, so every view looks like one product.
 The product is flat. A surface stands apart by a hairline border and a step in background, not a shadow.
 
 - No shadow: section backgrounds, cards, table cards, rows.
-- `shadow-card`: a card on a busy surface that needs a lift.
 - `shadow-raised`: sticky chrome that scrolls over content.
 - `shadow-modal`: modals, popovers, dropdown menus, drawers, toasts.
 - `shadow-glow`: the halo on a live status dot only.

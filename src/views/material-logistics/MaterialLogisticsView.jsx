@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
+import EmptyState from '../../components/layout/EmptyState'
 import { MATERIAL_LOGISTICS_PAGES } from '../../constants/navigation/NavigationConstants'
 import { isDarkLikeTheme, normalizeThemeMode } from '../../constants/themes/ThemeConstants'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
@@ -18,13 +19,19 @@ const THEME_STYLE_ID = 'smyrna-theme'
 /** JSON that is safe inside a <script> element. */
 const toScript = (value) => JSON.stringify(value).replace(/</g, '\\u003c')
 
-/** "#1e3a5f" or "rgb(30, 58, 95)" as the "H S% L%" triple the page's colour tokens take. */
-function toHslTriple(color) {
+/** "#1e3a5f" or "rgb(30, 58, 95)" as the "H S% L%" triple the page's colour tokens take. The triple holds
+ *  no transparency, so a see-through colour is given as it looks over `backdrop`. */
+function toHslTriple(color, backdrop) {
     const probe = document.createElement('span')
-    probe.style.color = color
     document.body.appendChild(probe)
-    const [r, g, b] = (getComputedStyle(probe).color.match(/[\d.]+/g) || [0, 0, 0]).map((n) => Number(n) / 255)
+    const channels = (value) => {
+        probe.style.color = value
+        return (getComputedStyle(probe).color.match(/[\d.]+/g) || [0, 0, 0]).map(Number)
+    }
+    const [red, green, blue, alpha = 1] = channels(color)
+    const under = channels(backdrop)
     probe.remove()
+    const [r, g, b] = [red, green, blue].map((n, i) => (n * alpha + under[i] * (1 - alpha)) / 255)
     const max = Math.max(r, g, b)
     const min = Math.min(r, g, b)
     const light = (max + min) / 2
@@ -44,7 +51,8 @@ function toHslTriple(color) {
 /** The page's colour tokens set from the Smyrna Tools theme in use, and its fonts swapped for IBM Plex. */
 function smyrnaThemeCss() {
     const root = getComputedStyle(document.documentElement)
-    const token = (name) => toHslTriple(root.getPropertyValue(name).trim())
+    const value = (name) => root.getPropertyValue(name).trim()
+    const token = (name) => toHslTriple(value(name), value('--bg-primary'))
     const tokens = {
         accent: token('--bg-hover'),
         background: token('--bg-secondary'),
@@ -183,11 +191,16 @@ export default function MaterialLogisticsView({ page = 'overview', onPageChange 
     return (
         <div ref={boxRef} className="h-[80vh] w-full overflow-hidden">
             {failed ? (
-                <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
-                    <p className="text-sm text-text-secondary">Material Logistics could not load.</p>
-                    <button type="button" onClick={load} className="btn-secondary">
-                        Try Again
-                    </button>
+                <div className="flex h-full items-center justify-center">
+                    <EmptyState
+                        icon="fa-triangle-exclamation"
+                        title="Material Logistics could not load."
+                        action={
+                            <button type="button" onClick={load} className="btn-primary">
+                                Try Again
+                            </button>
+                        }
+                    />
                 </div>
             ) : (
                 doc && (

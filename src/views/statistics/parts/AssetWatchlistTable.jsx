@@ -7,8 +7,17 @@ const HEAD = 'sticky top-0 z-10 bg-bg-tertiary px-3 py-2 text-xs font-medium tex
 
 /** A "top assets" table: name, plant, status, and one value column set by `headerLabel`,
  *  `valueAccessor` and `valueFormatter`. A value given as a list of parts is written with dots between
- *  them and breaks only there. `onSelect` gets the whole row. */
-export function AssetWatchlistTable({ fitsFrom = 340, headerLabel, onSelect, rows, valueAccessor, valueFormatter }) {
+ *  them and breaks only there; `stackParts` gives each part its own line, without dots, in a narrow
+ *  card. `onSelect` gets the whole row. */
+export function AssetWatchlistTable({
+    fitsFrom = 340,
+    headerLabel,
+    onSelect,
+    rows,
+    stackParts = false,
+    valueAccessor,
+    valueFormatter
+}) {
     if (!rows.length) {
         return (
             <div className="px-4 py-4 text-center text-[13px] text-text-secondary">
@@ -67,8 +76,21 @@ export function AssetWatchlistTable({ fitsFrom = 340, headerLabel, onSelect, row
                                     ? formatted.map((part, index) => (
                                           <Fragment key={part}>
                                               {index > 0 && ' '}
-                                              <span className="whitespace-nowrap [@container(max-width:399.98px)]:text-[12px]">
-                                                  {index > 0 ? `· ${part}` : part}
+                                              <span
+                                                  className={`whitespace-nowrap [@container(max-width:399.98px)]:text-[12px] ${stackParts ? '[@container(max-width:399.98px)]:block' : ''}`}
+                                              >
+                                                  {index > 0 && (
+                                                      <span
+                                                          className={
+                                                              stackParts
+                                                                  ? '[@container(max-width:399.98px)]:hidden'
+                                                                  : undefined
+                                                          }
+                                                      >
+                                                          {'· '}
+                                                      </span>
+                                                  )}
+                                                  {part}
                                               </span>
                                           </Fragment>
                                       ))

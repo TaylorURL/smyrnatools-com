@@ -94,6 +94,7 @@ export function AssetStatisticsHoursPage({ onSelectAsset, stats }) {
                     headerLabel="Hours"
                     onSelect={onSelectAsset}
                     rows={topByHours}
+                    stackParts
                     valueAccessor={(row) => row.hours}
                     valueFormatter={(value, row) =>
                         [`${fmtInt(Math.round(value))}h`, row.age != null && `${row.age}yr`].filter(Boolean)
@@ -103,10 +104,11 @@ export function AssetStatisticsHoursPage({ onSelectAsset, stats }) {
 
             <ListPanel title="Hardest-Working Fleet (Hours per Year)" note={`Top ${hoursPerYearTopList.length}`}>
                 <AssetWatchlistTable
-                    fitsFrom={372}
+                    fitsFrom={356}
                     headerLabel="Hrs / yr"
                     onSelect={onSelectAsset}
                     rows={hoursPerYearTopList}
+                    stackParts
                     valueAccessor={(row) => row.hoursPerYear}
                     valueFormatter={(value, row) => [
                         `${fmtFloat(value, 0)}h/yr`,
