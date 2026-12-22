@@ -60,13 +60,12 @@ function PlantsAddView({ onClose, onPlantAdded }) {
     return (
         <AddViewSection title="Add plant" onClose={onClose} error={error}>
             <form onSubmit={handleSubmit} autoComplete="off">
-                <div className="space-y-4">
-                    <div className="border-b border-border-light pb-2 font-heading text-[15px] font-semibold tracking-tight text-text-primary [&>i]:hidden">
-                        <i className="fas fa-building"></i>
-                        <span>Plant Information</span>
+                <div className="flex flex-col gap-4">
+                    <div className="border-b border-border-light pb-2 font-heading text-[15px] font-semibold text-text-primary">
+                        Plant Information
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="flex flex-col gap-1.5">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="flex flex-col gap-2">
                             <label htmlFor="plantCode">Plant Code*</label>
                             <input
                                 id="plantCode"
@@ -79,7 +78,7 @@ function PlantsAddView({ onClose, onPlantAdded }) {
                                 autoFocus
                             />
                         </div>
-                        <div className="flex flex-col gap-1.5">
+                        <div className="flex flex-col gap-2">
                             <label htmlFor="plantName">Plant Name*</label>
                             <input
                                 id="plantName"

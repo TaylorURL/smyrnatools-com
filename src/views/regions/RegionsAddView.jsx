@@ -54,13 +54,12 @@ function RegionsAddView({ onClose, onRegionAdded }) {
     return (
         <AddViewSection title="Add region" onClose={onClose} error={error}>
             <form onSubmit={handleSubmit} autoComplete="off">
-                <div className="form-section">
-                    <div className="form-section-title">
-                        <i className="fas fa-map-marker-alt"></i>
-                        <span>Region Information</span>
+                <div className="flex flex-col gap-4">
+                    <div className="border-b border-border-light pb-2 font-heading text-[15px] font-semibold text-text-primary">
+                        Region Information
                     </div>
-                    <div className="form-row">
-                        <div className="form-group">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="flex flex-col gap-2">
                             <label htmlFor="regionCode">Region Code*</label>
                             <input
                                 id="regionCode"
@@ -72,7 +71,7 @@ function RegionsAddView({ onClose, onRegionAdded }) {
                                 autoFocus
                             />
                         </div>
-                        <div className="form-group">
+                        <div className="flex flex-col gap-2">
                             <label htmlFor="regionName">Region Name*</label>
                             <input
                                 id="regionName"
@@ -83,9 +82,7 @@ function RegionsAddView({ onClose, onRegionAdded }) {
                                 required
                             />
                         </div>
-                    </div>
-                    <div className="form-row">
-                        <div className="form-group">
+                        <div className="flex flex-col gap-2">
                             <label htmlFor="regionType">Type*</label>
                             <select
                                 id="regionType"
