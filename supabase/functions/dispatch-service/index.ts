@@ -514,6 +514,17 @@ function nextRow(
     }
 }
 
+/** The one rule for whether a truck counts in any group: heard from by Samsara in the last 10
+ *  minutes, engine not off for 15 minutes or more, and not at a plant's shop. The Dispatch page reads
+ *  the same rule (isTruckActive in DispatchTimerUtility). */
+function isActiveRow(row: YardRow, now: Date): boolean {
+    if (!row.location_at || now.getTime() - Date.parse(row.location_at) >= NO_SIGNAL_MS) return false
+    if (!row.engine_on && row.engine_off_since && now.getTime() - Date.parse(row.engine_off_since) >= SHUT_OFF_MS) {
+        return false
+    }
+    return !String(row.place_name || '').startsWith('SHOP_')
+}
+
 /** How one tick changes a mixer's yard stays: the stay on its clock now, closed once it has been
  *  shut off 15 minutes, and the stay it had before, closed when that clock went away. */
 function visitChanges(prev: YardRow | undefined, next: YardRow, now: Date, operating: boolean): YardVisit[] {
@@ -704,8 +715,8 @@ Deno.serve(async (req) => {
         // A truck is followed outside the plant yards only once it has been in one.
         if (!plantCode && !previous.has(vehicle.id)) continue
         seen.add(vehicle.id)
-        if (plantCode) inYard += 1
         const next = nextRow(vehicle, plantCode, mixerId, prev, now, operating)
+        if (plantCode && isActiveRow(next, now)) inYard += 1
         visits.push(...visitChanges(prev, next, now, operating))
         upserts.push(next)
     }
@@ -723,6 +734,21 @@ Deno.serve(async (req) => {
         visits.push(...visitChanges(row, gone, now, operating))
         upserts.push(gone)
     }
+
+    // The run's check against the one rule: the In Yard count it is about to write must equal the
+    // active trucks in a yard, and the trucks held out of every group are named so the log can be
+    // read against Samsara for the same minute.
+    const activeInYard = upserts.filter((row) => row.in_yard && isActiveRow(row, now)).length
+    const heldOut = upserts.filter((row) => (row.in_yard || row.site_since) && !isActiveRow(row, now))
+    console.log(
+        JSON.stringify({
+            counted_while_inactive: inYard - activeInYard,
+            event: 'dispatch_active_check',
+            held_out: heldOut.map((row) => row.truck_name),
+            in_yard: inYard,
+            trucks: upserts.length
+        })
+    )
 
     if (upserts.length) {
         const { error } = await supabase.from('dispatch_yard_trucks').upsert(upserts, { onConflict: 'samsara_id' })

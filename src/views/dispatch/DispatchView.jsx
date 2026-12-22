@@ -18,10 +18,9 @@ import {
     aujsState,
     compareTrucks,
     formatClockTime,
-    hasSignal,
-    isEngineOff,
     isOnYardClock,
     isSameDispatchDay,
+    isTruckActive,
     lastTickets,
     lateLoadsByPlant,
     loadingRate,
@@ -222,8 +221,8 @@ export default function DispatchView() {
 
     const today = useMemo(() => trucks.filter((t) => isSameDispatchDay(t.updated_at, now)), [trucks, now])
 
-    // Only a truck running with a live signal is waiting in the yard; one shut off, or that Samsara
-    // has lost, is parked until it is heard running.
+    // Only an active truck running on its clock is waiting in the yard; any other truck in a yard is
+    // parked, and shows only with Parked Trucks on.
     const yardByPlant = useMemo(() => {
         const groups = new Map()
         const group = (code) => {
@@ -267,8 +266,7 @@ export default function DispatchView() {
         for (const truck of today) {
             if (truck.in_yard || !truck.site_since || !isSameDispatchDay(truck.site_since, now)) continue
             if (now - new Date(truck.site_since).getTime() < JOB_SITE_LIMIT_MS) continue
-            // A truck Samsara has lost, or that has been shut off, is not working the job.
-            if (!hasSignal(truck, now) || isEngineOff(truck, now)) continue
+            if (!isTruckActive(truck, now)) continue
             const code = String(
                 truck.last_plant_code || mixerInfo.get(truck.mixer_id)?.assignedPlant || ''
             ).toUpperCase()
