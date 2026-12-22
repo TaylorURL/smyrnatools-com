@@ -694,7 +694,11 @@ html.theme-transitioning *::after {
     }
     /* The same column as DialogField: label, 8px, control. */
     .add-view-form .form-group {
-        @apply flex flex-col gap-2;
+        @apply mb-0 flex flex-col gap-2;
+    }
+
+    .add-view-form .form-group label {
+        @apply mb-0;
     }
 
     .add-view-form label {
