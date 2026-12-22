@@ -31,7 +31,9 @@ function SubStatusTile({ count, days, label, share }) {
                 <span className="font-heading text-[20px] font-semibold tabular-nums text-text-primary">
                     {fmtInt(count)}
                 </span>
-                {share > 0 && <span className="text-[12px] text-text-secondary">{fmtPct(share * 100)}</span>}
+                {share > 0 && (
+                    <span className="text-[12px] tabular-nums text-text-secondary">{fmtPct(share * 100)}</span>
+                )}
             </div>
             <div className="text-[12px] text-text-secondary">
                 {days != null ? `${fmtFloat(days)}d avg in this bucket` : 'tenure not recorded'}

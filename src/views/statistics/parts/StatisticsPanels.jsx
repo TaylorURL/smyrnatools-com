@@ -53,7 +53,8 @@ export const PLANT_COLUMN = {
 /** A panel holding one table, or the line `empty` when it has no rows. A column is
  *  `{ label, value(row), kind?, title? }`; the first is the row's name and stays put sideways.
  *  The table scrolls in its own box until the card can always hold it; from there the headings
- *  stick to the page, which a scroll box would prevent. */
+ *  stick to the page, which a scroll box would prevent. The focus mark is an outline because the
+ *  fixed cells would cover a ring. */
 export function TablePanel({ columns, empty, note, rows, title }) {
     const fits =
         columns.length > 3
@@ -69,7 +70,7 @@ export function TablePanel({ columns, empty, note, rows, title }) {
                         role="region"
                         aria-label={title}
                         tabIndex={0}
-                        className={`max-h-[80dvh] overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${fits}`}
+                        className={`isolate max-h-[80dvh] overflow-auto focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${fits}`}
                     >
                         <table className="w-full border-separate border-spacing-0 text-[13px] [&_td]:border-t [&_td]:border-border-light">
                             <thead>
