@@ -230,10 +230,10 @@ function PlantDropdownModal({
                                             }
                                             aria-label={isExpanded ? 'Collapse region' : 'Expand region'}
                                             aria-expanded={isExpanded}
-                                            className="ml-4 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-0 bg-transparent text-text-tertiary transition-colors duration-150 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none"
+                                            className="ml-3 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-0 bg-transparent text-text-tertiary transition-colors duration-150 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
                                         >
                                             <i
-                                                className={`fas ${isExpanded ? 'fa-chevron-down' : 'fa-chevron-right'} text-[11px]`}
+                                                className={`fas ${isExpanded ? 'fa-chevron-down' : 'fa-chevron-right'} text-[12px]`}
                                                 aria-hidden="true"
                                             />
                                         </button>
@@ -247,10 +247,10 @@ function PlantDropdownModal({
                                             }}
                                             className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 border-0 bg-transparent py-3 pl-2 pr-6 text-left text-[13px] font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
                                         >
-                                            <span className="min-w-0 flex-1 truncate">{region.name}</span>
-                                            <span className="text-[12px] font-normal tabular-nums text-text-tertiary">
-                                                {region.plantCodes?.length || 0}
+                                            <span className="min-w-0 flex-1 truncate" title={region.name}>
+                                                {region.name}
                                             </span>
+                                            <RowCount>{region.plantCodes?.length || 0}</RowCount>
                                         </button>
                                     </div>
                                     {isExpanded && (
