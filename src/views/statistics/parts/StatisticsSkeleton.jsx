@@ -15,7 +15,7 @@ export function StatisticsSkeleton() {
             className="flex-1 animate-fade-in-fast motion-reduce:animate-none"
         >
             <span className="sr-only">Loading…</span>
-            <div className="flex flex-col gap-5 px-4 py-5 md:px-6">
+            <div className="flex flex-col gap-4 px-4 pb-6 pt-4 md:px-6">
                 <Skeleton className="h-9 w-full max-w-[640px]" />
                 <StatGroup>
                     {five.map((cell) => (

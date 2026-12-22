@@ -126,7 +126,7 @@ function PersonStatisticsView({ kind }) {
 
     return (
         <div className="flex-1 animate-fade-in-fast">
-            <div className="flex flex-col gap-5 px-4 py-5 md:px-6">
+            <div className="flex flex-col gap-4 px-4 pb-6 pt-4 md:px-6">
                 <StatisticsControls
                     anchor={periodState.anchor}
                     availablePlantCodes={stats.availablePlantCodes}

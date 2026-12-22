@@ -7,7 +7,7 @@ export function StatisticsSidebar({ activeSection, onSelect, sections }) {
     return (
         <aside
             aria-label="Statistics sections"
-            className="sticky top-5 hidden w-[200px] shrink-0 flex-col gap-1 self-start md:flex"
+            className="sticky top-4 hidden w-[200px] shrink-0 flex-col gap-1 self-start md:flex"
         >
             {sections.map((section) => {
                 const active = section.id === activeSection
