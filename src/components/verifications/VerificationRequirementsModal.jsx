@@ -10,7 +10,7 @@ import GrammarUtility from '../../utils/text/GrammarUtility'
 import { ValidationUtility } from '../../utils/validations/ValidationUtility'
 import ConfirmDialog from '../dialogs/ConfirmDialog'
 import Dialog from '../dialogs/Dialog'
-import { Banner } from './Banner'
+import Notice from '../layout/Notice'
 import VerificationChecklistSection, { parseHoursValue } from './VerificationChecklistSection'
 import VerificationCommentsSection from './VerificationCommentsSection'
 import VerificationIssuesSection from './VerificationIssuesSection'
@@ -309,9 +309,9 @@ export default function VerificationRequirementsModal({
                 footer={
                     <>
                         {verifyError && (
-                            <Banner tone="danger" icon="fa-exclamation-triangle" role="alert">
+                            <Notice tone="danger" role="alert">
                                 {verifyError}
-                            </Banner>
+                            </Notice>
                         )}
                         <button
                             type="button"
@@ -409,10 +409,10 @@ export default function VerificationRequirementsModal({
                     )}
 
                     {isMixerInShopWithoutIssues && (
-                        <Banner tone="danger" icon="fa-exclamation-triangle">
+                        <Notice tone="danger">
                             Mixers in &quot;In Shop&quot; status need at least one active issue before they can be
                             verified. Add an issue describing why this mixer is in the shop.
-                        </Banner>
+                        </Notice>
                     )}
 
                     {itemId && service && sectionsReady.comments && (

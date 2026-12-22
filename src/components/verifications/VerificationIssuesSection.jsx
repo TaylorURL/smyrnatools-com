@@ -4,9 +4,9 @@ import { SEVERITY_TO_TONE } from '../../constants/issues/IssueModalConstants'
 import { formatVerificationDate } from '../../constants/verifications/VerificationModalConstants'
 import Badge from '../badges/Badge'
 import { DIALOG_TEXTAREA } from '../dialogs/Dialog'
+import Notice from '../layout/Notice'
 import Skeleton, { SkeletonStack } from '../layout/Skeleton'
 import Switcher from '../layout/Switcher'
-import { Banner } from './Banner'
 import { IconButton } from './IconButton'
 import { Section } from './Section'
 import { StatusMarker } from './StatusMarker'
@@ -172,9 +172,9 @@ export default function VerificationIssuesSection({
             ) : (
                 <div className="flex flex-col gap-3">
                     {hasHighSeverityIssues && (
-                        <Banner tone="danger" icon="fa-exclamation-triangle">
+                        <Notice tone="danger">
                             High-severity issues are open. Consider resolving them before verifying.
-                        </Banner>
+                        </Notice>
                     )}
                     {openIssues.length === 0 ? (
                         <p className="m-0 text-center text-[13px] text-text-secondary">No open maintenance issues</p>

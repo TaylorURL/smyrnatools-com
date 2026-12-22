@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
 import Badge from '../../components/badges/Badge'
 import EmptyState from '../../components/layout/EmptyState'
+import Notice from '../../components/layout/Notice'
 import TopSection from '../../components/sections/TopSection'
 import { useRolePermissionHandlers } from '../../hooks/roles/useRolePermissionHandlers'
 import { useRolesData } from '../../hooks/roles/useRolesData'
@@ -141,24 +142,14 @@ function RolesView() {
 
             <div className="px-4 md:px-6">
                 {message && (
-                    <div
-                        role="status"
-                        aria-live="polite"
-                        className="mb-4 flex items-center gap-2 rounded-card border border-status-active/30 bg-status-active/10 p-3 text-sm text-text-primary animate-fade-slide-in motion-reduce:animate-none"
-                    >
-                        <i className="fas fa-check-circle shrink-0 text-status-active" aria-hidden="true" />
+                    <Notice tone="success" role="status" aria-live="polite" className="mb-4">
                         {message}
-                    </div>
+                    </Notice>
                 )}
                 {error && (
-                    <div
-                        role="alert"
-                        aria-live="assertive"
-                        className="mb-4 flex items-center gap-2 rounded-card border border-status-danger/30 bg-status-danger/10 p-3 text-sm text-text-primary animate-fade-slide-in motion-reduce:animate-none"
-                    >
-                        <i className="fas fa-exclamation-circle shrink-0 text-status-danger" aria-hidden="true" />
+                    <Notice tone="danger" role="alert" aria-live="assertive" className="mb-4">
                         {error}
-                    </div>
+                    </Notice>
                 )}
 
                 {sortedRoles.length > 0 ? (

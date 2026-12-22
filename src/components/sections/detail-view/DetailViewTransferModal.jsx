@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef } from 'react'
 
 import { DETAIL_SELECT_CLS } from '../../../constants/sections/DetailFormConstants'
 import Dialog, { DialogField } from '../../dialogs/Dialog'
+import Notice from '../../layout/Notice'
 
 /**
  * Moves the open asset to a plant in another region: pick the region, then
@@ -97,12 +98,9 @@ export default function DetailViewTransferModal({
                     </DialogField>
                 )}
                 {transferErr && (
-                    <div
-                        role="alert"
-                        className="rounded-[4px] border border-[color:var(--notice-danger-border)] bg-[color:var(--notice-danger-bg)] px-3 py-2 text-[13px] text-[color:var(--notice-danger-strong)]"
-                    >
+                    <Notice tone="danger" role="alert">
                         {transferErr}
-                    </div>
+                    </Notice>
                 )}
             </div>
         </Dialog>

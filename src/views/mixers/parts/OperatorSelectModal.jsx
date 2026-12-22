@@ -1,7 +1,7 @@
 import React from 'react'
 
 import AssetAssigneeModal from '../../../components/assets/AssetAssigneeModal'
-import AssetNotice from '../../../components/assets/AssetNotice'
+import Notice from '../../../components/layout/Notice'
 
 /** Picks an operator from the asset's plant. Those on another active asset count as assigned. */
 function OperatorSelectModal({
@@ -65,7 +65,7 @@ function OperatorSelectModal({
             items={items}
             notice={
                 !assignedPlant && (
-                    <AssetNotice>No plant selected. Give this {assetLabel} a plant to see its operators.</AssetNotice>
+                    <Notice>No plant selected. Give this {assetLabel} a plant to see its operators.</Notice>
                 )
             }
             noun="operator"

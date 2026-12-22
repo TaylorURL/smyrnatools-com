@@ -5,6 +5,7 @@ import MessageService from '../../services/messages/MessageService'
 import UserUtility from '../../utils/users/UserUtility'
 import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../dialogs/Dialog'
 import DialogListRow from '../dialogs/DialogListRow'
+import Notice from '../layout/Notice'
 import UserAvatar from '../users/UserAvatar'
 
 /** Role and plant under a recipient's name. */
@@ -255,12 +256,9 @@ export default function ComposeModal({ onClose, onSend }) {
                     </DialogField>
 
                     {error && (
-                        <div
-                            role="alert"
-                            className="rounded-[4px] border border-[color:var(--notice-danger-border)] bg-[color:var(--notice-danger-bg)] px-3 py-2 text-[13px] text-[color:var(--notice-danger-strong)]"
-                        >
+                        <Notice tone="danger" role="alert">
                             {error}
-                        </div>
+                        </Notice>
                     )}
                 </div>
             )}

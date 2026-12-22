@@ -2,9 +2,9 @@ import React, { useCallback, useMemo } from 'react'
 
 import AssetAssignmentCard from '../../components/assets/AssetAssignmentCard'
 import { AssetDetailFooterActions, AssetDetailHeaderActions } from '../../components/assets/AssetDetailActions'
-import AssetNotice from '../../components/assets/AssetNotice'
 import AssetRatingField from '../../components/assets/AssetRatingField'
 import AssetVehicleInfoCard from '../../components/assets/AssetVehicleInfoCard'
+import Notice from '../../components/layout/Notice'
 import MixerDetailModals from '../../components/mixers/MixerDetailModals'
 import MixerServiceInfoCard from '../../components/mixers/MixerServiceInfoCard'
 import MixerTruckDetailsCard from '../../components/mixers/MixerTruckDetailsCard'
@@ -188,7 +188,7 @@ function MixerDetailView({ mixerId, onClose }) {
                     plantDisplayText={plantDisplayText}
                 >
                     {isCleanlinessBlocking && (
-                        <AssetNotice className="mt-2">Cleanliness must be 3+ stars to assign an operator</AssetNotice>
+                        <Notice className="mt-2">Cleanliness must be 3+ stars to assign an operator</Notice>
                     )}
                 </AssetAssignmentCard>
                 <AssetVehicleInfoCard
