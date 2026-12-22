@@ -44,10 +44,9 @@ function PeriodNavigator({ anchor, customEnd, customStart, period, range, setAnc
         const dateInputClass =
             'h-9 rounded-[4px] px-2 text-[13px] bg-bg-primary border border-border-medium text-text-primary ' +
             'transition-colors duration-150 ' +
-            'focus-visible:outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 ' +
-            '[color-scheme:light] dark:[color-scheme:dark]'
+            'focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent'
         return (
-            <div className="flex items-center gap-1.5 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
                 <input
                     type="date"
                     aria-label="Custom range start"
@@ -76,9 +75,9 @@ function PeriodNavigator({ anchor, customEnd, customStart, period, range, setAnc
                 onClick={() => setAnchor(shiftAnchor(anchor, period, -1))}
                 aria-label="Previous period"
                 title="Previous period"
-                className="h-full w-8 border-0 bg-transparent cursor-pointer text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
+                className="h-full w-9 border-0 bg-transparent cursor-pointer text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
             >
-                <i className="fas fa-chevron-left text-[11px]" aria-hidden="true" />
+                <i className="fas fa-chevron-left text-[12px]" aria-hidden="true" />
             </button>
             <span className="min-w-[120px] px-1 text-center text-[13px] font-medium text-text-primary tabular-nums">
                 {periodLabel}
@@ -88,9 +87,9 @@ function PeriodNavigator({ anchor, customEnd, customStart, period, range, setAnc
                 onClick={() => setAnchor(shiftAnchor(anchor, period, 1))}
                 aria-label="Next period"
                 title="Next period"
-                className="h-full w-8 border-0 bg-transparent cursor-pointer text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
+                className="h-full w-9 border-0 bg-transparent cursor-pointer text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
             >
-                <i className="fas fa-chevron-right text-[11px]" aria-hidden="true" />
+                <i className="fas fa-chevron-right text-[12px]" aria-hidden="true" />
             </button>
             <button
                 type="button"
@@ -106,7 +105,6 @@ function PeriodNavigator({ anchor, customEnd, customStart, period, range, setAnc
 /** Period picker and back/forward arrows for every statistics page. The caller holds the period
  *  with `useStatisticsPeriod`. */
 export function StatisticsTimeRange({
-    accentColor,
     anchor,
     customEnd,
     customStart,
@@ -119,9 +117,8 @@ export function StatisticsTimeRange({
 }) {
     return (
         <div className="flex flex-wrap items-center gap-2">
-            <PeriodSelector accentColor={accentColor} period={period} setPeriod={setPeriod} />
+            <PeriodSelector period={period} setPeriod={setPeriod} />
             <PeriodNavigator
-                accentColor={accentColor}
                 anchor={anchor}
                 customEnd={customEnd}
                 customStart={customStart}
