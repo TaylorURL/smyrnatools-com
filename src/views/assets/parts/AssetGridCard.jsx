@@ -28,12 +28,13 @@ function CardFooterAction({ count, countTone, icon, label, onActivate }) {
 }
 
 function AssignmentIconButton({ ariaLabel, count, icon, onActivate }) {
+    const name = `${ariaLabel}${count > 0 ? `, ${count > 9 ? '9+' : count}` : ''}`
     return (
         <button
             type="button"
             onClick={onActivate}
-            title={ariaLabel}
-            aria-label={`${ariaLabel}${count > 0 ? `, ${count > 9 ? '9+' : count}` : ''}`}
+            title={name}
+            aria-label={name}
             className={`${BUTTON_CLASS} w-9 text-text-tertiary`}
         >
             <i className={`fas ${icon}`} aria-hidden="true" />

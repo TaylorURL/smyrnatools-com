@@ -4,13 +4,14 @@ import { CONTROL } from '../../constants/sections/TopSectionConstants'
 
 /** The toolbar's plant filter, which opens `PlantDropdownModal`. */
 function PlantFilterButton({ displayText, onClick }) {
+    const name = `Filter by plant: ${displayText}`
     return (
         <button
             type="button"
             onClick={onClick}
-            aria-label={`Filter by plant: ${displayText}`}
+            aria-label={name}
             aria-haspopup="dialog"
-            title="Filter by plant"
+            title={name}
             className={`${CONTROL} inline-flex w-full cursor-pointer items-center gap-2 px-3 hover:bg-bg-hover md:w-auto`}
         >
             <i className="fas fa-industry text-[12px] text-text-tertiary" aria-hidden="true" />
