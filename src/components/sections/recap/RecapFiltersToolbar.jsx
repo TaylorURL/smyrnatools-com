@@ -1,10 +1,10 @@
-/* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
 import { DATE_OPTIONS, TYPE_OPTIONS } from '../../../constants/recaps/RecapConstants'
-import { DETAIL_SELECT_CLS } from '../../../constants/sections/DetailFormConstants'
 import { formatFieldName } from '../../../utils/recaps/RecapUtility'
-import RecapFilterPill from './RecapFilterPill'
+import Switcher from '../../layout/Switcher'
+import { FilterSelect } from '../top-section/FilterSelect'
+import { SearchInput } from '../top-section/SearchInput'
 
 const PERIOD_LABELS = { all: 'All time', day: '24 hours', month: '30 days', week: '7 days' }
 const TYPE_LABELS = { all: 'Everything', mixers: 'Mixers', operators: 'Operators', terminated: 'Terminated' }
@@ -12,11 +12,11 @@ const TYPE_LABELS = { all: 'Everything', mixers: 'Mixers', operators: 'Operators
 /** A signed net change. `positive` says which way is good (more operators is green, more trucks
  *  in the shop is red). */
 function NetFigure({ label, positive, value }) {
-    const color =
-        value === 0 ? 'var(--text-primary)' : value > 0 === positive ? 'var(--status-active)' : 'var(--status-danger)'
+    const colorClass =
+        value === 0 ? 'text-text-primary' : value > 0 === positive ? 'text-status-active' : 'text-status-danger'
     return (
-        <span className="inline-flex items-baseline gap-1.5">
-            <span className="font-heading text-[18px] font-semibold tabular-nums" style={{ color }}>
+        <span className="inline-flex items-baseline gap-2">
+            <span className={`font-heading text-[20px] font-semibold tabular-nums ${colorClass}`}>
                 {value > 0 ? `+${value}` : value < 0 ? `−${Math.abs(value)}` : '0'}
             </span>
             <span className="text-[13px] text-text-secondary">{label}</span>
@@ -45,64 +45,42 @@ function RecapFiltersToolbar({
     return (
         <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-2">
-                <div className="relative min-w-[200px] flex-1">
-                    <i
-                        className="fas fa-search pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-text-tertiary"
-                        aria-hidden="true"
-                    />
-                    <input
-                        type="search"
-                        placeholder="Search trucks and operators"
-                        aria-label="Search recap by name"
-                        value={searchQuery}
-                        onChange={(e) => onSearchQueryChange(e.target.value)}
-                        className="h-9 w-full rounded-[4px] border border-border-medium bg-bg-primary pl-8 pr-3 text-[13px] text-text-primary outline-none focus-visible:outline-none placeholder:text-text-tertiary transition-colors duration-150 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 [&::-webkit-search-cancel-button]:appearance-none"
+                <SearchInput
+                    className="min-w-[200px] flex-1"
+                    placeholder="Search trucks and operators"
+                    value={searchQuery}
+                    onChange={onSearchQueryChange}
+                />
+                <Switcher
+                    ariaLabel="Period"
+                    options={DATE_OPTIONS.map((d) => ({ label: PERIOD_LABELS[d.id] || d.label, value: d.id }))}
+                    value={dateFilter}
+                    onChange={onDateFilterChange}
+                />
+                <div className="min-w-[140px] max-md:flex-1">
+                    <FilterSelect
+                        ariaLabel="Show"
+                        options={TYPE_OPTIONS.map((t) => ({ label: TYPE_LABELS[t.id] || t.label, value: t.id }))}
+                        value={typeFilter}
+                        onChange={onTypeFilterChange}
                     />
                 </div>
-                <div
-                    role="group"
-                    aria-label="Period"
-                    className="flex h-9 items-stretch overflow-hidden rounded-[4px] border border-border-medium"
-                >
-                    {DATE_OPTIONS.map((d) => (
-                        <RecapFilterPill
-                            key={d.id}
-                            active={dateFilter === d.id}
-                            label={PERIOD_LABELS[d.id] || d.label}
-                            onClick={() => onDateFilterChange(d.id)}
-                        />
-                    ))}
-                </div>
-                <select
-                    value={typeFilter}
-                    onChange={(e) => onTypeFilterChange(e.target.value)}
-                    aria-label="Show"
-                    className={`${DETAIL_SELECT_CLS} !w-auto min-w-[140px]`}
-                >
-                    {TYPE_OPTIONS.map((t) => (
-                        <option key={t.id} value={t.id}>
-                            {TYPE_LABELS[t.id] || t.label}
-                        </option>
-                    ))}
-                </select>
                 {availableFields.length > 1 && (
-                    <select
-                        value={fieldFilter}
-                        onChange={(e) => onFieldFilterChange(e.target.value)}
-                        aria-label="Filter by field"
-                        className={`${DETAIL_SELECT_CLS} !w-auto min-w-[140px]`}
-                    >
-                        <option value="all">Every field</option>
-                        {availableFields.map((f) => (
-                            <option key={f} value={f}>
-                                {formatFieldName(f)}
-                            </option>
-                        ))}
-                    </select>
+                    <div className="min-w-[140px] max-md:flex-1">
+                        <FilterSelect
+                            ariaLabel="Filter by field"
+                            options={[
+                                { label: 'Every field', value: 'all' },
+                                ...availableFields.map((f) => ({ label: formatFieldName(f), value: f }))
+                            ]}
+                            value={fieldFilter}
+                            onChange={onFieldFilterChange}
+                        />
+                    </div>
                 )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <div className="flex min-h-9 flex-wrap items-center gap-x-6 gap-y-2">
                 <NetFigure label="operators" positive value={changeMetrics.operatorsNet} />
                 <NetFigure label="runnable" positive value={changeMetrics.runnableNet} />
                 <NetFigure label="in the shop" positive={false} value={changeMetrics.downNet} />
@@ -111,11 +89,7 @@ function RecapFiltersToolbar({
                     {changeCount} change{changeCount === 1 ? '' : 's'} on {assetCount} record
                     {assetCount === 1 ? '' : 's'}
                     {hasActiveFilters && (
-                        <button
-                            type="button"
-                            onClick={onClearFilters}
-                            className="cursor-pointer border-none bg-transparent p-0 text-[12px] font-medium text-text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                        >
+                        <button type="button" onClick={onClearFilters} className="btn-secondary">
                             Clear filters
                         </button>
                     )}
