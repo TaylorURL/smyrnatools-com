@@ -40,7 +40,7 @@ export function AssetWatchlistTable({ headerLabel, onSelect, rows, valueAccessor
                     const formatted = valueFormatter ? valueFormatter(value, row) : value
                     return (
                         <tr key={row.id || row.identifier}>
-                            <td className="sticky left-0 min-w-20 bg-bg-primary px-3 py-2 [overflow-wrap:anywhere] [@container(max-width:639.98px)]:pr-2">
+                            <td className="sticky left-0 min-w-20 bg-bg-primary px-3 py-2 [overflow-wrap:anywhere] [@container(max-width:639.98px)]:pr-1">
                                 <button
                                     type="button"
                                     onClick={() => onSelect?.(row)}

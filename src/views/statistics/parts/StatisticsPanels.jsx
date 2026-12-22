@@ -63,7 +63,7 @@ export function ScrollTable({ children, fitsFrom }) {
 
 /** Closer cells for a card too narrow to be sure of fitting a table. */
 export const NARROW_CELL =
-    '[@container(max-width:639.98px)]:pl-1 [@container(max-width:639.98px)]:pr-2 [@container(max-width:639.98px)]:last:pr-3'
+    '[@container(max-width:639.98px)]:pl-1 [@container(max-width:639.98px)]:pr-1 [@container(max-width:639.98px)]:last:pr-3'
 
 /** Cell styles by column `kind`; `total` is the figure a row is ranked by. */
 const CELL_KINDS = {
@@ -119,12 +119,12 @@ export function TablePanel({ columns, empty, note, rows, title }) {
                     <tbody>
                         {rows.map((row) => (
                             <tr key={row.id || row.code}>
-                                {columns.map(({ firstWidth = 'min-w-[88px]', kind = 'text', label, value }, index) => (
+                                {columns.map(({ firstWidth = 'min-w-[100px]', kind = 'text', label, value }, index) => (
                                     <td
                                         key={label}
                                         className={`px-3 py-2 ${
                                             index === 0
-                                                ? `sticky left-0 ${firstWidth} [@container(max-width:639.98px)]:pr-2 bg-bg-primary font-semibold text-text-primary [overflow-wrap:anywhere]`
+                                                ? `sticky left-0 ${firstWidth} [@container(max-width:639.98px)]:pr-1 bg-bg-primary font-semibold text-text-primary [overflow-wrap:anywhere]`
                                                 : `${NARROW_CELL} ${CELL_KINDS[kind]}`
                                         }`}
                                     >
