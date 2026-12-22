@@ -19,7 +19,6 @@ const SIZE_PRESETS = {
 function UserAvatar({
     accentColor,
     children,
-    className = '',
     initials: initialsProp,
     name,
     ring = false,
@@ -43,7 +42,7 @@ function UserAvatar({
     const ringClass = ring ? 'ring-2 ring-bg-primary' : ''
     return (
         <span
-            className={`relative inline-flex shrink-0 select-none items-center justify-center font-semibold animate-fade-in-fast motion-reduce:animate-none ${textClass} ${radiusClass} ${ringClass} ${className}`}
+            className={`relative inline-flex shrink-0 select-none items-center justify-center font-semibold animate-fade-in-fast motion-reduce:animate-none ${textClass} ${radiusClass} ${ringClass}`}
             style={{
                 background: finalAccent,
                 fontSize: `${fontSize}px`,
