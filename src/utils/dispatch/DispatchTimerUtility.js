@@ -142,6 +142,20 @@ export function yardsByPlant(feed, now) {
     return Object.keys(feed.aujs_yards || {}).length ? feed.aujs_yards : null
 }
 
+/** An hourly rate needs at least this long between a plant's first load and its last. */
+const LOADING_RATE_MIN_MS = 30 * 60 * 1000
+
+/** What a plant has loaded today by its AUJS tickets, `{ yards, loads, first, last }`, with `yardsPerHour`
+ *  and `loadsPerHour` from its first load to its last. The rates are null until those are half an hour
+ *  apart. Null when it has loaded nothing today. */
+export function loadingRate(feed, plantCode, now) {
+    const loaded = feed?.aujs_plants?.[plantCode]
+    if (!loaded?.last || !isSameDispatchDay(loaded.last, now)) return null
+    const ms = new Date(loaded.last) - new Date(loaded.first)
+    const perHour = (n) => (ms >= LOADING_RATE_MIN_MS ? (n * 3600000) / ms : null)
+    return { ...loaded, loadsPerHour: perHour(loaded.loads), yardsPerHour: perHour(loaded.yards) }
+}
+
 /** Loads that have missed the time their truck had to leave the plant, the way AUJS works it out:
  *  time on the job less batch, yard wash and travel. A first load is late with the first truck, a
  *  later one late on spacing. By plant code, most late first. */
