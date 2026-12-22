@@ -24,7 +24,14 @@ const PENDING_COLUMNS = [
 const TRAINING_COLUMNS = [
     NAME_COLUMN,
     PLANT_CODE_COLUMN,
-    { label: 'Trainer', value: (row) => row.assignedTrainerName || <span className="italic">No trainer</span> },
+    {
+        label: 'Trainer',
+        value: (row) => (
+            <span className="block min-w-20 [overflow-wrap:anywhere]">
+                {row.assignedTrainerName || <span className="italic">No trainer</span>}
+            </span>
+        )
+    },
     {
         kind: 'total',
         label: 'Days In',
