@@ -59,7 +59,7 @@ export function AssetStatisticsKPIStrip({ config, summary }) {
     if (tiles.length < 5) tiles.push(tenureTile)
 
     return (
-        <StatGroup columns={5}>
+        <StatGroup>
             {tiles.slice(0, 5).map((tile) => (
                 <Stat key={tile.label} hint={tile.hint} label={tile.label} value={tile.value} />
             ))}
