@@ -2,7 +2,7 @@ import React from 'react'
 
 import DetailViewSection from '../sections/DetailViewSection'
 
-/** Make, model and year, after the VIN when `setVin` is given. VINs never contain I, O or Q, so
+/** Make, model and year, after the VIN when `setVin` is given. VINs never contain `I`, `O` or `Q`, so
  *  those are dropped as they are typed. `children` go after the year. */
 export default function AssetVehicleInfoCard({
     canEdit,
