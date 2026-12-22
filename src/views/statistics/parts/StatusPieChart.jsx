@@ -1,8 +1,8 @@
 import React from 'react'
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 
+import { PLAN_STATS_CHART_TOOLTIP_STYLE } from '../../../constants/plans/PlanStatisticsConstants'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
-import { PLAN_STATS_CHART_TOOLTIP_STYLE } from '../../../utils/plans/PlanStatisticsUtility'
 
 /** Chart colours by `displayStatus`, which includes shop sub-statuses. Others use `fallbackColors`. */
 const STATUS_PALETTE = {
@@ -29,24 +29,33 @@ const fallbackColors = [
 const colorFor = (label, index) => STATUS_PALETTE[label] || fallbackColors[index % fallbackColors.length]
 
 /** Donut of the fleet's status mix. Retired assets never reach it — the
- *  distribution is aggregated over operational items only. */
+ *  distribution is aggregated over operational items only. As tall as `CategoricalBarChart`, which
+ *  sits beside it. */
 export function StatusPieChart({ data }) {
     if (!data?.length) {
         return (
-            <div className="flex items-center justify-center py-8 text-[12px] text-text-tertiary">
+            <div className="flex items-center justify-center py-8 text-[13px] text-text-secondary">
                 No status data in scope.
             </div>
         )
     }
     return (
-        <div className="h-64">
+        <div className="h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                     <Tooltip
                         contentStyle={PLAN_STATS_CHART_TOOLTIP_STYLE}
                         formatter={(value) => [fmtInt(value), 'Assets']}
+                        itemStyle={{ color: 'var(--text-primary)' }}
                     />
-                    <Legend wrapperStyle={{ fontSize: 11 }} />
+                    <Legend
+                        align="right"
+                        formatter={(label) => <span className="text-text-secondary">{label}</span>}
+                        iconSize={10}
+                        layout="vertical"
+                        verticalAlign="middle"
+                        wrapperStyle={{ fontSize: 12, lineHeight: '20px' }}
+                    />
                     <Pie
                         data={data}
                         dataKey="count"
