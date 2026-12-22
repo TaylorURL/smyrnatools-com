@@ -3,7 +3,7 @@ import React from 'react'
 import { ScrollTable } from './StatisticsPanels'
 import { StatusPill } from './StatusPill'
 
-const HEAD = 'sticky top-0 z-10 whitespace-nowrap bg-bg-tertiary px-3 py-2 text-xs font-medium text-text-secondary'
+const HEAD = 'sticky top-0 z-10 bg-bg-tertiary px-3 py-2 text-xs font-medium text-text-secondary'
 
 /** A "top assets" table: name, plant, status, and one value column set by `headerLabel`,
  *  `valueAccessor` and `valueFormatter`. `onSelect` gets the whole row. */
@@ -19,13 +19,13 @@ export function AssetWatchlistTable({ headerLabel, onSelect, rows, valueAccessor
         <ScrollTable fitsFrom={640}>
             <thead>
                 <tr>
-                    <th scope="col" className={`${HEAD} left-0 z-20 text-left`}>
+                    <th scope="col" className={`${HEAD} left-0 z-20 whitespace-nowrap text-left`}>
                         Asset
                     </th>
-                    <th scope="col" className={`${HEAD} text-left`}>
+                    <th scope="col" className={`${HEAD} whitespace-nowrap text-left`}>
                         Plant
                     </th>
-                    <th scope="col" className={`${HEAD} text-left`}>
+                    <th scope="col" className={`${HEAD} whitespace-nowrap text-left`}>
                         Status
                     </th>
                     <th scope="col" className={`${HEAD} text-right`}>
@@ -39,7 +39,7 @@ export function AssetWatchlistTable({ headerLabel, onSelect, rows, valueAccessor
                     const formatted = valueFormatter ? valueFormatter(value, row) : value
                     return (
                         <tr key={row.id || row.identifier}>
-                            <td className="sticky left-0 min-w-[140px] [overflow-wrap:anywhere] bg-bg-primary px-3 py-2">
+                            <td className="sticky left-0 min-w-24 [overflow-wrap:anywhere] bg-bg-primary px-3 py-2">
                                 <button
                                     type="button"
                                     onClick={() => onSelect?.(row)}
@@ -57,7 +57,7 @@ export function AssetWatchlistTable({ headerLabel, onSelect, rows, valueAccessor
                             <td className="whitespace-nowrap px-3 py-2">
                                 <StatusPill status={row.status} />
                             </td>
-                            <td className="min-w-[120px] px-3 py-2 text-right font-mono font-semibold tabular-nums text-text-primary">
+                            <td className="min-w-16 px-3 py-2 text-right font-mono font-semibold tabular-nums text-text-primary">
                                 {formatted}
                             </td>
                         </tr>
