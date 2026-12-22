@@ -10,6 +10,17 @@ import ErrorMessage from '../shell/ErrorMessage'
  *  aria-describedby, so the message reaches a screen reader from the field. */
 export const ADD_VIEW_ERROR_ID = 'add-view-error'
 
+/** Every form's fields: two even columns from 640, and one gap from label to control to help. */
+const FORM_FIELDS = [
+    '[&_.form-row]:grid-cols-1',
+    '[&_.form-row]:sm:grid-cols-2',
+    '[&_.grid]:sm:grid-cols-2',
+    '[&_.grid>div]:gap-2',
+    '[&_.form-group]:mb-0',
+    '[&_.form-group>label]:mb-0',
+    '[&_select]:py-0'
+].join(' ')
+
 /** Pins the form's last row (`AddViewActions`) to the bottom as the dialog footer. Classes are
  *  written out in full so Tailwind finds them. */
 const FORM_FOOTER = [
@@ -26,7 +37,7 @@ const FORM_FOOTER = [
     '[&_form>div:last-child]:border-border-light',
     '[&_form>div:last-child]:bg-bg-secondary',
     '[&_form>div:last-child]:px-6',
-    '[&_form>div:last-child]:py-3.5'
+    '[&_form>div:last-child]:py-3'
 ].join(' ')
 
 /** Cancel and submit buttons at the end of every add form. It must be the form's last child,
@@ -59,7 +70,7 @@ function AddViewBody({ anchorRef, children, error, onDismissError, opener }) {
 
     return (
         <div ref={anchorRef} className="px-6 pt-5">
-            <div className={`add-view-form gap-5 overflow-visible !p-0 ${FORM_FOOTER}`}>
+            <div className={`add-view-form !gap-6 overflow-visible !p-0 ${FORM_FIELDS} ${FORM_FOOTER}`}>
                 <ErrorMessage id={ADD_VIEW_ERROR_ID} message={error} onDismiss={onDismissError} />
                 {children}
             </div>
