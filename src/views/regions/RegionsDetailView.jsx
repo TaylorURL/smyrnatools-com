@@ -1,13 +1,8 @@
 import React, { useEffect, useState } from 'react'
 
 import DialogListRow from '../../components/dialogs/DialogListRow'
-import {
-    PlantChip,
-    PlantRowCode,
-    PlantRowGrid,
-    PlantRowsEmpty,
-    PlantSearchField
-} from '../../components/plants/PlantCodeList'
+import DialogSearchField from '../../components/dialogs/DialogSearchField'
+import { PlantChip, PlantRowCode, PlantRowGrid, PlantRowsEmpty } from '../../components/plants/PlantCodeList'
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import { DETAIL_SELECT_CLS } from '../../constants/sections/DetailFormConstants'
 import { PlantService } from '../../services/plants/PlantService'
@@ -305,7 +300,9 @@ function RegionsDetailView({ region, onClose, onDelete, onUpdate }) {
                                 </div>
                             )}
                             <div className="flex flex-wrap items-center gap-2">
-                                <PlantSearchField
+                                <DialogSearchField
+                                    type="search"
+                                    className="w-full sm:w-80"
                                     clearLabel="Clear plant search"
                                     label="Search plants"
                                     placeholder="Search by code or name"
