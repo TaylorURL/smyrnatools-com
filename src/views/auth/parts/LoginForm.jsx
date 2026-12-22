@@ -4,6 +4,15 @@ import { SESSION_STORAGE_KEYS } from '../../../constants/auth/AuthConstants'
 import { useAuth } from '../../../hooks/auth/useAuth'
 import { lazyWithRecovery } from '../../../utils/network/ChunkRecoveryUtility'
 import ValidationUtility from '../../../utils/validations/ValidationUtility'
+import LoginPanel, {
+    FIELD_CLS,
+    FIELD_INVALID_CLS,
+    FIELD_LABEL_CLS,
+    LoginAlert,
+    LoginSubmitButton,
+    MEDIA_FOCUS_CLS,
+    PANEL_LINK_CLS
+} from './LoginPanel'
 
 const PasswordRecoveryView = lazyWithRecovery(() => import('../PasswordRecoveryView'))
 
@@ -11,15 +20,15 @@ const STRENGTH_DEBOUNCE_MS = 300
 const SUBMIT_TIMEOUT_MS = 10000
 
 const STRENGTH_TONE_CLS = {
-    Medium: 'text-status-warning',
-    Strong: 'text-status-active',
-    Weak: 'text-status-danger'
+    Medium: 'text-amber-300',
+    Strong: 'text-emerald-300',
+    Weak: 'text-rose-300'
 }
 
 const STRENGTH_FILL_CLS = {
-    Medium: 'bg-status-warning',
-    Strong: 'bg-status-active',
-    Weak: 'bg-status-danger'
+    Medium: 'bg-amber-300',
+    Strong: 'bg-emerald-300',
+    Weak: 'bg-rose-300'
 }
 
 const STRENGTH_WIDTH_CLS = {
@@ -28,20 +37,20 @@ const STRENGTH_WIDTH_CLS = {
     Weak: 'w-1/3'
 }
 
+/** Drawn for as long as sign-up is open, so the fields below it stay put once a password is scored. */
 const PasswordStrengthBar = memo(function PasswordStrengthBar({ strength }) {
-    if (!strength) return null
     return (
-        <div className="mb-4 -mt-2">
-            <div className="flex items-center gap-2">
-                <div className="flex-1 h-1 rounded-sm bg-white/10">
-                    <div
-                        className={`h-full rounded-sm transition-[width] duration-300 ${STRENGTH_FILL_CLS[strength] || ''} ${STRENGTH_WIDTH_CLS[strength] || 'w-0'}`}
-                    />
-                </div>
-                <span className={`text-[11.5px] font-semibold ${STRENGTH_TONE_CLS[strength] || 'text-white/70'}`}>
+        <div className="flex h-4 items-center gap-2">
+            <div className="h-1 flex-1 rounded-full bg-white/10">
+                <div
+                    className={`h-full rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none ${STRENGTH_FILL_CLS[strength] || ''} ${STRENGTH_WIDTH_CLS[strength] || 'w-0'}`}
+                />
+            </div>
+            {strength && (
+                <span className={`text-[12px] font-semibold ${STRENGTH_TONE_CLS[strength] || 'text-white/70'}`}>
                     {strength}
                 </span>
-            </div>
+            )}
         </div>
     )
 })
@@ -55,20 +64,6 @@ const constantTimeEqual = (a, b) => {
     }
     return mismatch === 0
 }
-
-const INPUT_CLS =
-    'w-full rounded-md border border-white/15 bg-white/[0.06] text-white text-[13.5px] ' +
-    'px-3 py-2.5 outline-none focus-visible:outline-none transition-[border-color,background-color,box-shadow] duration-150 ease-out motion-reduce:transition-none ' +
-    'placeholder:text-white/40 hover:border-white/25 ' +
-    'focus:border-white/50 focus:bg-white/[0.1] ' +
-    'field-on-media'
-
-const LABEL_CLS = 'mb-1.5 block text-[12.5px] font-medium text-white/75'
-
-const ALERT_BASE_CLS =
-    'mb-5 flex items-start gap-2 rounded-md border px-3 py-2 text-[12.5px] leading-snug animate-msg-in motion-reduce:animate-none'
-
-const INVALID_CLS = 'border-rose-400/70 bg-rose-400/[0.08]'
 
 const ERROR_ALERT_ID = 'login-error'
 
@@ -98,7 +93,7 @@ function LoginForm() {
     const fieldProps = (field, extra = '') => {
         const isInvalid = invalidFields.includes(field)
         return {
-            className: `${INPUT_CLS}${extra ? ` ${extra}` : ''}${isInvalid ? ` ${INVALID_CLS}` : ''}`,
+            className: `${FIELD_CLS}${extra ? ` ${extra}` : ''}${isInvalid ? ` ${FIELD_INVALID_CLS}` : ''}`,
             ...(isInvalid ? { 'aria-describedby': ERROR_ALERT_ID, 'aria-invalid': true } : {})
         }
     }
@@ -222,7 +217,7 @@ function LoginForm() {
         return (
             <Suspense
                 fallback={
-                    <div className="flex min-h-[260px] w-full items-center justify-center rounded-card border border-white/10 bg-slate-950/45 backdrop-blur-xl">
+                    <div className="flex min-h-[302px] w-full items-center justify-center rounded-card border border-white/10 bg-slate-950/45 backdrop-blur-xl">
                         <i className="fas fa-circle-notch fa-spin text-xl text-white/80" aria-hidden="true" />
                     </div>
                 }
@@ -233,22 +228,22 @@ function LoginForm() {
     }
 
     return (
-        <div className="w-full rounded-card border border-white/10 bg-slate-950/45 p-5 shadow-modal backdrop-blur-xl sm:p-6">
-            <div className="mb-5 flex flex-col gap-1.5">
-                <h2 className="m-0 font-heading text-[22px] font-bold leading-tight tracking-tight text-white">
-                    {isSignUp ? 'Create account' : 'Sign in to Smyrna Tools'}
-                </h2>
-                <p className="m-0 text-[12.5px] text-white/70">
-                    {isSignUp
-                        ? 'Fill in your details to request access to Smyrna Tools.'
-                        : 'Enter your credentials to continue.'}
-                </p>
-            </div>
-            <form onSubmit={handleSubmit} noValidate>
+        <LoginPanel
+            title={isSignUp ? 'Create account' : 'Sign in to Smyrna Tools'}
+            description={
+                isSignUp
+                    ? 'Fill in your details to request access to Smyrna Tools.'
+                    : 'Enter your credentials to continue.'
+            }
+            switchPrompt={isSignUp ? 'Already have an account?' : "Don't have an account?"}
+            switchLabel={isSignUp ? 'Sign in' : 'Sign up'}
+            onSwitch={toggleSignUp}
+        >
+            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
                 {isSignUp && (
-                    <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div>
-                            <label htmlFor="login-first-name" className={LABEL_CLS}>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="flex min-w-0 flex-col gap-2">
+                            <label htmlFor="login-first-name" className={FIELD_LABEL_CLS}>
                                 First name
                             </label>
                             <input
@@ -261,8 +256,8 @@ function LoginForm() {
                                 required
                             />
                         </div>
-                        <div>
-                            <label htmlFor="login-last-name" className={LABEL_CLS}>
+                        <div className="flex min-w-0 flex-col gap-2">
+                            <label htmlFor="login-last-name" className={FIELD_LABEL_CLS}>
                                 Last name
                             </label>
                             <input
@@ -277,8 +272,8 @@ function LoginForm() {
                         </div>
                     </div>
                 )}
-                <div className="mb-4">
-                    <label htmlFor="login-email" className={LABEL_CLS}>
+                <div className="flex flex-col gap-2">
+                    <label htmlFor="login-email" className={FIELD_LABEL_CLS}>
                         Email address
                     </label>
                     <input
@@ -291,17 +286,13 @@ function LoginForm() {
                         required
                     />
                 </div>
-                <div className="mb-4">
-                    <div className="mb-1.5 flex items-baseline justify-between gap-2">
-                        <label htmlFor="login-password" className={`${LABEL_CLS} mb-0`}>
+                <div className="flex flex-col gap-2">
+                    <div className="flex items-baseline justify-between gap-2">
+                        <label htmlFor="login-password" className={FIELD_LABEL_CLS}>
                             Password
                         </label>
                         {!isSignUp && (
-                            <button
-                                type="button"
-                                onClick={openRecovery}
-                                className="cursor-pointer border-none bg-transparent p-0 text-[12px] font-medium text-sky-300 transition-colors duration-150 ease-out hover:text-sky-200 hover:underline focus-visible:underline focus-visible:outline-none motion-reduce:transition-none"
-                            >
+                            <button type="button" onClick={openRecovery} className={`${PANEL_LINK_CLS} font-medium`}>
                                 Forgot password?
                             </button>
                         )}
@@ -321,16 +312,16 @@ function LoginForm() {
                             onClick={togglePassword}
                             aria-label={showPassword ? 'Hide password' : 'Show password'}
                             aria-pressed={showPassword}
-                            className="absolute inset-y-0 right-0 inline-flex w-9 cursor-pointer items-center justify-center border-none bg-transparent text-sm text-white/50 transition-colors duration-150 ease-out hover:text-white focus-visible:rounded-md focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 motion-reduce:transition-none"
+                            className={`absolute right-0 top-0 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent text-sm text-white/60 transition-colors duration-150 ease-out hover:text-white motion-reduce:transition-none ${MEDIA_FOCUS_CLS}`}
                         >
                             <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`} aria-hidden="true" />
                         </button>
                     </div>
+                    {isSignUp && <PasswordStrengthBar strength={passwordStrength} />}
                 </div>
-                {isSignUp && password && <PasswordStrengthBar strength={passwordStrength} />}
                 {isSignUp && (
-                    <div className="mb-4">
-                        <label htmlFor="login-confirm-password" className={LABEL_CLS}>
+                    <div className="flex flex-col gap-2">
+                        <label htmlFor="login-confirm-password" className={FIELD_LABEL_CLS}>
                             Confirm password
                         </label>
                         <div className="relative">
@@ -340,12 +331,12 @@ function LoginForm() {
                                 value={confirmPassword}
                                 onChange={(e) => setConfirmPassword(e.target.value)}
                                 autoComplete="new-password"
-                                {...fieldProps('confirmPassword', 'pr-9')}
+                                {...fieldProps('confirmPassword', 'pr-10')}
                                 required
                             />
                             {confirmPassword && password === confirmPassword && (
                                 <i
-                                    className="fas fa-check absolute right-3 top-1/2 -translate-y-1/2 text-status-active"
+                                    className="fas fa-check absolute right-3 top-1/2 -translate-y-1/2 text-emerald-300"
                                     aria-hidden="true"
                                 />
                             )}
@@ -353,69 +344,22 @@ function LoginForm() {
                     </div>
                 )}
                 {sessionExpiredNotice && !errorMessage && !successMessage && (
-                    <div
-                        role="status"
-                        aria-live="polite"
-                        className={`${ALERT_BASE_CLS} border-amber-400/40 bg-amber-400/10 text-white`}
-                    >
-                        <i className="fas fa-info-circle mt-0.5 shrink-0 text-amber-300" aria-hidden="true" />
-                        <span>Your session expired. Please sign in again.</span>
-                    </div>
+                    <LoginAlert tone="notice">Your session expired. Please sign in again.</LoginAlert>
                 )}
                 {errorMessage && (
-                    <div
-                        role="alert"
-                        id={ERROR_ALERT_ID}
-                        className={`${ALERT_BASE_CLS} border-rose-400/40 bg-rose-400/10 text-white`}
-                    >
-                        <i className="fas fa-exclamation-circle mt-0.5 shrink-0 text-rose-300" aria-hidden="true" />
-                        <span>{errorMessage}</span>
-                    </div>
+                    <LoginAlert tone="error" id={ERROR_ALERT_ID}>
+                        {errorMessage}
+                    </LoginAlert>
                 )}
-                {successMessage && (
-                    <div
-                        role="status"
-                        aria-live="polite"
-                        className={`${ALERT_BASE_CLS} border-emerald-400/40 bg-emerald-400/10 text-white`}
-                    >
-                        <i className="fas fa-check-circle mt-0.5 shrink-0 text-emerald-300" aria-hidden="true" />
-                        <span>{successMessage}</span>
-                    </div>
-                )}
-                <button
-                    type="submit"
-                    disabled={isSubmitting || loading}
-                    className={`mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-white/20 bg-white px-4 py-2.5 text-[13px] font-bold tracking-tight text-slate-950 transition-[filter,transform,opacity,background-color] duration-150 ease-out hover:bg-white/95 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 motion-reduce:transition-none ${isSubmitting || loading ? 'cursor-not-allowed opacity-70' : ''}`}
-                >
-                    {isSubmitting || loading ? (
-                        <>
-                            <i className="fas fa-circle-notch fa-spin" aria-hidden="true" />
-                            Processing…
-                        </>
-                    ) : (
-                        <>
-                            <i
-                                className={`fas ${isSignUp ? 'fa-user-plus' : 'fa-arrow-right-to-bracket'} text-[11px]`}
-                                aria-hidden="true"
-                            />
-                            {isSignUp ? 'Create account' : 'Sign in'}
-                        </>
-                    )}
-                </button>
+                {successMessage && <LoginAlert tone="success">{successMessage}</LoginAlert>}
+                <LoginSubmitButton
+                    busy={isSubmitting || loading}
+                    busyLabel="Processing…"
+                    icon={isSignUp ? 'fa-user-plus' : 'fa-arrow-right-to-bracket'}
+                    label={isSignUp ? 'Create account' : 'Sign in'}
+                />
             </form>
-            <div className="mt-5 flex items-center justify-center gap-1.5 border-t border-white/10 pt-4 text-[12px]">
-                <span className="text-white/70">
-                    {isSignUp ? 'Already have an account?' : "Don't have an account?"}
-                </span>
-                <button
-                    type="button"
-                    onClick={toggleSignUp}
-                    className="cursor-pointer border-none bg-transparent p-0 font-bold text-sky-300 transition-colors duration-150 ease-out hover:text-sky-200 hover:underline focus-visible:underline focus-visible:outline-none motion-reduce:transition-none"
-                >
-                    {isSignUp ? 'Sign in' : 'Sign up'}
-                </button>
-            </div>
-        </div>
+        </LoginPanel>
     )
 }
 

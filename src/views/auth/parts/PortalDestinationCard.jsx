@@ -1,5 +1,7 @@
 import React, { memo } from 'react'
 
+import { MEDIA_FOCUS_CLS } from './LoginPanel'
+
 /** Icon colours for each tone, brightened to read against the dark video. */
 const TONE_STYLES = {
     accent: 'text-sky-300',
@@ -22,31 +24,31 @@ const PortalDestinationCard = memo(function PortalDestinationCard({
     const isExternal = Boolean(href)
     const toneCls = TONE_STYLES[tone] || TONE_STYLES.neutral
     const baseClasses = [
-        'group block w-full rounded-card border border-white/10 bg-white/[0.04] px-4 py-3.5 text-left no-underline backdrop-blur-md',
-        'transition-[background-color,border-color,transform] duration-150 ease-out motion-reduce:transition-none',
-        'hover:border-white/20 hover:bg-white/[0.08]',
-        'focus-visible:outline-none focus-visible:border-white/40 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950'
+        'group block w-full rounded-card border border-white/10 bg-slate-950/45 p-4 text-left no-underline backdrop-blur-xl',
+        'transition-colors duration-150 ease-out motion-reduce:transition-none',
+        'hover:border-white/20 hover:bg-slate-950/30',
+        MEDIA_FOCUS_CLS
     ].join(' ')
 
     const content = (
         <div className="flex items-center gap-4">
             <span
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/[0.06] ${toneCls}`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[4px] border border-white/10 bg-white/[0.06] ${toneCls}`}
                 aria-hidden="true"
             >
                 <i className={`fas fa-${icon} text-base`} />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <span className="truncate font-heading text-[15px] font-bold tracking-tight text-white">
                         {title}
                     </span>
-                    {meta && <span className="text-[12px] text-white/60">{meta}</span>}
+                    {meta && <span className="text-[12px] text-white/70">{meta}</span>}
                 </div>
-                <span className="text-[12.5px] leading-snug text-white/70">{description}</span>
+                <span className="text-[13px] leading-snug text-white/70">{description}</span>
             </div>
             <span
-                className="ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-white/50 transition-[transform,color] duration-150 group-hover:translate-x-0.5 group-hover:text-white motion-reduce:transition-none"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center text-white/60 transition-colors duration-150 ease-out group-hover:text-white motion-reduce:transition-none"
                 aria-hidden="true"
             >
                 <i className={`fas ${isExternal ? 'fa-arrow-up-right-from-square' : 'fa-arrow-right'} text-xs`} />
