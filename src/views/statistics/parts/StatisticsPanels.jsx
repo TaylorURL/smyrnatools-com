@@ -81,6 +81,14 @@ const HEAD =
 /** Columns that several people tables share. */
 export const NAME_COLUMN = { label: 'Name', value: (row) => row.name }
 export const PLANT_CODE_COLUMN = { kind: 'code', label: 'Plant', value: (row) => row.plant }
+/** Browsers do not end a line after a slash by themselves, so a position gets a place to break there. */
+export const POSITION_COLUMN = {
+    label: 'Position',
+    value: ({ position }) =>
+        position?.includes('/')
+            ? position.split('/').flatMap((part, index) => (index ? ['/', <wbr key={index} />, part] : [part]))
+            : position
+}
 export const PLANT_COLUMN = {
     firstWidth: 'min-w-16',
     label: 'Plant',

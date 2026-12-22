@@ -9,9 +9,8 @@ import {
 } from '../../../utils/statistics/PersonStatisticsFormatUtility'
 import { AssetStatisticsEmpty } from './AssetStatisticsEmpty'
 import { PersonStatisticsHiringRosterPanels } from './PersonStatisticsHiringRosterPanels'
-import { NAME_COLUMN, PLANT_CODE_COLUMN, TablePanel } from './StatisticsPanels'
+import { NAME_COLUMN, PLANT_CODE_COLUMN, POSITION_COLUMN, TablePanel } from './StatisticsPanels'
 
-const POSITION_COLUMN = { label: 'Position', value: (row) => row.position }
 const PENDING_COLUMNS = [
     NAME_COLUMN,
     PLANT_CODE_COLUMN,

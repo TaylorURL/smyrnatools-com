@@ -1,9 +1,8 @@
 import React from 'react'
 
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
-import { NAME_COLUMN, PLANT_CODE_COLUMN, PLANT_COLUMN, TablePanel } from './StatisticsPanels'
+import { NAME_COLUMN, PLANT_CODE_COLUMN, PLANT_COLUMN, POSITION_COLUMN, TablePanel } from './StatisticsPanels'
 
-const POSITION_COLUMN = { label: 'Position', value: (row) => row.position }
 const RECENT_HIRE_COLUMNS = [
     NAME_COLUMN,
     PLANT_CODE_COLUMN,
