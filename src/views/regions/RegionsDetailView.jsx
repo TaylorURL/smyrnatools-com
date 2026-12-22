@@ -1,7 +1,57 @@
 import React, { useEffect, useState } from 'react'
 
+import DialogListRow from '../../components/dialogs/DialogListRow'
+import DialogSearchField from '../../components/dialogs/DialogSearchField'
+import { PlantChip, PlantRowCode, PlantRowGrid, PlantRowsEmpty } from '../../components/plants/PlantCodeList'
 import DetailViewSection from '../../components/sections/DetailViewSection'
+import { DETAIL_SELECT_CLS } from '../../constants/sections/DetailFormConstants'
 import { PlantService } from '../../services/plants/PlantService'
+
+/** One district: its plants as chips, and a select that adds another of the region's plants. */
+function DistrictBox({ name, onAdd, onRemove, otherCodes, plantCodes, plantNameOf }) {
+    return (
+        <div className="rounded-card border border-border-light">
+            <div className="flex items-center justify-between gap-3 border-b border-border-light px-4 py-3">
+                <span className="min-w-0 truncate text-[13px] font-medium text-text-primary">{name}</span>
+                <span className="shrink-0 text-xs tabular-nums text-text-secondary">
+                    {plantCodes.length} plant{plantCodes.length !== 1 ? 's' : ''}
+                </span>
+            </div>
+            <div className="flex flex-col gap-3 p-4">
+                {plantCodes.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                        {plantCodes.map((code) => (
+                            <PlantChip
+                                key={code}
+                                code={code}
+                                name={plantNameOf(code)}
+                                onRemove={() => onRemove(code)}
+                                removeLabel={`Remove ${code} from ${name}`}
+                            />
+                        ))}
+                    </div>
+                )}
+                {otherCodes.length > 0 && (
+                    <select
+                        className={DETAIL_SELECT_CLS}
+                        aria-label={`Add plant to ${name}`}
+                        value=""
+                        onChange={(e) => {
+                            if (e.target.value) onAdd(e.target.value)
+                        }}
+                    >
+                        <option value="">Add plant to {name}...</option>
+                        {otherCodes.map((code) => (
+                            <option key={code} value={code}>
+                                ({code}) {plantNameOf(code) || ''}
+                            </option>
+                        ))}
+                    </select>
+                )}
+            </div>
+        </div>
+    )
+}
 
 /**
  * @param {Object} props
@@ -150,6 +200,7 @@ function RegionsDetailView({ region, onClose, onDelete, onUpdate }) {
         setDistrictNames((prev) => [...prev, name])
         setNewDistrictName('')
     }
+    const plantNameOf = (code) => visiblePlants.find((p) => p.plant_code === code)?.plant_name
     const noPlantsAvailable = !loading && visiblePlants.length === 0
     return (
         <DetailViewSection
@@ -166,7 +217,7 @@ function RegionsDetailView({ region, onClose, onDelete, onUpdate }) {
                 <>
                     <button
                         type="button"
-                        className="global-button-primary flex-1 justify-center"
+                        className="btn-primary flex-1 justify-center"
                         onClick={handleSave}
                         disabled={saving || loading}
                     >
@@ -175,7 +226,7 @@ function RegionsDetailView({ region, onClose, onDelete, onUpdate }) {
                     </button>
                     <button
                         type="button"
-                        className="global-button-danger flex-1 justify-center"
+                        className="btn-danger flex-1 justify-center"
                         onClick={() => setShowDeleteConfirmation(true)}
                         disabled={saving || loading}
                     >
@@ -192,158 +243,114 @@ function RegionsDetailView({ region, onClose, onDelete, onUpdate }) {
         >
             <DetailViewSection.Section id="info" title="Region Information" icon="fas fa-map-marker-alt">
                 <DetailViewSection.Card title="Basic Information" icon="fas fa-id-card">
-                    <div className="flex flex-col gap-1.5">
-                        <label>Region Code</label>
-                        <input
-                            type="text"
-                            className="w-full h-9 rounded-[4px] border border-border-medium bg-bg-primary px-3 text-[13px] text-text-primary outline-none focus-visible:outline-none transition-colors hover:border-border-medium focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 disabled:cursor-not-allowed disabled:opacity-60"
-                            value={regionCode}
-                            disabled
-                        />
+                    <div className="form-group">
+                        <label htmlFor="region-code">Region Code</label>
+                        <input id="region-code" type="text" className="form-control" value={regionCode} disabled />
                     </div>
-                    <div className="flex flex-col gap-1.5">
-                        <label>Region Name</label>
+                    <div className="form-group">
+                        <label htmlFor="region-name">Region Name</label>
                         <input
+                            id="region-name"
                             type="text"
-                            className="w-full h-9 rounded-[4px] border border-border-medium bg-bg-primary px-3 text-[13px] text-text-primary outline-none focus-visible:outline-none transition-colors hover:border-border-medium focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="form-control"
                             value={regionName}
                             onChange={(e) => setRegionName(e.target.value)}
                         />
                     </div>
-                    <div className="flex flex-col gap-1.5">
-                        <label>Type</label>
-                        <div className="relative">
-                            <select
-                                className="w-full appearance-none cursor-pointer rounded-card border border-border-light bg-bg-secondary pl-4 pr-10 py-3 text-sm text-text-primary outline-none focus-visible:outline-none transition-colors hover:border-border-medium focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30"
-                                value={regionType}
-                                onChange={(e) => setRegionType(e.target.value)}
-                            >
-                                <option value="" disabled>
-                                    Select Type
-                                </option>
-                                <option value="Concrete">Concrete</option>
-                                <option value="Aggregate">Aggregate</option>
-                                <option value="Office">Office</option>
-                            </select>
-                            <i
-                                aria-hidden="true"
-                                className="fas fa-chevron-down pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] text-text-tertiary"
-                            />
-                        </div>
+                    <div className="form-group">
+                        <label htmlFor="region-type">Type</label>
+                        <select
+                            id="region-type"
+                            className={DETAIL_SELECT_CLS}
+                            value={regionType}
+                            onChange={(e) => setRegionType(e.target.value)}
+                        >
+                            <option value="" disabled>
+                                Select Type
+                            </option>
+                            <option value="Concrete">Concrete</option>
+                            <option value="Aggregate">Aggregate</option>
+                            <option value="Office">Office</option>
+                        </select>
                     </div>
                 </DetailViewSection.Card>
             </DetailViewSection.Section>
             <DetailViewSection.Section id="plants" title="Assigned Plants" icon="fas fa-industry">
                 <DetailViewSection.Card title={`Plants (${plantCodes.length} selected)`} icon="fas fa-sitemap">
                     {noPlantsAvailable ? (
-                        <div className="text-text-secondary text-sm py-4 text-center">
+                        <p className="m-0 py-4 text-center text-sm text-text-secondary">
                             No plants available. Please add plants to the system.
-                        </div>
+                        </p>
                     ) : (
-                        <div className="flex flex-col gap-3">
+                        <div className="flex flex-col gap-4">
                             {plantCodes.length > 0 && (
-                                <div className="flex flex-wrap gap-1.5">
-                                    {plantCodes.map((code) => {
-                                        const p = visiblePlants.find((pl) => pl.plant_code === code)
-                                        return (
-                                            <span
-                                                key={code}
-                                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-[color:color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] text-[var(--accent)]"
-                                            >
-                                                <span className="font-bold">{code}</span>
-                                                {p?.plant_name && <span className="opacity-80">{p.plant_name}</span>}
-                                                <button
-                                                    type="button"
-                                                    className="ml-0.5 cursor-pointer bg-transparent border-none text-sm leading-none opacity-70 hover:opacity-100 transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 rounded"
-                                                    onClick={() => removeChip(code)}
-                                                    aria-label={`Remove ${code}`}
-                                                >
-                                                    <i className="fas fa-xmark" aria-hidden="true" />
-                                                </button>
-                                            </span>
-                                        )
-                                    })}
-                                    <button
-                                        type="button"
-                                        className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer border border-border-light bg-bg-secondary text-text-secondary hover:bg-bg-tertiary hover:text-text-primary transition-[colors,transform] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-                                        onClick={clearAllSelected}
-                                    >
+                                <div className="flex flex-wrap gap-2">
+                                    {plantCodes.map((code) => (
+                                        <PlantChip
+                                            key={code}
+                                            code={code}
+                                            name={plantNameOf(code)}
+                                            onRemove={() => removeChip(code)}
+                                            removeLabel={`Remove ${code}`}
+                                        />
+                                    ))}
+                                    <button type="button" className="btn-secondary" onClick={clearAllSelected}>
                                         Clear All
                                     </button>
                                 </div>
                             )}
-                            <div className="flex items-center gap-2">
-                                <div className="relative flex-1">
-                                    <i
-                                        aria-hidden="true"
-                                        className="fas fa-magnifying-glass pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[11px] text-text-tertiary"
-                                    />
-                                    <input
-                                        type="search"
-                                        className="w-full rounded-card border border-border-light bg-bg-secondary pl-10 pr-10 py-3 text-sm text-text-primary outline-none focus-visible:outline-none transition-colors hover:border-border-medium focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 [&::-webkit-search-cancel-button]:hidden"
-                                        placeholder="Search by code or name"
-                                        value={plantQuery}
-                                        onChange={(e) => setPlantQuery(e.target.value)}
-                                        aria-label="Search plants"
-                                    />
-                                    {plantQuery && (
-                                        <button
-                                            type="button"
-                                            aria-label="Clear plant search"
-                                            onClick={() => setPlantQuery('')}
-                                            className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-bg-hover hover:text-text-primary"
-                                        >
-                                            <i className="fas fa-times text-[10px]" />
-                                        </button>
-                                    )}
-                                </div>
-                                <span className="text-xs text-text-secondary whitespace-nowrap">
-                                    {filteredPlants.length} results
-                                </span>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <DialogSearchField
+                                    type="search"
+                                    className="w-full sm:w-80"
+                                    label="Search plants"
+                                    placeholder="Search by code or name"
+                                    value={plantQuery}
+                                    onChange={setPlantQuery}
+                                />
                                 <button
                                     type="button"
-                                    className="flex items-center gap-2 rounded-card border border-border-light bg-bg-primary px-3 py-2 text-[13px] font-semibold text-text-primary whitespace-nowrap transition-[colors,transform] duration-150 ease-out motion-reduce:transition-none hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+                                    className="btn-secondary"
                                     onClick={selectAllFiltered}
                                     disabled={!filteredPlants.length}
                                 >
                                     Select All
                                 </button>
+                                <span className="whitespace-nowrap text-xs tabular-nums text-text-secondary">
+                                    {filteredPlants.length} results
+                                </span>
                             </div>
-                            <div
-                                className="max-h-[280px] overflow-y-auto rounded-card border border-border-light bg-bg-primary p-1"
-                                role="listbox"
-                                aria-label="All plants"
-                                aria-multiselectable="true"
-                            >
-                                {filteredPlants.map((p) => {
-                                    const isSelected = plantCodes.includes(p.plant_code)
-                                    return (
-                                        <label
-                                            key={p.plant_code}
-                                            role="option"
-                                            aria-selected={isSelected}
-                                            className={`flex h-9 cursor-pointer items-center gap-3 rounded-[4px] px-2.5 text-[13px] transition-colors duration-150 motion-reduce:transition-none ${isSelected ? 'bg-bg-tertiary font-medium' : 'hover:bg-bg-hover'}`}
-                                        >
-                                            <input
-                                                type="checkbox"
-                                                checked={isSelected}
-                                                onChange={() => togglePlant(p.plant_code)}
-                                                className="size-4 shrink-0 cursor-pointer rounded border-border-medium"
-                                                aria-label={`Toggle ${p.plant_code}`}
+                            {filteredPlants.length ? (
+                                <PlantRowGrid role="listbox" aria-label="All plants" aria-multiselectable="true">
+                                    {filteredPlants.map((p) => {
+                                        const isSelected = plantCodes.includes(p.plant_code)
+                                        return (
+                                            <DialogListRow
+                                                key={p.plant_code}
+                                                role="option"
+                                                current={isSelected}
+                                                onClick={() => togglePlant(p.plant_code)}
+                                                leading={
+                                                    <>
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={isSelected}
+                                                            readOnly
+                                                            tabIndex={-1}
+                                                            aria-hidden="true"
+                                                            className="pointer-events-none h-4 w-4 shrink-0 accent-accent"
+                                                        />
+                                                        <PlantRowCode code={p.plant_code} />
+                                                    </>
+                                                }
+                                                title={p.plant_name}
                                             />
-                                            <span className="shrink-0 tabular-nums text-text-primary">
-                                                {p.plant_code}
-                                            </span>
-                                            <span className="min-w-0 truncate text-text-secondary">{p.plant_name}</span>
-                                        </label>
-                                    )
-                                })}
-                                {!filteredPlants.length && (
-                                    <div className="px-2.5 py-3 text-center text-[13px] text-text-secondary">
-                                        No matches
-                                    </div>
-                                )}
-                            </div>
+                                        )
+                                    })}
+                                </PlantRowGrid>
+                            ) : (
+                                <PlantRowsEmpty>No matches</PlantRowsEmpty>
+                            )}
                         </div>
                     )}
                 </DetailViewSection.Card>
@@ -351,135 +358,54 @@ function RegionsDetailView({ region, onClose, onDelete, onUpdate }) {
             {plantCodes.length > 0 && (
                 <DetailViewSection.Section id="districts" title="Districts" icon="fas fa-layer-group">
                     <DetailViewSection.Card title={`Districts (${allDistrictNames.length})`} icon="fas fa-object-group">
-                        <div className="flex flex-col gap-3">
-                            <div className="flex items-center gap-2">
-                                <input
-                                    type="text"
-                                    className="flex-1 w-full h-9 rounded-[4px] border border-border-medium bg-bg-primary px-3 text-[13px] text-text-primary outline-none focus-visible:outline-none transition-colors focus:border-accent"
-                                    placeholder="New district name..."
-                                    value={newDistrictName}
-                                    onChange={(e) => setNewDistrictName(e.target.value)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
-                                            e.preventDefault()
-                                            addNewDistrict()
-                                        }
-                                    }}
-                                />
-                                <button
-                                    type="button"
-                                    className="flex items-center gap-1 rounded-card border border-border-light bg-bg-primary px-3 py-2 text-[13px] font-semibold text-text-primary whitespace-nowrap transition-[colors,transform] duration-150 ease-out motion-reduce:transition-none hover:bg-bg-hover"
-                                    onClick={addNewDistrict}
-                                    disabled={
-                                        !newDistrictName.trim() || allDistrictNames.includes(newDistrictName.trim())
+                        <div className="flex gap-2">
+                            <input
+                                type="text"
+                                className="form-control min-w-0 flex-1 sm:max-w-80"
+                                placeholder="New district name..."
+                                aria-label="New district name"
+                                value={newDistrictName}
+                                onChange={(e) => setNewDistrictName(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        e.preventDefault()
+                                        addNewDistrict()
                                     }
-                                >
-                                    <i className="fas fa-plus mr-1" />
-                                    Add District
-                                </button>
-                            </div>
-                            {allDistrictNames.length === 0 ? (
-                                <div className="text-text-secondary text-sm py-4 text-center">
-                                    No districts defined. Add a district to group plants.
-                                </div>
-                            ) : (
-                                <div className="flex flex-col gap-4">
-                                    {allDistrictNames.sort().map((districtName) => {
-                                        const districtPlantCodes = plantCodes.filter((code) =>
-                                            plantDistricts[code]?.includes(districtName)
-                                        )
-                                        const unassignedPlants = plantCodes.filter(
-                                            (code) => !plantDistricts[code]?.includes(districtName)
-                                        )
-                                        return (
-                                            <div
-                                                key={districtName}
-                                                className="border border-border-light rounded-[10px] overflow-hidden"
-                                            >
-                                                <div className="flex items-center justify-between px-4 py-3 bg-bg-tertiary border-b border-border-light">
-                                                    <span className="text-sm font-semibold text-text-primary">
-                                                        <i className="fas fa-layer-group mr-2 text-xs text-text-secondary" />
-                                                        {districtName}
-                                                    </span>
-                                                    <span className="text-xs text-text-secondary">
-                                                        {districtPlantCodes.length} plant
-                                                        {districtPlantCodes.length !== 1 ? 's' : ''}
-                                                    </span>
-                                                </div>
-                                                <div className="flex flex-col gap-2 px-4 py-3">
-                                                    {districtPlantCodes.length > 0 && (
-                                                        <div className="flex flex-wrap gap-1.5">
-                                                            {districtPlantCodes.map((code) => {
-                                                                const p = visiblePlants.find(
-                                                                    (pl) => pl.plant_code === code
-                                                                )
-                                                                return (
-                                                                    <span
-                                                                        key={code}
-                                                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-[color:color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] text-[var(--accent)]"
-                                                                    >
-                                                                        <span className="font-bold">{code}</span>
-                                                                        {p?.plant_name && (
-                                                                            <span className="opacity-80">
-                                                                                {p.plant_name}
-                                                                            </span>
-                                                                        )}
-                                                                        <button
-                                                                            type="button"
-                                                                            className="ml-0.5 cursor-pointer bg-transparent border-none text-sm leading-none opacity-70 hover:opacity-100 transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 rounded"
-                                                                            onClick={() =>
-                                                                                removeDistrictFromPlant(
-                                                                                    code,
-                                                                                    districtName
-                                                                                )
-                                                                            }
-                                                                            aria-label={`Remove ${code} from ${districtName}`}
-                                                                        >
-                                                                            <i
-                                                                                className="fas fa-xmark"
-                                                                                aria-hidden="true"
-                                                                            />
-                                                                        </button>
-                                                                    </span>
-                                                                )
-                                                            })}
-                                                        </div>
-                                                    )}
-                                                    {unassignedPlants.length > 0 && (
-                                                        <div className="relative">
-                                                            <select
-                                                                className="w-full appearance-none cursor-pointer rounded-card border border-border-light bg-bg-secondary pl-4 pr-10 py-3 text-[13px] text-text-primary outline-none focus-visible:outline-none transition-colors hover:border-border-medium focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30"
-                                                                value=""
-                                                                onChange={(e) => {
-                                                                    if (e.target.value)
-                                                                        addDistrictToPlant(e.target.value, districtName)
-                                                                }}
-                                                            >
-                                                                <option value="">Add plant to {districtName}...</option>
-                                                                {unassignedPlants.map((code) => {
-                                                                    const p = visiblePlants.find(
-                                                                        (pl) => pl.plant_code === code
-                                                                    )
-                                                                    return (
-                                                                        <option key={code} value={code}>
-                                                                            ({code}) {p?.plant_name || ''}
-                                                                        </option>
-                                                                    )
-                                                                })}
-                                                            </select>
-                                                            <i
-                                                                aria-hidden="true"
-                                                                className="fas fa-chevron-down pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] text-text-tertiary"
-                                                            />
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        )
-                                    })}
-                                </div>
-                            )}
+                                }}
+                            />
+                            <button
+                                type="button"
+                                className="btn-secondary"
+                                onClick={addNewDistrict}
+                                disabled={!newDistrictName.trim() || allDistrictNames.includes(newDistrictName.trim())}
+                            >
+                                <i className="fas fa-plus text-[12px]" aria-hidden="true" />
+                                Add District
+                            </button>
                         </div>
+                        {allDistrictNames.length === 0 ? (
+                            <p className="m-0 py-4 text-center text-sm text-text-secondary">
+                                No districts defined. Add a district to group plants.
+                            </p>
+                        ) : (
+                            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,360px),1fr))] gap-4">
+                                {allDistrictNames.sort().map((districtName) => (
+                                    <DistrictBox
+                                        key={districtName}
+                                        name={districtName}
+                                        plantCodes={plantCodes.filter((code) =>
+                                            plantDistricts[code]?.includes(districtName)
+                                        )}
+                                        otherCodes={plantCodes.filter(
+                                            (code) => !plantDistricts[code]?.includes(districtName)
+                                        )}
+                                        plantNameOf={plantNameOf}
+                                        onAdd={(code) => addDistrictToPlant(code, districtName)}
+                                        onRemove={(code) => removeDistrictFromPlant(code, districtName)}
+                                    />
+                                ))}
+                            </div>
+                        )}
                     </DetailViewSection.Card>
                 </DetailViewSection.Section>
             )}
