@@ -457,19 +457,6 @@ html.theme-transitioning *::after {
         outline-offset: 2px;
     }
 
-    /* Buttons shrink slightly when pressed, so the press feels real. */
-    button:not(:disabled):active,
-    [role='button']:not([aria-disabled='true']):active {
-        transform: scale(0.97);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        button:not(:disabled):active,
-        [role='button']:not([aria-disabled='true']):active {
-            transform: none;
-        }
-    }
-
     body {
         font-family: inherit;
         background-color: var(--background-color);
@@ -956,7 +943,8 @@ html.theme-transitioning *::after {
         color: var(--on-accent);
     }
 
-    .btn-primary:hover:not(:disabled) {
+    .btn-primary:hover:not(:disabled),
+    .global-button-primary:hover:not(:disabled) {
         filter: brightness(1.15);
     }
 
@@ -969,6 +957,16 @@ html.theme-transitioning *::after {
     .btn-danger:hover:not(:disabled) {
         background: color-mix(in srgb, var(--status-danger) 8%, var(--bg-primary));
         border-color: var(--status-danger);
+    }
+
+    /* Pressed: one step darker. Last of the states, so it wins over hover. */
+    .btn-secondary:active:not(:disabled),
+    .btn-primary:active:not(:disabled),
+    .btn-danger:active:not(:disabled),
+    .global-button-secondary:active:not(:disabled),
+    .global-button-primary:active:not(:disabled),
+    .global-button-danger:active:not(:disabled) {
+        filter: brightness(0.92);
     }
 
     .btn-secondary:focus-visible,
@@ -1012,10 +1010,6 @@ html.theme-transitioning *::after {
         background: var(--accent);
         color: var(--on-accent);
         border: 1px solid var(--accent);
-    }
-
-    .global-button-primary:hover:not(:disabled) {
-        filter: brightness(1.15);
     }
 
     .global-button-primary:disabled {
@@ -1112,7 +1106,7 @@ html.theme-transitioning *::after {
     }
 
     .dv-btn:active:not(:disabled) {
-        @apply scale-[0.97];
+        filter: brightness(0.92);
     }
 
     .dv-mobile-nav {
