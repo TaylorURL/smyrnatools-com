@@ -44,8 +44,7 @@ Pick by what the element is.
 ## Focus, hover, active
 
 ```jsx
-className =
-    'transition-colors duration-150 hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
+className="transition-colors duration-150 hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
 ```
 
 - Hover: `bg-bg-hover`, `text-text-primary` on a link-like element, or `border-border-medium` on a clickable card. Nothing moves or lifts.
