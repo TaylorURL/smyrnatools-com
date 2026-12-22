@@ -103,15 +103,13 @@ export function AssetStatisticsServicePage({ onSelectAsset, stats }) {
                     onSelect={onSelectAsset}
                     rows={overdueServiceList}
                     valueAccessor={(row) => row.daysSinceService}
-                    valueFormatter={(value, row) => {
-                        const base =
-                            value == null
-                                ? formatServiceDate(row.lastServiceDate)
-                                : `${formatServiceDate(row.lastServiceDate)} · ${fmtInt(value)}d ago`
-                        return Number.isFinite(row.hours) && row.hours > 0
-                            ? `${base} · ${fmtInt(Math.round(row.hours))}h`
-                            : base
-                    }}
+                    valueFormatter={(value, row) =>
+                        [
+                            formatServiceDate(row.lastServiceDate),
+                            value != null && `${fmtInt(value)}d ago`,
+                            Number.isFinite(row.hours) && row.hours > 0 && `${fmtInt(Math.round(row.hours))}h`
+                        ].filter(Boolean)
+                    }
                 />
             </ListPanel>
         </div>
