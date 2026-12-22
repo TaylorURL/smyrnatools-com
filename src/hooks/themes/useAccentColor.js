@@ -5,7 +5,7 @@ import { usePreferences } from '../../hooks/preferences/usePreferences'
 
 /** Below this contrast for white, `--on-accent-dark` reads better on the same colour; at it, the two
  *  are equal. Work it out again if that colour changes. */
-const WHITE_DARK_CROSSOVER = 4.24
+const WHITE_DARK_CROSSOVER = 4.58
 
 /** WCAG contrast of white text on a 6-digit hex colour. */
 const getWhiteContrast = (hex) => {
