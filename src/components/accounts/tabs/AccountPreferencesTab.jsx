@@ -71,17 +71,17 @@ export default function AccountPreferencesTab({
                                 />
                             )
                         })}
-                        <div className="relative h-9 w-9 rounded-[4px] focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-bg-primary">
+                        <div className="relative h-9 w-9">
                             <input
                                 type="color"
                                 value={savedAccent}
                                 onChange={(e) =>
                                     updatePreferences('accentColor', clampColorToMaxBrightness(e.target.value))
                                 }
-                                className="absolute inset-0 h-9 w-9 cursor-pointer opacity-0"
+                                className="block h-9 w-9 cursor-pointer rounded-[4px] border border-border-medium bg-bg-primary p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
                                 aria-label="Custom accent color"
                             />
-                            <div className="flex h-9 w-9 items-center justify-center rounded-[4px] border border-border-medium bg-bg-primary text-text-secondary">
+                            <div className="pointer-events-none absolute inset-px flex items-center justify-center rounded-[3px] bg-bg-primary text-text-secondary">
                                 <i className="fas fa-eyedropper text-[13px]" aria-hidden="true" />
                             </div>
                         </div>
