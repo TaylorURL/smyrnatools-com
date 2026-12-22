@@ -87,10 +87,10 @@ export function StatisticsTimeRange({
     setPeriod
 }) {
     return (
-        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
-            {/* Seven periods are wider than a phone, so the row scrolls, out to the screen edges. */}
-            <div className="overflow-x-auto [scrollbar-width:none] max-md:-mx-4 max-md:px-4 md:max-w-full">
-                <div className="w-max">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 max-md:w-full">
+            {/* On a phone the seven periods share the width, and scroll where even that is too little. */}
+            <div className="max-w-full overflow-x-auto [scrollbar-width:none] max-md:w-full">
+                <div className="w-max max-md:min-w-full max-md:[&>div]:w-full max-md:[&_button]:flex-auto max-md:[&_button]:px-1">
                     <Switcher
                         ariaLabel="Statistics time period"
                         onChange={setPeriod}
