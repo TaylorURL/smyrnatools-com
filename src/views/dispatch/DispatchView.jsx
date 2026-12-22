@@ -358,7 +358,7 @@ export default function DispatchView() {
                 </TabFadeIn>
             ) : (
                 <TabFadeIn animationKey="live" className="flex min-h-0 flex-1 flex-col">
-                    <div className="flex shrink-0 flex-wrap items-baseline gap-x-7 gap-y-1 px-4 pb-3 pt-3 sm:px-6 lg:px-8">
+                    <div className="flex shrink-0 flex-wrap items-baseline gap-x-7 gap-y-1 px-4 pb-3 pt-3 md:px-6">
                         <Count label="Total Yardage" value={yardage('total')} />
                         <Count label="Remaining Yardage" value={yardage('remaining')} />
                         <Count label="Trucks in Rotation" value={rotationTotal} />
@@ -368,7 +368,7 @@ export default function DispatchView() {
                     {isLoading ? (
                         <BoardSkeleton />
                     ) : (
-                        <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-6 lg:px-8">
+                        <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 md:px-6">
                             {orderedPlants.length === 0 ? (
                                 <p className="m-0 text-sm text-text-secondary">No plants in this region.</p>
                             ) : (
