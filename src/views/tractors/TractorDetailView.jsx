@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 
+import { AssetDetailFooterActions, AssetDetailHeaderActions } from '../../components/assets/AssetDetailActions'
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import TractorBasicInfoSection from '../../components/tractors/TractorBasicInfoSection'
 import { TractorInlineModals } from '../../components/tractors/TractorInlineModals'
@@ -99,45 +100,20 @@ function TractorDetailView({ tractorId, onClose }) {
                 assetType="tractor"
                 onRegionTransfer={actions.handleRegionTransfer}
                 headerActions={
-                    <>
-                        <button type="button" className="global-button-secondary" onClick={() => setShowIssues(true)}>
-                            <i className="fas fa-tools"></i>
-                            <span>Issues</span>
-                        </button>
-                        <button type="button" className="global-button-secondary" onClick={() => setShowComments(true)}>
-                            <i className="fas fa-comments"></i>
-                            <span>Comments</span>
-                        </button>
-                        <button type="button" className="global-button-secondary" onClick={() => setShowHistory(true)}>
-                            <i className="fas fa-history"></i>
-                            <span>History</span>
-                        </button>
-                    </>
+                    <AssetDetailHeaderActions
+                        onOpenComments={() => setShowComments(true)}
+                        onOpenHistory={() => setShowHistory(true)}
+                        onOpenIssues={() => setShowIssues(true)}
+                    />
                 }
                 footerActions={
                     actions.canEditTractor && (
-                        <>
-                            <button
-                                type="button"
-                                className="global-button-primary flex-1 justify-center"
-                                onClick={actions.handleSave}
-                                disabled={actions.isSaving}
-                            >
-                                <i className="fas fa-save"></i>
-                                <span>{actions.isSaving ? 'Saving...' : 'Save'}</span>
-                            </button>
-                            {actions.canDeleteTractor && (
-                                <button
-                                    type="button"
-                                    className="global-button-danger flex-1 justify-center"
-                                    onClick={() => actions.setShowDeleteConfirmation(true)}
-                                    disabled={actions.isSaving}
-                                >
-                                    <i className="fas fa-trash-alt"></i>
-                                    <span>Delete</span>
-                                </button>
-                            )}
-                        </>
+                        <AssetDetailFooterActions
+                            canDelete={actions.canDeleteTractor}
+                            isSaving={actions.isSaving}
+                            onDelete={() => actions.setShowDeleteConfirmation(true)}
+                            onSave={actions.handleSave}
+                        />
                     )
                 }
                 modals={

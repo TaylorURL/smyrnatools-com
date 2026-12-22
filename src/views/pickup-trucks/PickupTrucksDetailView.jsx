@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
+import { AssetDetailFooterActions, AssetDetailHeaderActions } from '../../components/assets/AssetDetailActions'
+import AssetVehicleInfoCard from '../../components/assets/AssetVehicleInfoCard'
 import PlantDropdownModal from '../../components/plants/PlantDropdownModal'
 import CommentModalSection from '../../components/sections/CommentModalSection'
 import DetailViewSection from '../../components/sections/DetailViewSection'
@@ -10,7 +12,6 @@ import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { PickupTruckService } from '../../services/pickup-trucks/PickupTruckService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
-import PickupTruckVehicleInfoCard from './detail/PickupTruckVehicleInfoCard'
 
 function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {
     const { preferences } = usePreferences()
@@ -345,45 +346,20 @@ function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {
                 assetType="pickup_truck"
                 onRegionTransfer={handleRegionTransfer}
                 headerActions={
-                    <>
-                        <button type="button" className="global-button-secondary" onClick={() => setShowIssues(true)}>
-                            <i className="fas fa-tools"></i>
-                            <span>Issues</span>
-                        </button>
-                        <button type="button" className="global-button-secondary" onClick={() => setShowComments(true)}>
-                            <i className="fas fa-comments"></i>
-                            <span>Comments</span>
-                        </button>
-                        <button type="button" className="global-button-secondary" onClick={() => setShowHistory(true)}>
-                            <i className="fas fa-history"></i>
-                            <span>History</span>
-                        </button>
-                    </>
+                    <AssetDetailHeaderActions
+                        onOpenComments={() => setShowComments(true)}
+                        onOpenHistory={() => setShowHistory(true)}
+                        onOpenIssues={() => setShowIssues(true)}
+                    />
                 }
                 footerActions={
                     canEditPickup && (
-                        <>
-                            <button
-                                type="button"
-                                className="global-button-primary flex-1 justify-center"
-                                onClick={handleSave}
-                                disabled={isSaving || !canEditPickup}
-                            >
-                                <i className="fas fa-save"></i>
-                                <span>{isSaving ? 'Saving...' : 'Save'}</span>
-                            </button>
-                            {canDeletePickup && (
-                                <button
-                                    type="button"
-                                    className="global-button-danger flex-1 justify-center"
-                                    onClick={() => setShowDeleteConfirmation(true)}
-                                    disabled={isSaving || !canEditPickup}
-                                >
-                                    <i className="fas fa-trash-alt"></i>
-                                    <span>Delete</span>
-                                </button>
-                            )}
-                        </>
+                        <AssetDetailFooterActions
+                            canDelete={canDeletePickup}
+                            isSaving={isSaving}
+                            onDelete={() => setShowDeleteConfirmation(true)}
+                            onSave={handleSave}
+                        />
                     )
                 }
                 modals={
@@ -425,21 +401,22 @@ function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {
                 }
             >
                 <DetailViewSection.Section id="basic" title="Basic Information" icon="fas fa-truck-pickup">
-                    <DetailViewSection.Card title="Pickup Details" icon="fas fa-info-circle">
+                    <DetailViewSection.Card title="Pickup Details">
                         <div className="form-group">
-                            <label>Assigned Plant</label>
-                            <button
-                                type="button"
-                                className={detailFieldButtonCls(!canEditPickup)}
-                                onClick={() => setShowPlantModal(true)}
-                                disabled={!canEditPickup}
-                            >
-                                <span className="block truncate">{plantDisplayText}</span>
-                            </button>
+                            <label htmlFor="record-assigned">Assigned</label>
+                            <input
+                                id="record-assigned"
+                                type="text"
+                                value={assigned}
+                                onChange={(e) => setAssigned(e.target.value)}
+                                className="form-control"
+                                readOnly={!canEditPickup}
+                            />
                         </div>
                         <div className="form-group">
-                            <label>Status</label>
+                            <label htmlFor="record-status">Status</label>
                             <select
+                                id="record-status"
                                 value={status}
                                 onChange={(e) => setStatus(e.target.value)}
                                 className={DETAIL_SELECT_CLS}
@@ -455,39 +432,54 @@ function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {
                             </select>
                         </div>
                         <div className="form-group">
-                            <label>Assigned</label>
-                            <input
-                                type="text"
-                                value={assigned}
-                                onChange={(e) => setAssigned(e.target.value)}
-                                className="form-control"
-                                readOnly={!canEditPickup}
-                            />
+                            <label id="record-plant-label">Assigned Plant</label>
+                            <button
+                                type="button"
+                                id="record-plant"
+                                aria-labelledby="record-plant-label record-plant"
+                                className={detailFieldButtonCls(!canEditPickup)}
+                                onClick={() => setShowPlantModal(true)}
+                                disabled={!canEditPickup}
+                            >
+                                <span className="block truncate">{plantDisplayText}</span>
+                            </button>
                         </div>
                         <div className="form-group">
-                            <label>Mileage</label>
+                            <label htmlFor="record-mileage">Mileage</label>
                             <input
+                                id="record-mileage"
                                 type="number"
                                 value={mileage}
                                 onChange={(e) => setMileage(e.target.value)}
-                                className="form-control"
+                                className="form-control tabular-nums"
                                 readOnly={!canEditPickup}
                             />
                         </div>
                     </DetailViewSection.Card>
-                    <PickupTruckVehicleInfoCard
-                        vin={vin}
-                        onVinChange={setVin}
+                    <AssetVehicleInfoCard
+                        canEdit={canEditPickup}
                         make={make}
-                        onMakeChange={setMake}
                         model={model}
-                        onModelChange={setModel}
+                        setMake={setMake}
+                        setModel={setModel}
+                        setVin={setVin}
+                        setYear={setYear}
+                        vin={vin}
+                        vinProps={{ maxLength: 17 }}
                         year={year}
-                        onYearChange={setYear}
-                        comments={comments}
-                        onCommentsChange={setComments}
-                        canEditPickup={canEditPickup}
-                    />
+                    >
+                        <div className="form-group col-span-full">
+                            <label htmlFor="record-comments">Comments</label>
+                            <textarea
+                                id="record-comments"
+                                value={comments}
+                                onChange={(e) => setComments(e.target.value)}
+                                className="form-control"
+                                rows={3}
+                                readOnly={!canEditPickup}
+                            />
+                        </div>
+                    </AssetVehicleInfoCard>
                 </DetailViewSection.Section>
             </DetailViewSection>
         </>
