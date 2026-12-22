@@ -12,15 +12,16 @@ const COUNT_HEADINGS = ['Total', 'Active', 'Spare', 'In Shop', 'Stationary']
 /** Shared by the first cell of every row: it stays put when the table scrolls sideways. */
 const FIRST_CELL = 'sticky left-0 z-10 bg-inherit py-2 pl-4 pr-3 text-left'
 
-/** Shared by the last cell of every row: on a narrow panel its padding is as wide as the fade over
- *  the right edge, so the end of the table scrolls clear of it. */
-const LAST_CELL = 'py-2 pl-3 pr-8 [@container(min-width:640px)]:pr-4'
+/** Shared by the last cell of every row: it stays put too, so on a narrow panel the counts scroll
+ *  between the asset type and its allocation. */
+const LAST_CELL =
+    'sticky right-0 z-10 border-l border-l-border-light bg-inherit py-2 pl-3 pr-4 [@container(min-width:640px)]:border-l-0'
 
 /** Allocation bar with its percent. */
 function AllocationBar({ percent }) {
     const pct = Math.min(100, Math.max(0, percent || 0))
     return (
-        <div className="flex min-w-[136px] items-center gap-3">
+        <div className="flex min-w-[72px] items-center gap-2">
             <div
                 className="h-1.5 flex-1 overflow-hidden rounded-full bg-bg-tertiary"
                 role="progressbar"
@@ -43,11 +44,11 @@ function AllocationBar({ percent }) {
 function FleetRow({ active, allocation, dotColor, isTotal, label, shop, spare, stationary, total }) {
     return (
         <tr
-            className={
+            className={`[&>*]:border-t ${
                 isTotal
-                    ? 'border-t border-border-medium bg-bg-secondary font-semibold'
-                    : 'border-t border-border-light bg-bg-primary transition-colors duration-150 hover:bg-bg-hover'
-            }
+                    ? 'bg-bg-secondary font-semibold [&>*]:border-t-border-medium'
+                    : 'bg-bg-primary transition-colors duration-150 hover:bg-bg-hover [&>*]:border-t-border-light'
+            }`}
         >
             <th scope="row" className={`${FIRST_CELL} ${isTotal ? 'font-semibold' : 'font-normal'}`}>
                 <span className="flex items-center gap-2">
@@ -110,7 +111,7 @@ export default function FleetOverviewSection({ displayStats, isAggregate, stats 
         <Panel
             id="fleet"
             title="Fleet"
-            innerClassName="relative [container-type:inline-size]"
+            innerClassName="[container-type:inline-size]"
             right={<span className="text-xs text-text-secondary">Active, spare, in-shop by asset type</span>}
         >
             {/* Scrolls sideways when the panel is too narrow for every column, by keyboard too. */}
@@ -120,7 +121,7 @@ export default function FleetOverviewSection({ displayStats, isAggregate, stats 
                 tabIndex={0}
                 className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
             >
-                <table className="w-full border-collapse whitespace-nowrap text-[13px] leading-5 text-text-primary">
+                <table className="w-full border-separate border-spacing-0 whitespace-nowrap text-[13px] leading-5 text-text-primary">
                     <thead>
                         <tr className="bg-bg-tertiary text-xs text-text-secondary">
                             <th scope="col" className={`${FIRST_CELL} font-medium`}>
@@ -198,11 +199,6 @@ export default function FleetOverviewSection({ displayStats, isAggregate, stats 
                     </tbody>
                 </table>
             </div>
-            {/* Shows that a narrow table goes on past the edge. */}
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-bg-primary to-transparent [@container(min-width:640px)]:hidden"
-            />
         </Panel>
     )
 }
