@@ -6,7 +6,7 @@ import { useVersion } from '../../hooks/versions/useVersion'
  *  video background. */
 const TONES = {
     app: { bar: 'border-border-light bg-bg-primary text-text-secondary' },
-    dark: { bar: 'border-white/10 bg-slate-950/40 text-white/[0.6] backdrop-blur-xl' }
+    dark: { bar: 'border-white/10 bg-slate-950/60 text-white/90 backdrop-blur-xl' }
 }
 
 /** Thin footer holding only Split Rail, which takes its colours from `currentColor` here and shows
