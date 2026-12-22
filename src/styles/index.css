@@ -169,6 +169,8 @@
     --accent: #1e3a5f;
     --accent-dark: color-mix(in srgb, var(--accent) 85%, black);
     --accent-hover: color-mix(in srgb, var(--accent) 80%, black);
+    /* Accent dots and icons. Dark mixes in enough white for a black accent to show. */
+    --accent-mark: var(--accent);
     --border-light: #e1e0da;
     --border-medium: #cdcbc4;
     --danger: #dc3545;
@@ -292,6 +294,7 @@ html.dark {
     --shadow-modal: 0 18px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.07);
     --accent-dark: color-mix(in srgb, var(--accent) 70%, white);
     --accent-hover: color-mix(in srgb, var(--accent) 70%, white);
+    --accent-mark: color-mix(in srgb, var(--accent) 55%, white);
     --border-light: rgba(255, 255, 255, 0.08);
     --border-medium: rgba(255, 255, 255, 0.13);
     --danger: #ef4444;

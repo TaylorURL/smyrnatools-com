@@ -1,13 +1,12 @@
 /** Theme colour by role weight: bold for IT and executives, the brand colour for line roles, and
- *  neutral for entry and inactive roles. In dark the brand colour is mixed with white, as the
- *  accent dot in `Badge` is, so a dark accent still shows. */
+ *  neutral for entry and inactive roles. */
 const COLOR_BY_TIER = {
     admin: 'var(--status-danger)',
     entry: 'var(--status-spare)',
     executive: 'var(--status-warning)',
     field: 'var(--status-active)',
     inactive: 'var(--text-tertiary)',
-    manager: 'light-dark(var(--accent), color-mix(in srgb, var(--accent) 55%, white))',
+    manager: 'var(--accent-mark)',
     specialist: 'var(--status-shop)'
 }
 
