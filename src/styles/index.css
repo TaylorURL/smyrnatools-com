@@ -1015,7 +1015,7 @@ html.theme-transitioning *::after {
         @apply grid grid-cols-2 gap-3;
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 767.98px) {
         .form-row-2 {
             grid-template-columns: minmax(0, 1fr);
         }
@@ -1025,99 +1025,7 @@ html.theme-transitioning *::after {
         @apply mt-2 flex items-center gap-2 text-xs font-medium text-[color:var(--notice-danger)];
     }
 
-    /* DetailViewSection shell-level rules */
-    .dv-input:focus {
-        border-color: var(--dv-accent, var(--accent)) !important;
-        --ring: var(--ring-accent) !important;
-        box-shadow: var(--ring);
-    }
-
-    .dv-btn:hover:not(:disabled) {
-        @apply opacity-85;
-    }
-
-    .dv-btn:active:not(:disabled) {
-        filter: brightness(0.92);
-    }
-
-    .dv-mobile-nav {
-        @apply hidden;
-    }
-
-    @media (max-width: 767.98px) {
-        .dv-mobile-nav {
-            @apply flex-col gap-2 px-4 py-3;
-            display: flex !important;
-            position: fixed;
-            inset: auto 0 0 0;
-            background: var(--bg-primary);
-            border-top: 1px solid var(--border-light);
-            box-shadow: var(--shadow-raised);
-            z-index: var(--z-dropdown);
-            padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
-        }
-
-        .dv-mobile-nav-actions {
-            @apply flex gap-2;
-        }
-
-        .dv-mobile-nav-actions > * {
-            @apply min-h-[44px] flex-1 justify-center;
-        }
-
-        .dv-mobile-nav::-webkit-scrollbar {
-            display: none;
-        }
-
-        .dv-mobile-nav-btn {
-            @apply flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center border-0 border-r border-solid border-border-light px-2 text-[13px] normal-case tracking-normal last:border-r-0;
-        }
-
-        .dv-main-content {
-            @apply !p-4 !pb-40;
-        }
-
-        .dv-header {
-            @apply !px-4 !py-2;
-        }
-
-        .dv-header-title {
-            font-size: 20px !important;
-        }
-
-        .dv-header-actions {
-            @apply !gap-1;
-        }
-
-        .dv-header-actions .btn-secondary,
-        .dv-header-actions .global-button-secondary {
-            min-width: 36px;
-            justify-content: center;
-        }
-
-        .dv-header-actions .btn-secondary span,
-        .dv-header-actions .global-button-secondary span {
-            display: none;
-        }
-
-        .dv-section-grid {
-            grid-template-columns: minmax(0, 1fr) !important;
-        }
-
-        .dv-section-header h2 {
-            font-size: 15px !important;
-            overflow-wrap: anywhere;
-        }
-
-        .form-row-2 {
-            grid-template-columns: minmax(0, 1fr) !important;
-        }
-    }
     @media (max-width: 480px) {
-        .dv-mobile-nav-btn {
-            @apply px-1 text-xs;
-        }
-
         .form-control,
         input[type='datetime-local'].form-control,
         input[type='date'].form-control {
