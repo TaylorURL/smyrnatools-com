@@ -136,8 +136,8 @@ const PickupTruckConfig = {
     listConfig: {
         colWidths: ['12%', '12%', '12%', '8%', '18%', '15%', '10%', '13%'],
         columns: [
-            { key: 'assignedPlant', label: 'Plant', width: '12%' },
-            { key: 'status', label: 'Status', type: 'status', width: '12%' },
+            { key: 'assignedPlant', label: 'Plant' },
+            { key: 'status', label: 'Status', type: 'status' },
             {
                 duplicateKey: 'duplicateAssigned',
                 key: 'assigned',
@@ -147,16 +147,14 @@ const PickupTruckConfig = {
                         .trim()
                         .toLowerCase(),
                 type: 'textWithWarning',
-                warningTitle: 'Assigned to multiple pickups',
-                width: '12%'
+                warningTitle: 'Assigned to multiple pickups'
             },
-            { key: 'year', label: 'Year', width: '8%' },
+            { key: 'year', label: 'Year' },
             {
                 bold: true,
                 getValue: (item) => `${item.make || ''} ${item.model || ''}`.trim(),
                 key: 'makeModel',
-                label: 'Make & Model',
-                width: '18%'
+                label: 'Make & Model'
             },
             {
                 duplicateKey: 'duplicateVINs',
@@ -167,8 +165,7 @@ const PickupTruckConfig = {
                         .trim()
                         .toUpperCase()
                         .replace(/\s+/g, ''),
-                type: 'vin',
-                width: '15%'
+                type: 'vin'
             },
             {
                 getValue: (item) => (typeof item.mileage === 'number' ? item.mileage.toLocaleString() : null),
@@ -177,10 +174,9 @@ const PickupTruckConfig = {
                 label: 'Mileage',
                 type: 'number',
                 warningClassName: 'bg-red-50 text-text-primary rounded text-[10px] font-bold ml-2 px-2 py-1',
-                warningTitle: 'High mileage',
-                width: '10%'
+                warningTitle: 'High mileage'
             },
-            { key: '_actions', label: 'More', type: 'actions', width: '13%' }
+            { key: '_actions', label: 'More', type: 'actions' }
         ],
         headerLabels: ['Plant', 'Status', 'Assigned', 'Year', 'Make & Model', 'VIN', 'Mileage', 'More']
     },

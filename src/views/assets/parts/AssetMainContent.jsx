@@ -40,18 +40,11 @@ export default function AssetMainContent({
         return Math.max(1, Math.floor((Date.now() - new Date(dateToUse).getTime()) / ONE_DAY_MS))
     }
 
-    const listProps = {
-        colWidths: config.listConfig.colWidths,
-        containerClassName: 'list-table-container',
-        handleSelectItem,
-        headerLabels: config.listConfig.headerLabels,
-        onShowCommentModal,
-        onShowHistoryModal,
-        onShowIssueModal,
-        onVerify: config.hasVerification ? verification.handleVerify : undefined,
-        renderRow,
-        tableClassName: 'list-table',
-        ...(config.hasOperatorAssignment ? { operators: data.operators, plants: data.plants } : {})
+    const rowHandlers = {
+        onComment: onShowCommentModal,
+        onHistory: onShowHistoryModal,
+        onIssue: onShowIssueModal,
+        onVerify: config.hasVerification ? verification.handleVerify : undefined
     }
 
     const renderViewSection = (itemsToRender) =>
@@ -72,7 +65,15 @@ export default function AssetMainContent({
                 tractors={data.tractors}
             />
         ) : (
-            <ListViewModeSection filteredItems={itemsToRender} {...listProps} />
+            <ListViewModeSection
+                colWidths={config.listConfig.colWidths}
+                items={itemsToRender}
+                labels={config.listConfig.headerLabels}
+                onSort={filters.handleHeaderClick}
+                renderRow={(item) => renderRow(item, rowHandlers)}
+                sortDirection={filters.sortDirection}
+                sortKey={filters.sortKey}
+            />
         )
 
     return (
@@ -80,7 +81,7 @@ export default function AssetMainContent({
             {hasFiltered ? renderViewSection(filteredResult.filtered) : null}
             {hasPotential ? (
                 <AssetPotentialMatches count={filteredResult.potentialMatches.length} hasFiltered={hasFiltered}>
-                    {renderViewSection(filteredResult.potentialMatches)}
+                    <div className="pt-4">{renderViewSection(filteredResult.potentialMatches)}</div>
                 </AssetPotentialMatches>
             ) : null}
         </>

@@ -2,6 +2,7 @@ import React from 'react'
 
 import CommentModalSection from '../../../components/sections/CommentModalSection'
 import IssueModalSection from '../../../components/sections/IssueModalSection'
+import { SIDE_PANEL } from '../../../constants/sections/TopSectionConstants'
 import { OperatorService } from '../../../services/operators/OperatorService'
 
 /** The right-hand panel for comments and issues on wide screens. Renders nothing when closed. */
@@ -9,7 +10,7 @@ export default function AssetSidePanel({ config, onClose, sidePanel }) {
     if (!sidePanel) return null
 
     return (
-        <aside className="hidden lg:flex w-[440px] shrink-0 self-start sticky top-[var(--sticky-cover-height,0px)] flex-col h-[calc(100vh-var(--sticky-cover-height,0px)-12px)] supports-[height:1dvh]:h-[calc(100dvh-var(--sticky-cover-height,0px)-12px)]">
+        <aside className={SIDE_PANEL}>
             {sidePanel.kind === 'comment' && (
                 <CommentModalSection
                     displayMode="panel"

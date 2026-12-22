@@ -1,5 +1,6 @@
 import React from 'react'
 
+import { CARD_GRID } from '../../../constants/sections/TopSectionConstants'
 import AssetGridCard from './AssetGridCard'
 
 const BASE_DELAY_MS = 80
@@ -24,43 +25,41 @@ export default function AssetGridSection({
     const delayDecrement = Math.max(0, (BASE_DELAY_MS - MIN_DELAY_MS) / Math.max(itemsToRender.length, 1))
 
     return (
-        <div className="mb-6 overflow-auto max-h-[calc(100vh-250px)] supports-[height:1dvh]:max-h-[calc(100dvh-250px)]">
-            <div className="grid gap-4 p-4 grid-cols-[repeat(auto-fill,minmax(280px,1fr))]">
-                {itemsToRender.map((item, index) => {
-                    const operator = operators?.find((op) => op.employeeId === item.assignedOperator)
-                    const plant = plants?.find((p) => p.code === item.assignedPlant)
-                    const tractor = tractors?.find((t) => t.id === item.assignedTractor)
-                    const isVerified =
-                        typeof item.isVerified === 'function' ? item.isVerified(item.latestHistoryDate) : undefined
-                    const number = config.getModalIdentifier(item)
-                    const staggerDelay = Math.max(MIN_DELAY_MS, BASE_DELAY_MS - delayDecrement * index)
+        <div className={CARD_GRID}>
+            {itemsToRender.map((item, index) => {
+                const operator = operators?.find((op) => op.employeeId === item.assignedOperator)
+                const plant = plants?.find((p) => p.code === item.assignedPlant)
+                const tractor = tractors?.find((t) => t.id === item.assignedTractor)
+                const isVerified =
+                    typeof item.isVerified === 'function' ? item.isVerified(item.latestHistoryDate) : undefined
+                const number = config.getModalIdentifier(item)
+                const staggerDelay = Math.max(MIN_DELAY_MS, BASE_DELAY_MS - delayDecrement * index)
 
-                    return (
-                        <div
-                            key={item.id}
-                            className="h-full animate-fade-in-up"
-                            style={{ animationDelay: `${index * staggerDelay}ms` }}
-                        >
-                            <AssetGridCard
-                                config={config}
-                                displayStatus={getDisplayStatus(item)}
-                                isVerified={isVerified}
-                                item={item}
-                                onSelect={onSelectItem}
-                                onShowCommentModal={() => onShowCommentModal(item.id, number)}
-                                onShowHistoryModal={() => onShowHistoryModal(item)}
-                                onShowIssueModal={() => onShowIssueModal(item.id, number)}
-                                onShowOperatorCommentModal={onShowOperatorCommentModal}
-                                onShowOperatorHistoryModal={onShowOperatorHistoryModal}
-                                operator={operator}
-                                plantName={plant?.name || item.assignedPlant || '---'}
-                                statusDays={getStatusDays(item)}
-                                tractor={tractor}
-                            />
-                        </div>
-                    )
-                })}
-            </div>
+                return (
+                    <div
+                        key={item.id}
+                        className="h-full animate-fade-in-up"
+                        style={{ animationDelay: `${index * staggerDelay}ms` }}
+                    >
+                        <AssetGridCard
+                            config={config}
+                            displayStatus={getDisplayStatus(item)}
+                            isVerified={isVerified}
+                            item={item}
+                            onSelect={onSelectItem}
+                            onShowCommentModal={() => onShowCommentModal(item.id, number)}
+                            onShowHistoryModal={() => onShowHistoryModal(item)}
+                            onShowIssueModal={() => onShowIssueModal(item.id, number)}
+                            onShowOperatorCommentModal={onShowOperatorCommentModal}
+                            onShowOperatorHistoryModal={onShowOperatorHistoryModal}
+                            operator={operator}
+                            plantName={plant?.name || item.assignedPlant || '---'}
+                            statusDays={getStatusDays(item)}
+                            tractor={tractor}
+                        />
+                    </div>
+                )
+            })}
         </div>
     )
 }
