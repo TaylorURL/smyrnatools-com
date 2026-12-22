@@ -13,7 +13,7 @@ function DistrictBox({ name, onAdd, onRemove, otherCodes, plantCodes, plantNameO
     return (
         <div className="rounded-card border border-border-light">
             <div className="flex items-center justify-between gap-3 border-b border-border-light px-4 py-3">
-                <span className="min-w-0 truncate text-[13px] font-medium text-text-primary">{name}</span>
+                <span className="min-w-0 break-words text-[13px] font-medium text-text-primary">{name}</span>
                 <span className="shrink-0 text-xs tabular-nums text-text-secondary">
                     {plantCodes.length} plant{plantCodes.length !== 1 ? 's' : ''}
                 </span>
