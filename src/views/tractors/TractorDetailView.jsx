@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 
-import { AssetDetailFooterActions, AssetDetailHeaderActions } from '../../components/assets/AssetDetailActions'
+import AssetDetailHeaderActions from '../../components/assets/AssetDetailHeaderActions'
+import RecordFooterActions from '../../components/sections/detail-view/RecordFooterActions'
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import TractorBasicInfoSection from '../../components/tractors/TractorBasicInfoSection'
 import { TractorInlineModals } from '../../components/tractors/TractorInlineModals'
@@ -108,7 +109,8 @@ function TractorDetailView({ tractorId, onClose }) {
                 }
                 footerActions={
                     actions.canEditTractor && (
-                        <AssetDetailFooterActions
+                        <RecordFooterActions
+                            canSave
                             canDelete={actions.canDeleteTractor}
                             isSaving={actions.isSaving}
                             onDelete={() => actions.setShowDeleteConfirmation(true)}

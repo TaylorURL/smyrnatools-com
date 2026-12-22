@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react'
 import DialogListRow from '../../components/dialogs/DialogListRow'
 import DialogSearchField from '../../components/dialogs/DialogSearchField'
 import { PlantChip, PlantRowCode, PlantRowGrid, PlantRowsEmpty } from '../../components/plants/PlantCodeList'
+import RecordFooterActions from '../../components/sections/detail-view/RecordFooterActions'
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import { DETAIL_SELECT_CLS } from '../../constants/sections/DetailFormConstants'
 import { PlantService } from '../../services/plants/PlantService'
@@ -214,26 +215,14 @@ function RegionsDetailView({ region, onClose, onDelete, onUpdate }) {
             isLoading={loading}
             loadingMessage="Loading region details..."
             footerActions={
-                <>
-                    <button
-                        type="button"
-                        className="btn-primary flex-1 justify-center"
-                        onClick={handleSave}
-                        disabled={saving || loading}
-                    >
-                        <i className="fas fa-save"></i>
-                        <span>{saving ? 'Saving...' : 'Save'}</span>
-                    </button>
-                    <button
-                        type="button"
-                        className="btn-danger flex-1 justify-center"
-                        onClick={() => setShowDeleteConfirmation(true)}
-                        disabled={saving || loading}
-                    >
-                        <i className="fas fa-trash-alt"></i>
-                        <span>Delete</span>
-                    </button>
-                </>
+                <RecordFooterActions
+                    canDelete
+                    canSave
+                    disabled={saving || loading}
+                    isSaving={saving}
+                    onDelete={() => setShowDeleteConfirmation(true)}
+                    onSave={handleSave}
+                />
             }
             showDeleteConfirmation={showDeleteConfirmation}
             onDeleteConfirm={handleDelete}

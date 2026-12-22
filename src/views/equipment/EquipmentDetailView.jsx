@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 
-import { AssetDetailFooterActions, AssetDetailHeaderActions } from '../../components/assets/AssetDetailActions'
+import AssetDetailHeaderActions from '../../components/assets/AssetDetailHeaderActions'
+import RecordFooterActions from '../../components/sections/detail-view/RecordFooterActions'
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import useEquipmentDetail from '../../hooks/equipment/useEquipmentDetail'
 import useEquipmentDetailActions from '../../hooks/equipment/useEquipmentDetailActions'
@@ -105,7 +106,8 @@ function EquipmentDetailView({ equipmentId, onClose, onSaved }) {
                 }
                 footerActions={
                     actions.canEditEquipment && (
-                        <AssetDetailFooterActions
+                        <RecordFooterActions
+                            canSave
                             canDelete={actions.canDeleteEquipment}
                             isSaving={actions.isSaving}
                             onDelete={() => actions.setShowDeleteConfirmation(true)}

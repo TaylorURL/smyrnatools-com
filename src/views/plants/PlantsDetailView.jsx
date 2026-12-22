@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 
 import PlantColocationEditor from '../../components/plants/PlantColocationEditor'
 import PlantManagersEditor from '../../components/plants/PlantManagersEditor'
+import RecordFooterActions from '../../components/sections/detail-view/RecordFooterActions'
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import { PlantService } from '../../services/plants/PlantService'
 
@@ -156,26 +157,13 @@ function PlantsDetailView({ plant, onClose, onDelete, onUpdate }) {
             isSaving={isSaving}
             message={message}
             footerActions={
-                <>
-                    <button
-                        type="button"
-                        className="btn-primary flex-1 justify-center"
-                        onClick={handleSave}
-                        disabled={isSaving}
-                    >
-                        <i className="fas fa-save"></i>
-                        <span>{isSaving ? 'Saving...' : 'Save'}</span>
-                    </button>
-                    <button
-                        type="button"
-                        className="btn-danger flex-1 justify-center"
-                        onClick={() => setShowDeleteConfirmation(true)}
-                        disabled={isSaving}
-                    >
-                        <i className="fas fa-trash-alt"></i>
-                        <span>Delete</span>
-                    </button>
-                </>
+                <RecordFooterActions
+                    canDelete
+                    canSave
+                    isSaving={isSaving}
+                    onDelete={() => setShowDeleteConfirmation(true)}
+                    onSave={handleSave}
+                />
             }
             showDeleteConfirmation={showDeleteConfirmation}
             onDeleteConfirm={handleDelete}
