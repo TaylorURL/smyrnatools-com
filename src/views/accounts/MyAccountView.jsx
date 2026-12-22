@@ -9,6 +9,7 @@ import AccountNotificationsTab from '../../components/accounts/tabs/AccountNotif
 import AccountPreferencesTab from '../../components/accounts/tabs/AccountPreferencesTab'
 import AccountProfileTab from '../../components/accounts/tabs/AccountProfileTab'
 import AccountSecurityTab from '../../components/accounts/tabs/AccountSecurityTab'
+import { DIALOG_CLOSE_BUTTON, DIALOG_CLOSE_ICON } from '../../components/dialogs/Dialog'
 import { ACCOUNT_TABS, AUTH_FUNCTION, TAB_SECTIONS } from '../../constants/accounts/MyAccountConstants'
 import { useMyAccountLoad } from '../../hooks/accounts/useMyAccountLoad'
 import { useAuth } from '../../hooks/auth/useAuth'
@@ -224,12 +225,8 @@ function MyAccountView({ onSelectView, userId }) {
     const messageIsError = message.includes('Error')
 
     return (
-        <div
-            className="global-dashboard-container dashboard-container global-flush-top flush-top bg-bg-secondary flex flex-col overflow-hidden absolute"
-            style={{ inset: 0 }}
-        >
+        <div ref={scrollContainerRef} className="absolute inset-0 overflow-y-auto bg-bg-secondary">
             <CockpitHeader
-                accentColor={accentColor}
                 activeTab={activeTab}
                 isMobile={isMobile}
                 onChangeTab={setActiveTab}
@@ -240,50 +237,50 @@ function MyAccountView({ onSelectView, userId }) {
                 unreadMessageCount={unreadMessageCount}
             />
 
-            <div ref={scrollContainerRef} className="flex-1 overflow-y-auto">
-                <div className="flex w-full gap-8 px-4 sm:px-6 lg:px-8">
-                    <AccountSideNav activeId={activeSection} onJump={jumpTo} sections={sectionsForTab} />
+            <div className="flex gap-6 px-4 md:px-6">
+                <AccountSideNav activeId={activeSection} onJump={jumpTo} sections={sectionsForTab} />
 
-                    <main className="flex-1 min-w-0 max-w-[960px] py-4 sm:py-6 flex flex-col gap-4 sm:gap-6">
-                        {message && (
-                            <div
-                                role={messageIsError ? 'alert' : 'status'}
-                                aria-live={messageIsError ? 'assertive' : 'polite'}
-                                className={`flex items-center gap-3 rounded-card border px-4 py-3 text-text-primary animate-fade-slide-in motion-reduce:animate-none ${
+                <div className="flex min-w-0 flex-1 flex-col gap-4 pb-8 pt-4">
+                    {message && (
+                        <div
+                            role={messageIsError ? 'alert' : 'status'}
+                            aria-live={messageIsError ? 'assertive' : 'polite'}
+                            className={`flex items-center gap-3 rounded-card border py-1 pl-4 pr-1 text-text-primary animate-fade-slide-in motion-reduce:animate-none ${
+                                messageIsError
+                                    ? 'border-status-danger/35 bg-status-danger/10'
+                                    : 'border-status-active/35 bg-status-active/10'
+                            }`}
+                        >
+                            <i
+                                className={`fas text-[14px] ${
                                     messageIsError
-                                        ? 'border-status-danger/35 bg-status-danger/10'
-                                        : 'border-status-active/35 bg-status-active/10'
+                                        ? 'fa-exclamation-circle text-status-danger'
+                                        : 'fa-check-circle text-status-active'
                                 }`}
+                                aria-hidden="true"
+                            />
+                            <span className="flex-1 text-[13px] font-medium">{message}</span>
+                            <button
+                                type="button"
+                                onClick={() => setMessage('')}
+                                className={DIALOG_CLOSE_BUTTON}
+                                aria-label="Dismiss"
                             >
-                                <i
-                                    className={`fas text-[14px] ${
-                                        messageIsError
-                                            ? 'fa-exclamation-circle text-status-danger'
-                                            : 'fa-check-circle text-status-active'
-                                    }`}
-                                    aria-hidden="true"
-                                />
-                                <span className="flex-1 text-[13px] font-medium">{message}</span>
-                                <button
-                                    type="button"
-                                    onClick={() => setMessage('')}
-                                    className="rounded p-1 text-text-secondary opacity-70 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                                    aria-label="Dismiss"
-                                >
-                                    <i className="fas fa-times text-[12px]" aria-hidden="true" />
-                                </button>
-                            </div>
-                        )}
+                                <i className={DIALOG_CLOSE_ICON} aria-hidden="true" />
+                            </button>
+                        </div>
+                    )}
 
-                        <AccountStatStrip
-                            additionalPlants={additionalPlants}
-                            joinedAt={joinedAt}
-                            plantCode={plantCode}
-                            regionName={regionLabel}
-                            role={userRole}
-                            sessions={sessions}
-                        />
+                    <AccountStatStrip
+                        additionalPlants={additionalPlants}
+                        joinedAt={joinedAt}
+                        plantCode={plantCode}
+                        regionName={regionLabel}
+                        role={userRole}
+                        sessions={sessions}
+                    />
 
+                    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
                         {activeTab === 'profile' && (
                             <AccountProfileTab
                                 accentColor={accentColor}
@@ -306,7 +303,6 @@ function MyAccountView({ onSelectView, userId }) {
                         )}
                         {activeTab === 'security' && (
                             <AccountSecurityTab
-                                accentColor={accentColor}
                                 onOpenPasswordModal={() => setShowPasswordModal(true)}
                                 onRevokeSession={handleRevokeSession}
                                 sessions={sessions}
@@ -330,7 +326,6 @@ function MyAccountView({ onSelectView, userId }) {
                         )}
                         {activeTab === 'notifications' && (
                             <AccountNotificationsTab
-                                accentColor={accentColor}
                                 conversations={conversations}
                                 onOpenMessages={onSelectView ? handleOpenMessages : undefined}
                                 preferences={preferences}
@@ -338,15 +333,12 @@ function MyAccountView({ onSelectView, userId }) {
                                 updatePreferences={updatePreferences}
                             />
                         )}
-
-                        <div className="h-8" />
-                    </main>
+                    </div>
                 </div>
             </div>
 
             {showPasswordModal && (
                 <PasswordModal
-                    accentColor={accentColor}
                     confirmPassword={confirmPassword}
                     currentPassword={currentPassword}
                     loading={loading}

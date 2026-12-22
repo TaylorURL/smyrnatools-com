@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useRef } from 'react'
+import React, { useId } from 'react'
 
 import Dialog, { DIALOG_INPUT, DialogField } from '../dialogs/Dialog'
 
@@ -21,26 +21,18 @@ export default function PasswordModal({
     const newId = useId()
     const confirmId = useId()
 
-    // Every keystroke brings a new `onClose`, and Dialog redoes its focus handling when that
-    // changes, so it gets one stable close that calls the latest prop.
-    const onCloseRef = useRef(onClose)
-    useEffect(() => {
-        onCloseRef.current = onClose
-    })
-    const handleClose = useCallback(() => onCloseRef.current?.(), [])
-
     const canSubmit =
         !loading && currentPassword && newPassword && newPassword === confirmPassword && newPassword.length >= 8
     return (
         <Dialog
             open
-            onClose={handleClose}
+            onClose={onClose}
             size="sm"
             title="Change password"
             description="You'll be signed out and asked to sign in again with the new password."
             footer={
                 <>
-                    <button type="button" onClick={handleClose} className="btn-secondary">
+                    <button type="button" onClick={onClose} className="btn-secondary">
                         Cancel
                     </button>
                     <button type="submit" form={formId} disabled={!canSubmit} className="btn-primary">

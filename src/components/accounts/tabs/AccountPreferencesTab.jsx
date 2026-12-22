@@ -1,21 +1,23 @@
+/* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
 import {
     ACCENT_PRESETS,
     clampColorToMaxBrightness,
-    FIELD_LABEL_CLASS,
-    FieldStyle,
-    MAX_BRIGHTNESS_HEX
+    MAX_BRIGHTNESS_HEX,
+    START_PAGE_OPTIONS
 } from '../../../constants/accounts/MyAccountConstants'
-import { Card } from '../Card'
-import { CardHeader } from '../CardHeader'
-import { SegmentedControl } from '../SegmentedControl'
-import StartPageDropdown from '../StartPageDropdown'
-import { SubtleButton } from '../SubtleButton'
-import { Toggle } from '../Toggle'
+import { DETAIL_SELECT_CLS } from '../../../constants/sections/DetailFormConstants'
+import Switcher from '../../layout/Switcher'
+import Toggle from '../../layout/Toggle'
+import AccountCard from '../AccountCard'
+
+const DEFAULT_ACCENT = ACCENT_PRESETS[0].color
+const FIELD_LABEL = 'mb-2 text-xs font-medium text-text-secondary'
 
 /** Preferences tab body — start page, appearance (accent + theme), nav style,
- *  tutorials toggle, cache reset. */
+ *  tutorials toggle, cache reset. It stacks its cards in two columns of its own, because their
+ *  heights differ too much to sit in rows. */
 export default function AccountPreferencesTab({
     accentColor,
     cacheClearing,
@@ -26,166 +28,151 @@ export default function AccountPreferencesTab({
     themeMode,
     updatePreferences
 }) {
+    const savedAccent = preferences.accentColor || DEFAULT_ACCENT
     return (
         <>
-            <section id="startpage" className="scroll-mt-4">
-                <Card>
-                    <CardHeader title="Start page" description="Choose which page loads when you open the app" />
-                    <div className="px-5 py-5">
-                        <StartPageDropdown
-                            value={preferences.startPage || 'Dashboard'}
-                            accentColor={accentColor}
-                            onChange={(id) => updatePreferences('startPage', id)}
-                        />
-                    </div>
-                </Card>
-            </section>
+            <div className="flex flex-col gap-4">
+                <AccountCard
+                    id="startpage"
+                    title="Start page"
+                    description="Choose which page loads when you open the app"
+                >
+                    <select
+                        aria-label="Start page"
+                        value={preferences.startPage || 'Dashboard'}
+                        onChange={(e) => updatePreferences('startPage', e.target.value)}
+                        className={`${DETAIL_SELECT_CLS} md:max-w-xs`}
+                    >
+                        {START_PAGE_OPTIONS.map(({ id }) => (
+                            <option key={id} value={id}>
+                                {id}
+                            </option>
+                        ))}
+                    </select>
+                </AccountCard>
 
-            <section id="appearance" className="scroll-mt-4">
-                <Card>
-                    <CardHeader title="Appearance" description="Customize the look of the application" />
-                    <div className="px-5 py-5 grid gap-5 md:grid-cols-2">
-                        <div>
-                            <div className={FIELD_LABEL_CLASS} style={{ color: 'var(--text-secondary)' }}>
-                                Accent color
-                            </div>
-                            <div className="flex flex-wrap items-center gap-2.5">
-                                {ACCENT_PRESETS.map(({ color, name }) => {
-                                    const isActive = (preferences.accentColor || '#2A3163') === color
-                                    return (
-                                        <button
-                                            type="button"
-                                            key={color}
-                                            onClick={() => updatePreferences('accentColor', color)}
-                                            className="h-9 w-9 cursor-pointer rounded-[4px] border-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
-                                            style={{
-                                                background: color,
-                                                boxShadow: isActive
-                                                    ? `0 0 0 2px var(--bg-primary), 0 0 0 4px var(--text-primary)`
-                                                    : 'none'
-                                            }}
-                                            title={name}
-                                            aria-label={`Set accent color to ${name}`}
-                                            aria-pressed={isActive}
-                                        />
-                                    )
-                                })}
-                                <div className="relative">
-                                    <input
-                                        type="color"
-                                        value={preferences.accentColor || '#2A3163'}
-                                        onChange={(e) => {
-                                            const clampedColor = clampColorToMaxBrightness(e.target.value)
-                                            updatePreferences('accentColor', clampedColor)
-                                        }}
-                                        className="absolute inset-0 h-9 w-9 cursor-pointer opacity-0"
-                                        aria-label="Custom accent color"
-                                    />
-                                    <div className="flex h-9 w-9 items-center justify-center rounded-[4px] bg-bg-primary border border-border-medium text-text-secondary">
-                                        <i className="fas fa-eyedropper text-[13px]" />
-                                    </div>
-                                </div>
-                            </div>
-                            <p className="mt-2.5 text-[11px] text-text-tertiary">
-                                Very light colors will be clamped for readability (max {MAX_BRIGHTNESS_HEX})
-                            </p>
-                            <div className="mt-3 flex flex-wrap items-center gap-2.5">
-                                <div className="flex h-9 items-center gap-2 rounded-[4px] px-3" style={FieldStyle}>
-                                    <div className="h-4 w-4 rounded-[3px]" style={{ background: accentColor }} />
-                                    <span className="font-mono text-[13px] tabular-nums text-text-primary">
-                                        {(preferences.accentColor || '#2A3163').toUpperCase()}
-                                    </span>
-                                </div>
-                                {preferences.accentColor && preferences.accentColor !== '#2A3163' && (
-                                    <SubtleButton
-                                        icon="fa-undo"
-                                        onClick={() => updatePreferences('accentColor', '#2A3163')}
-                                    >
-                                        Reset
-                                    </SubtleButton>
-                                )}
+                <AccountCard id="appearance" title="Appearance" description="Customize the look of the application">
+                    <div className={FIELD_LABEL}>Accent color</div>
+                    <div className="flex flex-wrap items-center gap-3">
+                        {ACCENT_PRESETS.map(({ color, name }) => {
+                            const isActive = savedAccent === color
+                            return (
+                                <button
+                                    type="button"
+                                    key={color}
+                                    onClick={() => updatePreferences('accentColor', color)}
+                                    className={`h-9 w-9 cursor-pointer rounded-[4px] border-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary ${
+                                        isActive ? 'ring-2 ring-text-primary ring-offset-2 ring-offset-bg-primary' : ''
+                                    }`}
+                                    style={{ background: color }}
+                                    title={name}
+                                    aria-label={`Set accent color to ${name}`}
+                                    aria-pressed={isActive}
+                                />
+                            )
+                        })}
+                        <div className="relative h-9 w-9 rounded-[4px] focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-bg-primary">
+                            <input
+                                type="color"
+                                value={savedAccent}
+                                onChange={(e) =>
+                                    updatePreferences('accentColor', clampColorToMaxBrightness(e.target.value))
+                                }
+                                className="absolute inset-0 h-9 w-9 cursor-pointer opacity-0"
+                                aria-label="Custom accent color"
+                            />
+                            <div className="flex h-9 w-9 items-center justify-center rounded-[4px] border border-border-medium bg-bg-primary text-text-secondary">
+                                <i className="fas fa-eyedropper text-[13px]" aria-hidden="true" />
                             </div>
                         </div>
+                    </div>
+                    <p className="m-0 mt-3 text-[12px] text-text-secondary">
+                        Very light colors will be clamped for readability (max {MAX_BRIGHTNESS_HEX})
+                    </p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <div className="flex h-9 items-center gap-2 rounded-[4px] border border-border-medium px-3">
+                            <div className="h-4 w-4 rounded-[3px]" style={{ background: accentColor }} />
+                            <span className="font-mono text-[13px] tabular-nums text-text-primary">
+                                {savedAccent.toUpperCase()}
+                            </span>
+                        </div>
+                        {savedAccent !== DEFAULT_ACCENT && (
+                            <button
+                                type="button"
+                                onClick={() => updatePreferences('accentColor', DEFAULT_ACCENT)}
+                                className="btn-secondary"
+                            >
+                                <i className="fas fa-undo text-[12px]" aria-hidden="true" />
+                                Reset
+                            </button>
+                        )}
+                    </div>
+                    <div className={`mt-6 ${FIELD_LABEL}`}>Theme</div>
+                    <Switcher
+                        ariaLabel="Theme"
+                        options={[
+                            { icon: 'fa-sun', label: 'Light', value: 'light' },
+                            { icon: 'fa-moon', label: 'Dark', value: 'dark' }
+                        ]}
+                        value={themeMode}
+                        onChange={(mode) => updatePreferences('themeMode', mode)}
+                    />
+                </AccountCard>
+            </div>
 
-                        <div>
-                            <div className={FIELD_LABEL_CLASS} style={{ color: 'var(--text-secondary)' }}>
-                                Theme
+            <div className="flex flex-col gap-4">
+                <AccountCard
+                    id="navigation"
+                    title="Navigation"
+                    description="Show the sidebar with labels, or as a narrow strip of icons"
+                >
+                    <Switcher
+                        ariaLabel="Navigation"
+                        options={[
+                            { icon: 'fa-table-columns', label: 'Full sidebar', value: 'top_bar_basic' },
+                            { icon: 'fa-grip-lines-vertical', label: 'Compact sidebar', value: 'two_level_tabs' }
+                        ]}
+                        value={preferences.navStyle || 'top_bar_basic'}
+                        onChange={(style) => updatePreferences('navStyle', style)}
+                    />
+                </AccountCard>
+
+                {!isMobile && (
+                    <AccountCard id="tutorials" title="Tutorials" description="Manage tutorial hints and guides">
+                        <div className="mb-4 flex items-start justify-between gap-4">
+                            <div className="min-w-0">
+                                <div className="text-sm font-medium text-text-primary">Show tutorials</div>
+                                <div className="mt-1 text-[13px] text-text-secondary">
+                                    Show helpful tips and guides throughout the app
+                                </div>
                             </div>
-                            <SegmentedControl
-                                accentColor={accentColor}
-                                options={[
-                                    { icon: 'fa-sun', label: 'Light', value: 'light' },
-                                    { icon: 'fa-moon', label: 'Dark', value: 'dark' }
-                                ]}
-                                value={themeMode}
-                                onChange={(v) => updatePreferences('themeMode', v)}
+                            <Toggle
+                                label="Toggle tutorials"
+                                checked={!!preferences.tutorials}
+                                onChange={(show) => updatePreferences('tutorials', show)}
                             />
                         </div>
-                    </div>
-                </Card>
-            </section>
+                        <button type="button" onClick={onResetTutorials} className="btn-secondary">
+                            <i className="fas fa-redo text-[12px]" aria-hidden="true" />
+                            Reset tutorials
+                        </button>
+                    </AccountCard>
+                )}
 
-            <section id="navigation" className="scroll-mt-4">
-                <Card>
-                    <CardHeader
-                        title="Navigation"
-                        description="Show the sidebar with labels, or as a narrow strip of icons"
-                    />
-                    <div className="px-5 py-5">
-                        <SegmentedControl
-                            accentColor={accentColor}
-                            options={[
-                                { icon: 'fa-table-columns', label: 'Full sidebar', value: 'top_bar_basic' },
-                                { icon: 'fa-grip-lines-vertical', label: 'Compact sidebar', value: 'two_level_tabs' }
-                            ]}
-                            value={preferences.navStyle || 'top_bar_basic'}
-                            onChange={(v) => updatePreferences('navStyle', v)}
+                <AccountCard
+                    id="cache"
+                    title="Cache"
+                    description="Clear cached data to free up space and fix stale content"
+                >
+                    <button type="button" onClick={onClearCache} disabled={cacheClearing} className="btn-secondary">
+                        <i
+                            className={`fas ${cacheClearing ? 'fa-spinner fa-spin' : 'fa-broom'} text-[12px]`}
+                            aria-hidden="true"
                         />
-                    </div>
-                </Card>
-            </section>
-
-            {!isMobile && (
-                <section id="tutorials" className="scroll-mt-4">
-                    <Card>
-                        <CardHeader title="Tutorials" description="Manage tutorial hints and guides" />
-                        <div className="px-5 py-5 flex flex-col items-start gap-4">
-                            <div className="flex w-full items-center justify-between gap-3">
-                                <div className="min-w-0">
-                                    <div className="text-[14px] font-medium text-text-primary">Show tutorials</div>
-                                    <div className="text-[12px] mt-0.5 text-text-secondary">
-                                        Show helpful tips and guides throughout the app
-                                    </div>
-                                </div>
-                                <Toggle
-                                    accentColor={accentColor}
-                                    ariaLabel="Toggle tutorials"
-                                    checked={!!preferences.tutorials}
-                                    onChange={() => updatePreferences('tutorials', !preferences.tutorials)}
-                                />
-                            </div>
-                            <SubtleButton icon="fa-redo" onClick={onResetTutorials}>
-                                Reset tutorials
-                            </SubtleButton>
-                        </div>
-                    </Card>
-                </section>
-            )}
-
-            <section id="cache" className="scroll-mt-4">
-                <Card>
-                    <CardHeader title="Cache" description="Clear cached data to free up space and fix stale content" />
-                    <div className="px-5 py-5">
-                        <SubtleButton
-                            disabled={cacheClearing}
-                            icon={cacheClearing ? 'fa-spinner animate-dv-spin' : 'fa-broom'}
-                            onClick={onClearCache}
-                        >
-                            {cacheClearing ? 'Clearing…' : 'Clear all caches'}
-                        </SubtleButton>
-                    </div>
-                </Card>
-            </section>
+                        {cacheClearing ? 'Clearing…' : 'Clear all caches'}
+                    </button>
+                </AccountCard>
+            </div>
         </>
     )
 }

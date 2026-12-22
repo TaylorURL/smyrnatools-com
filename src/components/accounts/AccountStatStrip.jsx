@@ -1,7 +1,11 @@
 import React from 'react'
 
 import { formatAccountAge, formatJoinedDate, formatRelativeTime } from '../../constants/accounts/MyAccountConstants'
-import { StatCell } from './StatCell'
+import { Stat, StatGroup } from '../layout/Panel'
+
+/** `StatGroup` has no row of six, so this gives the strip three across, then six, by its own width. */
+export const STAT_STRIP_COLUMNS =
+    '[@container(min-width:480px)_and_(max-width:1079.98px)]:[&>div]:grid-cols-3 [@container(min-width:1080px)]:[&>div]:grid-cols-6'
 
 /** Six-cell snapshot of the account under the header. A cell shows a hint line only when it
  *  adds something the value can't say, such as a date or a device. */
@@ -29,27 +33,25 @@ export default function AccountStatStrip({ additionalPlants, joinedAt, plantCode
                   .join(' · ')
     const additionalCount = additionalPlants?.length || 0
     return (
-        <section className="scroll-mt-4" id="overview">
-            <div className="grid grid-cols-2 overflow-hidden rounded-card border border-border-light sm:grid-cols-3 lg:grid-cols-6">
-                <StatCell label="Account age" value={formatAccountAge(joinedAt)} hint={formatJoinedDate(joinedAt)} />
-                <StatCell label="Sessions" value={sessions.length} hint={sessionsHint} />
-                <StatCell label="Region" value={regionName || '—'} />
-                <StatCell
-                    label="Home plant"
-                    value={plantCode || '—'}
-                    hint={additionalCount > 0 ? `+${additionalCount} more` : null}
-                />
-                <StatCell label="Role" value={role || '—'} />
-                <StatCell
-                    label="Last sign-in"
-                    value={currentSession ? formatRelativeTime(currentSession.lastActive) : '—'}
-                    hint={
-                        currentSession
-                            ? [currentSession.browser, currentSession.os].filter(Boolean).join(' · ') || null
-                            : null
-                    }
-                />
-            </div>
-        </section>
+        <StatGroup className={STAT_STRIP_COLUMNS}>
+            <Stat label="Account age" value={formatAccountAge(joinedAt)} hint={formatJoinedDate(joinedAt)} />
+            <Stat label="Sessions" value={sessions.length} hint={sessionsHint} />
+            <Stat label="Region" value={regionName || '—'} />
+            <Stat
+                label="Home plant"
+                value={plantCode || '—'}
+                hint={additionalCount > 0 ? `+${additionalCount} more` : null}
+            />
+            <Stat label="Role" value={role || '—'} />
+            <Stat
+                label="Last sign-in"
+                value={currentSession ? formatRelativeTime(currentSession.lastActive) : '—'}
+                hint={
+                    currentSession
+                        ? [currentSession.browser, currentSession.os].filter(Boolean).join(' · ') || null
+                        : null
+                }
+            />
+        </StatGroup>
     )
 }

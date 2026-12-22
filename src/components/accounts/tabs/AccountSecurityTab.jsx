@@ -2,97 +2,61 @@ import React from 'react'
 
 import { formatSessionTime } from '../../../constants/accounts/MyAccountConstants'
 import Badge from '../../badges/Badge'
-import { Card } from '../Card'
-import { CardHeader } from '../CardHeader'
-import { PrimaryButton } from '../PrimaryButton'
-import { SubtleButton } from '../SubtleButton'
+import AccountCard from '../AccountCard'
+
+const DEVICE_ICONS = { Mobile: 'fa-mobile-alt', Tablet: 'fa-tablet-alt' }
 
 /** Security tab body — password change trigger card + active sessions list
  *  with per-row revoke (current session is non-revokable). */
-export default function AccountSecurityTab({ accentColor, onOpenPasswordModal, onRevokeSession, sessions }) {
+export default function AccountSecurityTab({ onOpenPasswordModal, onRevokeSession, sessions }) {
     return (
         <>
-            <section id="password" className="scroll-mt-4">
-                <Card>
-                    <CardHeader
-                        accentColor={accentColor}
-                        icon="fa-key"
-                        title="Password"
-                        description="Keep your account secure with a strong password"
-                    />
-                    <div className="px-5 py-5">
-                        <PrimaryButton accentColor={accentColor} icon="fa-lock" onClick={onOpenPasswordModal}>
-                            Change Password
-                        </PrimaryButton>
-                    </div>
-                </Card>
-            </section>
+            <AccountCard id="password" title="Password" description="Keep your account secure with a strong password">
+                <button type="button" onClick={onOpenPasswordModal} className="btn-primary">
+                    <i className="fas fa-lock text-[12px]" aria-hidden="true" />
+                    Change Password
+                </button>
+            </AccountCard>
 
-            <section id="sessions" className="scroll-mt-4">
-                <Card>
-                    <div className="flex items-center gap-3 px-5 py-4 border-b border-border-light">
+            <AccountCard
+                id="sessions"
+                title="Active sessions"
+                description="Where you’re signed in"
+                right={<span className="text-[13px] tabular-nums text-text-secondary">{sessions.length}</span>}
+            >
+                {sessions.map((session) => (
+                    <div
+                        key={session.id}
+                        className="flex items-center gap-3 border-t border-border-light py-3 last:pb-0"
+                    >
+                        <i
+                            aria-hidden="true"
+                            className={`fas ${DEVICE_ICONS[session.device] || 'fa-desktop'} w-4 shrink-0 text-center text-[14px] text-text-tertiary`}
+                        />
                         <div className="min-w-0 flex-1">
-                            <div className="font-heading text-[16px] font-semibold tracking-tight text-text-primary">
-                                Active sessions
+                            <div className="flex items-center gap-2">
+                                <span className="truncate text-sm font-medium text-text-primary">
+                                    {session.browser}
+                                </span>
+                                {session.isCurrent && <Badge tone="success">Current</Badge>}
                             </div>
-                            <div className="text-[12px] mt-0.5 text-text-tertiary">Where you’re signed in</div>
+                            <div className="mt-1 text-[12px] tabular-nums text-text-secondary">
+                                {session.os} · {session.device} · {formatSessionTime(session.lastActive)}
+                            </div>
                         </div>
-                        <span className="text-[13px] tabular-nums text-text-secondary">{sessions.length}</span>
-                    </div>
-                    <div>
-                        {sessions.length > 0 ? (
-                            sessions.map((session, idx) => (
-                                <div
-                                    key={session.id}
-                                    className="flex items-center justify-between gap-3 px-5 py-3.5"
-                                    style={{
-                                        borderBottom:
-                                            idx < sessions.length - 1 ? '1px solid var(--border-light)' : 'none'
-                                    }}
-                                >
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <i
-                                            aria-hidden="true"
-                                            className={`fas ${session.device === 'Mobile' ? 'fa-mobile-alt' : session.device === 'Tablet' ? 'fa-tablet-alt' : 'fa-desktop'} w-4 shrink-0 text-center text-[14px] text-text-tertiary`}
-                                        />
-                                        <div className="min-w-0">
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-[14px] font-semibold truncate text-text-primary">
-                                                    {session.browser}
-                                                </span>
-                                                {session.isCurrent && (
-                                                    <Badge
-                                                        tone="success"
-                                                        size="md"
-                                                        shape="rounded-md"
-                                                        weight="semibold"
-                                                    >
-                                                        Current
-                                                    </Badge>
-                                                )}
-                                            </div>
-                                            <div className="text-[12px] mt-0.5 font-mono tabular-nums text-text-tertiary">
-                                                {session.os} · {session.device} ·{' '}
-                                                {formatSessionTime(session.lastActive)}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    {!session.isCurrent && (
-                                        <SubtleButton danger onClick={() => onRevokeSession(session.id)}>
-                                            Revoke
-                                        </SubtleButton>
-                                    )}
-                                </div>
-                            ))
-                        ) : (
-                            <div className="flex flex-col items-center justify-center py-12 text-text-tertiary">
-                                <i className="fas fa-laptop text-3xl mb-3" />
-                                <span className="text-[14px]">No active sessions found</span>
-                            </div>
+                        {!session.isCurrent && (
+                            <button type="button" onClick={() => onRevokeSession(session.id)} className="btn-danger">
+                                Revoke
+                            </button>
                         )}
                     </div>
-                </Card>
-            </section>
+                ))}
+                {sessions.length === 0 && (
+                    <p className="m-0 border-t border-border-light pt-4 text-sm text-text-secondary">
+                        No active sessions found
+                    </p>
+                )}
+            </AccountCard>
         </>
     )
 }
