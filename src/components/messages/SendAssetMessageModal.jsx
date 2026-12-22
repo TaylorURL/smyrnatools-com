@@ -181,7 +181,7 @@ export default function SendAssetMessageModal({ item, itemNumber, itemType, onCl
                                         <span className="flex-1 text-text-tertiary">Select a recipient</span>
                                     )}
                                     <i
-                                        className={`fas fa-chevron-down text-[10px] text-text-secondary transition-transform duration-150 motion-reduce:transition-none ${
+                                        className={`fas fa-chevron-down text-[12px] text-text-secondary transition-transform duration-150 motion-reduce:transition-none ${
                                             dropdownOpen ? 'rotate-180' : ''
                                         }`}
                                         aria-hidden="true"
@@ -189,7 +189,7 @@ export default function SendAssetMessageModal({ item, itemNumber, itemType, onCl
                                 </button>
 
                                 {dropdownOpen && (
-                                    <div className="mt-1 overflow-hidden rounded-[4px] border border-border-medium bg-bg-primary">
+                                    <div className="mt-1 overflow-hidden rounded-card border border-border-light bg-bg-primary">
                                         <div className="border-b border-border-light p-2">
                                             <DialogSearchField
                                                 inputRef={searchRef}
@@ -203,8 +203,8 @@ export default function SendAssetMessageModal({ item, itemNumber, itemType, onCl
 
                                         {/* The box draws its own bottom edge, so the last row drops its rule. */}
                                         <div
-                                            role="listbox"
-                                            aria-label="Recipients"
+                                            role={filteredManagers.length > 0 ? 'listbox' : undefined}
+                                            aria-label={filteredManagers.length > 0 ? 'Recipients' : undefined}
                                             className="max-h-[220px] overflow-y-auto [&>button:last-child]:border-b-0"
                                         >
                                             {filteredManagers.length === 0 ? (

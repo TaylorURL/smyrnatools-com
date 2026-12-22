@@ -1,84 +1,37 @@
 import React, { useMemo } from 'react'
 
-import {
-    ATTACHMENT_ICONS,
-    resolveAttachmentView,
-    SECTION_LABEL_CLASS
-} from '../../constants/messages/NotificationsConstants'
+import { ATTACHMENT_ICONS, resolveAttachmentView } from '../../constants/messages/NotificationsConstants'
 import DateUtility from '../../utils/dates/DateUtility'
-import Badge from '../badges/Badge'
 import UserAvatar from '../users/UserAvatar'
 
-/** Section wrapper inside the context rail — title + count + content. */
-function ContextSection({ children, count, icon, label }) {
+/** One ruled block of the panel: its title, an optional count and the content. */
+function ContextSection({ children, count, label }) {
     return (
-        <div>
-            <div className="flex items-center gap-1.5 mb-1.5 px-1">
-                {icon && <i className={`fas ${icon} text-[10px] text-text-tertiary text-center w-3`} />}
-                <span className={SECTION_LABEL_CLASS} style={{ color: 'var(--text-tertiary)' }}>
-                    {label}
-                </span>
+        <section className="border-t border-border-light px-4 py-4">
+            <h3 className="m-0 mb-3 flex items-center justify-between font-heading text-[15px] font-semibold text-text-primary">
+                {label}
                 {count != null && (
-                    <Badge
-                        tone="neutral"
-                        size="xs"
-                        weight="semibold"
-                        uppercase={false}
-                        className="ml-auto font-mono tabular-nums"
-                    >
-                        {count}
-                    </Badge>
+                    <span className="font-sans text-[12px] font-normal tabular-nums text-text-secondary">{count}</span>
                 )}
-            </div>
+            </h3>
             {children}
-        </div>
-    )
-}
-
-function ContextEmpty({ children }) {
-    return (
-        <div className="text-[11px] rounded px-2.5 py-2 bg-bg-secondary border border-border-light text-text-tertiary">
-            {children}
-        </div>
+        </section>
     )
 }
 
 function ContextStat({ label, value }) {
     return (
-        <div className="rounded px-2.5 py-2 flex flex-col gap-0.5 bg-bg-secondary border border-border-light">
-            <span className="text-[12px] font-medium text-text-tertiary">{label}</span>
-            <span className="text-[15px] font-bold font-mono tabular-nums text-text-primary">{value}</span>
+        <div className="flex items-center justify-between py-1 text-[13px]">
+            <dt className="text-text-secondary">{label}</dt>
+            <dd className="m-0 font-medium tabular-nums text-text-primary">{value}</dd>
         </div>
     )
 }
 
-function ContextActionButton({ accentColor, active = false, danger = false, icon, label, onClick }) {
-    const styles = danger
-        ? {
-              background: 'rgba(220, 38, 38, 0.08)',
-              borderColor: 'rgba(220, 38, 38, 0.25)',
-              color: 'var(--text-primary)'
-          }
-        : active
-          ? { background: `${accentColor}14`, borderColor: `${accentColor}55`, color: 'var(--text-primary)' }
-          : { background: 'var(--bg-secondary)', borderColor: 'var(--border-light)', color: 'var(--text-primary)' }
-    return (
-        <button
-            type="button"
-            onClick={onClick}
-            className="flex items-center gap-2 rounded px-3 py-2 text-[12px] font-semibold cursor-pointer transition-[colors,transform] duration-150 ease-out motion-reduce:transition-none hover:brightness-95 border"
-            style={styles}
-        >
-            <i className={`fas ${icon} text-[11px] text-center w-3.5`} />
-            <span>{label}</span>
-        </button>
-    )
-}
-
 /** Right-hand panel beside the open thread on wide screens: profile, shared assets, activity and
- *  pin, mute and delete. Hidden below `xl`, where the chat header has the same buttons. */
+ *  pin, mute and delete. Shown from `xl`, where the list, the thread and it all fit; the chat
+ *  header has the same buttons. */
 export default function ConversationContextRail({
-    accentColor,
     conversation,
     displayName,
     isMuted,
@@ -104,8 +57,7 @@ export default function ConversationContextRail({
         return [...seen.values()]
     }, [messages])
 
-    /** Sent and received counts, time since the last message, and attachment count for the
-     *  "Activity" card. */
+    /** Sent and received counts, time since the last message, and attachment count for "Activity". */
     const stats = useMemo(() => {
         let sent = 0
         let received = 0
@@ -123,96 +75,89 @@ export default function ConversationContextRail({
     }, [messages, resolvedUserId, conversation.lastMessage, sharedAssets.length])
 
     return (
-        <aside className="hidden xl:flex shrink-0 flex-col w-[280px] overflow-y-auto bg-bg-primary border-l border-border-light">
-            <div className="flex flex-col gap-3.5 p-3.5">
-                <div className="flex flex-col items-center gap-2 rounded p-4 text-center bg-bg-secondary border border-border-light">
-                    <UserAvatar
-                        name={displayName}
-                        userId={conversation.otherId}
-                        size={56}
-                        rounded="md"
-                        className="text-[18px]"
-                    />
-                    <div className="min-w-0">
-                        <div className="text-[13.5px] font-bold truncate text-text-primary">{displayName}</div>
-                        <div className="text-[10.5px] mt-0.5 truncate text-text-tertiary">
-                            {stats.total} message{stats.total === 1 ? '' : 's'} · last{' '}
-                            {DateUtility.formatTimeAgo(stats.lastActivity)}
-                        </div>
+        <aside className="hidden w-[280px] shrink-0 flex-col overflow-y-auto border-l border-border-light bg-bg-primary xl:flex">
+            <div className="flex items-center gap-3 px-4 py-4">
+                <UserAvatar name={displayName} userId={conversation.otherId} size={56} rounded="md" />
+                <div className="min-w-0">
+                    <div className="truncate font-heading text-[15px] font-semibold text-text-primary">
+                        {displayName}
+                    </div>
+                    <div className="mt-1 text-[12px] tabular-nums text-text-secondary">
+                        {stats.total} message{stats.total === 1 ? '' : 's'} · last{' '}
+                        {DateUtility.formatTimeAgo(stats.lastActivity)}
                     </div>
                 </div>
-
-                <ContextSection icon="fa-paperclip" label="Shared Assets" count={sharedAssets.length}>
-                    {sharedAssets.length === 0 ? (
-                        <ContextEmpty>No assets referenced in this thread yet.</ContextEmpty>
-                    ) : (
-                        <div className="flex flex-col gap-1.5">
-                            {sharedAssets.map(({ meta, type }) => {
-                                const icon = ATTACHMENT_ICONS[type] || 'fas fa-paperclip'
-                                const label = (() => {
-                                    if (type === 'issue') return 'Issue'
-                                    return type.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-                                })()
-                                const isViewable = !!resolveAttachmentView(type, meta)
-                                return (
-                                    <button
-                                        type="button"
-                                        key={`${type}-${meta.itemNumber || Math.random()}`}
-                                        onClick={() => isViewable && onAttachmentClick?.(type, meta)}
-                                        disabled={!isViewable}
-                                        className="flex items-center gap-2 rounded text-left transition-[colors,transform] duration-150 ease-out motion-reduce:transition-none hover:bg-bg-tertiary px-2.5 py-1.5 cursor-pointer disabled:cursor-default bg-bg-primary border border-border-light"
-                                    >
-                                        <i className={`${icon} text-[11px]`} style={{ color: accentColor }} />
-                                        <span className="font-mono tabular-nums text-[11.5px] font-bold text-text-primary">
-                                            {meta.itemNumber || '—'}
-                                        </span>
-                                        <span className="ml-auto text-[12px] font-medium text-text-tertiary">
-                                            {label}
-                                        </span>
-                                        {isViewable && (
-                                            <i className="fas fa-external-link-alt text-[9px] text-text-tertiary" />
-                                        )}
-                                    </button>
-                                )
-                            })}
-                        </div>
-                    )}
-                </ContextSection>
-
-                <ContextSection icon="fa-chart-line" label="Activity">
-                    <div className="grid grid-cols-2 gap-2">
-                        <ContextStat label="Sent" value={stats.sent} />
-                        <ContextStat label="Received" value={stats.received} />
-                        <ContextStat label="Attachments" value={stats.attachments} />
-                        <ContextStat label="Total" value={stats.total} />
-                    </div>
-                </ContextSection>
-
-                <ContextSection icon="fa-bolt" label="Quick Actions">
-                    <div className="flex flex-col gap-1.5">
-                        <ContextActionButton
-                            accentColor={accentColor}
-                            active={isPinned}
-                            icon="fa-thumbtack"
-                            label={isPinned ? 'Unpin conversation' : 'Pin Conversation'}
-                            onClick={onTogglePin}
-                        />
-                        <ContextActionButton
-                            accentColor={accentColor}
-                            active={isMuted}
-                            icon={isMuted ? 'fa-bell-slash' : 'fa-bell'}
-                            label={isMuted ? 'Unmute notifications' : 'Mute Notifications'}
-                            onClick={onToggleMute}
-                        />
-                        <ContextActionButton
-                            danger
-                            icon="fa-trash-alt"
-                            label="Delete Conversation"
-                            onClick={onDelete}
-                        />
-                    </div>
-                </ContextSection>
             </div>
+
+            <ContextSection label="Shared Assets" count={sharedAssets.length}>
+                {sharedAssets.length === 0 ? (
+                    <p className="m-0 text-[13px] text-text-secondary">No assets referenced in this thread yet.</p>
+                ) : (
+                    <div className="flex flex-col gap-2">
+                        {sharedAssets.map(({ meta, type }) => {
+                            const icon = ATTACHMENT_ICONS[type] || 'fas fa-paperclip'
+                            const label = (() => {
+                                if (type === 'issue') return 'Issue'
+                                return type.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+                            })()
+                            const isViewable = !!resolveAttachmentView(type, meta)
+                            return (
+                                <button
+                                    type="button"
+                                    key={`${type}-${meta.itemNumber || Math.random()}`}
+                                    onClick={() => isViewable && onAttachmentClick?.(type, meta)}
+                                    disabled={!isViewable}
+                                    className="btn-secondary w-full disabled:cursor-default disabled:opacity-100"
+                                >
+                                    <i
+                                        className={`${icon} w-4 text-center text-[12px] text-text-secondary`}
+                                        aria-hidden="true"
+                                    />
+                                    <span className="min-w-0 truncate font-mono tabular-nums">
+                                        {meta.itemNumber || '—'}
+                                    </span>
+                                    <span className="ml-auto font-normal text-text-secondary">{label}</span>
+                                    {isViewable && (
+                                        <i
+                                            className="fas fa-external-link-alt text-[12px] text-text-secondary"
+                                            aria-hidden="true"
+                                        />
+                                    )}
+                                </button>
+                            )
+                        })}
+                    </div>
+                )}
+            </ContextSection>
+
+            <ContextSection label="Activity">
+                <dl className="m-0">
+                    <ContextStat label="Sent" value={stats.sent} />
+                    <ContextStat label="Received" value={stats.received} />
+                    <ContextStat label="Attachments" value={stats.attachments} />
+                    <ContextStat label="Total" value={stats.total} />
+                </dl>
+            </ContextSection>
+
+            <ContextSection label="Quick Actions">
+                <div className="flex flex-col gap-2">
+                    <button type="button" onClick={onTogglePin} className="btn-secondary w-full">
+                        <i className="fas fa-thumbtack w-4 text-center text-[12px]" aria-hidden="true" />
+                        {isPinned ? 'Unpin conversation' : 'Pin Conversation'}
+                    </button>
+                    <button type="button" onClick={onToggleMute} className="btn-secondary w-full">
+                        <i
+                            className={`fas ${isMuted ? 'fa-bell-slash' : 'fa-bell'} w-4 text-center text-[12px]`}
+                            aria-hidden="true"
+                        />
+                        {isMuted ? 'Unmute notifications' : 'Mute Notifications'}
+                    </button>
+                    <button type="button" onClick={onDelete} className="btn-danger w-full">
+                        <i className="fas fa-trash-alt w-4 text-center text-[12px]" aria-hidden="true" />
+                        Delete Conversation
+                    </button>
+                </div>
+            </ContextSection>
         </aside>
     )
 }
