@@ -12,6 +12,10 @@ const COUNT_HEADINGS = ['Total', 'Active', 'Spare', 'In Shop', 'Stationary']
 /** Shared by the first cell of every row: it stays put when the table scrolls sideways. */
 const FIRST_CELL = 'sticky left-0 z-10 bg-inherit py-2 pl-4 pr-3 text-left'
 
+/** Shared by the last cell of every row: on a narrow panel its padding is as wide as the fade over
+ *  the right edge, so the end of the table scrolls clear of it. */
+const LAST_CELL = 'py-2 pl-3 pr-8 [@container(min-width:640px)]:pr-4'
+
 /** Allocation bar with its percent. */
 function AllocationBar({ percent }) {
     const pct = Math.min(100, Math.max(0, percent || 0))
@@ -63,7 +67,7 @@ function FleetRow({ active, allocation, dotColor, isTotal, label, shop, spare, s
                     {count ?? '—'}
                 </td>
             ))}
-            <td className="w-1/4 py-2 pl-3 pr-4">
+            <td className={`w-1/4 ${LAST_CELL}`}>
                 <AllocationBar percent={allocation} />
             </td>
         </tr>
@@ -106,7 +110,7 @@ export default function FleetOverviewSection({ displayStats, isAggregate, stats 
         <Panel
             id="fleet"
             title="Fleet"
-            innerClassName=""
+            innerClassName="relative [container-type:inline-size]"
             right={<span className="text-xs text-text-secondary">Active, spare, in-shop by asset type</span>}
         >
             {/* Scrolls sideways when the panel is too narrow for every column, by keyboard too. */}
@@ -127,7 +131,7 @@ export default function FleetOverviewSection({ displayStats, isAggregate, stats 
                                     {heading}
                                 </th>
                             ))}
-                            <th scope="col" className="py-2 pl-3 pr-4 text-left font-medium">
+                            <th scope="col" className={`${LAST_CELL} text-left font-medium`}>
                                 Allocation
                             </th>
                         </tr>
@@ -194,6 +198,11 @@ export default function FleetOverviewSection({ displayStats, isAggregate, stats 
                     </tbody>
                 </table>
             </div>
+            {/* Shows that a narrow table goes on past the edge. */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-bg-primary to-transparent [@container(min-width:640px)]:hidden"
+            />
         </Panel>
     )
 }

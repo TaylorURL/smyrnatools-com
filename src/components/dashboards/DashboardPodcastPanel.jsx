@@ -177,7 +177,7 @@ export default function DashboardPodcastPanel() {
     const progressPct = audioDuration > 0 ? (currentTime / audioDuration) * 100 : 0
 
     return (
-        <aside className="relative h-full min-w-0" aria-label="SRM podcast player">
+        <aside className="relative h-full min-h-96 min-w-0" aria-label="SRM podcast player">
             <Panel
                 title="SRM Podcast"
                 className="absolute inset-0 flex flex-col"
