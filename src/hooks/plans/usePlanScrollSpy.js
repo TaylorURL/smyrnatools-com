@@ -19,10 +19,10 @@ export function usePlanScrollSpy({ scrollContainerRef, sections, deps = [] }) {
         if (!root) return
         const update = () => {
             const containerTop = root.getBoundingClientRect().top
-            const atBottom = root.scrollTop + root.clientHeight >= root.scrollHeight - 4
+            const atBottom = root.scrollTop > 0 && root.scrollTop + root.clientHeight >= root.scrollHeight - 4
             let best = sections[0]?.id || ''
             if (atBottom) {
-                // At the bottom, the last section may never reach the line, so select it anyway.
+                // Scrolled to the bottom, the last section may never reach the line, so select it anyway.
                 for (let i = sections.length - 1; i >= 0; i--) {
                     if (root.querySelector(`#${sections[i].id}`)) {
                         best = sections[i].id
