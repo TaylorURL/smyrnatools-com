@@ -11,7 +11,7 @@ function ContextSection({ children, count, label }) {
             <h3 className="m-0 mb-3 flex items-center justify-between font-heading text-[15px] font-semibold text-text-primary">
                 {label}
                 {count != null && (
-                    <span className="font-body text-[12px] font-normal tabular-nums text-text-secondary">{count}</span>
+                    <span className="font-sans text-[12px] font-normal tabular-nums text-text-secondary">{count}</span>
                 )}
             </h3>
             {children}
