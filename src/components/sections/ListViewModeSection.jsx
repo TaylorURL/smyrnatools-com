@@ -106,7 +106,7 @@ function ListViewModeSection({
             className={`isolate mx-4 mb-6 rounded-card border border-border-light bg-bg-primary md:mx-6 ${boxHeight ? `overflow-auto overscroll-auto ${PINNED_COLUMN[pinnedColumn]}` : 'overflow-clip'}`}
             style={{ '--heading-top': boxHeight ? '0px' : 'var(--sticky-cover-height, 0px)', maxHeight: boxHeight }}
         >
-            <table className="w-full border-separate border-spacing-0 text-left text-text-primary [&_td]:h-12 [&_td]:border-border-light [&_td]:px-2 [&_td]:py-2 [&_td]:align-middle [&_td]:text-[13px]">
+            <table className="w-full border-separate border-spacing-0 text-left text-text-primary [&_td]:h-10 [&_td:has(button)]:h-12 [&_td]:border-border-light [&_td]:px-2 [&_td]:py-2 [&_td]:align-middle [&_td]:text-[13px]">
                 <thead>
                     <tr>
                         {labels.map((label, index) => (
