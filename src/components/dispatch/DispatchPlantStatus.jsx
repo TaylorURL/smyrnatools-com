@@ -5,7 +5,7 @@ import React from 'react'
 export default function DispatchPlantStatus({ running, yardsLeft, children }) {
     return (
         <div className="leading-tight">
-            <div className="flex items-center gap-1.5 text-[12.5px] font-medium">
+            <div className="flex flex-wrap items-center gap-x-1.5 text-[12.5px] font-medium">
                 <span
                     aria-hidden="true"
                     className={`inline-block h-2 w-2 rounded-full ${running ? 'bg-status-active' : 'bg-text-tertiary'}`}
@@ -15,7 +15,8 @@ export default function DispatchPlantStatus({ running, yardsLeft, children }) {
                 </span>
                 {yardsLeft != null && (
                     <span className="font-normal tabular-nums text-text-secondary">
-                        · {yardsLeft ? `${Math.round(yardsLeft * 10) / 10} Yards Left` : 'No Yards Left'}
+                        <span className="[@container_(max-width:1299px)]:hidden">· </span>
+                        {yardsLeft ? `${Math.round(yardsLeft * 10) / 10} Yards Left` : 'No Yards Left'}
                     </span>
                 )}
             </div>

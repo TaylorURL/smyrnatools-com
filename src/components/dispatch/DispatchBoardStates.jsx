@@ -5,7 +5,7 @@ import Skeleton, { SkeletonStack } from '../layout/Skeleton'
 /** The board's card while it first loads: rows shaped like plant rows. */
 export function BoardSkeleton() {
     return (
-        <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-6 lg:px-8">
+        <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 md:px-6">
             <section className="rounded-card border border-border-light bg-bg-primary p-4 shadow-card">
                 <SkeletonStack count={8} gapClassName="gap-4">
                     {(index) => (

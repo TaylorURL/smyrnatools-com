@@ -157,8 +157,6 @@
     --background-color: #f4f4f1;
     --text-color: #2b2e33;
     --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.08);
-    --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.1);
     --font-heading: 'IBM Plex Sans Condensed', 'IBM Plex Sans', 'Plex Fallback', system-ui, sans-serif;
     --font-body: 'IBM Plex Sans', 'Plex Fallback', system-ui, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -174,7 +172,6 @@
     --accent-hover: color-mix(in srgb, var(--accent) 80%, black);
     --border-light: #e1e0da;
     --border-medium: #cdcbc4;
-    --shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
     --danger: #dc3545;
     --warning: #ffc107;
     --success: #198754;
@@ -233,12 +230,7 @@
     --notice-info-bg: #e0f2fe;
     --notice-info-border: #7dd3fc;
     --tint-danger-wash: #fef2f2;
-    --tint-success-wash: #f0fdf4;
-    --tint-info-wash: #eff6ff;
-    --tint-danger-line: #fecaca;
-    --tint-success-line: #bbf7d0;
     --tint-warning-line: #fde68a;
-    --tint-info-line: #bfdbfe;
     --tint-success-ink-deep: #166534;
     --tint-emerald-ink: #059669;
     --tint-warning-ink-deep: #a16207;
@@ -247,7 +239,6 @@
     --bg-sunken: #efeee9;
     --ink-faint: #94a3b8;
     --tint-info-bg: #dbeafe;
-    --badge-success-bg: #dcfce7;
     --rating-star: #f59e0b;
 
     /* Focus rings, applied as `box-shadow: var(--ring)`. */
@@ -280,7 +271,6 @@
     --z-base: 1;
     --z-media: 2;
     --z-scrim: 3;
-    --z-marker: 5;
     --z-raised: 10;
     --z-shell: 40;
     --z-dropdown: 50;
@@ -307,8 +297,6 @@ html.dark {
     --background-color: #0f1011;
     --text-color: #ededeb;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.8);
-    --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.6);
-    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6);
     --bg-primary: #17181a;
     --bg-secondary: #0f1011;
     --bg-tertiary: #1f2023;
@@ -328,7 +316,6 @@ html.dark {
     --accent-hover: color-mix(in srgb, var(--accent) 70%, white);
     --border-light: rgba(255, 255, 255, 0.08);
     --border-medium: rgba(255, 255, 255, 0.13);
-    --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     --danger: #ef4444;
     --warning: #f59e0b;
     --success: #22c55e;
@@ -352,12 +339,7 @@ html.dark {
     --notice-info-bg: #0a101a;
     --notice-info-border: #1a2645;
     --tint-danger-wash: #2a1a1a;
-    --tint-success-wash: #1a2a1a;
-    --tint-info-wash: #1a1f2a;
-    --tint-danger-line: #451a1a;
-    --tint-success-line: #1a451a;
     --tint-warning-line: #45381a;
-    --tint-info-line: #1a2645;
     --tint-success-ink-deep: #86efac;
     --tint-emerald-ink: #34d399;
     --tint-warning-ink-deep: #fcd34d;
@@ -366,7 +348,6 @@ html.dark {
     --bg-sunken: #121314;
     --ink-faint: #555555;
     --tint-info-bg: #161b26;
-    --badge-success-bg: #0a1a0a;
     --rating-star: #fbbf24;
     --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23a1a1aa'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
     --select-chevron-sm: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23a1a1aa' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
@@ -581,10 +562,6 @@ html.theme-transitioning *::after {
 
     .z-scrim {
         z-index: var(--z-scrim);
-    }
-
-    .z-marker {
-        z-index: var(--z-marker);
     }
 
     .z-raised {
@@ -1072,4 +1049,40 @@ html.dark textarea::placeholder {
 [style*='border-radius: 999'][style*='color: rgb'],
 [style*='border-radius:999'][style*='color: rgb'] {
     color: var(--text-primary) !important;
+}
+
+/* A Dispatch table always fits its card: fixed columns sized from the card's own width, and in a
+ * card too narrow for columns each plant stacks, with every value under its column's name. */
+.dispatch-board {
+    container-type: inline-size;
+}
+.dispatch-board table {
+    table-layout: fixed;
+}
+@container (max-width: 859px) {
+    .dispatch-board thead {
+        display: none;
+    }
+    .dispatch-board table,
+    .dispatch-board tbody {
+        display: block;
+    }
+    .dispatch-board tbody tr {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        padding: 6px 0;
+    }
+    .dispatch-board tbody td {
+        text-align: left;
+        padding-left: 16px;
+    }
+    .dispatch-board tbody td:first-child {
+        grid-column: 1 / -1;
+    }
+    .dispatch-board tbody td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 11px;
+        color: var(--text-tertiary);
+    }
 }

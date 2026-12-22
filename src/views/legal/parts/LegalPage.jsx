@@ -56,7 +56,9 @@ function LegalPage({ title, summary, effective, children }) {
 export function LegalSection({ heading, children }) {
     return (
         <section className="flex flex-col gap-2">
-            <h2 className="m-0 font-heading text-[15px] font-semibold leading-tight text-text-primary">{heading}</h2>
+            <h2 className="m-0 font-heading text-[15px] font-semibold leading-tight text-text-primary md:text-[20px]">
+                {heading}
+            </h2>
             {children}
         </section>
     )
