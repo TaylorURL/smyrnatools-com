@@ -10,6 +10,11 @@ const READY_MIX_URL = 'https://smyrnareadymix.com'
 const SAMSARA_URL = 'https://samsara.com'
 const FOCUS_AFTER_REVEAL_MS = 480
 
+/** Soft dark patch behind text that sits straight on the video, so the video itself keeps its light. */
+const TextScrim = () => (
+    <span aria-hidden="true" className="pointer-events-none absolute -inset-6 -z-10 bg-slate-950/60 blur-2xl" />
+)
+
 /** The public sign-in page, always light on dark over the video. Clicking the title shows or hides
  *  the cards and sign-in panel; hiding them moves focus back to the title. */
 function LoginView() {
@@ -48,20 +53,18 @@ function LoginView() {
 
     return (
         <div className="relative flex min-h-0 w-full flex-1 flex-col overflow-y-auto overflow-x-hidden text-white">
-            {/* Fixed to the screen so the video covers it however far the page scrolls. The
-                gradient keeps the see-through panels readable over the video. */}
+            {/* Fixed to the screen so the video covers it however far the page scrolls. */}
             <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-slate-950">
                 <VideoBackground />
-                <div className="absolute inset-0 bg-gradient-to-b from-slate-950/40 via-slate-950/35 to-slate-950/60" />
             </div>
-            <header className="relative z-10 flex shrink-0 items-center gap-3 border-b border-white/10 bg-slate-950/40 px-4 py-3 backdrop-blur-xl md:px-6">
+            <header className="relative z-10 flex shrink-0 items-center gap-3 border-b border-white/10 bg-slate-950/60 px-4 py-3 backdrop-blur-xl md:px-6">
                 <button
                     type="button"
                     onClick={handleBrandClick}
                     aria-expanded={isRevealed}
                     aria-controls="portal-landing"
                     aria-label={isRevealed ? 'Hide sign-in portal' : 'Reveal sign-in portal'}
-                    className={`group flex min-w-0 cursor-pointer items-center gap-3 rounded-[4px] border-none bg-transparent p-0 text-left transition-opacity duration-150 ease-out hover:opacity-90 motion-reduce:transition-none ${MEDIA_FOCUS_CLS}`}
+                    className={`group flex min-w-0 cursor-pointer items-center gap-3 rounded-[4px] border-none bg-transparent p-0 text-left transition-opacity duration-150 ease-out hover:opacity-90 active:opacity-80 motion-reduce:transition-none ${MEDIA_FOCUS_CLS}`}
                 >
                     <img
                         src={SRM_LOGO_URL}
@@ -76,7 +79,7 @@ function LoginView() {
                         <span className="font-heading text-[15px] font-bold tracking-tight text-white">
                             Smyrna Portal
                         </span>
-                        <span className="hidden text-[12px] text-white/60 sm:inline">
+                        <span className="hidden text-[12px] text-white/70 sm:inline">
                             Operations, fleet and concrete
                         </span>
                     </span>
@@ -88,7 +91,8 @@ function LoginView() {
                         id="portal-landing"
                         className="mx-auto w-full max-w-xl px-4 py-8 md:px-6 lg:max-w-[1080px] lg:pt-20 animate-fade-in-up motion-reduce:animate-none"
                     >
-                        <section aria-labelledby="portal-heading" className="mb-6 flex flex-col gap-2">
+                        <section aria-labelledby="portal-heading" className="relative isolate mb-6 flex w-fit flex-col gap-2">
+                            <TextScrim />
                             <h1
                                 id="portal-heading"
                                 className="m-0 font-heading text-[28px] font-bold leading-[1.05] tracking-tight text-white sm:text-[34px]"
@@ -141,7 +145,7 @@ function LoginView() {
                             onClick={reveal}
                             aria-expanded={isRevealed}
                             aria-controls="portal-landing"
-                            className={`group flex w-full cursor-pointer flex-col items-center gap-5 rounded-card border border-transparent bg-transparent px-6 py-8 text-center transition-colors duration-200 ease-out hover:border-white/20 hover:bg-white/[0.04] motion-reduce:transition-none ${MEDIA_FOCUS_CLS}`}
+                            className={`group flex w-full cursor-pointer flex-col items-center gap-5 rounded-card border border-transparent bg-transparent px-6 py-8 text-center transition-colors duration-200 ease-out hover:border-white/20 hover:bg-white/[0.04] active:bg-white/[0.08] motion-reduce:transition-none ${MEDIA_FOCUS_CLS}`}
                         >
                             <span className="relative inline-flex h-16 w-16 items-center justify-center animate-fade-in motion-reduce:animate-none">
                                 <span
@@ -159,7 +163,8 @@ function LoginView() {
                                     fetchPriority="high"
                                 />
                             </span>
-                            <span className="flex flex-col items-center gap-3">
+                            <span className="relative isolate flex flex-col items-center gap-3">
+                                <TextScrim />
                                 <span className="font-heading text-[40px] font-bold leading-none tracking-tight text-white sm:text-[48px]">
                                     Smyrna Tools
                                 </span>

@@ -217,7 +217,7 @@ function LoginForm() {
         return (
             <Suspense
                 fallback={
-                    <div className="flex min-h-[302px] w-full items-center justify-center rounded-card border border-white/10 bg-slate-950/45 backdrop-blur-xl">
+                    <div className="flex min-h-[302px] w-full items-center justify-center rounded-card border border-white/10 bg-slate-950/60 backdrop-blur-xl">
                         <i className="fas fa-circle-notch fa-spin text-xl text-white/80" aria-hidden="true" />
                     </div>
                 }
@@ -312,7 +312,7 @@ function LoginForm() {
                             onClick={togglePassword}
                             aria-label={showPassword ? 'Hide password' : 'Show password'}
                             aria-pressed={showPassword}
-                            className={`absolute right-0 top-0 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent text-sm text-white/60 transition-colors duration-150 ease-out hover:text-white motion-reduce:transition-none ${MEDIA_FOCUS_CLS}`}
+                            className={`absolute right-0 top-0 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent text-sm text-white/60 transition-colors duration-150 ease-out hover:text-white active:text-white/80 motion-reduce:transition-none ${MEDIA_FOCUS_CLS}`}
                         >
                             <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`} aria-hidden="true" />
                         </button>

@@ -30,7 +30,7 @@ function initialVideoIndex() {
 
 /**
  * Ambient looping video background with a gradient underlay and dark overlay.
- * Randomly selects one video on mount. `isolate` keeps its layers under whatever a page lays over it.
+ * Randomly selects one video on mount.
  */
 const VideoBackground = memo(function VideoBackground({ className = '' }) {
     const [currentVideoIndex, setCurrentVideoIndex] = useState(initialVideoIndex)
@@ -65,7 +65,7 @@ const VideoBackground = memo(function VideoBackground({ className = '' }) {
         }
     }
     return (
-        <div className={`absolute inset-0 isolate overflow-hidden ${className}`} aria-hidden="true">
+        <div className={`absolute inset-0 overflow-hidden ${className}`} aria-hidden="true">
             <div
                 className="absolute inset-0 z-base"
                 style={{ background: `linear-gradient(135deg, var(--video-scrim-start) 0%, ${accentColor} 100%)` }}

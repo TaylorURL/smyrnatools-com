@@ -12,7 +12,7 @@ export const FIELD_INVALID_CLS = 'border-rose-400/70 bg-rose-400/[0.08]'
 
 export const FIELD_LABEL_CLS = 'text-[12px] font-medium text-white/75'
 
-export const PANEL_LINK_CLS = `cursor-pointer rounded-[3px] border-none bg-transparent p-0 text-[12px] text-sky-300 transition-colors duration-150 ease-out hover:text-sky-200 hover:underline motion-reduce:transition-none ${MEDIA_FOCUS_CLS}`
+export const PANEL_LINK_CLS = `cursor-pointer rounded-[3px] border-none bg-transparent p-0 text-[12px] text-sky-300 transition-colors duration-150 ease-out hover:text-sky-200 hover:underline active:text-sky-100 motion-reduce:transition-none ${MEDIA_FOCUS_CLS}`
 
 const ALERT_TONES = {
     error: { box: 'border-rose-400/40 bg-rose-400/10', icon: 'fa-exclamation-circle text-rose-300', role: 'alert' },
@@ -59,7 +59,7 @@ export function LoginSubmitButton({ busy, busyLabel, icon, label }) {
  *  frame. The last row leads to the other step. */
 export default function LoginPanel({ children, description, onSwitch, switchLabel, switchPrompt, title }) {
     return (
-        <div className="w-full rounded-card border border-white/10 bg-slate-950/45 p-5 shadow-modal backdrop-blur-xl sm:p-6">
+        <div className="w-full rounded-card border border-white/10 bg-slate-950/60 p-5 shadow-modal backdrop-blur-xl sm:p-6">
             <div className="mb-5 flex flex-col gap-2">
                 <h2 className="m-0 font-heading text-[22px] font-bold leading-tight tracking-tight text-white">
                     {title}

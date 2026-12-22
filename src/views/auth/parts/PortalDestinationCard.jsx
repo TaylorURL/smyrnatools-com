@@ -24,9 +24,9 @@ const PortalDestinationCard = memo(function PortalDestinationCard({
     const isExternal = Boolean(href)
     const toneCls = TONE_STYLES[tone] || TONE_STYLES.neutral
     const baseClasses = [
-        'group block w-full rounded-card border border-white/10 bg-slate-950/45 p-4 text-left no-underline backdrop-blur-xl',
+        'group block w-full rounded-card border border-white/10 bg-slate-950/60 p-4 text-left no-underline backdrop-blur-xl',
         'transition-colors duration-150 ease-out motion-reduce:transition-none',
-        'hover:border-white/20 hover:bg-slate-950/30',
+        'hover:border-white/20 hover:bg-slate-950/50 active:bg-slate-950/70',
         MEDIA_FOCUS_CLS
     ].join(' ')
 
