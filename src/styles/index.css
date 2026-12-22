@@ -213,20 +213,15 @@
     --status-spare: #6e7178;
     --notice-danger: #dc2626;
     --notice-danger-strong: #991b1b;
-    --notice-danger-soft: #b91c1c;
     --notice-danger-bg: #fee2e2;
     --notice-danger-surface: rgba(220, 38, 38, 0.06);
     --notice-danger-border: #fecaca;
-    --notice-danger-border-strong: #f87171;
     --notice-warning-icon: #d97706;
     --notice-warning-strong: #92400e;
     --notice-warning-bg: #fffbeb;
-    --notice-warning-bg-strong: #fef3c7;
     --notice-warning-border: #fde68a;
     --notice-success: #16a34a;
-    --notice-success-bg: #dcfce7;
     --notice-success-border: #bbf7d0;
-    --notice-success-border-strong: #86efac;
     --notice-info: #0369a1;
     --notice-info-bg: #e0f2fe;
     --notice-info-border: #7dd3fc;
@@ -238,8 +233,6 @@
     --tint-purple-ink: #9333ea;
     --bg-sunken: #efeee9;
     --ink-faint: #94a3b8;
-    --tint-info-bg: #dbeafe;
-    --rating-star: #f59e0b;
 
     /* Focus rings, applied as `box-shadow: var(--ring)`. */
     --ring: none;
@@ -264,7 +257,6 @@
     --label-lg-size: 14px;
     --label-lg-leading: 1.36;
     --label-lg-tracking: 0.01em;
-    --label-sm-size: 12px;
 
     /* Stacking layers. Every z-index in the app names one of these, so the
      * numbers only ever move here. */
@@ -321,20 +313,15 @@ html.dark {
     --success: #22c55e;
     --notice-danger: #f87171;
     --notice-danger-strong: #fca5a5;
-    --notice-danger-soft: #fca5a5;
     --notice-danger-bg: #301c1c;
     --notice-danger-surface: rgba(248, 113, 113, 0.1);
     --notice-danger-border: #5c1d21;
-    --notice-danger-border-strong: #7f1d1d;
     --notice-warning-icon: #fbbf24;
     --notice-warning-strong: #fcd34d;
     --notice-warning-bg: #1a150a;
-    --notice-warning-bg-strong: #262216;
     --notice-warning-border: #3d3015;
     --notice-success: #4ade80;
-    --notice-success-bg: #162616;
     --notice-success-border: #153d15;
-    --notice-success-border-strong: #1d5c1d;
     --notice-info: #7dd3fc;
     --notice-info-bg: #0a101a;
     --notice-info-border: #1a2645;
@@ -346,8 +333,6 @@ html.dark {
     --tint-purple-ink: #c084fc;
     --bg-sunken: #121314;
     --ink-faint: #555555;
-    --tint-info-bg: #161b26;
-    --rating-star: #fbbf24;
     --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23a1a1aa'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
     --select-chevron-sm: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23a1a1aa' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
 }
