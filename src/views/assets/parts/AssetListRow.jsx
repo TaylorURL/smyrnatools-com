@@ -12,10 +12,10 @@ const ICON_BUTTON_CLASS =
     'relative -my-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border-none bg-transparent text-[12px] text-text-tertiary cursor-pointer transition-colors duration-150 hover:bg-bg-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
 const COPY_BUTTON_CLASS = `${ICON_BUTTON_CLASS} -mx-1`
 
-/** Long text ends in an ellipsis. The limits keep the number, plant, operator and status columns
+/** Long text wraps, and a long plant name ends in an ellipsis. The limits keep the number, plant, operator and status columns
  *  inside a 1024px window. */
 const PLANT_TEXT_CLASS = 'block max-w-[120px] truncate 2xl:max-w-60'
-const TEXT_CLASS = 'block max-w-40 truncate 2xl:max-w-60'
+const TEXT_CLASS = 'block max-w-40 break-words 2xl:max-w-60'
 
 /** One row of the asset list. Cells come from the config's columns, each drawn by its `type`. */
 export default function AssetListRow({
