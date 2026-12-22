@@ -18,7 +18,7 @@ function LaunchpadTile({ hint, label, onSelect, section, value }) {
             <span className="font-heading text-[24px] font-semibold leading-tight tabular-nums text-text-primary">
                 {value}
             </span>
-            {hint && <span className="text-[12px] text-text-tertiary">{hint}</span>}
+            {hint && <span className="text-[12px] text-text-secondary">{hint}</span>}
             <span className="mt-1 text-[12px] font-medium text-text-secondary group-hover:text-text-primary">
                 Open →
             </span>

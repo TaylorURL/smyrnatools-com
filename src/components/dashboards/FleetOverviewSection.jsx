@@ -58,7 +58,7 @@ function FleetRow({ active, allocation, dotColor, isTotal, label, shop, spare, s
             </td>
             <td
                 className={`hidden sm:table-cell px-3 py-2 text-right font-mono tabular-nums text-[12.5px] font-semibold ${
-                    spare != null ? 'text-text-primary' : 'text-text-tertiary'
+                    spare != null ? 'text-text-primary' : 'text-text-secondary'
                 }`}
             >
                 {spare ?? '—'}
@@ -68,7 +68,7 @@ function FleetRow({ active, allocation, dotColor, isTotal, label, shop, spare, s
             </td>
             <td
                 className={`hidden md:table-cell px-3 py-2 text-right font-mono tabular-nums text-[12.5px] font-semibold ${
-                    stationary != null ? 'text-text-primary' : 'text-text-tertiary'
+                    stationary != null ? 'text-text-primary' : 'text-text-secondary'
                 }`}
             >
                 {stationary ?? '—'}

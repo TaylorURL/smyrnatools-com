@@ -37,65 +37,49 @@ const GROUPS = [
 const regionCodeOf = (r) => r.regionCode || r.region_code
 const regionNameOf = (r) => r.regionName || r.region_name
 
-const itemClass = (isActive, compact) =>
-    `group relative flex w-full items-center rounded-[4px] border-none text-left cursor-pointer transition-colors duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/50 ${
-        compact ? 'h-10 justify-center' : 'h-8 gap-3 px-2.5'
-    } ${isActive ? 'bg-white/[0.11] text-white' : 'bg-transparent text-white/[0.68] hover:bg-white/[0.06] hover:text-white'}`
+/** Focus ring on the rail and the phone bar. It is white, since the rail is tinted with the accent
+ *  and an accent ring would not show. */
+export const RAIL_FOCUS =
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/[0.8]'
+
+/** A row of the rail. The side padding puts the icon at the same place in the open and the compact
+ *  rail. `touch` is the phone drawer, where rows are tall enough for a thumb. */
+const itemClass = (isActive, touch) =>
+    `group relative flex w-full shrink-0 items-center gap-3 rounded-[4px] border-none px-3 text-left text-[13px] cursor-pointer transition-colors duration-150 ease-out motion-reduce:transition-none ${RAIL_FOCUS} ${
+        touch ? 'h-11' : 'h-9'
+    } ${isActive ? 'bg-white/[0.11] font-medium text-white' : 'bg-transparent text-white/[0.68] hover:bg-white/[0.06] hover:text-white active:bg-white/[0.14]'}`
+
+const iconClass = (icon, isActive) =>
+    `fas ${icon} w-4 shrink-0 text-center ${isActive ? 'text-white' : 'text-white/[0.6] group-hover:text-white/[0.8]'}`
 
 /** One destination in the rail. In compact mode the label moves to a
  *  tooltip and the count to a dot on the icon. */
-function SidebarItem({
-    icon,
-    label,
-    isActive,
-    compact,
-    onClick,
-    count = 0,
-    countTone = 'danger',
-    tutorialTarget,
-    anchorRef
-}) {
+function SidebarItem({ icon, label, isActive, compact, touch, onClick, count = 0, countTone = 'danger' }) {
     return (
         <button
             type="button"
-            ref={anchorRef}
             onClick={onClick}
-            className={itemClass(isActive, compact)}
+            className={itemClass(isActive, touch)}
             aria-current={isActive ? 'page' : undefined}
-            aria-label={compact ? label : undefined}
-            title={compact ? label : undefined}
-            data-tutorial-target={tutorialTarget}
+            aria-label={count > 0 ? `${label}, ${count}` : compact ? label : undefined}
+            title={label}
         >
-            <i
-                className={`fas ${icon} w-4 shrink-0 text-center text-[13px] ${isActive ? 'text-white' : 'text-white/45 group-hover:text-white/80'}`}
-                aria-hidden="true"
+            <i className={iconClass(icon, isActive)} aria-hidden="true" />
+            {!compact && <span className="min-w-0 flex-1 truncate">{label}</span>}
+            <CountBubble
+                count={count}
+                size={compact ? 'sm' : 'md'}
+                tone={countTone}
+                ring="ring-transparent"
+                className={compact ? 'absolute right-0.5 top-0.5' : 'shrink-0'}
             />
-            {!compact && (
-                <span className={`min-w-0 flex-1 truncate text-[13px] ${isActive ? 'font-medium' : ''}`}>{label}</span>
-            )}
-            {!compact && count > 0 && (
-                <span
-                    className={`ml-auto rounded-[3px] px-1.5 py-px font-mono text-[11px] font-medium tabular-nums ${countTone === 'danger' ? 'bg-status-danger text-white' : 'bg-white/[0.12] text-white/80'}`}
-                >
-                    {count > 99 ? '99+' : count}
-                </span>
-            )}
-            {compact && count > 0 && (
-                <CountBubble
-                    count={count}
-                    size="sm"
-                    tone={countTone === 'danger' ? 'danger' : 'success'}
-                    ring="ring-transparent"
-                    className="absolute right-2 top-1"
-                />
-            )}
         </button>
     )
 }
 
 /** A rail item that opens a list of pages under it. It starts closed; while closed, it is highlighted
  *  when one of its pages is open. In compact mode it opens its first page instead. */
-function SidebarSubmenu({ icon, label, items, selectedView, compact, onMenuClick }) {
+function SidebarSubmenu({ icon, label, items, selectedView, compact, touch, onMenuClick }) {
     const [open, setOpen] = useState(false)
     const holdsActive = items.some((item) => item.id === selectedView)
     return (
@@ -103,23 +87,18 @@ function SidebarSubmenu({ icon, label, items, selectedView, compact, onMenuClick
             <button
                 type="button"
                 onClick={() => (compact ? onMenuClick(items[0].id) : setOpen((value) => !value))}
-                className={itemClass(holdsActive && (compact || !open), compact)}
+                className={itemClass(holdsActive && (compact || !open), touch)}
                 aria-expanded={compact ? undefined : open}
                 aria-label={compact ? label : undefined}
-                title={compact ? label : undefined}
+                title={label}
             >
-                <i
-                    className={`fas ${icon} w-4 shrink-0 text-center text-[13px] ${holdsActive ? 'text-white' : 'text-white/45 group-hover:text-white/80'}`}
-                    aria-hidden="true"
-                />
+                <i className={iconClass(icon, holdsActive)} aria-hidden="true" />
                 {!compact && (
-                    <span className={`min-w-0 flex-1 truncate text-[13px] ${holdsActive ? 'font-medium' : ''}`}>
-                        {label}
-                    </span>
+                    <span className={`min-w-0 flex-1 truncate ${holdsActive ? 'font-medium' : ''}`}>{label}</span>
                 )}
                 {!compact && (
                     <i
-                        className={`fas fa-chevron-right text-[10px] text-white/45 transition-transform duration-200 ease-out motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}
+                        className={`fas fa-chevron-right w-4 text-center text-xs text-white/[0.6] transition-transform duration-200 ease-out motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}
                         aria-hidden="true"
                     />
                 )}
@@ -133,14 +112,11 @@ function SidebarSubmenu({ icon, label, items, selectedView, compact, onMenuClick
                                 key={item.id}
                                 type="button"
                                 onClick={() => onMenuClick(item.id)}
-                                className={`${itemClass(isActive, false)} pl-[38px]`}
+                                className={`${itemClass(isActive, touch)} pl-10`}
                                 aria-current={isActive ? 'page' : undefined}
+                                title={item.text}
                             >
-                                <span
-                                    className={`min-w-0 flex-1 truncate text-[13px] ${isActive ? 'font-medium' : ''}`}
-                                >
-                                    {item.text}
-                                </span>
+                                <span className="min-w-0 flex-1 truncate">{item.text}</span>
                             </button>
                         )
                     })}
@@ -152,7 +128,7 @@ function SidebarSubmenu({ icon, label, items, selectedView, compact, onMenuClick
 
 /** Region switcher at the top of the rail. Opens a list in the rail's own
  *  colours; the current region is the highlighted row. */
-function RegionSwitcher({ regionCode, permittedRegions, onChange, compact }) {
+function RegionSwitcher({ accentColor, regionCode, permittedRegions, onChange, compact, touch }) {
     const [open, setOpen] = useState(false)
     const containerRef = useRef(null)
     const close = useCallback(() => setOpen(false), [])
@@ -175,13 +151,13 @@ function RegionSwitcher({ regionCode, permittedRegions, onChange, compact }) {
     }
 
     return (
-        <div className={`relative ${compact ? 'px-2' : 'px-3'}`} ref={containerRef}>
+        <div className="relative shrink-0 px-3" ref={containerRef}>
             <button
                 type="button"
                 aria-haspopup="listbox"
                 aria-expanded={open}
                 aria-label={`Region: ${current ? regionNameOf(current) : 'loading'}`}
-                title={compact && current ? regionNameOf(current) : undefined}
+                title={current ? regionNameOf(current) : undefined}
                 disabled={permittedRegions.length === 0}
                 onClick={(e) => {
                     setOpen((v) => !v)
@@ -194,25 +170,23 @@ function RegionSwitcher({ regionCode, permittedRegions, onChange, compact }) {
                         focusFirst()
                     }
                 }}
-                className={`flex w-full items-center rounded-[4px] border text-left text-white cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:cursor-default ${
+                className={`flex w-full items-center rounded-[4px] border text-left text-white cursor-pointer transition-colors duration-150 ${RAIL_FOCUS} disabled:cursor-default ${
                     open
                         ? 'border-white/25 bg-white/[0.1]'
                         : 'border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.08]'
-                } ${compact ? 'h-10 justify-center' : 'gap-2 px-2.5 py-2'}`}
+                } ${compact ? 'h-9 justify-center overflow-hidden' : 'h-12 gap-3 px-3'}`}
             >
                 {compact ? (
-                    <span className="font-mono text-[11px] font-medium tracking-wide">
-                        {current ? regionCodeOf(current) : '···'}
-                    </span>
+                    <span className="font-mono text-xs font-medium">{current ? regionCodeOf(current) : '···'}</span>
                 ) : (
                     <>
                         <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                            <span className="text-[11px] text-white/45">Region</span>
+                            <span className="text-xs text-white/[0.68]">Region</span>
                             <span className="truncate text-[13px] font-medium">
                                 {current ? regionNameOf(current) : 'Loading…'}
                             </span>
                         </span>
-                        <i className="fas fa-sort text-[10px] text-white/40" aria-hidden="true" />
+                        <i className="fas fa-sort w-4 text-center text-xs text-white/[0.6]" aria-hidden="true" />
                     </>
                 )}
             </button>
@@ -220,7 +194,8 @@ function RegionSwitcher({ regionCode, permittedRegions, onChange, compact }) {
                 <div
                     role="listbox"
                     aria-label="Region"
-                    className={`absolute z-panel mt-1 rounded-[6px] border border-white/10 bg-[#1a1c1f] p-1 shadow-modal animate-fade-in-fast motion-reduce:animate-none ${
+                    style={{ background: sidebarBackground(accentColor) }}
+                    className={`absolute z-panel mt-1 max-h-[60vh] overflow-y-auto rounded-card border border-white/[0.16] p-1 [color-scheme:dark] shadow-modal animate-fade-in-fast motion-reduce:animate-none ${
                         compact ? 'left-full top-0 ml-2 w-56' : 'left-3 right-3 top-full'
                     }`}
                 >
@@ -234,10 +209,11 @@ function RegionSwitcher({ regionCode, permittedRegions, onChange, compact }) {
                                 aria-selected={selected}
                                 key={code}
                                 onClick={() => choose(code)}
-                                className={`flex w-full items-baseline gap-2 rounded-[4px] px-2.5 py-2 text-left cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:bg-white/[0.08] ${
+                                title={regionNameOf(r)}
+                                className={`flex w-full items-center gap-2 rounded-[4px] px-2 text-left cursor-pointer transition-colors duration-150 ${RAIL_FOCUS} ${touch ? 'h-11' : 'h-9'} ${
                                     selected
-                                        ? 'bg-white/[0.1] text-white'
-                                        : 'text-white/70 hover:bg-white/[0.06] hover:text-white'
+                                        ? 'bg-white/[0.11] text-white'
+                                        : 'text-white/[0.68] hover:bg-white/[0.06] hover:text-white'
                                 }`}
                             >
                                 <span
@@ -245,7 +221,7 @@ function RegionSwitcher({ regionCode, permittedRegions, onChange, compact }) {
                                 >
                                     {regionNameOf(r)}
                                 </span>
-                                <span className="font-mono text-[11px] text-white/40">{code}</span>
+                                <span className="font-mono text-xs text-white/[0.68]">{code}</span>
                             </button>
                         )
                     })}
@@ -280,19 +256,18 @@ export function SidebarContent({
     const dashboardItem = standaloneItems.find((i) => i.id === 'Dashboard')
     const otherStandalone = standaloneItems.filter((i) => i.id !== 'Dashboard')
     const loading = visibleMenuItems.length === 0
+    const touch = Boolean(onClose)
     return (
         <div className="flex h-full min-h-0 flex-col text-white" style={{ background: sidebarBackground(accentColor) }}>
             {/* The logo sits in the middle of the rail; the drawer's close
                 button is pinned to the right edge so it doesn't push it over. */}
-            <div
-                className={`relative flex shrink-0 items-center justify-center ${compact ? 'px-2 pb-3 pt-4' : 'px-4 pb-4 pt-5'}`}
-            >
+            <div className={`relative flex shrink-0 items-center justify-center ${compact ? 'h-14' : 'h-16'}`}>
                 <img
                     src={SRM_LOGO_URL}
                     alt="Smyrna Ready Mix"
                     width={223}
                     height={85}
-                    className={`w-auto ${compact ? 'h-6' : 'h-8'}`}
+                    className={compact ? 'h-auto w-10' : 'h-8 w-auto'}
                     draggable={false}
                 />
                 {onClose && (
@@ -300,7 +275,7 @@ export function SidebarContent({
                         type="button"
                         aria-label="Close menu"
                         onClick={onClose}
-                        className="absolute right-3 inline-flex h-9 w-9 items-center justify-center rounded-[4px] text-white/70 cursor-pointer hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                        className={`absolute right-3 inline-flex h-11 w-11 items-center justify-center rounded-[4px] text-white/[0.68] cursor-pointer transition-colors duration-150 hover:bg-white/[0.08] hover:text-white ${RAIL_FOCUS}`}
                     >
                         <i className="fas fa-times" aria-hidden="true" />
                     </button>
@@ -308,22 +283,24 @@ export function SidebarContent({
             </div>
 
             <RegionSwitcher
+                accentColor={accentColor}
                 regionCode={regionCode}
                 permittedRegions={permittedRegions}
                 onChange={onRegionChange}
                 compact={compact}
+                touch={touch}
             />
 
             <nav
                 aria-label="Primary"
-                className={`min-h-0 flex-1 overflow-y-auto pb-3 pt-3 ${compact ? 'px-2' : 'px-3'}`}
+                className={`min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-3 [color-scheme:dark] ${compact ? '[scrollbar-width:none]' : '[scrollbar-width:thin]'}`}
             >
                 {loading && (
                     <div className="flex flex-col gap-2 px-1 pt-1" aria-hidden="true">
                         {[64, 88, 72, 96, 80].map((w, i) => (
                             <div
                                 key={i}
-                                className="h-3 rounded-sm bg-white/10 animate-pulse motion-reduce:animate-none"
+                                className="h-3 rounded-[3px] bg-white/[0.1] animate-pulse motion-reduce:animate-none"
                                 style={{ width: compact ? 24 : `${w}%` }}
                             />
                         ))}
@@ -335,15 +312,14 @@ export function SidebarContent({
                         label="Dashboard"
                         isActive={selectedView === 'Dashboard'}
                         compact={compact}
+                        touch={touch}
                         onClick={() => onMenuClick('Dashboard')}
                     />
                 )}
                 {GROUPS.map(({ items, key, label, submenu }) =>
                     groupFlags[key] || (submenu && groupFlags[submenu.key]) ? (
-                        <div key={key} className={compact ? 'mt-3 border-t border-white/[0.08] pt-3' : 'mt-5'}>
-                            {!compact && (
-                                <div className="px-2.5 pb-1.5 text-[11px] font-medium text-white/40">{label}</div>
-                            )}
+                        <div key={key} className={compact ? 'mt-3 border-t border-white/[0.08] pt-3' : 'mt-4'}>
+                            {!compact && <div className="px-3 pb-1 text-xs font-medium text-white/[0.6]">{label}</div>}
                             <div className="flex flex-col gap-px">
                                 {items.map((id) => {
                                     const item = visibleMenuItems.find((i) => i.id === id)
@@ -355,6 +331,7 @@ export function SidebarContent({
                                             label={item.text}
                                             isActive={selectedView === id}
                                             compact={compact}
+                                            touch={touch}
                                             onClick={() => onMenuClick(id)}
                                         />
                                     )
@@ -368,6 +345,7 @@ export function SidebarContent({
                                             .filter(Boolean)}
                                         selectedView={selectedView}
                                         compact={compact}
+                                        touch={touch}
                                         onMenuClick={onMenuClick}
                                     />
                                 )}
@@ -382,19 +360,19 @@ export function SidebarContent({
                         label={item.text}
                         isActive={selectedView === item.id}
                         compact={compact}
+                        touch={touch}
                         onClick={() => onMenuClick(item.id)}
                     />
                 ))}
             </nav>
 
-            <div
-                className={`flex shrink-0 flex-col gap-px border-t border-white/[0.08] py-2 ${compact ? 'px-2' : 'px-3'}`}
-            >
+            <div className="flex shrink-0 flex-col gap-px border-t border-white/[0.08] px-3 py-2">
                 <SidebarItem
                     icon="fa-envelope"
                     label="Messages"
                     isActive={selectedView === 'Notifications'}
                     compact={compact}
+                    touch={touch}
                     count={combinedCount}
                     onClick={onShowNotifications}
                 />
@@ -404,8 +382,9 @@ export function SidebarContent({
                         label="Online now"
                         isActive={false}
                         compact={compact}
+                        touch={touch}
                         count={onlineUsersCount}
-                        countTone="neutral"
+                        countTone="success"
                         onClick={onShowOnlineUsers}
                     />
                 )}
@@ -414,13 +393,11 @@ export function SidebarContent({
                     onClick={() => onMenuClick('MyAccount')}
                     data-tutorial-target="account-nav"
                     aria-label={compact ? `My account — ${userName || ''}` : undefined}
-                    title={compact ? userName || 'My account' : undefined}
+                    title={userName || 'My account'}
                     aria-current={selectedView === 'MyAccount' ? 'page' : undefined}
-                    className={`mt-1 flex w-full items-center rounded-[4px] border-none text-left cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/50 ${
-                        compact ? 'h-11 justify-center' : 'gap-2.5 px-2 py-2'
-                    } ${selectedView === 'MyAccount' ? 'bg-white/[0.11]' : 'bg-transparent hover:bg-white/[0.06]'}`}
+                    className={`flex h-11 w-full shrink-0 items-center gap-2 rounded-[4px] border-none px-2 text-left cursor-pointer transition-colors duration-150 ${RAIL_FOCUS} ${selectedView === 'MyAccount' ? 'bg-white/[0.11]' : 'bg-transparent hover:bg-white/[0.06]'}`}
                 >
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] bg-white/[0.12] font-mono text-[11px] font-medium text-white">
+                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/[0.12] font-mono text-xs font-medium text-white">
                         {userInitials}
                     </span>
                     {!compact && (
@@ -428,7 +405,7 @@ export function SidebarContent({
                             <span className="truncate text-[13px] font-medium text-white">
                                 {userName || 'My account'}
                             </span>
-                            <span className="text-[11px] text-white/45">My account</span>
+                            <span className="text-xs text-white/[0.68]">My account</span>
                         </span>
                     )}
                 </button>
@@ -438,6 +415,7 @@ export function SidebarContent({
                         label={compact ? 'Expand sidebar' : 'Collapse sidebar'}
                         isActive={false}
                         compact={compact}
+                        touch={touch}
                         onClick={onToggleCompact}
                     />
                 )}

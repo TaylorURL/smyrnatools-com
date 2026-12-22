@@ -94,10 +94,6 @@ module.exports = {
                     '0%': { opacity: '0', transform: 'translateY(-8px)' },
                     '100%': { opacity: '1', transform: 'translateY(0)' }
                 },
-                pulse: {
-                    '0%, 80%, 100%': { transform: 'scale(0.6)', opacity: '0.4' },
-                    '40%': { transform: 'scale(1)', opacity: '1' }
-                },
                 planOverbookGlow: {
                     '0%, 100%': {
                         boxShadow: '0 0 0 0 color-mix(in srgb, var(--notice-danger) 55%, transparent)'

@@ -40,20 +40,20 @@ if (SENTRY_DSN) {
     })
 }
 
-/** Minimal full-screen error fallback shown when the root ErrorBoundary catches. */
+/** Shown when the root ErrorBoundary catches. The full stylesheet may be what failed, so the frame
+ *  (`flex`, `m-auto`, `max-w-md`, `px-6`, `border`) uses classes the sign-in screen has, whose rules
+ *  are copied into index.html. */
 function ErrorFallback() {
     return (
-        <div className="flex min-h-screen items-center justify-center bg-gray-100 p-6 dark:bg-gray-900">
-            <div className="max-w-md rounded-lg bg-white p-8 text-center shadow-lg dark:bg-gray-800">
-                <h1 className="mb-2 text-xl font-bold text-gray-900 dark:text-gray-100">Something went wrong</h1>
-                <p className="mb-6 text-sm text-gray-600 dark:text-gray-400">
+        <div className="flex h-full w-full overflow-y-auto bg-bg-secondary px-4">
+            <div className="m-auto flex w-full max-w-md flex-col items-center gap-3 rounded-card border border-border-light bg-bg-primary px-6 py-8 text-center">
+                <h1 className="m-0 font-heading text-[20px] font-semibold md:text-[28px] leading-tight text-text-primary">
+                    Something went wrong
+                </h1>
+                <p className="m-0 text-sm text-text-secondary">
                     An unexpected error occurred. Please reload the page to try again.
                 </p>
-                <button
-                    type="button"
-                    className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-                    onClick={() => window.location.reload()}
-                >
+                <button type="button" className="btn-primary mt-3 border px-4" onClick={() => window.location.reload()}>
                     Reload Page
                 </button>
             </div>

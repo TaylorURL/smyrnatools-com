@@ -1,10 +1,16 @@
 import React from 'react'
 
-/** Mobile bottom bar: Save and Delete on their own row above the tabs, so neither gets cut off. */
+/** Phone bottom bar: Save and Delete on their own row above the tabs, so neither gets cut off. It sits
+ *  under the scrolling cards rather than over them, so it never hides the last one. */
 export default function DetailViewMobileNav({ activeSection, footerActions, sections, setActiveSection }) {
     return (
-        <nav className="dv-mobile-nav" aria-label="Sections">
-            {footerActions && <div className="dv-mobile-nav-actions">{footerActions}</div>}
+        <nav
+            className="flex shrink-0 flex-col gap-2 border-t border-border-light bg-bg-primary px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pt-3 md:hidden"
+            aria-label="Sections"
+        >
+            {footerActions && (
+                <div className="flex justify-center gap-2 empty:hidden [&>*]:min-h-[44px]">{footerActions}</div>
+            )}
             <div className="flex overflow-hidden rounded-[4px] border border-border-medium">
                 {sections.map((section) => {
                     const isActive = activeSection === section.id
@@ -14,10 +20,10 @@ export default function DetailViewMobileNav({ activeSection, footerActions, sect
                             key={section.id}
                             onClick={() => setActiveSection(section.id)}
                             aria-current={isActive ? 'true' : undefined}
-                            className={`dv-mobile-nav-btn ${
+                            className={`flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center border-0 border-r border-solid border-border-light px-2 text-[13px] transition-colors duration-150 last:border-r-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${
                                 isActive
                                     ? 'bg-bg-tertiary font-medium text-text-primary'
-                                    : 'bg-bg-primary text-text-secondary'
+                                    : 'bg-bg-primary text-text-secondary active:bg-bg-tertiary'
                             }`}
                         >
                             <span className="truncate">{section.title}</span>

@@ -42,18 +42,10 @@ function LockedOverlay({ reason }) {
             backdrop={<VideoBackground />}
             actions={
                 <>
-                    <button
-                        type="button"
-                        className="btn-secondary flex-1 justify-center sm:flex-none"
-                        onClick={handleSignOut}
-                    >
+                    <button type="button" className="btn-secondary" onClick={handleSignOut}>
                         Sign out
                     </button>
-                    <button
-                        type="button"
-                        className="btn-primary flex-1 justify-center sm:flex-none"
-                        onClick={() => window.location.reload()}
-                    >
+                    <button type="button" className="btn-primary" onClick={() => window.location.reload()}>
                         Refresh page
                     </button>
                 </>

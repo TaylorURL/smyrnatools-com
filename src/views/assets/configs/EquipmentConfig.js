@@ -146,15 +146,14 @@ const EquipmentConfig = {
     listConfig: {
         colWidths: ['9%', '13%', '9%', '13%', '8%', '9%', '9%', '8%', '10%', '12%'],
         columns: [
-            { key: 'assignedPlant', label: 'Plant', width: '9%' },
-            { key: 'equipmentType', label: 'Type', width: '13%' },
+            { key: 'assignedPlant', label: 'Plant' },
+            { key: 'equipmentType', label: 'Type' },
             {
                 bold: true,
                 copyTitle: 'Copy equipment number',
                 key: 'identifyingNumber',
                 label: 'Equipment #',
-                type: 'truckNumber',
-                width: '9%'
+                type: 'truckNumber'
             },
             {
                 getValue: (item) => {
@@ -162,25 +161,22 @@ const EquipmentConfig = {
                     return parts.join(' ').trim() || null
                 },
                 key: 'makeModel',
-                label: 'Make & Model',
-                width: '13%'
+                label: 'Make & Model'
             },
-            { key: 'status', label: 'Status', type: 'status', width: '8%' },
+            { key: 'status', label: 'Status', type: 'status' },
             {
                 key: 'cleanlinessRating',
                 label: 'Cleanliness',
                 ratingField: 'cleanlinessRating',
-                type: 'stars',
-                width: '9%'
+                type: 'stars'
             },
-            { key: 'conditionRating', label: 'Condition', ratingField: 'conditionRating', type: 'stars', width: '9%' },
+            { key: 'conditionRating', label: 'Condition', ratingField: 'conditionRating', type: 'stars' },
             {
                 getValue: (item) =>
                     typeof item.hours === 'number' && Number.isFinite(item.hours) ? item.hours.toLocaleString() : null,
                 key: 'hours',
                 label: 'Hours',
-                type: 'number',
-                width: '8%'
+                type: 'number'
             },
             {
                 getIsVerified: (item) =>
@@ -194,10 +190,9 @@ const EquipmentConfig = {
                           ),
                 key: 'verified',
                 label: 'Verified',
-                type: 'verified',
-                width: '10%'
+                type: 'verified'
             },
-            { key: '_actions', label: 'More', type: 'actions', width: '12%' }
+            { key: '_actions', label: 'More', type: 'actions' }
         ],
         headerLabels: [
             'Plant',

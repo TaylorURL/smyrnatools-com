@@ -4,11 +4,11 @@ import ReactDOM from 'react-dom'
 
 import { SRM_LOGO_URL } from '../../constants/media/MediaURLConstants'
 import CountBubble from '../badges/CountBubble'
-import { sidebarBackground, SidebarContent } from './NavigationSidebar'
+import { RAIL_FOCUS, sidebarBackground, SidebarContent } from './NavigationSidebar'
 
 /** Phone top bar with the logo, messages and a menu button. The menu opens the desktop rail as a
  *  drawer from the left. */
-export default function NavigationMobile({ children, footer, mobileMenuOpen, setMobileMenuOpen, ...railProps }) {
+export default function NavigationMobile({ children, mobileMenuOpen, setMobileMenuOpen, ...railProps }) {
     const { accentColor, combinedCount = 0, onMenuClick } = railProps
     const canPortal = typeof document !== 'undefined' && !!document.body
 
@@ -29,7 +29,7 @@ export default function NavigationMobile({ children, footer, mobileMenuOpen, set
             role="dialog"
             aria-modal="true"
             aria-label="Navigation"
-            className="fixed inset-0 z-drawer bg-black/50 animate-fade-in-fast motion-reduce:animate-none"
+            className="fixed inset-0 z-drawer bg-[var(--scrim)] animate-fade-in-fast motion-reduce:animate-none"
             onClick={() => setMobileMenuOpen(false)}
         >
             <div
@@ -45,8 +45,7 @@ export default function NavigationMobile({ children, footer, mobileMenuOpen, set
         </div>
     ) : null
 
-    const barButton =
-        'relative inline-flex h-10 w-10 items-center justify-center rounded-[4px] border-none text-white cursor-pointer transition-colors duration-150 ease-out motion-reduce:transition-none hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50'
+    const barButton = `relative inline-flex h-11 w-11 items-center justify-center rounded-[4px] border-none text-white cursor-pointer transition-colors duration-150 ease-out motion-reduce:transition-none hover:bg-white/[0.08] active:bg-white/[0.14] ${RAIL_FOCUS}`
 
     return (
         <div
@@ -55,7 +54,7 @@ export default function NavigationMobile({ children, footer, mobileMenuOpen, set
         >
             <div
                 style={{ background: sidebarBackground(accentColor) }}
-                className="sticky top-0 z-nav flex h-14 items-center justify-between px-3"
+                className="sticky top-0 z-nav flex h-14 shrink-0 items-center justify-between px-1"
             >
                 <button
                     type="button"
@@ -91,10 +90,12 @@ export default function NavigationMobile({ children, footer, mobileMenuOpen, set
                 </button>
             </div>
             {drawer && canPortal && ReactDOM.createPortal(drawer, document.body)}
-            <div className="relative flex-1 overflow-x-hidden overflow-y-auto bg-bg-secondary" data-content-scroll>
+            <main
+                className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-bg-secondary"
+                data-content-scroll
+            >
                 {children}
-            </div>
-            {footer}
+            </main>
         </div>
     )
 }

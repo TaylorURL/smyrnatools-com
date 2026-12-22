@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 
 import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
 import PageHeader from '../../components/layout/PageHeader'
@@ -9,6 +9,8 @@ import HistoryViewSection from '../../components/sections/HistoryViewSection'
 import ListViewModeSection from '../../components/sections/ListViewModeSection'
 import TopSection from '../../components/sections/TopSection'
 import { PERSON_TABS } from '../../constants/people/PersonTabConstants'
+import { SIDE_PANEL, SIDE_PANEL_MIN_WIDTH } from '../../constants/sections/TopSectionConstants'
+import { useIsMobile } from '../../hooks/devices/useIsMobile'
 import useIsWideViewport from '../../hooks/devices/useIsWideViewport'
 import useOperatorsData from '../../hooks/operators/useOperatorsData'
 import useOperatorsRealtime from '../../hooks/operators/useOperatorsRealtime'
@@ -62,7 +64,6 @@ function OperatorsView({
     exactMatch = false
 }) {
     const { preferences, updateOperatorFilter, resetOperatorFilters } = usePreferences()
-    const headerRef = useRef(null)
     /** Always opens on the list tab; the tab choice isn't saved. */
     const [activeTab, setActiveTab] = useState('list')
     const {
@@ -95,8 +96,12 @@ function OperatorsView({
     const [modalOperatorId, setModalOperatorId] = useState(null)
     const [modalOperatorName, setModalOperatorName] = useState('')
     // On wide screens in list view, comments open in a side panel instead of a dialog.
-    const isWideViewport = useIsWideViewport()
+    const isWideViewport = useIsWideViewport(SIDE_PANEL_MIN_WIDTH)
     const useSidePanel = !embedded && viewMode === 'list' && isWideViewport
+    // Phones start on cards whatever was picked on a desktop, and their own choice isn't saved.
+    const isMobile = useIsMobile()
+    const [phoneViewMode, setPhoneViewMode] = useState(embedded ? 'list' : 'grid')
+    const shownViewMode = isMobile ? phoneViewMode : viewMode
 
     useOperatorsRealtime(setOperators)
 
@@ -242,18 +247,6 @@ function OperatorsView({
         resetOperatorFilters({ currentViewMode, keepViewMode: true })
     }
 
-    useEffect(() => {
-        function updateStickyCoverHeight() {
-            const el = headerRef.current
-            const h = el ? Math.ceil(el.getBoundingClientRect().height) : 0
-            const root = document.querySelector('.global-dashboard-container.operators-view')
-            if (root && h) root.style.setProperty('--sticky-cover-height', h + 'px')
-        }
-        updateStickyCoverHeight()
-        window.addEventListener('resize', updateStickyCoverHeight)
-        return () => window.removeEventListener('resize', updateStickyCoverHeight)
-    }, [viewMode, searchText, selectedPlant, statusFilter, positionFilter])
-
     const hasActiveFilters = Boolean(
         searchText || selectedPlant || (statusFilter && statusFilter !== 'All Statuses') || positionFilter
     )
@@ -308,9 +301,6 @@ function OperatorsView({
                             <TopSection
                                 isLoading={isLoading}
                                 title={null}
-                                flushTop={true}
-                                showCoverOverlay={true}
-                                forwardedRef={headerRef}
                                 addButtonLabel="Add Operator"
                                 onAddClick={() => setShowAddSheet(true)}
                                 searchInput={searchText}
@@ -323,8 +313,8 @@ function OperatorsView({
                                     updateOperatorFilter('searchText', '')
                                 }}
                                 searchPlaceholder="Search by name or ID..."
-                                viewMode={viewMode}
-                                onViewModeChange={handleViewModeChange}
+                                viewMode={shownViewMode}
+                                onViewModeChange={isMobile ? setPhoneViewMode : handleViewModeChange}
                                 plants={plants.map((p) => ({ plantCode: p.plantCode, plantName: p.plantName }))}
                                 regionPlantCodes={regionPlantCodes}
                                 selectedPlant={selectedPlant}
@@ -346,73 +336,64 @@ function OperatorsView({
                                 }}
                                 showReset={hasActiveFilters}
                                 onReset={handleResetFilters}
-                                listLabels={LIST_COLUMN_LABELS}
-                                colWidths={LIST_COLUMN_WIDTHS}
-                                sticky={true}
                                 hidePlantFilter={plants.length === 0}
-                                onHeaderClick={handleHeaderClick}
-                                sortKey={sortKey}
-                                sortDirection={sortDirection}
                             />
-                            <div className="w-full max-w-full overflow-x-hidden">
-                                {isLoading ? (
-                                    <AssetListSkeleton viewMode={viewMode} />
-                                ) : filteredOperators.length === 0 ? (
-                                    <OperatorEmptyState
-                                        hasActiveFilters={hasActiveFilters}
-                                        onAddOperator={() => setShowAddSheet(true)}
-                                    />
-                                ) : viewMode === 'grid' ? (
-                                    <GridViewModeSection
-                                        filteredItems={filteredOperators}
-                                        handleSelectItem={handleSelectOperator}
-                                        cardComponent={OperatorCard}
-                                        itemPropName="operator"
-                                        gridClassName="grid"
-                                        getCardProps={(operator) => {
-                                            const trainerObj = trainers.find(
-                                                (t) => t.employeeId === operator.assignedTrainer
-                                            )
-                                            return {
-                                                isDuplicateName: duplicateNamesSet.has(
+                            {isLoading ? (
+                                <AssetListSkeleton viewMode={shownViewMode} columnCount={LIST_COLUMN_LABELS.length} />
+                            ) : filteredOperators.length === 0 ? (
+                                <OperatorEmptyState
+                                    hasActiveFilters={hasActiveFilters}
+                                    onAddOperator={() => setShowAddSheet(true)}
+                                />
+                            ) : shownViewMode === 'grid' ? (
+                                <GridViewModeSection
+                                    filteredItems={filteredOperators}
+                                    handleSelectItem={handleSelectOperator}
+                                    cardComponent={OperatorCard}
+                                    itemPropName="operator"
+                                    getCardProps={(operator) => {
+                                        const trainerObj = trainers.find(
+                                            (t) => t.employeeId === operator.assignedTrainer
+                                        )
+                                        return {
+                                            isDuplicateName: duplicateNamesSet.has(
+                                                (operator.name || '').trim().toLowerCase()
+                                            ),
+                                            trainerName: trainerObj ? trainerObj.name : ''
+                                        }
+                                    }}
+                                />
+                            ) : (
+                                <ListViewModeSection
+                                    colWidths={LIST_COLUMN_WIDTHS}
+                                    items={filteredOperators}
+                                    labels={LIST_COLUMN_LABELS}
+                                    onSort={handleHeaderClick}
+                                    renderRow={(operator) => {
+                                        const trainerObj = trainers.find(
+                                            (t) => t.employeeId === operator.assignedTrainer
+                                        )
+                                        return (
+                                            <OperatorListRow
+                                                key={operator.employeeId}
+                                                operator={operator}
+                                                onSelect={handleSelectOperator}
+                                                onOpenComments={openCommentModalFor}
+                                                onOpenHistory={openHistoryModalFor}
+                                                duplicate={duplicateNamesSet.has(
                                                     (operator.name || '').trim().toLowerCase()
-                                                ),
-                                                trainerName: trainerObj ? trainerObj.name : ''
-                                            }
-                                        }}
-                                    />
-                                ) : (
-                                    <ListViewModeSection
-                                        filteredItems={filteredOperators}
-                                        handleSelectItem={handleSelectOperator}
-                                        headerLabels={LIST_COLUMN_LABELS}
-                                        colWidths={LIST_COLUMN_WIDTHS}
-                                        renderRow={(operator, handleSelect) => {
-                                            const trainerObj = trainers.find(
-                                                (t) => t.employeeId === operator.assignedTrainer
-                                            )
-                                            return (
-                                                <OperatorListRow
-                                                    key={operator.employeeId}
-                                                    operator={operator}
-                                                    onSelect={handleSelect}
-                                                    onOpenComments={openCommentModalFor}
-                                                    onOpenHistory={openHistoryModalFor}
-                                                    duplicate={duplicateNamesSet.has(
-                                                        (operator.name || '').trim().toLowerCase()
-                                                    )}
-                                                    trainerName={trainerObj ? trainerObj.name : ''}
-                                                />
-                                            )
-                                        }}
-                                        containerClassName="list-table-container"
-                                        tableClassName="list-table"
-                                    />
-                                )}
-                            </div>
+                                                )}
+                                                trainerName={trainerObj ? trainerObj.name : ''}
+                                            />
+                                        )
+                                    }}
+                                    sortDirection={sortDirection}
+                                    sortKey={sortKey}
+                                />
+                            )}
                         </div>
                         {useSidePanel && showCommentModal && modalOperatorId && (
-                            <aside className="hidden lg:flex w-[440px] shrink-0 self-start sticky top-[var(--sticky-cover-height,0px)] flex-col h-[calc(100vh-var(--sticky-cover-height,0px)-12px)] supports-[height:1dvh]:h-[calc(100dvh-var(--sticky-cover-height,0px)-12px)]">
+                            <aside className={SIDE_PANEL}>
                                 <CommentModalSection
                                     displayMode="panel"
                                     itemId={modalOperatorId}

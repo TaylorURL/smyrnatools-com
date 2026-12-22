@@ -1,14 +1,14 @@
-/* eslint-disable react/forbid-dom-props */
 import React, { Children, useEffect, useId, useRef } from 'react'
 import ReactDOM from 'react-dom'
 
 /** Panel widths. A dialog is sized for what it holds — a confirmation is
- *  narrow, a list or a two-column form is wide — never to fill the screen. */
+ *  narrow, a list or a two-column form is wide. On a phone every dialog is a full-width sheet. */
 const SIZES = {
-    lg: 'max-w-[720px]',
-    md: 'max-w-[560px]',
-    sm: 'max-w-[420px]',
-    xl: 'max-w-[960px]'
+    '2xl': 'md:max-w-[1200px]',
+    lg: 'md:max-w-[720px]',
+    md: 'md:max-w-[560px]',
+    sm: 'md:max-w-[420px]',
+    xl: 'md:max-w-[960px]'
 }
 
 /** Open dialogs, oldest first. Only the last one answers Escape and Tab, so
@@ -20,7 +20,7 @@ const FOCUSABLE =
 
 /** The header's close button and icon, shared with popovers that draw their own panel. */
 export const DIALOG_CLOSE_BUTTON =
-    'flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent text-text-secondary transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none'
+    'flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent text-text-secondary transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary active:bg-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none'
 export const DIALOG_CLOSE_ICON = 'fas fa-times text-[14px]'
 
 /** The dialog shell every popup uses: header, fixed `toolbar`, scrolling body, `footer`. Escape
@@ -109,11 +109,10 @@ export default function Dialog({
 
     return ReactDOM.createPortal(
         <div
-            className={`fixed inset-0 ${zClassName} flex items-end justify-center sm:items-center sm:p-6`}
+            className={`fixed inset-0 ${zClassName} flex items-end justify-center bg-[color:var(--scrim)] md:items-center md:p-6`}
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget) onCloseRef.current?.()
             }}
-            style={{ background: 'var(--scrim)' }}
         >
             {/* Focusable only so Tab starts inside. `focus-visible:outline-none` beats the base
                 `div:focus-visible` ring, so the whole dialog never gets outlined. */}
@@ -125,12 +124,12 @@ export default function Dialog({
                 aria-describedby={description ? descriptionId : undefined}
                 tabIndex={-1}
                 className={`flex w-full ${SIZES[size] || SIZES.md} ${
-                    tall ? 'h-[min(88vh,880px)]' : 'max-h-[min(88vh,880px)]'
-                } flex-col overflow-hidden rounded-t-modal border border-border-light bg-bg-primary shadow-modal outline-none focus-visible:outline-none animate-dialog-in motion-reduce:animate-none sm:rounded-modal`}
+                    tall ? 'h-[92dvh] md:h-[min(100%,88dvh,880px)]' : 'max-h-[92dvh] md:max-h-[min(100%,88dvh,880px)]'
+                } flex-col overflow-hidden rounded-t-modal border-t border-border-light bg-bg-primary pb-[env(safe-area-inset-bottom,0px)] shadow-modal outline-none focus-visible:outline-none animate-dialog-in motion-reduce:animate-none md:rounded-modal md:border md:pb-0`}
             >
                 <header className="flex shrink-0 items-start gap-4 px-6 pb-4 pt-5">
                     <div className="min-w-0 flex-1">
-                        {eyebrow && <div className="mb-0.5 truncate text-[12px] text-text-secondary">{eyebrow}</div>}
+                        {eyebrow && <div className="mb-1 truncate text-[12px] text-text-secondary">{eyebrow}</div>}
                         {title && (
                             <h2
                                 id={titleId}
@@ -150,7 +149,7 @@ export default function Dialog({
                         type="button"
                         onClick={onClose}
                         aria-label="Close"
-                        className={`-mr-2 -mt-1 ${DIALOG_CLOSE_BUTTON}`}
+                        className={`-mr-3 -mt-1 ${DIALOG_CLOSE_BUTTON}`}
                     >
                         <i className={DIALOG_CLOSE_ICON} aria-hidden="true" />
                     </button>
@@ -158,12 +157,12 @@ export default function Dialog({
                 {toolbar && <div className="shrink-0 border-b border-border-light px-6 pb-4">{toolbar}</div>}
                 {!toolbar && hasBody && <div className="shrink-0 border-b border-border-light" />}
                 {hasBody && (
-                    <div ref={bodyRef} className={`min-h-0 flex-1 overflow-y-auto ${bodyClassName}`}>
+                    <div ref={bodyRef} className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${bodyClassName}`}>
                         {children}
                     </div>
                 )}
                 {footer && (
-                    <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border-light bg-bg-secondary px-6 py-3.5">
+                    <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border-light bg-bg-secondary px-6 py-3">
                         {footer}
                     </footer>
                 )}
@@ -176,14 +175,14 @@ export default function Dialog({
 /** A label above a control, the way every dialog form lays out a field. */
 export function DialogField({ children, hint, htmlFor, label }) {
     return (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
             {label && (
                 <label htmlFor={htmlFor} className="text-[12px] font-medium text-text-secondary">
                     {label}
                 </label>
             )}
             {children}
-            {hint && <p className="m-0 text-[12px] text-text-tertiary">{hint}</p>}
+            {hint && <p className="m-0 text-[12px] text-text-secondary">{hint}</p>}
         </div>
     )
 }
@@ -191,6 +190,6 @@ export function DialogField({ children, hint, htmlFor, label }) {
 /** Field classes for inputs in a dialog; the accent border and ring are the focus mark. Keep
  *  them in step with `.add-view-form` in index.css, which draws the add forms' fields. */
 export const DIALOG_INPUT =
-    'w-full h-9 rounded-[4px] border border-border-medium bg-bg-primary px-3 text-[13px] text-text-primary placeholder:text-text-tertiary outline-none transition-colors duration-150 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 disabled:cursor-not-allowed disabled:bg-bg-tertiary disabled:text-text-tertiary'
+    'w-full h-9 rounded-[4px] border border-border-medium bg-bg-primary px-3 text-[13px] text-text-primary placeholder:text-text-tertiary outline-none transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent disabled:cursor-not-allowed disabled:bg-bg-tertiary disabled:text-text-tertiary'
 export const DIALOG_TEXTAREA =
-    'w-full min-h-[96px] rounded-[4px] border border-border-medium bg-bg-primary px-3 py-2 text-[13px] leading-relaxed text-text-primary placeholder:text-text-tertiary outline-none transition-colors duration-150 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 resize-y disabled:cursor-not-allowed disabled:bg-bg-tertiary disabled:text-text-tertiary'
+    'w-full min-h-[96px] rounded-[4px] border border-border-medium bg-bg-primary px-3 py-2 text-[13px] leading-relaxed text-text-primary placeholder:text-text-tertiary outline-none transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent resize-y disabled:cursor-not-allowed disabled:bg-bg-tertiary disabled:text-text-tertiary'

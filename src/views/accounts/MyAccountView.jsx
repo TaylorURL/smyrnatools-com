@@ -241,7 +241,7 @@ function MyAccountView({ onSelectView, userId }) {
             />
 
             <div ref={scrollContainerRef} className="flex-1 overflow-y-auto">
-                <div className="flex w-full gap-8 px-4 sm:px-6 lg:px-8">
+                <div className="flex w-full gap-8 px-4 md:px-6">
                     <AccountSideNav activeId={activeSection} onJump={jumpTo} sections={sectionsForTab} />
 
                     <main className="flex-1 min-w-0 max-w-[960px] py-4 sm:py-6 flex flex-col gap-4 sm:gap-6">
