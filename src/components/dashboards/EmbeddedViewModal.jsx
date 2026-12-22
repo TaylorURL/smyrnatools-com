@@ -47,7 +47,7 @@ export default function EmbeddedViewModal({
         <Dialog
             open
             onClose={handleClose}
-            size="xl"
+            size="2xl"
             tall
             title={config.title}
             description={embeddedViewSearch ? `Searching for “${embeddedViewSearch}”` : undefined}

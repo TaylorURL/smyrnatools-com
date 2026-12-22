@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom'
 /** Panel widths. A dialog is sized for what it holds — a confirmation is
  *  narrow, a list or a two-column form is wide. On a phone every dialog is a full-width sheet. */
 const SIZES = {
+    '2xl': 'md:max-w-[1200px]',
     lg: 'md:max-w-[720px]',
     md: 'md:max-w-[560px]',
     sm: 'md:max-w-[420px]',
