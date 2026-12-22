@@ -46,7 +46,7 @@ export function Panel({ children, id, right, title, className = '', innerClassNa
     return (
         <section
             id={id}
-            className={`scroll-mt-4 overflow-hidden rounded-card border border-border-light bg-bg-primary ${className}`}
+            className={`scroll-mt-4 overflow-clip rounded-card border border-border-light bg-bg-primary ${className}`}
         >
             {(title || right) && (
                 <header className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border-light px-4 py-2">
