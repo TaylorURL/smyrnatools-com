@@ -10,7 +10,7 @@ import MixerServiceInfoCard from '../../components/mixers/MixerServiceInfoCard'
 import MixerTruckDetailsCard from '../../components/mixers/MixerTruckDetailsCard'
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import VerificationCardSection from '../../components/sections/VerificationCardSection'
-import { MIXER_CLEANLINESS_LABELS, MIXER_CLEANLINESS_MIN_FOR_ACTIVE } from '../../constants/mixers/MixerDetailConstants'
+import { MIXER_CLEANLINESS_MIN_FOR_ACTIVE } from '../../constants/mixers/MixerDetailConstants'
 import useMixerDetailActions from '../../hooks/mixers/useMixerDetailActions'
 import useMixerDetailData from '../../hooks/mixers/useMixerDetailData'
 import useMixerDetailEditState from '../../hooks/mixers/useMixerDetailEditState'
@@ -218,7 +218,6 @@ function MixerDetailView({ mixerId, onClose }) {
                     <AssetRatingField
                         canEdit={canEditMixer}
                         label="Cleanliness Rating"
-                        labels={MIXER_CLEANLINESS_LABELS}
                         onChange={editState.setCleanlinessRating}
                         value={editState.cleanlinessRating}
                     />

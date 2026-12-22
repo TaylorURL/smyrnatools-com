@@ -41,11 +41,11 @@ export default function AssetAssignmentCard({
                         type="button"
                         id="record-assignee"
                         aria-labelledby="record-assignee-label record-assignee"
-                        className={detailFieldButtonCls(isPickerDisabled)}
+                        className={`${detailFieldButtonCls(isPickerDisabled)} min-w-0`}
                         onClick={onOpenPicker}
                         disabled={isPickerDisabled}
                     >
-                        <span className="block truncate">{assigneeText}</span>
+                        <span className="block break-words">{assigneeText}</span>
                     </button>
                     {canEdit && isAssigned && (
                         <button type="button" className="btn-danger" onClick={onUnassign}>

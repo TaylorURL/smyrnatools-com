@@ -1,7 +1,6 @@
 import React from 'react'
 
 import { DETAIL_SELECT_CLS } from '../../constants/sections/DetailFormConstants'
-import { CLEANLINESS_RATING_LABELS } from '../../constants/tractors/TractorDetailConstants'
 import AssetRatingField from '../assets/AssetRatingField'
 import AssetServiceInfoCard from '../assets/AssetServiceInfoCard'
 import DetailViewSection from '../sections/DetailViewSection'
@@ -55,7 +54,6 @@ function TractorMaintenanceSection({
                 <AssetRatingField
                     canEdit={canEditTractor}
                     label="Cleanliness Rating"
-                    labels={CLEANLINESS_RATING_LABELS}
                     onChange={setCleanlinessRating}
                     value={cleanlinessRating}
                 />

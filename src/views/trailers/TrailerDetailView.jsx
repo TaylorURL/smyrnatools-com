@@ -21,8 +21,6 @@ import { applyTrailerToFormState, saveTrailerWithOverrides } from '../../utils/t
 import TrailerBasicInfoCard from './detail/TrailerBasicInfoCard'
 import TrailerDetailModals from './detail/TrailerDetailModals'
 
-const RATING_LABELS = [null, 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent']
-
 /** View and edit one trailer. Given the trailer, it shows it at once; given only an ID, it loads. */
 function TrailerDetailView({ trailer: initialTrailer, trailerId, onClose }) {
     const { preferences } = usePreferences()
@@ -418,7 +416,6 @@ function TrailerDetailView({ trailer: initialTrailer, trailerId, onClose }) {
                         <AssetRatingField
                             canEdit={canEditTrailer}
                             label="Cleanliness Rating"
-                            labels={RATING_LABELS}
                             onChange={setCleanlinessRating}
                             value={cleanlinessRating}
                         />

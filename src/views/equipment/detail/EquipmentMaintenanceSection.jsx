@@ -3,7 +3,6 @@ import React from 'react'
 import AssetRatingField from '../../../components/assets/AssetRatingField'
 import AssetServiceInfoCard from '../../../components/assets/AssetServiceInfoCard'
 import DetailViewSection from '../../../components/sections/DetailViewSection'
-import { RATING_LABELS } from '../../../constants/equipment/EquipmentTypeConstants'
 
 const formatDate = (date) => {
     if (!date) return ''
@@ -54,14 +53,12 @@ export default function EquipmentMaintenanceSection({
                 <AssetRatingField
                     canEdit={canEditEquipment}
                     label="Cleanliness Rating"
-                    labels={RATING_LABELS}
                     onChange={setCleanlinessRating}
                     value={cleanlinessRating}
                 />
                 <AssetRatingField
                     canEdit={canEditEquipment}
                     label="Condition Rating"
-                    labels={RATING_LABELS}
                     onChange={setConditionRating}
                     value={conditionRating}
                 />
