@@ -86,8 +86,8 @@
     }
 
     /** Today's tickets that were not voided, added up for each order at each plant that loaded it: its
-     *  yards, its loads, and when the first and last were ticketed. Null between readings, and when AUJS
-     *  did not return the whole list. */
+     *  yards, its loads, when the first and last were ticketed, and the last time each truck loaded. Null
+     *  between readings, and when AUJS did not return the whole list. */
     async function readTickets() {
         if (Date.now() - ticketsReadAt < TICKETS_EVERY_MS) return null
         const day = localDate(new Date())
@@ -106,13 +106,24 @@
             const yards = Number(ticket.primaryProductQuantity) || 0
             if (ticket.ticketVoided || !at || yards <= 0) continue
             const plant = String(ticket.plantDescription || '').trim()
+            const truck = String(ticket.truckDescription || '').trim()
             const key = `${ticket.orderId}|${plant}`
             const group = groups.get(key)
             if (!group) {
                 const customer = String(ticket.customerName || '').trim()
-                groups.set(key, { customer, first: at, last: at, loads: 1, orderId: ticket.orderId, plant, yards })
+                groups.set(key, {
+                    customer,
+                    first: at,
+                    last: at,
+                    loads: 1,
+                    orderId: ticket.orderId,
+                    plant,
+                    trucks: truck ? { [truck]: at } : {},
+                    yards
+                })
                 continue
             }
+            if (truck && !(group.trucks[truck] >= at)) group.trucks[truck] = at
             group.loads += 1
             group.yards += yards
             if (at < group.first) group.first = at
