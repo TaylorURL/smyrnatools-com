@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react'
 
+import AssetAssignmentCard from '../../components/assets/AssetAssignmentCard'
+import { AssetDetailFooterActions, AssetDetailHeaderActions } from '../../components/assets/AssetDetailActions'
+import AssetRatingField from '../../components/assets/AssetRatingField'
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { useBeforeUnloadGuard } from '../../hooks/trailers/useBeforeUnloadGuard'
@@ -15,9 +18,7 @@ import { TrailerService } from '../../services/trailers/TrailerService'
 import { UserService } from '../../services/users/UserService'
 import { getTractorName } from '../../utils/trailers/TrailerDetailUtility'
 import { applyTrailerToFormState, saveTrailerWithOverrides } from '../../utils/trailers/TrailerStateUtility'
-import TrailerAssignmentCard from './detail/TrailerAssignmentCard'
 import TrailerBasicInfoCard from './detail/TrailerBasicInfoCard'
-import TrailerCleanlinessCard from './detail/TrailerCleanlinessCard'
 import TrailerDetailModals from './detail/TrailerDetailModals'
 
 /** View and edit one trailer. Given the trailer, it shows it at once; given only an ID, it loads. */
@@ -364,48 +365,23 @@ function TrailerDetailView({ trailer: initialTrailer, trailerId, onClose }) {
                 assetType="trailer"
                 onRegionTransfer={handleRegionTransfer}
                 headerActions={
-                    <>
-                        <button type="button" className="global-button-secondary" onClick={() => setShowIssues(true)}>
-                            <i className="fas fa-tools"></i>
-                            <span>Issues</span>
-                        </button>
-                        <button type="button" className="global-button-secondary" onClick={() => setShowComments(true)}>
-                            <i className="fas fa-comments"></i>
-                            <span>Comments</span>
-                        </button>
-                        <button type="button" className="global-button-secondary" onClick={() => setShowHistory(true)}>
-                            <i className="fas fa-history"></i>
-                            <span>History</span>
-                        </button>
-                    </>
+                    <AssetDetailHeaderActions
+                        onOpenComments={() => setShowComments(true)}
+                        onOpenHistory={() => setShowHistory(true)}
+                        onOpenIssues={() => setShowIssues(true)}
+                    />
                 }
                 footerActions={
                     canEditTrailer && (
-                        <>
-                            <button
-                                type="button"
-                                className="global-button-primary flex-1 justify-center"
-                                onClick={async () => {
-                                    await handleSave()
-                                    setHasUnsavedChanges(false)
-                                }}
-                                disabled={isSaving}
-                            >
-                                <i className="fas fa-save"></i>
-                                <span>{isSaving ? 'Saving...' : 'Save'}</span>
-                            </button>
-                            {canDeleteTrailer && (
-                                <button
-                                    type="button"
-                                    className="global-button-danger flex-1 justify-center"
-                                    onClick={() => setShowDeleteConfirmation(true)}
-                                    disabled={isSaving}
-                                >
-                                    <i className="fas fa-trash-alt"></i>
-                                    <span>Delete</span>
-                                </button>
-                            )}
-                        </>
+                        <AssetDetailFooterActions
+                            canDelete={canDeleteTrailer}
+                            isSaving={isSaving}
+                            onDelete={() => setShowDeleteConfirmation(true)}
+                            onSave={async () => {
+                                await handleSave()
+                                setHasUnsavedChanges(false)
+                            }}
+                        />
                     )
                 }
             >
@@ -420,26 +396,30 @@ function TrailerDetailView({ trailer: initialTrailer, trailerId, onClose }) {
                         onStatusChange={setStatus}
                         assignedTractor={assignedTractor}
                     />
-                    <TrailerAssignmentCard
-                        canEditTrailer={canEditTrailer}
-                        plantDisplayText={plantDisplayText}
-                        onOpenPlantModal={() => setShowPlantModal(true)}
-                        assignedTractor={assignedTractor}
-                        tractorDisplayText={
+                    <AssetAssignmentCard
+                        assigneeText={
                             assignedTractor ? getTractorName(assignedTractor, tractors) : 'None (Click to select)'
                         }
-                        onOpenTractorModal={handleOpenTractorModal}
-                        onUnassignTractor={handleUnassignTractor}
-                        lastUnassignedTractorId={lastUnassignedTractorId}
-                        onUndoUnassign={handleUndoUnassign}
+                        canEdit={canEditTrailer}
+                        canUndo={Boolean(lastUnassignedTractorId)}
+                        isAssigned={Boolean(assignedTractor)}
+                        noun="Tractor"
+                        onOpenPicker={handleOpenTractorModal}
+                        onOpenPlantModal={() => setShowPlantModal(true)}
+                        onUnassign={handleUnassignTractor}
+                        onUndo={handleUndoUnassign}
+                        plantDisplayText={plantDisplayText}
                     />
                 </DetailViewSection.Section>
                 <DetailViewSection.Section id="maintenance" title="Maintenance" icon="fas fa-wrench" keepHalfWidth>
-                    <TrailerCleanlinessCard
-                        cleanlinessRating={cleanlinessRating}
-                        onCleanlinessRatingChange={setCleanlinessRating}
-                        canEditTrailer={canEditTrailer}
-                    />
+                    <DetailViewSection.Card title="Cleanliness Rating">
+                        <AssetRatingField
+                            canEdit={canEditTrailer}
+                            label="Cleanliness Rating"
+                            onChange={setCleanlinessRating}
+                            value={cleanlinessRating}
+                        />
+                    </DetailViewSection.Card>
                 </DetailViewSection.Section>
             </DetailViewSection>
         </>

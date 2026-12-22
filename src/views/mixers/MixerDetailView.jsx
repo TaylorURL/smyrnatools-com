@@ -1,13 +1,13 @@
 import React, { useCallback, useMemo } from 'react'
 
-import MixerAssignmentCard from '../../components/mixers/MixerAssignmentCard'
-import MixerCleanlinessRatingCard from '../../components/mixers/MixerCleanlinessRatingCard'
-import { MixerDetailFooterActions } from '../../components/mixers/MixerDetailFooterActions'
-import { MixerDetailHeaderActions } from '../../components/mixers/MixerDetailHeaderActions'
+import AssetAssignmentCard from '../../components/assets/AssetAssignmentCard'
+import { AssetDetailFooterActions, AssetDetailHeaderActions } from '../../components/assets/AssetDetailActions'
+import AssetNotice from '../../components/assets/AssetNotice'
+import AssetRatingField from '../../components/assets/AssetRatingField'
+import AssetVehicleInfoCard from '../../components/assets/AssetVehicleInfoCard'
 import MixerDetailModals from '../../components/mixers/MixerDetailModals'
 import MixerServiceInfoCard from '../../components/mixers/MixerServiceInfoCard'
 import MixerTruckDetailsCard from '../../components/mixers/MixerTruckDetailsCard'
-import MixerVehicleInfoCard from '../../components/mixers/MixerVehicleInfoCard'
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import VerificationCardSection from '../../components/sections/VerificationCardSection'
 import { MIXER_CLEANLINESS_MIN_FOR_ACTIVE } from '../../constants/mixers/MixerDetailConstants'
@@ -112,7 +112,7 @@ function MixerDetailView({ mixerId, onClose }) {
             assetType="mixer"
             onRegionTransfer={actions.handleRegionTransfer}
             headerActions={
-                <MixerDetailHeaderActions
+                <AssetDetailHeaderActions
                     onOpenComments={() => modals.setShowComments(true)}
                     onOpenHistory={() => modals.setShowHistory(true)}
                     onOpenIssues={() => modals.setShowIssues(true)}
@@ -120,8 +120,8 @@ function MixerDetailView({ mixerId, onClose }) {
             }
             footerActions={
                 canEditMixer && (
-                    <MixerDetailFooterActions
-                        canDeleteMixer={data.canDeleteMixer}
+                    <AssetDetailFooterActions
+                        canDelete={data.canDeleteMixer}
                         isSaving={actions.isSaving}
                         onDelete={() => modals.setShowDeleteConfirmation(true)}
                         onSave={actions.handleSave}
@@ -170,20 +170,29 @@ function MixerDetailView({ mixerId, onClose }) {
                     status={editState.status}
                     truckNumber={editState.truckNumber}
                 />
-                <MixerAssignmentCard
-                    assignedOperator={editState.assignedOperator}
-                    canEditMixer={canEditMixer}
-                    getOperatorName={actions.getOperatorName}
-                    isCleanlinessBlocking={isCleanlinessBlocking}
-                    lastUnassignedOperatorId={operatorsState.lastUnassignedOperatorId}
-                    onOpenOperatorModal={handleOpenOperatorModal}
+                <AssetAssignmentCard
+                    assigneeText={
+                        editState.assignedOperator
+                            ? actions.getOperatorName(editState.assignedOperator)
+                            : 'None (Click to select)'
+                    }
+                    canEdit={canEditMixer}
+                    canUndo={Boolean(operatorsState.lastUnassignedOperatorId)}
+                    isAssigned={Boolean(editState.assignedOperator)}
+                    isPickerDisabled={!canEditMixer || isCleanlinessBlocking}
+                    noun="Operator"
+                    onOpenPicker={handleOpenOperatorModal}
                     onOpenPlantModal={() => modals.setShowPlantModal(true)}
-                    onUndoUnassignOperator={actions.handleOperatorUndoUnassign}
-                    onUnassignOperator={actions.handleOperatorUnassign}
+                    onUnassign={actions.handleOperatorUnassign}
+                    onUndo={actions.handleOperatorUndoUnassign}
                     plantDisplayText={plantDisplayText}
-                />
-                <MixerVehicleInfoCard
-                    canEditMixer={canEditMixer}
+                >
+                    {isCleanlinessBlocking && (
+                        <AssetNotice className="mt-2">Cleanliness must be 3+ stars to assign an operator</AssetNotice>
+                    )}
+                </AssetAssignmentCard>
+                <AssetVehicleInfoCard
+                    canEdit={canEditMixer}
                     make={editState.make}
                     model={editState.model}
                     setMake={editState.setMake}
@@ -191,6 +200,7 @@ function MixerDetailView({ mixerId, onClose }) {
                     setVin={editState.setVin}
                     setYear={editState.setYear}
                     vin={editState.vin}
+                    vinProps={{ placeholder: 'VIN (no I, O, Q)' }}
                     year={editState.year}
                 />
             </DetailViewSection.Section>
@@ -204,11 +214,14 @@ function MixerDetailView({ mixerId, onClose }) {
                     setLastChipDate={editState.setLastChipDate}
                     setLastServiceDate={editState.setLastServiceDate}
                 />
-                <MixerCleanlinessRatingCard
-                    canEditMixer={canEditMixer}
-                    cleanlinessRating={editState.cleanlinessRating}
-                    setCleanlinessRating={editState.setCleanlinessRating}
-                />
+                <DetailViewSection.Card title="Cleanliness Rating">
+                    <AssetRatingField
+                        canEdit={canEditMixer}
+                        label="Cleanliness Rating"
+                        onChange={editState.setCleanlinessRating}
+                        value={editState.cleanlinessRating}
+                    />
+                </DetailViewSection.Card>
             </DetailViewSection.Section>
             <DetailViewSection.Section id="verification" title="Verification" icon="fas fa-clipboard-check">
                 <DetailViewSection.Card>

@@ -6,6 +6,7 @@ import {
     TRACTOR_STATUSES_FORCING_UNASSIGN
 } from '../../constants/tractors/TractorDetailConstants'
 import { TractorService } from '../../services/tractors/TractorService'
+import AssetVehicleInfoCard from '../assets/AssetVehicleInfoCard'
 import DetailViewSection from '../sections/DetailViewSection'
 import TractorOperatorAssignmentField from './TractorOperatorAssignmentField'
 
@@ -74,10 +75,11 @@ function TractorBasicInfoSection({
 
     return (
         <DetailViewSection.Section id="basic" title="Basic Information" icon="fas fa-truck">
-            <DetailViewSection.Card title="Truck Details" icon="fas fa-info-circle">
+            <DetailViewSection.Card title="Truck Details">
                 <div className="form-group">
-                    <label>Truck Number</label>
+                    <label htmlFor="record-number">Truck Number</label>
                     <input
+                        id="record-number"
                         type="text"
                         value={truckNumber}
                         onChange={(e) => setTruckNumber(e.target.value)}
@@ -86,8 +88,9 @@ function TractorBasicInfoSection({
                     />
                 </div>
                 <div className="form-group">
-                    <label>Status</label>
+                    <label htmlFor="record-status">Status</label>
                     <select
+                        id="record-status"
                         value={status}
                         onChange={handleStatusChange}
                         disabled={!canEditTractor}
@@ -103,8 +106,9 @@ function TractorBasicInfoSection({
                     </select>
                 </div>
                 <div className="form-group">
-                    <label>Freight</label>
+                    <label htmlFor="record-freight">Freight</label>
                     <select
+                        id="record-freight"
                         value={freight}
                         onChange={(e) => setFreight(e.target.value)}
                         disabled={!canEditTractor}
@@ -119,73 +123,37 @@ function TractorBasicInfoSection({
                     </select>
                 </div>
             </DetailViewSection.Card>
-            <DetailViewSection.Card title="Assignment" icon="fas fa-user-tag">
-                <TractorOperatorAssignmentField
-                    assignedOperator={assignedOperator}
-                    canEditTractor={canEditTractor}
-                    fetchOperatorsForModal={fetchOperatorsForModal}
-                    getOperatorName={getOperatorName}
-                    handleSave={handleSave}
-                    lastUnassignedOperatorId={lastUnassignedOperatorId}
-                    operators={operators}
-                    plantDisplayText={plantDisplayText}
-                    refreshOperators={refreshOperators}
-                    setAssignedOperator={setAssignedOperator}
-                    setLastUnassignedOperatorId={setLastUnassignedOperatorId}
-                    setMessage={setMessage}
-                    setShowOperatorModal={setShowOperatorModal}
-                    setShowPlantModal={setShowPlantModal}
-                    setStatus={setStatus}
-                    setTractor={setTractor}
-                    showOperatorModal={showOperatorModal}
-                    tractorId={tractorId}
-                />
-            </DetailViewSection.Card>
-            <DetailViewSection.Card title="Vehicle Information" icon="fas fa-car">
-                <div className="form-group">
-                    <label>VIN</label>
-                    {/* VINs never contain I, O, or Q, so those are stripped as typos while uppercasing. */}
-                    <input
-                        type="text"
-                        value={vin}
-                        onChange={(e) => setVin(e.target.value.toUpperCase().replace(/[IOQ]/g, ''))}
-                        className="form-control"
-                        readOnly={!canEditTractor}
-                    />
-                </div>
-                <div className="form-row-2">
-                    <div className="form-group">
-                        <label>Make</label>
-                        <input
-                            type="text"
-                            value={make}
-                            onChange={(e) => setMake(e.target.value)}
-                            className="form-control"
-                            readOnly={!canEditTractor}
-                        />
-                    </div>
-                    <div className="form-group">
-                        <label>Model</label>
-                        <input
-                            type="text"
-                            value={model}
-                            onChange={(e) => setModel(e.target.value)}
-                            className="form-control"
-                            readOnly={!canEditTractor}
-                        />
-                    </div>
-                </div>
-                <div className="form-group">
-                    <label>Year</label>
-                    <input
-                        type="text"
-                        value={year}
-                        onChange={(e) => setYear(e.target.value)}
-                        className="form-control"
-                        readOnly={!canEditTractor}
-                    />
-                </div>
-            </DetailViewSection.Card>
+            <TractorOperatorAssignmentField
+                assignedOperator={assignedOperator}
+                canEditTractor={canEditTractor}
+                fetchOperatorsForModal={fetchOperatorsForModal}
+                getOperatorName={getOperatorName}
+                handleSave={handleSave}
+                lastUnassignedOperatorId={lastUnassignedOperatorId}
+                operators={operators}
+                plantDisplayText={plantDisplayText}
+                refreshOperators={refreshOperators}
+                setAssignedOperator={setAssignedOperator}
+                setLastUnassignedOperatorId={setLastUnassignedOperatorId}
+                setMessage={setMessage}
+                setShowOperatorModal={setShowOperatorModal}
+                setShowPlantModal={setShowPlantModal}
+                setStatus={setStatus}
+                setTractor={setTractor}
+                showOperatorModal={showOperatorModal}
+                tractorId={tractorId}
+            />
+            <AssetVehicleInfoCard
+                canEdit={canEditTractor}
+                make={make}
+                model={model}
+                setMake={setMake}
+                setModel={setModel}
+                setVin={setVin}
+                setYear={setYear}
+                vin={vin}
+                year={year}
+            />
         </DetailViewSection.Section>
     )
 }
