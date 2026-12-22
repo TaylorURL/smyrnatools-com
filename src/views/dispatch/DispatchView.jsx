@@ -22,6 +22,7 @@ import {
     isEngineOff,
     isOnYardClock,
     isSameDispatchDay,
+    lastTickets,
     lateLoadsByPlant,
     loadingRate,
     rotationStage,
@@ -244,21 +245,22 @@ export default function DispatchView() {
 
     const rotationByPlant = useMemo(() => {
         const groups = new Map()
+        const tickets = lastTickets(feed, now)
         for (const truck of trucks) {
-            const stage = rotationStage(truck, now)
+            const stage = rotationStage(truck, tickets, now)
             if (!stage) continue
             const plant = truck.in_yard
                 ? truck.plant_code
                 : truck.last_plant_code || mixerInfo.get(truck.mixer_id)?.assignedPlant
             const code = String(plant || '').toUpperCase()
             if (!code) continue
-            if (!groups.has(code)) groups.set(code, { loading: 0, road: 0, site: 0, trucks: [] })
+            if (!groups.has(code)) groups.set(code, { idle: 0, loading: 0, road: 0, site: 0, trucks: [], yard: 0 })
             const g = groups.get(code)
             g[stage] += 1
             g.trucks.push({ stage, truck })
         }
         return groups
-    }, [trucks, now, mixerInfo])
+    }, [trucks, feed, now, mixerInfo])
 
     const sitesByPlant = useMemo(() => {
         const groups = new Map()
@@ -380,7 +382,7 @@ export default function DispatchView() {
                                             <DispatchColumnHead
                                                 className="w-[min(234px,14.5cqw)]"
                                                 label="Trucks in Rotation"
-                                                note="Trucks loading in the yard, on the road or at a job site right now."
+                                                note="Trucks running right now. In the yard, a truck is idle until it has a ticket for its next load, then loading."
                                             />
                                             <DispatchColumnHead
                                                 label="In Yard (Longest First)"
