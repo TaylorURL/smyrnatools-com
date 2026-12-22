@@ -44,12 +44,26 @@ const TRAINER_COLUMNS = [
     POSITION_COLUMN,
     { kind: 'total', label: 'Mentees', value: (row) => fmtInt(row.mentees) }
 ]
+/** In a phone's card, room for a date on two lines; the 12px text pays for it with a five-digit plant. */
 const HIRED_COLUMNS = [
     NAME_COLUMN,
     PLANT_CODE_COLUMN,
     POSITION_COLUMN,
-    { label: 'Status', value: (row) => row.status },
-    { kind: 'number', label: 'Hired', value: (row) => formatEventDate(row.eventDate) }
+    {
+        label: 'Status',
+        value: (row) => (
+            <span className="[@container(min-width:356px)_and_(max-width:399.98px)]:text-[12px]">{row.status}</span>
+        )
+    },
+    {
+        kind: 'number',
+        label: 'Hired',
+        value: (row) => (
+            <span className="block [@container(min-width:356px)_and_(max-width:399.98px)]:min-w-[51px] [@container(min-width:356px)_and_(max-width:399.98px)]:text-[12px]">
+                {formatEventDate(row.eventDate)}
+            </span>
+        )
+    }
 ]
 const TERMINATED_COLUMNS = [
     NAME_COLUMN,
