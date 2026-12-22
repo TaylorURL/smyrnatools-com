@@ -7,7 +7,7 @@ import AssetPotentialMatches from './AssetPotentialMatches'
 
 const ONE_DAY_MS = 86400000
 
-/** The results area: an empty state, the list or grid, and dimmed search hits outside the filters. */
+/** The results area: an empty state, the list or grid, and search hits outside the filters. */
 export default function AssetMainContent({
     config,
     data,
@@ -81,7 +81,7 @@ export default function AssetMainContent({
             {hasFiltered ? renderViewSection(filteredResult.filtered) : null}
             {hasPotential ? (
                 <AssetPotentialMatches count={filteredResult.potentialMatches.length} hasFiltered={hasFiltered}>
-                    <div className="pt-4">{renderViewSection(filteredResult.potentialMatches)}</div>
+                    {renderViewSection(filteredResult.potentialMatches)}
                 </AssetPotentialMatches>
             ) : null}
         </>
