@@ -219,11 +219,7 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
                                 <>
                                     {!issue.time_completed && (
                                         <>
-                                            <NoteAction
-                                                label="Resolve, mark resolved"
-                                                onClick={() => handleCompleteIssue(issue.id)}
-                                                tone="success"
-                                            >
+                                            <NoteAction onClick={() => handleCompleteIssue(issue.id)} tone="success">
                                                 Resolve
                                             </NoteAction>
                                             <NoteAction label="Send message" onClick={() => setMessageIssue(issue)}>
