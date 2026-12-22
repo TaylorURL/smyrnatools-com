@@ -16,7 +16,10 @@ const PENDING_COLUMNS = [
     NAME_COLUMN,
     PLANT_CODE_COLUMN,
     POSITION_COLUMN,
-    { label: 'Start Date', value: (row) => formatPendingDate(row.pendingStartDate) },
+    {
+        label: 'Start Date',
+        value: (row) => <span className="block min-w-12">{formatPendingDate(row.pendingStartDate)}</span>
+    },
     { kind: 'total', label: 'Countdown', value: (row) => daysUntilLabel(row.daysUntilStart) }
 ]
 const TRAINING_COLUMNS = [
