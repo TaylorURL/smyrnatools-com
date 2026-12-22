@@ -24,11 +24,7 @@ function TerminatedOverlay() {
                 <img src={SmyrnaLogo} alt="Smyrna Ready Mix" width={200} height={200} className="mb-4 h-auto w-16" />
             }
             actions={
-                <button
-                    type="button"
-                    className="btn-primary flex-1 justify-center sm:flex-none"
-                    onClick={handleSignOut}
-                >
+                <button type="button" className="btn-primary" onClick={handleSignOut}>
                     Sign out
                 </button>
             }
