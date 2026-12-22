@@ -69,7 +69,9 @@ function RecapChangeTable({ isLoading, operatorNames, rows, userNames }) {
                                           {group.name}
                                       </span>
                                   </td>
-                                  <td className="text-text-secondary">{formatFieldName(change.field_name)}</td>
+                                  <td className="whitespace-nowrap text-text-secondary">
+                                      {formatFieldName(change.field_name)}
+                                  </td>
                                   <td>
                                       <ValueChange
                                           from={formatValue(change.old_value, change.field_name, operatorNames)}
