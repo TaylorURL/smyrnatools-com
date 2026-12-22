@@ -29,7 +29,7 @@ function ContextStat({ label, value }) {
 }
 
 /** Right-hand panel beside the open thread on wide screens: profile, shared assets, activity and
- *  pin, mute and delete. Shown from 1440 px, where the list, the thread and it all fit; the chat
+ *  pin, mute and delete. Shown from `xl`, where the list, the thread and it all fit; the chat
  *  header has the same buttons. */
 export default function ConversationContextRail({
     conversation,
@@ -75,7 +75,7 @@ export default function ConversationContextRail({
     }, [messages, resolvedUserId, conversation.lastMessage, sharedAssets.length])
 
     return (
-        <aside className="hidden w-[280px] shrink-0 flex-col overflow-y-auto border-l border-border-light bg-bg-primary min-[1440px]:flex">
+        <aside className="hidden w-[280px] shrink-0 flex-col overflow-y-auto border-l border-border-light bg-bg-primary xl:flex">
             <div className="flex items-center gap-3 px-4 py-4">
                 <UserAvatar name={displayName} userId={conversation.otherId} size={56} rounded="md" />
                 <div className="min-w-0">
