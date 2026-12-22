@@ -1,32 +1,8 @@
 import React from 'react'
 
-import { BoardSkeleton } from '../../components/dispatch/DispatchBoardStates'
+import { LoadingRows, NoPlants } from '../../components/dispatch/DispatchBoardStates'
 import DispatchColumnHead from '../../components/dispatch/DispatchColumnHead'
-
-const PERIOD_LABELS = { month: '30 Days', today: 'Today', week: '7 Days' }
-
-/** Joined buttons that pick how far back the yard scores reach. */
-export function PeriodSwitch({ period, onChange }) {
-    return (
-        <div className="inline-flex overflow-hidden rounded-[4px] border border-border-medium divide-x divide-border-medium">
-            {['today', 'week', 'month'].map((value) => (
-                <button
-                    key={value}
-                    type="button"
-                    aria-pressed={period === value}
-                    onClick={() => onChange(value)}
-                    className={`h-9 border-0 px-3 text-[13px] cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${
-                        period === value
-                            ? 'bg-bg-tertiary font-medium text-text-primary'
-                            : 'bg-bg-primary text-text-secondary hover:bg-bg-hover'
-                    }`}
-                >
-                    {PERIOD_LABELS[value]}
-                </button>
-            ))}
-        </div>
-    )
-}
+import DispatchPlantName from '../../components/dispatch/DispatchPlantName'
 
 /** Share of yard stays that left the clock within the limit, as a whole percent. */
 function scoreOf(row) {
@@ -34,9 +10,9 @@ function scoreOf(row) {
 }
 
 function scoreTone(score) {
-    if (score === null) return { bar: 'bg-border-light', text: 'text-text-tertiary' }
+    if (score === null) return { bar: 'bg-border-light', text: 'text-text-secondary' }
     if (score >= 90) return { bar: 'bg-status-active', text: 'text-status-active' }
-    if (score >= 75) return { bar: 'bg-status-warning', text: 'text-status-warning' }
+    if (score >= 75) return { bar: 'bg-[var(--notice-warning-strong)]', text: 'text-[var(--notice-warning-strong)]' }
     return { bar: 'bg-status-danger', text: 'text-status-danger' }
 }
 
@@ -57,7 +33,7 @@ function Stat({ label, value, tone }) {
             >
                 {value}
             </span>
-            <span className="text-[12.5px] text-text-secondary">{label}</span>
+            <span className="text-[13px] text-text-secondary">{label}</span>
         </span>
     )
 }
@@ -78,12 +54,11 @@ export default function DispatchScoresView({ plants, scores, isLoading, limit })
     const idle = rows.reduce((n, r) => n + (r.row?.idle || 0), 0)
     const overMinutes = rows.reduce((n, r) => n + Number(r.row?.over_minutes || 0), 0)
     const fleetScore = visits ? Math.round((100 * (visits - idle)) / visits) : null
-    const head = 'border-b border-border-light px-3 py-2 text-left text-[12px] font-medium text-text-tertiary'
     const cell = 'px-3 py-2 align-top text-[13px] tabular-nums'
 
     return (
         <>
-            <div className="flex shrink-0 flex-wrap items-baseline gap-x-8 gap-y-1 px-4 pb-3 pt-3 md:px-6">
+            <div className="flex shrink-0 flex-wrap items-baseline gap-x-4 gap-y-1 px-4 pb-3 pt-3 xl:gap-x-8 md:px-6">
                 <Stat
                     label={`Yard Stays Under ${limit} Minutes`}
                     value={fleetScore === null ? 'No Stays' : `${fleetScore}%`}
@@ -93,49 +68,52 @@ export default function DispatchScoresView({ plants, scores, isLoading, limit })
                 <Stat label={`Over ${limit} Minutes`} value={idle} tone={idle ? 'text-status-danger' : undefined} />
                 <Stat label={`Total Time Over ${limit} Minutes`} value={minutesText(overMinutes, true)} />
             </div>
-            {isLoading ? (
-                <BoardSkeleton />
+            {!isLoading && plants.length === 0 ? (
+                <NoPlants />
             ) : (
                 <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 md:px-6">
-                    <section className="dispatch-board min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-card border border-border-light bg-bg-primary shadow-card animate-fade-in">
+                    <section
+                        aria-label="Yard Scores"
+                        tabIndex={0}
+                        className="dispatch-board min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-card border border-border-light bg-bg-primary animate-fade-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
+                    >
                         <table className="w-full border-collapse">
                             <thead className="sticky top-0 z-[1] bg-bg-primary">
                                 <tr>
                                     <DispatchColumnHead
-                                        className={`${head} w-[min(234px,16cqw)] pl-4`}
+                                        className="w-[min(234px,16cqw)] pl-4"
                                         label="Plant"
                                         note="The plant whose yard the trucks waited in."
                                     />
                                     <DispatchColumnHead
-                                        className={`${head} w-[min(234px,13cqw)]`}
+                                        className="w-[min(234px,13cqw)]"
                                         label="Rank"
                                         note={`Where the plant places by the share of yard stays under ${limit} minutes.`}
                                     />
                                     <DispatchColumnHead
-                                        className={head}
                                         label="Score"
                                         note={`The share of yard stays that ended in under ${limit} minutes.`}
                                     />
                                     <DispatchColumnHead
-                                        className={`${head} w-[min(234px,13cqw)] text-right`}
+                                        className="w-[min(234px,13cqw)]"
                                         label="Yard Stays"
                                         note="Times a truck waited in the yard for a minute or more."
                                         alignRight
                                     />
                                     <DispatchColumnHead
-                                        className={`${head} w-[min(234px,13cqw)] text-right`}
+                                        className="w-[min(234px,13cqw)]"
                                         label={`Over ${limit} Minutes`}
                                         note={`Yard stays that ran past ${limit} minutes.`}
                                         alignRight
                                     />
                                     <DispatchColumnHead
-                                        className={`${head} w-[min(234px,12cqw)] text-right`}
+                                        className="w-[min(234px,12cqw)]"
                                         label="Average Stay"
                                         note="How long a yard stay lasted on average."
                                         alignRight
                                     />
                                     <DispatchColumnHead
-                                        className={`${head} w-[min(234px,13cqw)] pr-4 text-right`}
+                                        className="w-[min(234px,13cqw)] pr-4"
                                         label="Longest Stay"
                                         note="The longest any one truck waited in the yard."
                                         alignRight
@@ -143,73 +121,81 @@ export default function DispatchScoresView({ plants, scores, isLoading, limit })
                                 </tr>
                             </thead>
                             <tbody>
-                                {rows.map(({ plant, row, score }) => {
-                                    const tone = scoreTone(score)
-                                    return (
-                                        <tr
-                                            key={plant.plant_code}
-                                            className="border-b border-border-light animate-fade-in motion-reduce:animate-none last:border-b-0"
-                                        >
-                                            <td className={`${cell} pl-4`}>
-                                                <span className="mr-2 font-mono text-[11.5px] text-text-tertiary">
-                                                    {plant.plant_code}
-                                                </span>
-                                                <span className="font-heading text-[14.5px] font-semibold text-text-primary">
-                                                    {plant.plant_name}
-                                                </span>
-                                            </td>
-                                            <td data-label="Rank" className={`${cell} text-text-secondary`}>
-                                                {rankOf.get(plant.plant_code) || ''}
-                                            </td>
-                                            <td data-label="Score" className="px-3 py-2 align-top">
-                                                {score === null ? (
-                                                    <span className="text-[12.5px] text-text-tertiary">
-                                                        No Yard Stays
-                                                    </span>
-                                                ) : (
-                                                    <div className="flex items-center gap-4">
-                                                        <span
-                                                            className={`w-12 shrink-0 font-heading text-[18px] font-semibold tabular-nums ${tone.text}`}
-                                                        >
-                                                            {score}%
+                                {isLoading && (
+                                    <LoadingRows
+                                        labels={[
+                                            'Rank',
+                                            'Score',
+                                            'Yard Stays',
+                                            `Over ${limit} Minutes`,
+                                            'Average Stay',
+                                            'Longest Stay'
+                                        ]}
+                                    />
+                                )}
+                                {!isLoading &&
+                                    rows.map(({ plant, row, score }) => {
+                                        const tone = scoreTone(score)
+                                        return (
+                                            <tr
+                                                key={plant.plant_code}
+                                                className="border-b border-border-light animate-fade-in motion-reduce:animate-none last:border-b-0"
+                                            >
+                                                <td className={`${cell} pl-4`}>
+                                                    <DispatchPlantName plant={plant} />
+                                                </td>
+                                                <td data-label="Rank" className={`${cell} text-text-secondary`}>
+                                                    {rankOf.get(plant.plant_code) || '\u2013'}
+                                                </td>
+                                                <td data-label="Score" className="px-3 py-2 align-top">
+                                                    {score === null ? (
+                                                        <span className="text-[13px] text-text-secondary">
+                                                            No Yard Stays
                                                         </span>
-                                                        <div className="h-2 min-w-0 max-w-[420px] flex-1 overflow-hidden rounded-full bg-bg-tertiary">
-                                                            <div
-                                                                className={`h-full rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none ${tone.bar}`}
-                                                                // eslint-disable-next-line react/forbid-dom-props
-                                                                style={{ width: `${score}%` }}
-                                                            />
+                                                    ) : (
+                                                        <div className="flex items-center gap-4">
+                                                            <span
+                                                                className={`w-14 shrink-0 font-heading text-[20px] leading-none font-semibold tabular-nums ${tone.text}`}
+                                                            >
+                                                                {score}%
+                                                            </span>
+                                                            <div className="h-2 min-w-0 max-w-[420px] flex-1 overflow-hidden rounded-full bg-bg-tertiary">
+                                                                <div
+                                                                    className={`h-full rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none ${tone.bar}`}
+                                                                    // eslint-disable-next-line react/forbid-dom-props
+                                                                    style={{ width: `${score}%` }}
+                                                                />
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                )}
-                                            </td>
-                                            <td
-                                                data-label="Yard Stays"
-                                                className={`${cell} text-right text-text-primary`}
-                                            >
-                                                {row?.visits || 0}
-                                            </td>
-                                            <td
-                                                data-label={`Over ${limit} Minutes`}
-                                                className={`${cell} text-right ${row?.idle ? 'font-medium text-status-danger' : 'text-text-primary'}`}
-                                            >
-                                                {row?.idle || 0}
-                                            </td>
-                                            <td
-                                                data-label="Average Stay"
-                                                className={`${cell} text-right text-text-primary`}
-                                            >
-                                                {row ? minutesText(row.avg_minutes) : ''}
-                                            </td>
-                                            <td
-                                                data-label="Longest Stay"
-                                                className={`${cell} pr-4 text-right text-text-primary`}
-                                            >
-                                                {row ? minutesText(row.longest_minutes) : ''}
-                                            </td>
-                                        </tr>
-                                    )
-                                })}
+                                                    )}
+                                                </td>
+                                                <td
+                                                    data-label="Yard Stays"
+                                                    className={`${cell} text-right text-text-primary`}
+                                                >
+                                                    {row?.visits || 0}
+                                                </td>
+                                                <td
+                                                    data-label={`Over ${limit} Minutes`}
+                                                    className={`${cell} text-right ${row?.idle ? 'font-medium text-status-danger' : 'text-text-primary'}`}
+                                                >
+                                                    {row?.idle || 0}
+                                                </td>
+                                                <td
+                                                    data-label="Average Stay"
+                                                    className={`${cell} text-right text-text-primary`}
+                                                >
+                                                    {row ? minutesText(row.avg_minutes) : '\u2013'}
+                                                </td>
+                                                <td
+                                                    data-label="Longest Stay"
+                                                    className={`${cell} pr-4 text-right text-text-primary`}
+                                                >
+                                                    {row ? minutesText(row.longest_minutes) : '\u2013'}
+                                                </td>
+                                            </tr>
+                                        )
+                                    })}
                             </tbody>
                         </table>
                     </section>

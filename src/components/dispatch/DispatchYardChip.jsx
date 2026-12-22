@@ -10,7 +10,7 @@ import {
 
 const TIMER_TEXT_CLS = {
     over: 'text-status-danger',
-    parked: 'text-text-tertiary',
+    parked: 'text-text-secondary',
     running: 'text-text-primary',
     warning: 'text-status-warning'
 }
@@ -31,7 +31,7 @@ const CHIP_CLS = {
     over: 'border-status-danger/30 bg-status-danger/[0.06]',
     parked: 'border-border-light bg-bg-secondary',
     running: 'border-border-light bg-bg-primary',
-    warning: 'border-status-warning/30 bg-status-warning/[0.06]'
+    warning: 'border-status-warning/60 bg-bg-primary'
 }
 
 /** One yard truck: its number, operator and clock. */
@@ -50,15 +50,15 @@ export default function DispatchYardChip({ truck, kind, operatorName, now }) {
         .join(', ')
     return (
         <div
-            className={`inline-flex max-w-full items-center gap-2 rounded-[5px] border px-2 py-[3px] transition-colors duration-300 ease-out animate-pop-in motion-reduce:animate-none motion-reduce:transition-none ${CHIP_CLS[state]}`}
+            className={`inline-flex max-w-full items-center gap-1 rounded-[3px] border px-2 py-1 transition-colors duration-300 ease-out animate-pop-in motion-reduce:animate-none motion-reduce:transition-none ${CHIP_CLS[state]}`}
             title={title}
         >
             <div className="min-w-0 leading-tight">
-                <div className="flex items-center gap-1.5 font-mono text-[12px] font-medium text-text-primary">
+                <div className="font-mono text-[12px] font-medium leading-none text-text-primary">
                     {truck.truck_name}
                 </div>
                 <div
-                    className={`truncate text-[11px] ${signal ? 'font-medium text-status-warning' : 'text-text-tertiary'}`}
+                    className={`truncate text-[12px] ${signal ? 'font-medium text-[var(--notice-warning-strong)]' : 'text-text-secondary'}`}
                 >
                     {sub}
                 </div>

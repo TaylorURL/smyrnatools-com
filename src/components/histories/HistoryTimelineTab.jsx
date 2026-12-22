@@ -14,6 +14,7 @@ function HistoryChangeRow({ entry, formatValue, type }) {
         <TimelineItem
             date={HistoryUtility.formatHistoryTimestamp(entry.changedAt ?? entry.changed_at)}
             label={HistoryUtility.formatFieldName(fieldName, type)}
+            narrowDate
         >
             <div className="mt-1 flex flex-col items-start gap-1">
                 {fieldName === 'created' ? (
