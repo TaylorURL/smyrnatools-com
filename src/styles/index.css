@@ -266,7 +266,6 @@
     --text-body-leading: 1.5;
     --text-body-weight: 400;
     --text-body-tracking: 0em;
-    --text-title-weight: 600;
 
     /* Small text sizes for labels and selects, never for sentences. */
     --label-lg-size: 14px;
@@ -973,7 +972,7 @@ html.theme-transitioning *::after {
     }
 
     .spare-status-note {
-        @apply mt-2 flex items-start gap-2 rounded text-xs leading-snug;
+        @apply mt-2 flex items-start gap-2 rounded-[4px] text-xs leading-snug;
         padding: 0.5rem 0.75rem;
         background: var(--notice-warning-bg);
         border: 1px solid var(--notice-warning-border);
@@ -989,11 +988,11 @@ html.theme-transitioning *::after {
     }
 
     .down-in-yard-container {
-        @apply mt-2.5;
+        @apply mt-2;
     }
 
     .down-in-yard-note {
-        @apply rounded text-xs;
+        @apply rounded-[4px] text-xs;
         padding: 0.5rem 0.75rem;
         background: var(--notice-info-bg);
         border: 1px solid var(--notice-info-border);
@@ -1020,7 +1019,7 @@ html.theme-transitioning *::after {
     }
 
     .warning-text {
-        @apply mt-2 flex items-center gap-1.5 text-xs font-medium text-[color:var(--notice-danger)];
+        @apply mt-2 flex items-center gap-2 text-xs font-medium text-[color:var(--notice-danger)];
     }
 
     /* DetailViewSection shell-level rules */
@@ -1044,7 +1043,7 @@ html.theme-transitioning *::after {
 
     @media (max-width: 767.98px) {
         .dv-mobile-nav {
-            @apply flex-col gap-2 p-3;
+            @apply flex-col gap-2 px-4 py-3;
             display: flex !important;
             position: fixed;
             inset: auto 0 0 0;
@@ -1060,7 +1059,7 @@ html.theme-transitioning *::after {
         }
 
         .dv-mobile-nav-actions > * {
-            @apply min-h-[40px] flex-1 justify-center;
+            @apply min-h-[44px] flex-1 justify-center;
         }
 
         .dv-mobile-nav::-webkit-scrollbar {
@@ -1068,22 +1067,19 @@ html.theme-transitioning *::after {
         }
 
         .dv-mobile-nav-btn {
-            @apply flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-center border-0 border-r border-solid border-border-light px-2 text-[13px] normal-case tracking-normal last:border-r-0;
+            @apply flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center border-0 border-r border-solid border-border-light px-2 text-[13px] normal-case tracking-normal last:border-r-0;
         }
 
         .dv-main-content {
-            @apply !p-3 !pb-[10rem];
+            @apply !p-4 !pb-40;
         }
 
         .dv-header {
-            @apply !px-3 !py-2;
+            @apply !px-4 !py-2;
         }
 
         .dv-header-title {
-            font-size: var(--text-body-size) !important;
-            line-height: var(--text-body-leading);
-            font-weight: var(--text-title-weight);
-            letter-spacing: var(--text-body-tracking);
+            font-size: 20px !important;
         }
 
         .dv-header-actions {
@@ -1106,11 +1102,8 @@ html.theme-transitioning *::after {
         }
 
         .dv-section-header h2 {
-            font-size: var(--text-body-size) !important;
+            font-size: 15px !important;
             overflow-wrap: anywhere;
-            line-height: var(--text-body-leading);
-            font-weight: var(--text-title-weight);
-            letter-spacing: var(--text-body-tracking);
         }
 
         .form-row-2 {
@@ -1118,16 +1111,8 @@ html.theme-transitioning *::after {
         }
     }
     @media (max-width: 480px) {
-        .dv-mobile-nav {
-            @apply px-2 pt-2;
-        }
-
         .dv-mobile-nav-btn {
-            @apply px-1 text-[12.5px];
-        }
-
-        .dv-main-content {
-            @apply !p-3 !pb-[9.5rem];
+            @apply px-1 text-xs;
         }
 
         .form-control,
