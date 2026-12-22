@@ -44,7 +44,8 @@ Pick by what the element is.
 ## Focus, hover, active
 
 ```jsx
-className="transition-colors duration-150 hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
+className =
+    'transition-colors duration-150 hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
 ```
 
 - Hover: `bg-bg-hover`, `text-text-primary` on a link-like element, or `border-border-medium` on a clickable card. Nothing moves or lifts.
@@ -94,7 +95,7 @@ Reach for these first. Files are in `src/components`.
 - Match the surface: a select in a card uses `bg-bg-primary`, in a modal `bg-bg-secondary`.
 - Calendar popovers: `bg-bg-secondary border-border-light shadow-modal rounded-card`.
 - Time inputs accept "8", "8a", "830" and "8:30 PM", and take 12 or 24 hours from the user's preference, not the locale.
-- Tooltips: `bg-text-primary text-bg-primary text-xs px-2 py-1 rounded-md shadow-sm animate-fade-in-fast` with an 80 ms delay.
+- Tooltips: `bg-text-primary text-bg-primary text-xs px-2 py-1 rounded-[4px]`, no shadow, fading in after 80 ms.
 - Selects drop the native chevron (`appearance-none`) for an SVG one that reads in both themes.
 - Detail-view forms take their classes from `src/constants/sections/DetailFormConstants.js`.
 
