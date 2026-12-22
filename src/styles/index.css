@@ -806,34 +806,6 @@ html.theme-transitioning *::after {
         @apply flex-1;
     }
 
-    .unassign-operator-button {
-        @apply flex min-h-[36px] cursor-pointer items-center justify-center rounded-[4px] px-3 text-[13px] text-[color:var(--notice-danger)];
-        transition:
-            border-color 150ms,
-            background 150ms;
-        background: transparent;
-        border: 1px solid var(--notice-danger-border);
-    }
-
-    .unassign-operator-button:hover {
-        background: var(--notice-danger-bg);
-        border-color: var(--notice-danger-border-strong);
-    }
-
-    .assign-operator-button {
-        @apply flex min-h-[36px] cursor-pointer items-center justify-center rounded-[4px] px-3 text-[13px] text-[color:var(--notice-success)];
-        transition:
-            border-color 150ms,
-            background 150ms;
-        background: transparent;
-        border: 1px solid var(--notice-success-border);
-    }
-
-    .assign-operator-button:hover {
-        background: var(--notice-success-bg);
-        border-color: var(--notice-success-border-strong);
-    }
-
     /* Buttons: 36px tall, 4px corners. Secondary is grey-edged, primary is the accent, danger is
        red-edged. */
     .btn-secondary,
@@ -894,44 +866,6 @@ html.theme-transitioning *::after {
     .btn-primary:disabled,
     .btn-danger:disabled {
         @apply cursor-not-allowed opacity-50;
-    }
-
-    .spare-status-note {
-        @apply mt-2 flex items-start gap-2 rounded-[4px] text-xs leading-snug;
-        padding: 0.5rem 0.75rem;
-        background: var(--notice-warning-bg);
-        border: 1px solid var(--notice-warning-border);
-        color: var(--notice-warning-strong);
-    }
-
-    .spare-status-note::before {
-        content: '\f071';
-        font-family: 'Font Awesome 6 Free';
-        font-weight: 900;
-        color: var(--rating-star);
-        font-size: var(--label-sm-size);
-    }
-
-    .down-in-yard-container {
-        @apply mt-2;
-    }
-
-    .down-in-yard-note {
-        @apply rounded-[4px] text-xs;
-        padding: 0.5rem 0.75rem;
-        background: var(--notice-info-bg);
-        border: 1px solid var(--notice-info-border);
-        color: var(--notice-info);
-    }
-
-    .form-row-2 {
-        @apply grid grid-cols-2 gap-3;
-    }
-
-    @media (max-width: 767.98px) {
-        .form-row-2 {
-            grid-template-columns: minmax(0, 1fr);
-        }
     }
 
     .warning-text {
