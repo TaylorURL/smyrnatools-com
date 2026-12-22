@@ -302,7 +302,11 @@ function ManagersView({ title = 'Managers', onSelectManager }) {
                             }}
                         />
                         {isLoading ? (
-                            <AssetListSkeleton viewMode={shownViewMode} columnCount={LIST_COLUMN_LABELS.length} />
+                            <AssetListSkeleton
+                                viewMode={shownViewMode}
+                                columnCount={LIST_COLUMN_LABELS.length}
+                                rowClass="h-10"
+                            />
                         ) : filteredManagers.length === 0 ? (
                             <EmptyState icon="fa-user-tie" title="No Managers Found">
                                 {searchText || selectedPlant || roleFilter
