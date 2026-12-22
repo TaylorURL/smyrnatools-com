@@ -230,7 +230,6 @@
     --notice-info: #0369a1;
     --notice-info-bg: #e0f2fe;
     --notice-info-border: #7dd3fc;
-    --tint-danger-wash: #fef2f2;
     --tint-warning-line: #fde68a;
     --tint-success-ink-deep: #166534;
     --tint-emerald-ink: #059669;
@@ -339,7 +338,6 @@ html.dark {
     --notice-info: #7dd3fc;
     --notice-info-bg: #0a101a;
     --notice-info-border: #1a2645;
-    --tint-danger-wash: #2a1a1a;
     --tint-warning-line: #45381a;
     --tint-success-ink-deep: #86efac;
     --tint-emerald-ink: #34d399;
@@ -1011,15 +1009,11 @@ html.theme-transitioning *::after {
     }
 }
 
-/* Dark-mode fixes for fixed Tailwind colours like bg-white and bg-red-50. Theme classes such as
- * bg-bg-primary need nothing here. */
+/* Dark-mode fixes for fixed Tailwind colours like bg-white. Theme classes such as bg-bg-primary
+ * need nothing here. */
 
 html.dark .bg-white {
     background-color: var(--bg-primary);
-}
-
-html.dark .bg-red-50 {
-    background-color: var(--tint-danger-wash);
 }
 
 html.dark .shadow-sm {
