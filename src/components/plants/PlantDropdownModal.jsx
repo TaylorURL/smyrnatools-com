@@ -230,7 +230,7 @@ function PlantDropdownModal({
                                             }
                                             aria-label={isExpanded ? 'Collapse region' : 'Expand region'}
                                             aria-expanded={isExpanded}
-                                            className="ml-3 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-0 bg-transparent text-text-tertiary transition-colors duration-150 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
+                                            className="ml-3 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-0 bg-transparent text-text-tertiary transition-colors duration-150 hover:text-text-primary active:bg-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
                                         >
                                             <i
                                                 className={`fas ${isExpanded ? 'fa-chevron-down' : 'fa-chevron-right'} text-[12px]`}
@@ -245,7 +245,7 @@ function PlantDropdownModal({
                                                 onSelect(`REGION:${region.code}`)
                                                 onClose()
                                             }}
-                                            className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 border-0 bg-transparent py-3 pl-2 pr-6 text-left text-[13px] font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+                                            className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 border-0 bg-transparent py-3 pl-2 pr-6 text-left text-[13px] font-medium text-text-primary active:bg-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
                                         >
                                             <span className="min-w-0 flex-1 truncate" title={region.name}>
                                                 {region.name}
