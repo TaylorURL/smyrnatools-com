@@ -13,7 +13,7 @@ const BUTTON_CLASS =
  *  status colour it belongs to. */
 function CardFooterAction({ count, countTone, icon, label, onActivate }) {
     return (
-        <button type="button" onClick={onActivate} className={`${BUTTON_CLASS} gap-1 px-2 text-text-secondary`}>
+        <button type="button" onClick={onActivate} className={`${BUTTON_CLASS} gap-1 px-1 text-text-secondary`}>
             <i className={`fas ${icon}`} aria-hidden="true" />
             <span>{label}</span>{' '}
             {count > 0 && (
@@ -154,7 +154,7 @@ function AssetGridCard({
                 })}
             </dl>
 
-            <div className="-mb-2 mt-auto flex items-center border-t border-border-light pt-2 [&>:first-child]:-ml-2">
+            <div className="-mb-2 mt-auto flex items-center border-t border-border-light pt-2 [&>:first-child]:-ml-1">
                 <CardFooterAction
                     count={item.commentsCount}
                     countTone="accent"
