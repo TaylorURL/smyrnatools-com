@@ -233,7 +233,7 @@ export default function PlantManagersEditor({ managerIds, onChange, disabled = f
                     onBlur={() => setTimeout(() => setPickerOpen(false), 150)}
                     placeholder={usersLoading ? 'Loading users…' : 'Search by name or email to attach a manager…'}
                     disabled={usersLoading || disabled}
-                    className={DIALOG_INPUT}
+                    className={`${DIALOG_INPUT} text-ellipsis`}
                 />
                 {renderDropdown()}
             </div>
