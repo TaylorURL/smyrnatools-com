@@ -3,10 +3,6 @@ import React from 'react'
 import { formatAccountAge, formatJoinedDate, formatRelativeTime } from '../../constants/accounts/MyAccountConstants'
 import { Stat, StatGroup } from '../layout/Panel'
 
-/** `StatGroup` has no row of six, so this gives the strip three across, then six, by its own width. */
-export const STAT_STRIP_COLUMNS =
-    '[@container(min-width:480px)_and_(max-width:1079.98px)]:[&>div]:grid-cols-3 [@container(min-width:1080px)]:[&>div]:grid-cols-6'
-
 /** Six-cell snapshot of the account under the header. A cell shows a hint line only when it
  *  adds something the value can't say, such as a date or a device. */
 export default function AccountStatStrip({ additionalPlants, joinedAt, plantCode, regionName, role, sessions }) {
@@ -33,7 +29,7 @@ export default function AccountStatStrip({ additionalPlants, joinedAt, plantCode
                   .join(' · ')
     const additionalCount = additionalPlants?.length || 0
     return (
-        <StatGroup className={STAT_STRIP_COLUMNS}>
+        <StatGroup>
             <Stat label="Account age" value={formatAccountAge(joinedAt)} hint={formatJoinedDate(joinedAt)} />
             <Stat label="Sessions" value={sessions.length} hint={sessionsHint} />
             <Stat label="Region" value={regionName || '—'} />

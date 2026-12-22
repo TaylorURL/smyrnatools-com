@@ -22,6 +22,7 @@ const STAT_COLUMNS = {
     3: '[&>:last-child]:col-span-2 [@container(min-width:400px)]:grid-cols-3 [@container(min-width:400px)]:[&>:last-child]:col-span-1',
     4: '[@container(min-width:520px)]:grid-cols-4',
     5: '[&>:last-child]:col-span-2 [@container(min-width:720px)]:grid-cols-5 [@container(min-width:720px)]:[&>:last-child]:col-span-1',
+    6: '[@container(min-width:480px)_and_(max-width:1079.98px)]:grid-cols-3 [@container(min-width:1080px)]:grid-cols-6',
     8: '[@container(min-width:520px)_and_(max-width:1039.98px)]:grid-cols-4 [@container(min-width:1040px)]:grid-cols-8'
 }
 

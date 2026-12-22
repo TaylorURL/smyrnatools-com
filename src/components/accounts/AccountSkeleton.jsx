@@ -2,7 +2,6 @@ import React from 'react'
 
 import { StatGroup } from '../layout/Panel'
 import Skeleton, { SkeletonStack } from '../layout/Skeleton'
-import { STAT_STRIP_COLUMNS } from './AccountStatStrip'
 
 /** Shown until the account profile and sessions load. It copies the real layout's shape so
  *  nothing jumps when the content swaps in. */
@@ -33,7 +32,7 @@ export default function AccountSkeleton() {
                 </div>
 
                 <div className="flex min-w-0 flex-1 flex-col gap-4 py-4">
-                    <StatGroup className={STAT_STRIP_COLUMNS}>
+                    <StatGroup>
                         {[1, 2, 3, 4, 5, 6].map((stat) => (
                             <div
                                 key={stat}
