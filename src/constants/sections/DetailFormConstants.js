@@ -1,6 +1,6 @@
-/** Canonical native-select look for detail-view forms: chevron via background-SVG + the field focus ring. */
+/** Canonical native-select look for detail-view forms: the field focus ring; the arrow comes from `select` in index.css. */
 export const DETAIL_SELECT_CLS =
-    "w-full min-h-[36px] appearance-none cursor-pointer rounded-[4px] border border-border-medium bg-bg-primary text-text-primary text-[13px] px-3 py-1 pr-9 bg-no-repeat bg-[right_0.75rem_center] bg-[length:1rem_1rem] transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent disabled:opacity-50 disabled:cursor-not-allowed [color-scheme:light] dark:[color-scheme:dark] bg-[url(\"data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20fill='none'%20viewBox='0%200%2024%2024'%20stroke='currentColor'%3E%3Cpath%20stroke-linecap='round'%20stroke-linejoin='round'%20stroke-width='2'%20d='M19%209l-7%207-7-7'%3E%3C/path%3E%3C/svg%3E\")]"
+    'w-full min-h-[36px] appearance-none cursor-pointer rounded-[4px] border border-border-medium bg-bg-primary text-text-primary text-[13px] px-3 py-1 pr-9 transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent disabled:opacity-50 disabled:cursor-not-allowed [color-scheme:light] dark:[color-scheme:dark]'
 
 /** Picker field that opens a modal (plant, operator, tractor). Carries `form-control` so it has the
  *  height and focus style of the fields around it. */
