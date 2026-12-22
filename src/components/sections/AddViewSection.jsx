@@ -16,8 +16,6 @@ const FORM_FIELDS = [
     '[&_.form-row]:sm:grid-cols-2',
     '[&_.grid]:sm:grid-cols-2',
     '[&_.grid>div]:gap-2',
-    '[&_.form-group]:mb-0',
-    '[&_.form-group>label]:mb-0',
     '[&_select]:py-0'
 ].join(' ')
 
