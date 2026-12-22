@@ -90,9 +90,9 @@ function StepList({ label, steps }) {
             {steps.map((step, index) => (
                 <li
                     key={index}
-                    className="flex items-baseline gap-3 border-b border-border-light px-6 py-2.5 text-[13px] leading-normal text-text-primary last:border-b-0"
+                    className="flex items-baseline gap-3 border-b border-border-light px-6 py-2 text-[13px] leading-normal text-text-primary last:border-b-0"
                 >
-                    <span className="w-4 shrink-0 text-right tabular-nums text-text-tertiary">{index + 1}</span>
+                    <span className="w-4 shrink-0 text-right tabular-nums text-text-secondary">{index + 1}</span>
                     <span className="min-w-0 flex-1">{step}</span>
                 </li>
             ))}
@@ -109,7 +109,7 @@ function MobileContent({ deviceType }) {
                 <React.Fragment key={index}>
                     {step.text}
                     {step.icon && (
-                        <i className={`fas ${step.icon} ml-1.5 text-[12px] text-text-secondary`} aria-hidden="true" />
+                        <i className={`fas ${step.icon} ml-2 text-[12px] text-text-secondary`} aria-hidden="true" />
                     )}
                 </React.Fragment>
             ))}
@@ -120,7 +120,7 @@ function MobileContent({ deviceType }) {
 function DesktopTutorialSection({ title, steps }) {
     return (
         <section className="min-w-0 border-b border-border-light last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0">
-            <h3 className="m-0 px-6 pb-1 pt-4 text-[13px] font-semibold text-text-primary">{title}</h3>
+            <h3 className="m-0 px-6 pb-1 pt-4 font-heading text-[15px] font-semibold text-text-primary">{title}</h3>
             <StepList label={title} steps={steps.map(renderBold)} />
         </section>
     )
@@ -207,7 +207,7 @@ function AppInstallPromptModal() {
                     <button
                         type="button"
                         onClick={handleDismissForever}
-                        className="order-last h-9 w-full cursor-pointer rounded-[4px] border-none bg-transparent px-1 text-[13px] text-text-secondary underline-offset-2 transition-colors duration-150 hover:text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none sm:order-none sm:mr-auto sm:w-auto"
+                        className="order-last h-9 w-full cursor-pointer rounded-[4px] border-none bg-transparent px-1 text-[13px] text-text-secondary underline-offset-2 transition-colors duration-150 hover:text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none sm:order-none sm:mr-auto sm:w-auto"
                     >
                         Don&apos;t show this again
                     </button>

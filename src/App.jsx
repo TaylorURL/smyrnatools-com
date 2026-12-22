@@ -316,9 +316,9 @@ function AppContent() {
                 )
             default:
                 return (
-                    <div className="relative mx-auto my-8 flex h-[70vh] w-full max-w-[600px] flex-col items-center justify-center overflow-x-hidden rounded-card bg-bg-primary p-8 text-center shadow-md">
-                        <h2 className="mb-4 text-[28px] text-text-primary">View Not Found</h2>
-                        <p className="mb-6 text-base text-text-secondary">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center md:px-6">
+                        <h2 className="m-0 font-heading text-[20px] font-semibold text-text-primary">View Not Found</h2>
+                        <p className="m-0 max-w-md text-sm text-text-secondary">
                             No view is registered under the name &quot;{selectedView.view}&quot;. Choose one from the
                             navigation above.
                         </p>
@@ -331,7 +331,7 @@ function AppContent() {
     if (!userId) return <FrontDoorView />
     if (!rolesLoaded) return null
     return (
-        <div className="relative z-base flex h-screen w-full flex-col overflow-hidden bg-transparent font-sans">
+        <div className="relative z-base flex h-screen supports-[height:1dvh]:h-[100dvh] w-full flex-col overflow-hidden bg-transparent font-sans">
             <Suspense fallback={null}>
                 <MessagesProvider userId={userId}>
                     <Navigation
