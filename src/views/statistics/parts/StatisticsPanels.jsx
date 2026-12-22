@@ -141,14 +141,18 @@ export function TablePanel({ columns, empty, note, rows, title }) {
 }
 
 /** Ranked bars scaled to `max`, laid out like `CleanlinessPlantList`. A row is
- *  `{ code?, count, name, note, value }`; in a narrow card the bar and figures drop under the name. */
+ *  `{ code?, count, name, note, value }`; on a phone the bar and figures drop under a long name. */
 export function BarList({ max, rows }) {
     return (
         <div className="flex flex-col gap-2">
             {rows.map(({ code, count, name, note, value }) => (
                 <div key={code || name} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
-                    <div className="flex min-w-0 flex-1 basis-40 gap-2">
-                        {code && <span className="w-12 shrink-0 font-mono tabular-nums text-text-primary">{code}</span>}
+                    <div className="flex min-w-0 grow basis-auto gap-2 md:basis-40">
+                        {code && (
+                            <span className="min-w-8 shrink-0 font-mono tabular-nums md:min-w-12 text-text-primary">
+                                {code}
+                            </span>
+                        )}
                         <span className="min-w-0 text-text-secondary [overflow-wrap:anywhere]">{name}</span>
                     </div>
                     <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -161,7 +165,7 @@ export function BarList({ max, rows }) {
                         <span className="w-16 text-right font-mono font-semibold tabular-nums text-text-primary">
                             {value}
                         </span>
-                        <span className="w-16 whitespace-nowrap text-right font-mono text-[12px] tabular-nums text-text-secondary">
+                        <span className="w-12 whitespace-nowrap text-right font-mono text-[12px] tabular-nums text-text-secondary md:w-16">
                             {note}
                         </span>
                     </div>
