@@ -1,23 +1,12 @@
-/* eslint-disable react/forbid-dom-props */
-import React from 'react'
-
-import { useIsMobile } from '../../hooks/devices/useIsMobile'
-import Badge from '../badges/Badge'
-import StarRating from '../ratings/StarRating'
+import React, { useLayoutEffect, useRef, useState } from 'react'
 
 const BASE_ROW_DELAY_MS = 80
 const MIN_ROW_DELAY_MS = 6
 const DECAY_FACTOR = 0.88
 
-/** Status to badge colour for the fallback row; matches AssetListRow's mapping. */
-const STATUS_TO_TONE = {
-    Active: 'success',
-    'Down In Yard': 'danger',
-    'In Shop': 'info',
-    Spare: 'neutral',
-    'Third Party Work': 'warning',
-    'Waiting For Shop': 'warning'
-}
+/** Room left under a table that scrolls in its own box, and the least height such a box gets. */
+const BOX_BOTTOM_GAP = 24
+const BOX_MIN_HEIGHT = 320
 
 /**
  * Computes cumulative animation delay for a row index using exponential decay.
@@ -31,221 +20,97 @@ function getRowDelay(index) {
     return Math.round(total)
 }
 
-const RowIconButton = ({ icon, title, onClick }) => (
-    <button
-        type="button"
-        onClick={onClick}
-        title={title}
-        aria-label={title}
-        className="flex items-center justify-center w-5 h-5 rounded text-[11px] cursor-pointer border-none bg-transparent hover:brightness-90 transition-colors text-text-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-primary"
-    >
-        <i className={`fas ${icon}`} />
-    </button>
-)
+/** The card's height limit while its table is wider than the page, else null. Sticky headings stick
+ *  to whatever scrolls sideways, so a wide table scrolls both ways in a box that ends with the
+ *  window, which also keeps its scrollbar in reach. A table that fits scrolls with the page. */
+function useBoxHeight(cardRef) {
+    const [boxHeight, setBoxHeight] = useState(null)
+    useLayoutEffect(() => {
+        const card = cardRef.current
+        const table = card.firstElementChild
+        let page = card.parentElement
+        while (page !== document.documentElement && !/auto|scroll/.test(getComputedStyle(page).overflowY)) {
+            page = page.parentElement
+        }
+        const measure = () => {
+            const top = card.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop
+            const room = Math.max(BOX_MIN_HEIGHT, Math.floor(page.clientHeight - top - BOX_BOTTOM_GAP))
+            setBoxHeight(table.offsetWidth > card.clientWidth ? room : null)
+        }
+        const observer = new ResizeObserver(measure)
+        const toolbar = page.querySelector('[data-section="top"]')
+        ;[card, table, page, toolbar].forEach((element) => element && observer.observe(element))
+        return () => observer.disconnect()
+    }, [cardRef])
+    return boxHeight
+}
 
-/** Asset list with dense one-line rows, since a plant can have hundreds of assets. Padding, text
- *  and pill sizes are tuned together; changing one changes the row height. */
-function ListViewModeSection({
-    filteredItems,
-    operators,
-    plants,
-    handleSelectItem,
-    renderRow,
-    onShowCommentModal,
-    onShowIssueModal,
-    onShowHistoryModal,
-    onVerify
-}) {
-    const isMobile = useIsMobile()
-    const cellBase = 'text-[12px] font-medium text-left align-middle whitespace-nowrap py-1.5 px-2.5'
-    const cellHighlight = `font-bold text-left align-middle whitespace-nowrap font-mono tabular-nums py-1.5 ${
-        isMobile ? 'text-[12px] px-2' : 'text-[12.5px] px-2.5'
-    }`
-    const cellSecondary = `text-left align-middle whitespace-nowrap py-1.5 ${
-        isMobile ? 'text-[11px] px-2' : 'text-[12px] px-2.5'
-    }`
-
-    const verifyBtnClass = (isVerified) => {
-        const bg = isVerified
-            ? 'bg-[color:var(--badge-success-bg)]'
-            : 'bg-[color:var(--notice-warning-bg-strong)] hover:brightness-95'
-        const text = 'text-text-primary'
-        const cursor = isVerified ? 'cursor-default' : 'cursor-pointer'
-        return `inline-flex items-center gap-1 border-none rounded text-[12px] font-medium px-1.5 py-0.5 ${cursor} ${bg} ${text}`
-    }
-
-    // The wrapper scrolls sideways on mobile so wide columns stay inside it. On desktop this card
-    // continues the headings above: no top border, square top corners.
-    const wrapperClasses = `mb-8 overflow-x-auto ${isMobile ? 'mx-3 mt-1' : 'mx-4 sm:mx-6 lg:mx-8 mt-0'}`
-    const containerStyle = {
-        background: 'var(--bg-primary)',
-        border: '1px solid var(--border-light)',
-        borderTop: isMobile ? '1px solid var(--border-light)' : 'none',
-        borderRadius: isMobile ? 6 : '0 0 6px 6px',
-        overflow: 'hidden'
-    }
-    const containerClasses = `box-border ${isMobile ? 'min-w-[1100px]' : 'w-full'}`
-
-    if (!filteredItems || filteredItems.length === 0) {
-        return (
-            <div className={wrapperClasses} style={{ WebkitOverflowScrolling: 'touch' }}>
-                <div className={containerClasses} style={containerStyle}>
-                    <div className="text-center py-6 px-4 text-[12px] text-text-secondary">
-                        No items match the current filters.
-                    </div>
-                </div>
-            </div>
-        )
-    }
-
-    if (renderRow) {
-        return (
-            <div className={wrapperClasses} style={{ WebkitOverflowScrolling: 'touch' }}>
-                <div className={containerClasses} style={containerStyle}>
-                    <table className="border-collapse w-full">
-                        <tbody>
-                            {filteredItems.map((item, index) => {
-                                const row = renderRow(
-                                    item,
-                                    handleSelectItem,
-                                    onShowCommentModal,
-                                    onShowIssueModal,
-                                    onVerify,
-                                    onShowHistoryModal,
-                                    index,
-                                    'var(--bg-primary)'
-                                )
-                                return React.cloneElement(row, {
-                                    className:
-                                        `animate-slide-in-row hover:[&>td]:bg-bg-tertiary ${row.props.className || ''}`.trim(),
-                                    key: row.key || item.id,
-                                    style: {
-                                        animationDelay: `${getRowDelay(index)}ms`,
-                                        backgroundColor: 'var(--bg-primary)',
-                                        borderBottom:
-                                            index === filteredItems.length - 1
-                                                ? 'none'
-                                                : '1px solid var(--border-light)',
-                                        cursor: 'pointer',
-                                        ...row.props.style
-                                    }
-                                })
-                            })}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        )
-    }
-
-    const renderStars = (rating) => <StarRating value={rating} tone="warning" size="xs" notRatedLabel="—" />
-
+function ColumnHeading({ label, width, sortDirection, onSort }) {
+    const content = 'flex w-full items-center gap-2 whitespace-nowrap px-3 py-2'
     return (
-        <div className={wrapperClasses} style={{ WebkitOverflowScrolling: 'touch' }}>
-            <div className={containerClasses} style={containerStyle}>
-                <table className="border-collapse w-full">
-                    <tbody>
-                        {filteredItems.map((item, index) => {
-                            const operator = operators?.find((op) => op.employeeId === item.assignedOperator)
-                            const plant = plants?.find((p) => p.code === item.assignedPlant)
-                            const number = item.identifyingNumber || item.truckNumber || item.trailerNumber || ''
-                            const isVerified = typeof item.isVerified === 'function' ? item.isVerified() : item.verified
-                            return (
-                                <tr
-                                    key={item.id}
-                                    className="animate-slide-in-row cursor-pointer hover:[&>td]:bg-bg-tertiary bg-bg-primary border-b border-border-light"
-                                    style={{ animationDelay: `${getRowDelay(index)}ms` }}
-                                    onClick={() => handleSelectItem(item.id)}
-                                >
-                                    <td className={cellBase} style={{ color: 'var(--text-primary)' }}>
-                                        {plant?.name || item.assignedPlant || '—'}
-                                    </td>
-                                    <td className={cellHighlight} style={{ color: 'var(--text-primary)' }}>
-                                        {item.truckNumber || item.trailerNumber || '—'}
-                                    </td>
-                                    <td className={cellSecondary} style={{ color: 'var(--text-secondary)' }}>
-                                        <Badge
-                                            tone={STATUS_TO_TONE[item.status] || 'neutral'}
-                                            size="sm"
-                                            weight="semibold"
-                                        >
-                                            {item.status}
-                                        </Badge>
-                                    </td>
-                                    <td className={cellSecondary} style={{ color: 'var(--text-secondary)' }}>
-                                        {operator?.name || (
-                                            <span className="italic text-text-tertiary">Unassigned</span>
-                                        )}
-                                    </td>
-                                    <td className={cellSecondary}>{renderStars(item.cleanlinessRating)}</td>
-                                    <td className={cellSecondary} style={{ color: 'var(--text-secondary)' }}>
-                                        {item.vinNumber || item.vin ? (
-                                            <Badge
-                                                tone="neutral"
-                                                size="sm"
-                                                weight="semibold"
-                                                uppercase={false}
-                                                className="font-mono tabular-nums"
-                                            >
-                                                {item.vinNumber || item.vin}
-                                            </Badge>
-                                        ) : (
-                                            <span className="text-text-tertiary">None</span>
-                                        )}
-                                    </td>
-                                    <td className={cellSecondary}>
-                                        {item.status === 'Retired' ? (
-                                            <Badge tone="neutral" size="sm" weight="bold">
-                                                N/A
-                                            </Badge>
-                                        ) : (
-                                            <button
-                                                type="button"
-                                                onClick={(e) => {
-                                                    e.stopPropagation()
-                                                    if (!isVerified && onVerify) {
-                                                        onVerify(item.id, number)
-                                                    }
-                                                }}
-                                                title={isVerified ? 'Verified' : 'Click to verify'}
-                                                className={verifyBtnClass(isVerified)}
-                                                disabled={isVerified}
-                                            >
-                                                <i
-                                                    className={`fas ${
-                                                        isVerified ? 'fa-check-circle' : 'fa-exclamation-circle'
-                                                    } text-[8px]`}
-                                                />
-                                                <span>{isVerified ? 'Verified' : 'Verify'}</span>
-                                            </button>
-                                        )}
-                                    </td>
-                                    <td className={cellSecondary}>
-                                        <div className="flex items-center gap-0.5">
-                                            <RowIconButton
-                                                icon="fa-comment"
-                                                title="Comments"
-                                                onClick={(e) => {
-                                                    e.stopPropagation()
-                                                    onShowCommentModal && onShowCommentModal(item.id, number)
-                                                }}
-                                            />
-                                            <RowIconButton
-                                                icon="fa-wrench"
-                                                title="Issues"
-                                                onClick={(e) => {
-                                                    e.stopPropagation()
-                                                    onShowIssueModal && onShowIssueModal(item.id, number)
-                                                }}
-                                            />
-                                        </div>
-                                    </td>
-                                </tr>
-                            )
-                        })}
-                    </tbody>
-                </table>
-            </div>
+        <th
+            scope="col"
+            style={{ width }}
+            aria-sort={sortDirection && (sortDirection === 'asc' ? 'ascending' : 'descending')}
+            className="border-b border-border-light bg-bg-tertiary p-0 text-xs font-medium text-text-secondary"
+        >
+            {onSort ? (
+                <button
+                    type="button"
+                    onClick={() => onSort(label)}
+                    className={`${content} cursor-pointer select-none rounded-[4px] border-none bg-transparent text-xs font-medium transition-colors duration-150 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${sortDirection ? 'text-text-primary' : 'text-text-secondary'}`}
+                >
+                    {label}
+                    {sortDirection && (
+                        <i
+                            className={`fas fa-arrow-${sortDirection === 'asc' ? 'up' : 'down'} text-[10px]`}
+                            aria-hidden="true"
+                        />
+                    )}
+                </button>
+            ) : (
+                <span className={content}>{label}</span>
+            )}
+        </th>
+    )
+}
+
+/** The table of every list page: one card, headings that stay in view and cells of one size.
+ *  `renderRow` returns a `<tr>` whose cells set only their own weight and colour. `colWidths` are
+ *  hints; a column grows when its content needs it. */
+function ListViewModeSection({ colWidths, items, labels, onSort, renderRow, sortDirection, sortKey }) {
+    const cardRef = useRef(null)
+    const boxHeight = useBoxHeight(cardRef)
+    return (
+        <div
+            ref={cardRef}
+            className={`isolate mx-4 mb-6 rounded-card border border-border-light bg-bg-primary md:mx-6 ${boxHeight ? 'overflow-auto overscroll-auto [&_tr>:first-child]:sticky [&_tr>:first-child]:left-0 [&_tr>:first-child]:z-10 [&_tr>:first-child]:border-r' : 'overflow-clip'}`}
+            style={boxHeight ? { maxHeight: boxHeight } : undefined}
+        >
+            <table className="w-full border-separate border-spacing-0 text-left text-text-primary [&_td]:border-border-light [&_td]:px-3 [&_td]:py-2 [&_td]:align-middle [&_td]:text-[13px]">
+                <thead className={`sticky z-20 ${boxHeight ? 'top-0' : 'top-[var(--sticky-cover-height,0px)]'}`}>
+                    <tr>
+                        {labels.map((label, index) => (
+                            <ColumnHeading
+                                key={label}
+                                label={label}
+                                width={colWidths[index]}
+                                sortDirection={sortKey === label ? sortDirection : undefined}
+                                onSort={onSort}
+                            />
+                        ))}
+                    </tr>
+                </thead>
+                <tbody>
+                    {items.map((item, index) => {
+                        const row = renderRow(item)
+                        return React.cloneElement(row, {
+                            className: `animate-slide-in-row cursor-pointer bg-bg-primary transition-colors duration-150 motion-reduce:animate-none hover:bg-bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&:not(:last-child)>td]:border-b [&>td:first-child]:bg-inherit`,
+                            style: { animationDelay: `${getRowDelay(index)}ms` }
+                        })
+                    })}
+                </tbody>
+            </table>
         </div>
     )
 }

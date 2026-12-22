@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
 import EmbeddedViewModal from '../../components/dashboards/EmbeddedViewModal'
+import { SIDE_PANEL_MIN_WIDTH } from '../../constants/sections/TopSectionConstants'
 import useAssetCounts from '../../hooks/assets/useAssetCounts'
 import useAssetData from '../../hooks/assets/useAssetData'
 import useAssetFilteredResult from '../../hooks/assets/useAssetFilteredResult'
@@ -21,8 +22,6 @@ import AssetModals from './parts/AssetModals'
 import AssetSidePanel from './parts/AssetSidePanel'
 import AssetTopSection from './parts/AssetTopSection'
 
-const SIDE_PANEL_MIN_WIDTH = 1800
-
 /** The list and grid for every asset type; differences come from the config. On wide screens in
  *  list mode, comments and issues open in a side panel. */
 function AssetView({
@@ -39,7 +38,6 @@ function AssetView({
     const { preferences } = prefsContext
     const accentColor = useAccentColor()
     const pageTitle = title || config.pluralLabel
-    const headerRef = useRef(null)
     const modalsRef = useRef(null)
 
     const fp = config.filterPersistence
@@ -91,7 +89,6 @@ function AssetView({
     const [isExportingData, setIsExportingData] = useState(false)
     const [embeddedModal, setEmbeddedModal] = useState(null)
 
-    // The side panel is 440px wide; on narrower screens it would clip the table, so use a dialog.
     const isWideViewport = useIsWideViewport(SIDE_PANEL_MIN_WIDTH)
     const [sidePanel, setSidePanel] = useState(null)
     const useSidePanel = !embedded && filters.viewMode === 'list' && isWideViewport
@@ -130,26 +127,6 @@ function AssetView({
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [preferences])
-
-    useEffect(() => {
-        function updateStickyCoverHeight() {
-            const el = headerRef.current
-            const h = el ? Math.ceil(el.getBoundingClientRect().height) : 0
-            const root = document.querySelector(`.global-dashboard-container.${config.viewClassName}`)
-            if (root && h) root.style.setProperty('--sticky-cover-height', h + 'px')
-        }
-        updateStickyCoverHeight()
-        window.addEventListener('resize', updateStickyCoverHeight)
-        return () => window.removeEventListener('resize', updateStickyCoverHeight)
-    }, [
-        filters.viewMode,
-        filters.searchInput,
-        filters.selectedPlant,
-        filters.statusFilter,
-        filters.freightFilter,
-        filters.extraTypeFilter,
-        config.viewClassName
-    ])
 
     const handleSelectItem = useCallback(
         (itemId) => {
@@ -231,10 +208,9 @@ function AssetView({
     }
 
     const renderRow = useCallback(
-        (item, handleSelect, onComment, onIssue, onVerify, onHistory, _index, alternatingBg) => (
+        (item, { onComment, onHistory, onIssue, onVerify }) => (
             <AssetListRow
                 key={item.id}
-                alternatingBg={alternatingBg}
                 config={config}
                 duplicates={duplicates}
                 item={item}
@@ -243,7 +219,7 @@ function AssetView({
                 onIssue={onIssue}
                 onOperatorComment={(op) => modalsRef.current?.openOperatorCommentModal(op)}
                 onOperatorHistory={(op) => modalsRef.current?.openOperatorHistoryModal(op)}
-                onSelect={handleSelect}
+                onSelect={handleSelectItem}
                 onSendMessage={(item, identifier) => modalsRef.current?.openSendMessageModal(item, identifier)}
                 onVerify={onVerify}
                 operators={data.operators}
@@ -251,7 +227,7 @@ function AssetView({
                 tractors={data.tractors}
             />
         ),
-        [config, duplicates, data.operators, data.plants, data.tractors]
+        [config, duplicates, data.operators, data.plants, data.tractors, handleSelectItem]
     )
 
     function refetchAllItems() {
@@ -321,7 +297,6 @@ function AssetView({
                                 data={data}
                                 filters={filters}
                                 canExportData={!!exportColumns}
-                                forwardedRef={headerRef}
                                 isExportDataDisabled={isExportingData || filteredResult.filtered.length === 0}
                                 isExportingData={isExportingData}
                                 isExportingIssues={isExportingIssues}
@@ -336,23 +311,24 @@ function AssetView({
                                 updateFilterRef={updateFilterRef}
                                 userPlantCode={userPlantCode}
                             />
-                            <div className="w-full max-w-full overflow-x-hidden">
-                                {showLoadingSkeleton ? (
-                                    <AssetListSkeleton viewMode={filters.viewMode} />
-                                ) : (
-                                    <AssetMainContent
-                                        config={config}
-                                        data={data}
-                                        filteredResult={filteredResult}
-                                        filters={filters}
-                                        handleSelectItem={handleSelectItem}
-                                        modalsRef={modalsRef}
-                                        onAdd={() => setShowAddSheet(true)}
-                                        renderRow={renderRow}
-                                        verification={verification}
-                                    />
-                                )}
-                            </div>
+                            {showLoadingSkeleton ? (
+                                <AssetListSkeleton
+                                    viewMode={filters.viewMode}
+                                    columnCount={config.listConfig.headerLabels.length}
+                                />
+                            ) : (
+                                <AssetMainContent
+                                    config={config}
+                                    data={data}
+                                    filteredResult={filteredResult}
+                                    filters={filters}
+                                    handleSelectItem={handleSelectItem}
+                                    modalsRef={modalsRef}
+                                    onAdd={() => setShowAddSheet(true)}
+                                    renderRow={renderRow}
+                                    verification={verification}
+                                />
+                            )}
                         </div>
                         <AssetSidePanel config={config} onClose={() => setSidePanel(null)} sidePanel={sidePanel} />
                     </div>

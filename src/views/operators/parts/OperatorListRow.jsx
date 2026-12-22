@@ -1,18 +1,15 @@
 import React from 'react'
 
 import Badge from '../../../components/badges/Badge'
+import CountBubble from '../../../components/badges/CountBubble'
 import StatusHistoryBar from '../../../components/histories/StatusHistoryBar'
 import PhoneLink from '../../../components/people/PhoneLink'
 import { renderStarsOrNA } from '../../../utils/operators/OperatorRatingUtility'
 import { getOperatorStatusTone } from '../../../utils/operators/OperatorStatusUtility'
 
-const CELL_BASE = 'text-text-primary text-[12px] font-medium py-1.5 px-2.5 text-left align-middle'
-const CELL_SECONDARY = 'text-text-secondary text-[11.5px] py-1.5 px-2.5 text-left align-middle'
-const CELL_HIGHLIGHT = 'text-text-primary text-[12.5px] font-bold py-1.5 px-2.5 text-left align-middle'
-const ACTION_BUTTON =
-    'inline-flex items-center justify-center w-5 h-5 mr-0.5 rounded text-[11px] cursor-pointer border-none bg-transparent text-text-secondary transition-colors hover:bg-bg-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent'
-const COPY_BUTTON =
-    'inline-flex items-center justify-center bg-transparent border-none text-text-tertiary cursor-pointer text-xs p-0.5 rounded transition-colors hover:bg-bg-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent'
+/** 36px tall, with margins pulled in so they don't make the row taller. */
+const ROW_BUTTON =
+    'relative -my-2 inline-flex h-9 shrink-0 items-center justify-center rounded-[4px] border-none bg-transparent text-[12px] text-text-tertiary cursor-pointer transition-colors duration-150 hover:bg-bg-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent'
 
 const computeDaysSinceStatusChange = (operator) => {
     const dateToUse = operator.statusChangedAt || operator.createdAt
@@ -34,52 +31,54 @@ const handleCopyName = (event, name) => {
     }, COPY_CONFIRM_MS)
 }
 
-/** One operator row. Passed to ListViewModeSection as its `renderRow`, so the
- *  column widths here have to line up with the header that section draws. */
-function OperatorListRow({ operator, onSelect, onOpenComments, onOpenHistory, duplicate, trainerName }) {
+/** One operator row for ListViewModeSection. */
+function OperatorListRow({
+    className,
+    duplicate,
+    onOpenComments,
+    onOpenHistory,
+    onSelect,
+    operator,
+    style,
+    trainerName
+}) {
     return (
-        <tr
-            key={operator.employeeId}
-            onClick={() => onSelect(operator)}
-            className="border-b border-border-light cursor-pointer group"
-        >
-            <td className={`${CELL_BASE} w-[10%] group-hover:bg-bg-tertiary`}>{operator.plantCode || '—'}</td>
-            <td className={`${CELL_HIGHLIGHT} w-[24%] group-hover:bg-bg-tertiary`}>
-                <div className="flex items-center gap-1.5">
+        <tr onClick={() => onSelect(operator)} className={className} style={style}>
+            <td>{operator.plantCode || '—'}</td>
+            <td className="font-semibold">
+                <div className="flex items-center gap-1">
                     <span className={duplicate ? 'duplicate' : ''}>{operator.name}</span>
                     <button
                         type="button"
                         onClick={(e) => handleCopyName(e, operator.name)}
                         title="Copy name"
                         aria-label="Copy operator name"
-                        className={COPY_BUTTON}
+                        className={`${ROW_BUTTON} w-7`}
                     >
                         <i className="fas fa-copy"></i>
                     </button>
                 </div>
             </td>
-            <td className={`${CELL_SECONDARY} w-[14%] group-hover:bg-bg-tertiary`}>
+            <td className="whitespace-nowrap tabular-nums text-text-secondary">
                 {operator.phone ? <PhoneLink phone={operator.phone} /> : '—'}
             </td>
-            <td className={`${CELL_SECONDARY} w-[14%] group-hover:bg-bg-tertiary`}>
-                <div>
-                    <Badge tone={getOperatorStatusTone(operator.status)} size="sm" className="self-start">
-                        {operator.status || '—'}
-                        {operator.status &&
-                            operator.status !== 'Terminated' &&
-                            ` · ${computeDaysSinceStatusChange(operator)}d`}
-                    </Badge>
-                    <StatusHistoryBar
-                        itemId={operator.employeeId}
-                        itemType="operator"
-                        currentStatus={operator.status}
-                        createdAt={operator.createdAt}
-                    />
-                </div>
+            <td className="text-text-secondary">
+                <Badge tone={getOperatorStatusTone(operator.status)} size="sm">
+                    {operator.status || '—'}
+                    {operator.status &&
+                        operator.status !== 'Terminated' &&
+                        ` · ${computeDaysSinceStatusChange(operator)}d`}
+                </Badge>
+                <StatusHistoryBar
+                    itemId={operator.employeeId}
+                    itemType="operator"
+                    currentStatus={operator.status}
+                    createdAt={operator.createdAt}
+                />
             </td>
-            <td className={`${CELL_SECONDARY} w-[12%] group-hover:bg-bg-tertiary`}>{renderStarsOrNA(operator)}</td>
-            <td className={`${CELL_SECONDARY} w-[14%] group-hover:bg-bg-tertiary`}>{trainerName || '—'}</td>
-            <td className={`${CELL_SECONDARY} w-[12%] group-hover:bg-bg-tertiary`}>
+            <td className="text-text-secondary">{renderStarsOrNA(operator)}</td>
+            <td className="text-text-secondary">{trainerName || '—'}</td>
+            <td>
                 <div className="flex items-center">
                     <button
                         type="button"
@@ -89,21 +88,15 @@ function OperatorListRow({ operator, onSelect, onOpenComments, onOpenHistory, du
                         }}
                         title="View comments"
                         aria-label="View comments"
-                        className={`${ACTION_BUTTON} relative`}
+                        className={`${ROW_BUTTON} w-9`}
                     >
                         <i className="fas fa-comments" aria-hidden="true"></i>
-                        {operator.commentsCount > 0 && (
-                            <Badge
-                                tone="accent"
-                                size="xs"
-                                shape="pill"
-                                uppercase={false}
-                                className="absolute -top-0.5 -right-0.5 ring-1 ring-bg-primary"
-                                aria-label={`${operator.commentsCount} comment${operator.commentsCount === 1 ? '' : 's'}`}
-                            >
-                                {operator.commentsCount > 9 ? '9+' : operator.commentsCount}
-                            </Badge>
-                        )}
+                        <CountBubble
+                            count={operator.commentsCount}
+                            size="sm"
+                            tone="accent"
+                            className="absolute right-0 top-0.5"
+                        />
                     </button>
                     <button
                         type="button"
@@ -113,7 +106,7 @@ function OperatorListRow({ operator, onSelect, onOpenComments, onOpenHistory, du
                         }}
                         title="View history"
                         aria-label="View history"
-                        className={ACTION_BUTTON}
+                        className={`${ROW_BUTTON} w-9`}
                     >
                         <i className="fas fa-history"></i>
                     </button>

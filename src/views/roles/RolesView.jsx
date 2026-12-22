@@ -114,7 +114,6 @@ function RolesView() {
                 badge={badge}
                 hideViewModeToggle
                 hidePlantFilter
-                sticky
                 searchPlaceholder="Search roles or permissions..."
                 searchInput={searchQuery}
                 onSearchInputChange={setSearchQuery}
@@ -123,12 +122,8 @@ function RolesView() {
                 onAddClick={hasITAccess ? () => setShowCreateModal(true) : undefined}
                 customActions={
                     hasITAccess ? (
-                        <div className="flex items-center gap-2">
-                            <button
-                                type="button"
-                                onClick={() => setShowBulkAddModal(true)}
-                                className="inline-flex items-center gap-2 rounded-md bg-bg-tertiary px-4 py-2 text-sm font-semibold text-text-secondary transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
-                            >
+                        <>
+                            <button type="button" onClick={() => setShowBulkAddModal(true)} className="btn-secondary">
                                 <i className="fas fa-layer-group text-[12px]" aria-hidden="true" />
                                 Bulk Add
                             </button>
@@ -143,12 +138,12 @@ function RolesView() {
                             >
                                 IT Access
                             </Badge>
-                        </div>
+                        </>
                     ) : null
                 }
             />
 
-            <div className="px-3 py-4 sm:px-4 md:px-6 lg:px-8">
+            <div className="px-4 md:px-6">
                 {message && (
                     <div
                         role="status"

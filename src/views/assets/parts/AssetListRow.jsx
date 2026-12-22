@@ -6,16 +6,12 @@ import StatusHistoryBar from '../../../components/histories/StatusHistoryBar'
 import StarRating from '../../../components/ratings/StarRating'
 import { getStatusTone } from '../../../constants/statuses/StatusPaletteConstants'
 
-const ICON_BUTTON_CLASS =
-    'relative inline-flex items-center justify-center w-7 h-7 rounded-md border-none bg-transparent text-[11px] text-text-tertiary cursor-pointer transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset'
-
-/** Operator comment/history controls, sitting on the name's own line so a
- *  row is one line tall unless the operator has trainees to list. */
-const OPERATOR_ACTION_CLASS =
-    'relative inline-flex items-center justify-center w-6 h-6 rounded-md border-none bg-transparent text-[10.5px] text-text-tertiary cursor-pointer transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset'
-
-const CELL_BASE_CLASS = 'px-3 py-2.5 text-[13px] align-middle text-text-primary'
-const CELL_BOLD_CLASS = `${CELL_BASE_CLASS} font-semibold`
+/** Row buttons are 36px tall but pull in their margins, so they don't make the row taller. The ones
+ *  inside a cell's text stay narrow to leave the columns their room. */
+const ROW_BUTTON_CLASS =
+    'relative -my-2 inline-flex h-9 shrink-0 items-center justify-center rounded-[4px] border-none bg-transparent text-[12px] text-text-tertiary cursor-pointer transition-colors duration-150 hover:bg-bg-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset'
+const ICON_BUTTON_CLASS = `${ROW_BUTTON_CLASS} w-9`
+const INLINE_BUTTON_CLASS = `${ROW_BUTTON_CLASS} w-7`
 
 /** One row of the asset list. Cells come from the config's columns, each drawn by its `type`. */
 export default function AssetListRow({
@@ -58,16 +54,14 @@ export default function AssetListRow({
             onClick={(event) => handleCopy(event, text)}
             title={title}
             aria-label={title}
-            className="inline-flex items-center bg-transparent border-none cursor-pointer text-[10px] p-0.5 text-text-tertiary transition-colors duration-150 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
+            className={INLINE_BUTTON_CLASS}
         >
             <i className="fas fa-copy" />
         </button>
     )
 
-    const widthStyle = (width) => (width ? { width } : undefined)
-
     const renderCell = (col) => {
-        const cellClass = col.bold ? CELL_BOLD_CLASS : CELL_BASE_CLASS
+        const cellClass = col.bold ? 'font-semibold' : undefined
 
         if (col.type === 'status') {
             const displayStatus = col.getDisplayStatus ? col.getDisplayStatus(item) : item.status
@@ -77,9 +71,9 @@ export default function AssetListRow({
                 : 1
             const daysSuffix = displayStatus && displayStatus !== 'Retired' ? ` · ${days}d` : ''
             return (
-                <td key={col.key} className={cellClass} style={widthStyle(col.width)}>
+                <td key={col.key} className={cellClass}>
                     <div className="flex flex-col gap-1">
-                        <Badge tone={getStatusTone(displayStatus)} size="sm" shape="rounded-md" className="self-start">
+                        <Badge tone={getStatusTone(displayStatus)} size="sm" className="self-start">
                             {`${displayStatus || '---'}${daysSuffix}`}
                         </Badge>
                         <StatusHistoryBar
@@ -96,7 +90,7 @@ export default function AssetListRow({
         if (col.type === 'truckNumber') {
             const val = col.getValue ? col.getValue(item) : item[col.key]
             return (
-                <td key={col.key} className={`${CELL_BOLD_CLASS} font-mono`} style={widthStyle(col.width)}>
+                <td key={col.key} className="font-mono font-semibold">
                     {val ? (
                         <div className="flex items-center gap-1">
                             <span className="tabular-nums">{val}</span>
@@ -115,20 +109,20 @@ export default function AssetListRow({
                 ? operators.filter((op) => op.assignedTrainer === operator.employeeId)
                 : []
             return (
-                <td key={col.key} className={cellClass} style={widthStyle(col.width)}>
+                <td key={col.key} className={cellClass}>
                     {operator?.name ? (
                         <div className="flex flex-col gap-1">
                             <div className="flex items-center gap-1">
                                 <span className="whitespace-nowrap font-medium">{operator.name}</span>
                                 {copyButton(operator.name, 'Copy operator name')}
-                                <span className="ml-1 inline-flex items-center gap-0.5 border-l border-border-light pl-1">
+                                <span className="ml-1 inline-flex items-center border-l border-border-light pl-1">
                                     <button
                                         type="button"
                                         onClick={(event) => {
                                             event.stopPropagation()
                                             onOperatorComment?.(operator)
                                         }}
-                                        className={OPERATOR_ACTION_CLASS}
+                                        className={INLINE_BUTTON_CLASS}
                                         title="Operator comments"
                                         aria-label="Operator comments"
                                     >
@@ -137,7 +131,7 @@ export default function AssetListRow({
                                             count={operator.commentsCount}
                                             size="sm"
                                             tone="accent"
-                                            className="absolute -right-1.5 -top-1.5"
+                                            className="absolute right-0 top-0.5"
                                         />
                                     </button>
                                     <button
@@ -146,7 +140,7 @@ export default function AssetListRow({
                                             event.stopPropagation()
                                             onOperatorHistory?.(operator)
                                         }}
-                                        className={OPERATOR_ACTION_CLASS}
+                                        className={INLINE_BUTTON_CLASS}
                                         title="Operator history"
                                         aria-label="Operator history"
                                     >
@@ -162,7 +156,6 @@ export default function AssetListRow({
                                             tone="warning"
                                             variant="soft"
                                             size="sm"
-                                            shape="rounded-md"
                                             weight="semibold"
                                             uppercase={false}
                                             icon="user-graduate"
@@ -185,14 +178,14 @@ export default function AssetListRow({
             const rating = item[col.ratingField || col.key] || 0
             const showNAForRetired = col.naForRetired && item.status === 'Retired'
             return (
-                <td key={col.key} className={cellClass} style={widthStyle(col.width)}>
+                <td key={col.key} className={cellClass}>
                     {showNAForRetired ? (
                         <span className="text-text-tertiary">N/A</span>
                     ) : (
                         <div className="flex items-center">
                             <StarRating value={rating} tone="warning" size="xs" />
                             {col.dirtyWarning && rating > 0 && rating < 3 && (
-                                <Badge tone="danger" variant="soft" size="xs" shape="rounded-md" className="ml-1.5">
+                                <Badge tone="danger" variant="soft" size="xs" className="ml-2">
                                     Dirty
                                 </Badge>
                             )}
@@ -205,9 +198,9 @@ export default function AssetListRow({
         if (col.type === 'verified') {
             const isVerified = col.getIsVerified ? col.getIsVerified(item) : item.isVerified?.()
             return (
-                <td key={col.key} className={cellClass} style={widthStyle(col.width)}>
+                <td key={col.key} className={cellClass}>
                     {item.status === 'Retired' ? (
-                        <Badge tone="neutral" variant="soft" size="sm" shape="rounded-md">
+                        <Badge tone="neutral" variant="soft" size="sm">
                             N/A
                         </Badge>
                     ) : (
@@ -215,7 +208,6 @@ export default function AssetListRow({
                             as="button"
                             tone={isVerified ? 'success' : 'warning'}
                             size="sm"
-                            shape="rounded-md"
                             icon={isVerified ? 'check-circle' : 'exclamation-circle'}
                             onClick={(event) => {
                                 event.stopPropagation()
@@ -223,7 +215,7 @@ export default function AssetListRow({
                             }}
                             title={isVerified ? 'Verified' : 'Click to verify'}
                             aria-label={isVerified ? 'Verified' : 'Verify'}
-                            className={`hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${isVerified ? '!cursor-default' : ''}`}
+                            className={isVerified ? '!cursor-default' : ''}
                         >
                             {isVerified ? 'Verified' : 'Verify'}
                         </Badge>
@@ -235,7 +227,7 @@ export default function AssetListRow({
         if (col.type === 'tractor') {
             const tractor = item.assignedTractor ? tractors.find((t) => t.id === item.assignedTractor) : null
             return (
-                <td key={col.key} className={cellClass} style={widthStyle(col.width)}>
+                <td key={col.key} className={cellClass}>
                     {tractor?.truckNumber || '---'}
                 </td>
             )
@@ -246,21 +238,16 @@ export default function AssetListRow({
             const normalizedKey = col.normalize?.(item)
             const isDuplicate = normalizedKey && duplicates[col.duplicateKey]?.has(normalizedKey)
             return (
-                <td
-                    key={col.key}
-                    className={`${cellClass} font-mono text-[11px] text-text-secondary`}
-                    style={widthStyle(col.width)}
-                >
+                <td key={col.key} className="font-mono text-text-secondary">
                     {vinVal ? (
                         <div className="flex items-center gap-1">
-                            <span className="tabular-nums">{vinVal}</span>
+                            <span className="text-[12px] tabular-nums">{vinVal}</span>
                             {copyButton(vinVal, 'Copy VIN')}
                             {isDuplicate && (
                                 <Badge
                                     tone="warning"
                                     variant="soft"
                                     size="xs"
-                                    shape="rounded-md"
                                     icon="exclamation-triangle"
                                     title="Duplicate VIN"
                                     aria-label="Duplicate VIN"
@@ -279,18 +266,17 @@ export default function AssetListRow({
             const normalizedKey = col.normalize?.(item)
             const isDuplicate = normalizedKey && duplicates[col.duplicateKey]?.has(normalizedKey)
             return (
-                <td key={col.key} className={cellClass} style={widthStyle(col.width)}>
+                <td key={col.key} className={cellClass}>
                     {val || '---'}
                     {isDuplicate && (
                         <Badge
                             tone="warning"
                             variant="soft"
                             size="xs"
-                            shape="rounded-md"
                             icon="exclamation-triangle"
                             title={col.warningTitle}
                             aria-label={col.warningTitle}
-                            className="ml-1.5"
+                            className="ml-2"
                         />
                     )}
                 </td>
@@ -301,16 +287,15 @@ export default function AssetListRow({
             const val = col.getValue ? col.getValue(item) : item[col.key]
             const hasWarning = col.getWarning?.(item)
             return (
-                <td key={col.key} className={cellClass} style={widthStyle(col.width)}>
+                <td key={col.key} className={cellClass}>
                     {val != null ? (
-                        <span className="inline-flex items-center gap-1.5">
+                        <span className="inline-flex items-center gap-2">
                             <span className="tabular-nums font-mono">{val}</span>
                             {hasWarning && (
                                 <Badge
                                     tone="danger"
                                     variant="soft"
                                     size="xs"
-                                    shape="rounded-md"
                                     icon="exclamation-triangle"
                                     title={col.warningTitle}
                                     aria-label={col.warningTitle}
@@ -327,8 +312,8 @@ export default function AssetListRow({
         if (col.type === 'actions') {
             const identifier = config.getModalIdentifier(item)
             return (
-                <td key={col.key} className={cellClass} style={widthStyle(col.width)}>
-                    <div className="flex items-center gap-0.5">
+                <td key={col.key} className={cellClass}>
+                    <div className="flex items-center">
                         <button
                             type="button"
                             onClick={(event) => {
@@ -344,7 +329,7 @@ export default function AssetListRow({
                                 count={item.commentsCount}
                                 size="sm"
                                 tone="accent"
-                                className="absolute -right-1 -top-1"
+                                className="absolute right-0 top-0.5"
                             />
                         </button>
                         <button
@@ -362,7 +347,7 @@ export default function AssetListRow({
                                 count={item.openIssuesCount}
                                 size="sm"
                                 tone="danger"
-                                className="absolute -right-1 -top-1"
+                                className="absolute right-0 top-0.5"
                             />
                         </button>
                         <button
@@ -397,7 +382,7 @@ export default function AssetListRow({
         if (col.type === 'plant') {
             const plant = plants.find((p) => p.code === item[col.key || 'assignedPlant'])
             return (
-                <td key={col.key || 'plant'} className={cellClass} style={widthStyle(col.width)}>
+                <td key={col.key || 'plant'} className={cellClass}>
                     {plant?.name || item[col.key || 'assignedPlant'] || '---'}
                 </td>
             )
@@ -405,18 +390,14 @@ export default function AssetListRow({
 
         const val = col.getValue ? col.getValue(item) : item[col.key]
         return (
-            <td key={col.key} className={cellClass} style={widthStyle(col.width)}>
+            <td key={col.key} className={cellClass}>
                 {val || '---'}
             </td>
         )
     }
 
     return (
-        <tr
-            className={`cursor-pointer transition-colors duration-150 ${className || ''}`}
-            onClick={() => onSelect(item.id)}
-            style={style}
-        >
+        <tr className={className} onClick={() => onSelect(item.id)} style={style}>
             {columns.map(renderCell)}
         </tr>
     )

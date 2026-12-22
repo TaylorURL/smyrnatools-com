@@ -1,5 +1,4 @@
-/* eslint-disable react/forbid-dom-props */
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 
 import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
 import Badge from '../../components/badges/Badge'
@@ -9,6 +8,7 @@ import GridViewModeSection from '../../components/sections/GridViewModeSection'
 import ListViewModeSection from '../../components/sections/ListViewModeSection'
 import TopSection from '../../components/sections/TopSection'
 import { PERSON_TABS } from '../../constants/people/PersonTabConstants'
+import { useIsMobile } from '../../hooks/devices/useIsMobile'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
@@ -17,6 +17,9 @@ import { getRoleColor } from '../../utils/roles/RoleColorUtility'
 import PersonStatisticsView from '../statistics/PersonStatisticsView'
 import ManagerDetailView from './ManagerDetailView'
 import ManagerCard from './parts/ManagerCard'
+
+const LIST_COLUMN_LABELS = ['Plant', 'Email', 'First Name', 'Last Name', 'Role', 'Last Login']
+const LIST_COLUMN_WIDTHS = ['10%', '23%', '14%', '14%', '17%', '22%']
 
 /** Managers in the selected region's plants (Home Office sees all). With `onSelectManager`, a pick
  *  goes to the caller instead of opening details. */
@@ -42,6 +45,10 @@ function ManagersView({ title = 'Managers', onSelectManager }) {
         const lastUsed = localStorage.getItem('managers_last_view_mode')
         return lastUsed || 'grid'
     })
+    // Phones start on cards whatever was picked on a desktop, and their own choice isn't saved.
+    const isMobile = useIsMobile()
+    const [phoneViewMode, setPhoneViewMode] = useState('grid')
+    const shownViewMode = isMobile ? phoneViewMode : viewMode
     const [regionPlantCodes, setRegionPlantCodes] = useState(null)
     const [sortKey, setSortKey] = useState('')
     const [sortDirection, setSortDirection] = useState('asc')
@@ -53,7 +60,6 @@ function ManagersView({ title = 'Managers', onSelectManager }) {
         Plant: 'plantCode',
         Role: 'roleName'
     }
-    const headerRef = useRef(null)
     useEffect(() => {
         async function fetchCurrentUser() {
             const user = await UserService.getCurrentUser()
@@ -219,17 +225,6 @@ function ManagersView({ title = 'Managers', onSelectManager }) {
         setSelectedManager(manager)
         onSelectManager ? onSelectManager(manager.id) : setShowDetailView(true)
     }
-    useEffect(() => {
-        function updateStickyCoverHeight() {
-            const el = headerRef.current
-            const h = el ? Math.ceil(el.getBoundingClientRect().height) : 0
-            const root = document.querySelector('.dashboard-container.managers-view')
-            if (root && h) root.style.setProperty('--sticky-cover-height', h + 'px')
-        }
-        updateStickyCoverHeight()
-        window.addEventListener('resize', updateStickyCoverHeight)
-        return () => window.removeEventListener('resize', updateStickyCoverHeight)
-    }, [viewMode, searchText, selectedPlant, roleFilter])
     const statusOptions = ['All Roles', ...availableRoles.map((r) => r.name)]
     const statusFilterValue = roleFilter ? roleFilter : 'All Roles'
     const showReset = searchText || selectedPlant || roleFilter
@@ -269,8 +264,6 @@ function ManagersView({ title = 'Managers', onSelectManager }) {
                         <TopSection
                             isLoading={isLoading}
                             title={null}
-                            addButtonLabel={null}
-                            onAddClick={null}
                             searchInput={searchText}
                             onSearchInputChange={(v) => {
                                 setSearchText(v)
@@ -281,8 +274,8 @@ function ManagersView({ title = 'Managers', onSelectManager }) {
                                 updateManagerFilter('searchText', '')
                             }}
                             searchPlaceholder="Search by name or email..."
-                            viewMode={viewMode}
-                            onViewModeChange={handleViewModeChange}
+                            viewMode={shownViewMode}
+                            onViewModeChange={isMobile ? setPhoneViewMode : handleViewModeChange}
                             plants={plants.map((p) => ({ plantCode: p.plantCode, plantName: p.plantName }))}
                             regionPlantCodes={regionPlantCodes}
                             isOfficeRegion={isOfficeRegion}
@@ -306,102 +299,67 @@ function ManagersView({ title = 'Managers', onSelectManager }) {
                                 setRoleFilter('')
                                 resetManagerFilters?.({ currentViewMode, keepViewMode: true })
                             }}
-                            listLabels={['Plant', 'Email', 'First Name', 'Last Name', 'Role', 'Last Login']}
-                            colWidths={['10%', '23%', '14%', '14%', '17%', '22%']}
-                            forwardedRef={headerRef}
-                            sticky={true}
-                            onHeaderClick={handleHeaderClick}
-                            sortKey={sortKey}
-                            sortDirection={sortDirection}
                         />
-                        <div className="w-full max-w-full overflow-x-hidden">
-                            {isLoading ? (
-                                <AssetListSkeleton viewMode={viewMode} columnCount={5} />
-                            ) : filteredManagers.length === 0 ? (
-                                <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
-                                    <div className="w-20 h-20 bg-bg-tertiary rounded-full flex items-center justify-center mb-6">
-                                        <i className="fas fa-user-tie text-3xl text-text-tertiary"></i>
-                                    </div>
-                                    <h3 className="text-xl font-bold text-text-primary mb-2">No Managers Found</h3>
-                                    <p className="text-text-secondary mb-6 max-w-md">
-                                        {searchText || selectedPlant || roleFilter
-                                            ? 'No managers match your search criteria.'
-                                            : 'There are no managers in the system yet.'}
-                                    </p>
+                        {isLoading ? (
+                            <AssetListSkeleton viewMode={shownViewMode} columnCount={LIST_COLUMN_LABELS.length} />
+                        ) : filteredManagers.length === 0 ? (
+                            <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
+                                <div className="w-20 h-20 bg-bg-tertiary rounded-full flex items-center justify-center mb-6">
+                                    <i className="fas fa-user-tie text-3xl text-text-tertiary"></i>
                                 </div>
-                            ) : viewMode === 'grid' ? (
-                                <GridViewModeSection
-                                    filteredItems={filteredManagers}
-                                    handleSelectItem={handleSelectManager}
-                                    cardComponent={ManagerCard}
-                                    itemPropName="manager"
-                                    gridClassName="grid"
-                                    getCardProps={(manager) => ({
-                                        plantName: getPlantName(manager.plantCode)
-                                    })}
-                                />
-                            ) : (
-                                <ListViewModeSection
-                                    filteredItems={filteredManagers}
-                                    handleSelectItem={handleSelectManager}
-                                    headerLabels={['Plant', 'Email', 'First Name', 'Last Name', 'Role', 'Last Login']}
-                                    colWidths={['10%', '23%', '14%', '14%', '17%', '22%']}
-                                    renderRow={(manager, handleSelect) => {
-                                        const cellCls =
-                                            'text-text-primary text-[12px] font-medium py-1.5 px-2.5 text-left align-middle'
-                                        const cellSecondaryCls =
-                                            'text-text-secondary text-[11.5px] py-1.5 px-2.5 text-left align-middle'
-                                        const cellHighlightCls =
-                                            'text-text-primary text-[12.5px] font-bold py-1.5 px-2.5 text-left align-middle'
-                                        return (
-                                            <tr
-                                                key={manager.id}
-                                                onClick={() => handleSelect(manager)}
-                                                className="border-b border-border-light cursor-pointer group"
-                                            >
-                                                <td className={`${cellCls} w-[10%] group-hover:bg-bg-hover`}>
-                                                    {manager.plantCode || '\u2014'}
-                                                </td>
-                                                <td className={`${cellHighlightCls} w-[23%] group-hover:bg-bg-hover`}>
-                                                    {manager.email || '\u2014'}
-                                                </td>
-                                                <td className={`${cellSecondaryCls} w-[14%] group-hover:bg-bg-hover`}>
-                                                    {manager.firstName || '\u2014'}
-                                                </td>
-                                                <td className={`${cellSecondaryCls} w-[14%] group-hover:bg-bg-hover`}>
-                                                    {manager.lastName || '\u2014'}
-                                                </td>
-                                                <td className={`${cellSecondaryCls} w-[17%] group-hover:bg-bg-hover`}>
-                                                    {manager.roleName ? (
-                                                        <Badge
-                                                            variant="custom"
-                                                            bg={getRoleColor(manager)}
-                                                            fg="var(--text-primary)"
-                                                            size="sm"
-                                                        >
-                                                            {manager.roleName}
-                                                        </Badge>
-                                                    ) : (
-                                                        '\u2014'
-                                                    )}
-                                                </td>
-                                                <td className={`${cellSecondaryCls} w-[22%] group-hover:bg-bg-hover`}>
-                                                    {manager.lastLoginAt
-                                                        ? formatCentralCalendarDate(manager.lastLoginAt, {
-                                                              day: 'numeric',
-                                                              month: 'short',
-                                                              year: 'numeric'
-                                                          })
-                                                        : 'Never'}
-                                                </td>
-                                            </tr>
-                                        )
-                                    }}
-                                    containerClassName="list-table-container"
-                                    tableClassName="list-table"
-                                />
-                            )}
-                        </div>
+                                <h3 className="text-xl font-bold text-text-primary mb-2">No Managers Found</h3>
+                                <p className="text-text-secondary mb-6 max-w-md">
+                                    {searchText || selectedPlant || roleFilter
+                                        ? 'No managers match your search criteria.'
+                                        : 'There are no managers in the system yet.'}
+                                </p>
+                            </div>
+                        ) : shownViewMode === 'grid' ? (
+                            <GridViewModeSection
+                                filteredItems={filteredManagers}
+                                handleSelectItem={handleSelectManager}
+                                cardComponent={ManagerCard}
+                                itemPropName="manager"
+                                getCardProps={(manager) => ({
+                                    plantName: getPlantName(manager.plantCode)
+                                })}
+                            />
+                        ) : (
+                            <ListViewModeSection
+                                colWidths={LIST_COLUMN_WIDTHS}
+                                items={filteredManagers}
+                                labels={LIST_COLUMN_LABELS}
+                                onSort={handleHeaderClick}
+                                renderRow={(manager) => (
+                                    <tr key={manager.id} onClick={() => handleSelectManager(manager)}>
+                                        <td>{manager.plantCode || '\u2014'}</td>
+                                        <td className="font-semibold">{manager.email || '\u2014'}</td>
+                                        <td className="text-text-secondary">{manager.firstName || '\u2014'}</td>
+                                        <td className="text-text-secondary">{manager.lastName || '\u2014'}</td>
+                                        <td className="text-text-secondary">
+                                            {manager.roleName ? (
+                                                <Badge variant="custom" bg={getRoleColor(manager)} size="sm">
+                                                    {manager.roleName}
+                                                </Badge>
+                                            ) : (
+                                                '\u2014'
+                                            )}
+                                        </td>
+                                        <td className="whitespace-nowrap tabular-nums text-text-secondary">
+                                            {manager.lastLoginAt
+                                                ? formatCentralCalendarDate(manager.lastLoginAt, {
+                                                      day: 'numeric',
+                                                      month: 'short',
+                                                      year: 'numeric'
+                                                  })
+                                                : 'Never'}
+                                        </td>
+                                    </tr>
+                                )}
+                                sortDirection={sortDirection}
+                                sortKey={sortKey}
+                            />
+                        )}
                     </>
                 )}
             </div>
