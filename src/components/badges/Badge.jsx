@@ -1,9 +1,10 @@
 import React from 'react'
 
 /** Dot colour per tone. The badge body is always neutral; colour lives only in the leading dot
- *  or icon, and `!important` body classes keep callers from changing that. */
+ *  or icon, and `!important` body classes keep callers from changing that. In dark the accent is
+ *  mixed with white, enough for a black accent to show; keep it in step with `getRoleColor`. */
 const TONE_DOT_CLS = {
-    accent: 'bg-accent',
+    accent: 'bg-accent [html.dark_&]:bg-[color-mix(in_srgb,var(--accent)_55%,white)]',
     danger: 'bg-status-danger',
     info: 'bg-status-shop',
     neutral: 'bg-status-spare',
@@ -13,7 +14,7 @@ const TONE_DOT_CLS = {
 
 /** Icon colour per tone, for `icon` (which replaces the dot) and `trailingIcon`. */
 const TONE_ICON_CLS = {
-    accent: 'text-accent',
+    accent: 'text-accent [html.dark_&]:text-[color:color-mix(in_srgb,var(--accent)_55%,white)]',
     danger: 'text-status-danger',
     info: 'text-status-shop',
     neutral: 'text-status-spare',
