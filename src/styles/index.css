@@ -165,7 +165,7 @@
     --bg-hover: #e4e3dd;
     --text-primary: #15171a;
     --text-secondary: #585d64;
-    --text-tertiary: #8a8e94;
+    --text-tertiary: #6a6e74;
     --accent: #1e3a5f;
     --accent-dark: color-mix(in srgb, var(--accent) 85%, black);
     --accent-hover: color-mix(in srgb, var(--accent) 80%, black);
@@ -299,7 +299,7 @@ html.dark {
     --status-danger: #ef6464;
     --status-shop: #5c9de8;
     --status-spare: #9aa0a8;
-    --text-tertiary: #6f7378;
+    --text-tertiary: #7e8388;
     --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.02);
     --shadow-raised: 0 1px 3px rgba(0, 0, 0, 0.5);
     --shadow-modal: 0 18px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.07);

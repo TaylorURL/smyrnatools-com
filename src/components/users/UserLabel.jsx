@@ -80,7 +80,7 @@ function UserLabel({
         return (
             <span className={baseClass} aria-busy="true">
                 {showIcon && <i className="fas fa-user text-text-tertiary" aria-hidden="true" />}
-                {showInitials && <span className={`${initialsBaseClass} bg-bg-tertiary text-text-tertiary`}>?</span>}
+                {showInitials && <span className={`${initialsBaseClass} bg-bg-tertiary text-text-secondary`}>?</span>}
                 <span className="h-3.5 w-20 animate-pulse-slow rounded-[3px] motion-reduce:animate-none bg-bg-tertiary" />
             </span>
         )
