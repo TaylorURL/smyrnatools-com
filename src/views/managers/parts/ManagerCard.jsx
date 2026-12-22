@@ -16,7 +16,7 @@ function ManagerCard({ manager, plantName, onSelect }) {
         >
             <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3">
                 <CardField label="Plant">{plantName || 'None'}</CardField>
-                <CardField label="Role" wide>
+                <CardField label="Role" wide="phone">
                     <Badge
                         variant="custom"
                         bg={getRoleColor(manager)}
