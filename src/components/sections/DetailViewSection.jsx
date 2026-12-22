@@ -37,7 +37,7 @@ export function Section({ id, title, icon, children, keepHalfWidth = false }) {
 /** A child with its own label is a field and takes one column of at least 240px. Anything else, and
  *  a picker with a button beside it, takes the whole row so neither is cut short. */
 const FIELD_GRID_CLASS =
-    'grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] items-start gap-4 p-4 [&>*]:min-w-0 [&>.form-group]:mb-0 [&>.form-group]:overflow-visible [&>:has(.operator-select-container)]:col-span-full [&>:not(:has(>label))]:col-span-full'
+    'grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] items-start gap-4 p-4 [&>*]:min-w-0 [&>.form-row-2]:contents [&_.form-group]:mb-0 [&_.form-group]:min-w-0 [&_.form-group]:overflow-visible [&>:has(.operator-select-container)]:col-span-full [&>:not(:has(>label))]:col-span-full'
 
 export function Card({ title, children }) {
     return (
