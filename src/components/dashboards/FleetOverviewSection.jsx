@@ -10,18 +10,23 @@ const allocationColorClass = (pct) =>
 const COUNT_HEADINGS = ['Total', 'Active', 'Spare', 'In Shop', 'Stationary']
 
 /** Shared by the first cell of every row: it stays put when the table scrolls sideways. */
-const FIRST_CELL = 'sticky left-0 z-10 bg-inherit py-2 pl-4 pr-3 text-left'
+const FIRST_CELL = 'sticky left-0 z-10 bg-inherit py-2 pl-4 pr-2 text-left'
+
+/** Shared by the count cells. On a narrow panel three of them fill the space between the two fixed
+ *  columns (208px together), so no count is half hidden before the table is scrolled. */
+const COUNT_CELL =
+    'min-w-[calc((100cqi-208px)/3)] px-1 py-2 text-right [@container(min-width:480px)]:min-w-0 [@container(min-width:480px)]:px-2 [@container(min-width:640px)]:px-3'
 
 /** Shared by the last cell of every row: it stays put too, so on a narrow panel the counts scroll
  *  between the asset type and its allocation. */
 const LAST_CELL =
-    'sticky right-0 z-10 border-l border-l-border-light bg-inherit py-2 pl-3 pr-4 [@container(min-width:640px)]:border-l-0'
+    'sticky right-0 z-10 border-l border-l-border-light bg-inherit py-2 pl-2 pr-4 [@container(min-width:640px)]:border-l-0'
 
 /** Allocation bar with its percent. */
 function AllocationBar({ percent }) {
     const pct = Math.min(100, Math.max(0, percent || 0))
     return (
-        <div className="flex min-w-[72px] items-center gap-2">
+        <div className="flex min-w-16 items-center gap-1">
             <div
                 className="h-1.5 flex-1 overflow-hidden rounded-full bg-bg-tertiary"
                 role="progressbar"
@@ -63,7 +68,7 @@ function FleetRow({ active, allocation, dotColor, isTotal, label, shop, spare, s
             {[total, active, spare, shop, stationary].map((count, index) => (
                 <td
                     key={COUNT_HEADINGS[index]}
-                    className={`px-3 py-2 text-right tabular-nums ${count == null ? 'text-text-secondary' : ''}`}
+                    className={`${COUNT_CELL} tabular-nums ${count == null ? 'text-text-secondary' : ''}`}
                 >
                     {count ?? '—'}
                 </td>
@@ -128,7 +133,7 @@ export default function FleetOverviewSection({ displayStats, isAggregate, stats 
                                 Asset Type
                             </th>
                             {COUNT_HEADINGS.map((heading) => (
-                                <th key={heading} scope="col" className="px-3 py-2 text-right font-medium">
+                                <th key={heading} scope="col" className={`${COUNT_CELL} font-medium`}>
                                     {heading}
                                 </th>
                             ))}
