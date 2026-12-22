@@ -56,9 +56,6 @@ function ConfirmDialog({
             size="sm"
             title={title}
             zClassName="z-confirm"
-            // With no message the empty body collapses and the footer's rule
-            // sits on the header's, so the two read as one line.
-            bodyClassName={message ? undefined : '-mt-px p-0'}
             footer={
                 <>
                     <button type="button" onClick={handleCancel} className="btn-secondary">
@@ -74,7 +71,7 @@ function ConfirmDialog({
                 </>
             }
         >
-            {message && <p className="m-0 text-[13px] leading-relaxed text-text-secondary">{message}</p>}
+            {message ? <p className="m-0 text-[13px] leading-relaxed text-text-secondary">{message}</p> : null}
         </Dialog>
     )
 }
