@@ -11,7 +11,8 @@ const TONES = {
 
 /** Thin footer holding only Split Rail, which takes its colours from `currentColor` here and shows
  *  the version. The rail draws its own top rule, side padding, 11px text and fading, which are set
- *  here to the footer's one border, the page gutter, the type scale and a readable grey. It sits at the end of the page, not fixed, so it never covers content. */
+ *  here to the footer's one border, the page gutter, the type scale and a readable grey. It sits at
+ *  the end of the page, not fixed, so it never covers content. */
 function AppFooter({ tone = 'app' }) {
     const version = useVersion()
     const palette = TONES[tone] || TONES.app
