@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react'
 
 /** Fixed reply bar at the bottom of the conversation. Auto-grows up to 100px,
  *  submits on plain Enter, allows Shift-Enter for newlines. */
-export default function ReplyBar({ accentColor, onSend, otherName }) {
+export default function ReplyBar({ onSend, otherName }) {
     const [body, setBody] = useState('')
     const [sending, setSending] = useState(false)
     const textareaRef = useRef(null)
@@ -26,7 +26,7 @@ export default function ReplyBar({ accentColor, onSend, otherName }) {
     const canSend = !!body.trim() && !sending
 
     return (
-        <div className="flex items-end gap-2 px-3 sm:px-4 py-2 shrink-0 bg-bg-primary border-t border-border-light">
+        <div className="flex items-end gap-2 px-4 py-3 md:px-6 shrink-0 bg-bg-primary border-t border-border-light">
             <textarea
                 ref={textareaRef}
                 value={body}
@@ -40,15 +40,16 @@ export default function ReplyBar({ accentColor, onSend, otherName }) {
                 placeholder={`Message ${otherName}…`}
                 aria-label={`Message ${otherName}`}
                 rows="1"
-                className="flex-1 px-3 py-1.5 rounded text-[12.5px] outline-none focus-visible:outline-none resize-none bg-bg-secondary border border-border-light text-text-primary placeholder:text-text-tertiary transition-colors duration-150 focus-visible:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-accent/40"
-                style={{ fontFamily: 'inherit', maxHeight: '100px' }}
+                className="max-h-[100px] min-h-9 min-w-0 flex-1 resize-none rounded-[4px] border border-border-medium bg-bg-primary px-3 py-2 text-[13px] leading-[18px] text-text-primary placeholder:text-text-tertiary transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
                 onInput={(e) => {
                     // Resizing runs in the next frame, not in the handler, so it doesn't force
                     // a layout that delays the typed character.
                     const field = e.target
                     requestAnimationFrame(() => {
                         field.style.height = 'auto'
-                        field.style.height = Math.min(field.scrollHeight, 100) + 'px'
+                        // scrollHeight leaves out the border, which the set height includes.
+                        const border = field.offsetHeight - field.clientHeight
+                        field.style.height = Math.min(field.scrollHeight + border, 100) + 'px'
                     })
                 }}
             />
@@ -56,15 +57,13 @@ export default function ReplyBar({ accentColor, onSend, otherName }) {
                 type="button"
                 onClick={handleSend}
                 disabled={!canSend}
-                className="h-8 w-8 flex items-center justify-center rounded text-white shrink-0 transition-transform duration-150 ease-out motion-reduce:transition-none"
-                style={{
-                    background: canSend ? accentColor : 'var(--bg-tertiary)',
-                    color: canSend ? 'var(--on-accent)' : 'var(--text-tertiary)',
-                    cursor: canSend ? 'pointer' : 'not-allowed'
-                }}
+                className="btn-primary w-9 justify-center px-0"
                 aria-label="Send message"
             >
-                <i className={`fas ${sending ? 'fa-spinner animate-dv-spin' : 'fa-paper-plane'} text-[12px]`} />
+                <i
+                    className={`fas ${sending ? 'fa-spinner animate-dv-spin' : 'fa-paper-plane'} text-[12px]`}
+                    aria-hidden="true"
+                />
             </button>
         </div>
     )
