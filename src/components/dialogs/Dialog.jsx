@@ -1,15 +1,17 @@
-/* eslint-disable react/forbid-dom-props */
 import React, { Children, useEffect, useId, useRef } from 'react'
 import ReactDOM from 'react-dom'
 
 /** Panel widths. A dialog is sized for what it holds — a confirmation is
- *  narrow, a list or a two-column form is wide — never to fill the screen. */
+ *  narrow, a list or a two-column form is wide. On a phone every dialog is a full-width sheet. */
 const SIZES = {
-    lg: 'max-w-[720px]',
-    md: 'max-w-[560px]',
-    sm: 'max-w-[420px]',
-    xl: 'max-w-[960px]'
+    lg: 'md:max-w-[720px]',
+    md: 'md:max-w-[560px]',
+    sm: 'md:max-w-[420px]',
+    xl: 'md:max-w-[960px]'
 }
+
+/** Pixels hidden at the bottom of the window before it counts as a keyboard, not a browser bar. */
+const KEYBOARD_MIN_HEIGHT = 120
 
 /** Open dialogs, oldest first. Only the last one answers Escape and Tab, so
  *  a picker or a confirmation opened over another dialog closes on its own. */
@@ -20,7 +22,7 @@ const FOCUSABLE =
 
 /** The header's close button and icon, shared with popovers that draw their own panel. */
 export const DIALOG_CLOSE_BUTTON =
-    'flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent text-text-secondary transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none'
+    'flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent text-text-secondary transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary active:bg-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none'
 export const DIALOG_CLOSE_ICON = 'fas fa-times text-[14px]'
 
 /** The dialog shell every popup uses: header, fixed `toolbar`, scrolling body, `footer`. Escape
@@ -104,16 +106,34 @@ export default function Dialog({
         }
     }, [open])
 
+    // A phone's keyboard covers the page without resizing it, so the sheet is lifted by the part it hides.
+    useEffect(() => {
+        const viewport = window.visualViewport
+        if (!open || !viewport) return undefined
+        const clearKeyboard = () => {
+            const panel = panelRef.current
+            if (!panel) return
+            const scrim = panel.parentElement
+            const hidden = Math.round(scrim.clientHeight - viewport.height * viewport.scale)
+            const keyboardOpen = hidden > KEYBOARD_MIN_HEIGHT
+            scrim.style.paddingBottom = keyboardOpen ? `${hidden}px` : ''
+            const field = document.activeElement
+            if (keyboardOpen && field !== panel && panel.contains(field)) field.scrollIntoView({ block: 'center' })
+        }
+        clearKeyboard()
+        viewport.addEventListener('resize', clearKeyboard)
+        return () => viewport.removeEventListener('resize', clearKeyboard)
+    }, [open])
+
     if (!open || typeof document === 'undefined' || !document.body) return null
     const hasBody = Children.toArray(children).length > 0
 
     return ReactDOM.createPortal(
         <div
-            className={`fixed inset-0 ${zClassName} flex items-end justify-center sm:items-center sm:p-6`}
+            className={`fixed inset-0 ${zClassName} flex items-end justify-center bg-[color:var(--scrim)] md:items-center md:p-6`}
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget) onCloseRef.current?.()
             }}
-            style={{ background: 'var(--scrim)' }}
         >
             {/* Focusable only so Tab starts inside. `focus-visible:outline-none` beats the base
                 `div:focus-visible` ring, so the whole dialog never gets outlined. */}
@@ -125,12 +145,12 @@ export default function Dialog({
                 aria-describedby={description ? descriptionId : undefined}
                 tabIndex={-1}
                 className={`flex w-full ${SIZES[size] || SIZES.md} ${
-                    tall ? 'h-[min(88vh,880px)]' : 'max-h-[min(88vh,880px)]'
-                } flex-col overflow-hidden rounded-t-modal border border-border-light bg-bg-primary shadow-modal outline-none focus-visible:outline-none animate-dialog-in motion-reduce:animate-none sm:rounded-modal`}
+                    tall ? 'h-[92%] md:h-[min(100%,88vh,880px)]' : 'max-h-[92%] md:max-h-[min(100%,88vh,880px)]'
+                } flex-col overflow-hidden rounded-t-modal border-t border-border-light bg-bg-primary pb-[env(safe-area-inset-bottom,0px)] shadow-modal outline-none focus-visible:outline-none animate-dialog-in motion-reduce:animate-none md:rounded-modal md:border md:pb-0`}
             >
                 <header className="flex shrink-0 items-start gap-4 px-6 pb-4 pt-5">
                     <div className="min-w-0 flex-1">
-                        {eyebrow && <div className="mb-0.5 truncate text-[12px] text-text-secondary">{eyebrow}</div>}
+                        {eyebrow && <div className="mb-1 truncate text-[12px] text-text-secondary">{eyebrow}</div>}
                         {title && (
                             <h2
                                 id={titleId}
@@ -150,7 +170,7 @@ export default function Dialog({
                         type="button"
                         onClick={onClose}
                         aria-label="Close"
-                        className={`-mr-2 -mt-1 ${DIALOG_CLOSE_BUTTON}`}
+                        className={`-mr-3 -mt-1 ${DIALOG_CLOSE_BUTTON}`}
                     >
                         <i className={DIALOG_CLOSE_ICON} aria-hidden="true" />
                     </button>
@@ -158,12 +178,12 @@ export default function Dialog({
                 {toolbar && <div className="shrink-0 border-b border-border-light px-6 pb-4">{toolbar}</div>}
                 {!toolbar && hasBody && <div className="shrink-0 border-b border-border-light" />}
                 {hasBody && (
-                    <div ref={bodyRef} className={`min-h-0 flex-1 overflow-y-auto ${bodyClassName}`}>
+                    <div ref={bodyRef} className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${bodyClassName}`}>
                         {children}
                     </div>
                 )}
                 {footer && (
-                    <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border-light bg-bg-secondary px-6 py-3.5">
+                    <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border-light bg-bg-secondary px-6 py-3">
                         {footer}
                     </footer>
                 )}
