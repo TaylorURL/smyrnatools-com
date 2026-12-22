@@ -12,9 +12,12 @@ const NAME_GAP = 3
 /** Widest line of a name written beside its bar. */
 const SIDE_NAME_WIDTH = 112
 
-/** Width a name needs at 12 px, with the gap to the next one. Digits are wider than letters. */
+/** Width a name needs at 12 px, with the gap to the next one. Digits and capitals are wider than small letters. */
 const widthOf = (text) =>
-    [...text].reduce((sum, char) => sum + (/\d/.test(char) ? 7.2 : char === ' ' ? 3 : 6.3), NAME_GAP)
+    [...text].reduce(
+        (sum, char) => sum + (/[A-Z]/.test(char) ? 7.5 : /\d/.test(char) ? 7.2 : char === ' ' ? 3 : 6.3),
+        NAME_GAP
+    )
 
 /** The parts of a name that a line may end after: a space or an en dash, kept with the part. */
 const partsOf = (name) => name.match(/[^ –]*(?:– *| +|$)/g).filter(Boolean)
