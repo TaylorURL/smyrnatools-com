@@ -7,7 +7,7 @@ const barColor = (avg) => {
 }
 
 /** Average cleanliness per plant, with bars out of 5 stars. Bars turn red under 3 and yellow
- *  under 4, like the list view. In a narrow card the bar and figures drop under the name. */
+ *  under 4, like the list view. On a phone the bar and figures drop under a long name. */
 export function CleanlinessPlantList({ rows }) {
     if (!rows.length) {
         return (
@@ -20,8 +20,10 @@ export function CleanlinessPlantList({ rows }) {
                 const avg = row.avg ?? 0
                 return (
                     <div key={row.code} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
-                        <div className="flex min-w-0 flex-1 basis-40 gap-2">
-                            <span className="w-12 shrink-0 font-mono tabular-nums text-text-primary">{row.code}</span>
+                        <div className="flex min-w-0 grow basis-auto gap-2 md:basis-40">
+                            <span className="min-w-8 shrink-0 font-mono tabular-nums md:min-w-12 text-text-primary">
+                                {row.code}
+                            </span>
                             <span className="min-w-0 text-text-secondary">{row.name}</span>
                         </div>
                         <div className="ml-auto flex shrink-0 items-center gap-2">

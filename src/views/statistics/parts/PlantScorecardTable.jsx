@@ -4,6 +4,7 @@ import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility
 import { ScrollTable } from './StatisticsPanels'
 
 const HEAD = 'sticky top-0 z-10 whitespace-nowrap bg-bg-tertiary px-3 py-2 text-xs font-medium text-text-secondary'
+const NARROW = '[@container(max-width:639.98px)]:px-2'
 const NUMBER = 'px-3 py-2 text-right font-mono tabular-nums'
 
 /** Per-plant scorecard. Some columns show only if the config or `hasService` allows. Rates are
@@ -40,7 +41,7 @@ export function PlantScorecardTable({ config, hasService, rows, totalFleet }) {
                         Plant
                     </th>
                     {columns.map(({ label }) => (
-                        <th key={label} scope="col" className={`${HEAD} text-right`}>
+                        <th key={label} scope="col" className={`${HEAD} ${NARROW} text-right`}>
                             {label}
                         </th>
                     ))}
@@ -49,8 +50,8 @@ export function PlantScorecardTable({ config, hasService, rows, totalFleet }) {
             <tbody>
                 {rows.map((plant) => (
                     <tr key={plant.code}>
-                        <td className="sticky left-0 min-w-[140px] [overflow-wrap:anywhere] bg-bg-primary px-3 py-2">
-                            <div className="flex items-baseline gap-2">
+                        <td className="sticky left-0 min-w-16 bg-bg-primary px-3 py-2">
+                            <div className="flex flex-wrap items-baseline gap-x-2">
                                 <span className="h-2 w-2 shrink-0 rounded-full bg-accent [html.dark_&]:bg-accent-hover" />
                                 <span className="shrink-0 font-mono font-semibold tabular-nums text-text-primary">
                                     {plant.code}
@@ -59,7 +60,7 @@ export function PlantScorecardTable({ config, hasService, rows, totalFleet }) {
                             </div>
                         </td>
                         {columns.map(({ label, tone = 'text-text-primary', value }) => (
-                            <td key={label} className={`${NUMBER} ${tone}`}>
+                            <td key={label} className={`${NUMBER} ${NARROW} ${tone}`}>
                                 {value(plant)}
                             </td>
                         ))}

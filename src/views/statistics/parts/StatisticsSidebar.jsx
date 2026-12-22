@@ -38,7 +38,7 @@ export function StatisticsSectionTabs({ activeSection, onSelect, sections }) {
         <div
             role="group"
             aria-label="Statistics sections"
-            className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:hidden"
+            className="-mx-4 scroll-px-4 overflow-x-auto px-4 [scrollbar-width:none] md:hidden"
         >
             <div className="flex w-max min-w-full items-end gap-6 border-b border-border-light">
                 {sections.map((section) => (

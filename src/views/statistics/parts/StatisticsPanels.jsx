@@ -61,31 +61,40 @@ export function ScrollTable({ children, fitsFrom }) {
     )
 }
 
+/** Closer cells for a card too narrow to be sure of fitting a table. */
+export const NARROW_CELL =
+    '[@container(max-width:639.98px)]:pl-1 [@container(max-width:639.98px)]:pr-2 [@container(max-width:639.98px)]:last:pr-3'
+
 /** Cell styles by column `kind`; `total` is the figure a row is ranked by. */
 const CELL_KINDS = {
     code: 'font-mono tabular-nums text-text-secondary',
-    number: 'text-right font-mono tabular-nums text-text-primary',
-    quiet: 'text-right font-mono tabular-nums text-text-secondary',
+    number: 'whitespace-nowrap [@container(max-width:399.98px)]:whitespace-normal text-right font-mono tabular-nums text-text-primary',
+    quiet: 'whitespace-nowrap text-right font-mono tabular-nums text-text-secondary',
     text: 'text-text-secondary',
-    total: 'text-right font-mono font-semibold tabular-nums text-text-primary'
+    total: 'whitespace-nowrap text-right font-mono font-semibold tabular-nums text-text-primary'
 }
-const HEAD = 'sticky top-0 whitespace-nowrap bg-bg-tertiary px-3 py-2 text-xs font-medium text-text-secondary'
+const HEAD =
+    'sticky top-0 whitespace-nowrap [@container(max-width:399.98px)]:whitespace-normal bg-bg-tertiary px-3 py-2 text-xs font-medium text-text-secondary'
 
 /** Columns that several people tables share. */
 export const NAME_COLUMN = { label: 'Name', value: (row) => row.name }
 export const PLANT_CODE_COLUMN = { kind: 'code', label: 'Plant', value: (row) => row.plant }
 export const PLANT_COLUMN = {
+    firstWidth: 'min-w-16',
     label: 'Plant',
     value: (row) => (
         <>
             <span className="font-mono tabular-nums">{row.code}</span>
-            {row.name !== row.code && <span className="ml-2 font-normal text-text-secondary">{row.name}</span>}
+            {row.name !== row.code && (
+                <span className="ml-2 break-normal font-normal text-text-secondary">{row.name}</span>
+            )}
         </>
     )
 }
 
 /** A panel holding one table, or the line `empty` when it has no rows. A column is
- *  `{ label, value(row), kind?, title? }`; the first is the row's name and stays put sideways. */
+ *  `{ label, value(row), kind?, title?, firstWidth? }`; the first is the row's name, at least
+ *  `firstWidth` wide, and stays put sideways. */
 export function TablePanel({ columns, empty, note, rows, title }) {
     return (
         <ListPanel note={note} title={title}>
@@ -100,7 +109,7 @@ export function TablePanel({ columns, empty, note, rows, title }) {
                                     key={label}
                                     scope="col"
                                     title={hint}
-                                    className={`${HEAD} ${index === 0 ? 'left-0 z-20' : 'z-10'} ${CELL_KINDS[kind].startsWith('text-right') ? 'text-right' : 'text-left'}`}
+                                    className={`${HEAD} ${index === 0 ? 'left-0 z-20' : `z-10 ${NARROW_CELL}`} ${CELL_KINDS[kind].includes('text-right') ? 'text-right' : 'text-left'}`}
                                 >
                                     {label}
                                 </th>
@@ -110,13 +119,13 @@ export function TablePanel({ columns, empty, note, rows, title }) {
                     <tbody>
                         {rows.map((row) => (
                             <tr key={row.id || row.code}>
-                                {columns.map(({ kind = 'text', label, value }, index) => (
+                                {columns.map(({ firstWidth = 'min-w-[88px]', kind = 'text', label, value }, index) => (
                                     <td
                                         key={label}
                                         className={`px-3 py-2 ${
                                             index === 0
-                                                ? 'sticky left-0 min-w-[140px] bg-bg-primary font-semibold text-text-primary [overflow-wrap:anywhere]'
-                                                : CELL_KINDS[kind]
+                                                ? `sticky left-0 ${firstWidth} [@container(max-width:639.98px)]:pr-2 bg-bg-primary font-semibold text-text-primary [overflow-wrap:anywhere]`
+                                                : `${NARROW_CELL} ${CELL_KINDS[kind]}`
                                         }`}
                                     >
                                         {value(row)}
@@ -132,14 +141,18 @@ export function TablePanel({ columns, empty, note, rows, title }) {
 }
 
 /** Ranked bars scaled to `max`, laid out like `CleanlinessPlantList`. A row is
- *  `{ code?, count, name, note, value }`; in a narrow card the bar and figures drop under the name. */
+ *  `{ code?, count, name, note, value }`; on a phone the bar and figures drop under a long name. */
 export function BarList({ max, rows }) {
     return (
         <div className="flex flex-col gap-2">
             {rows.map(({ code, count, name, note, value }) => (
                 <div key={code || name} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
-                    <div className="flex min-w-0 flex-1 basis-40 gap-2">
-                        {code && <span className="w-12 shrink-0 font-mono tabular-nums text-text-primary">{code}</span>}
+                    <div className="flex min-w-0 grow basis-auto gap-2 md:basis-40">
+                        {code && (
+                            <span className="min-w-8 shrink-0 font-mono tabular-nums md:min-w-12 text-text-primary">
+                                {code}
+                            </span>
+                        )}
                         <span className="min-w-0 text-text-secondary [overflow-wrap:anywhere]">{name}</span>
                     </div>
                     <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -152,7 +165,7 @@ export function BarList({ max, rows }) {
                         <span className="w-16 text-right font-mono font-semibold tabular-nums text-text-primary">
                             {value}
                         </span>
-                        <span className="w-16 whitespace-nowrap text-right font-mono text-[12px] tabular-nums text-text-secondary">
+                        <span className="w-12 whitespace-nowrap text-right font-mono text-[12px] tabular-nums text-text-secondary md:w-16">
                             {note}
                         </span>
                     </div>

@@ -22,7 +22,7 @@ const SUB_STATUS_PALETTE = {
  *  if no dates). */
 function SubStatusTile({ count, days, label, share }) {
     return (
-        <div className="flex flex-col gap-1 rounded-card border border-border-light bg-bg-primary p-4">
+        <div className="flex flex-col gap-1 rounded-card border border-border-light bg-bg-primary p-2 md:p-3">
             <div className="flex items-baseline gap-2">
                 <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: SUB_STATUS_PALETTE[label] }} />
                 <span className="text-[12px] font-medium text-text-secondary">{label}</span>
@@ -112,7 +112,7 @@ export function AssetStatisticsShopPerformancePage({ onSelectAsset, stats }) {
 
             {supportsSubStatuses && (
                 <Panel title="Where the queue stands">
-                    <div className="grid grid-cols-2 gap-4 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
+                    <div className="grid grid-cols-2 gap-2 max-md:[&>:last-child]:col-span-2 md:gap-4 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
                         {[
                             ['In Shop', inShopCount],
                             ['Third Party Work', thirdPartyCount],
