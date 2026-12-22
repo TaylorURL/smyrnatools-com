@@ -8,7 +8,6 @@ import Dialog, { DialogField } from '../../dialogs/Dialog'
  * a plant in it. The current region is the line under the title.
  */
 export default function DetailViewTransferModal({
-    accent: _accent,
     assetType,
     closeTransfer,
     currentRegion,
