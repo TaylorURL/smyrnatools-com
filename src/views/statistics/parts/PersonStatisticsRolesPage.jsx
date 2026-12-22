@@ -33,11 +33,11 @@ export function PersonStatisticsRolesPage({ kind, stats }) {
                     <Stat label="Trainers" value={fmtInt(summary.trainerCount)} hint="across all positions" />
                 )}
             </StatGroup>
-            <Panel title={isOperators ? 'Position breakdown' : 'Role breakdown'} innerClassName="p-3">
+            <Panel title={isOperators ? 'Position breakdown' : 'Role breakdown'}>
                 {roleDistribution.length === 0 ? (
-                    <div className="text-[12px] py-4 text-center text-text-tertiary">Nothing assigned yet.</div>
+                    <div className="py-4 text-center text-[13px] text-text-secondary">Nothing assigned yet.</div>
                 ) : (
-                    <CategoricalBarChart data={roleDistribution} height={240} />
+                    <CategoricalBarChart data={roleDistribution} />
                 )}
             </Panel>
         </div>

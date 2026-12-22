@@ -5,6 +5,19 @@ import StarRating from '../../../components/ratings/StarRating'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { starLabel } from '../../../utils/statistics/PersonStatisticsUtility'
 import { CategoricalBarChart } from './CategoricalBarChart'
+import { NAME_COLUMN, PLANT_CODE_COLUMN, TablePanel } from './StatisticsPanels'
+
+const LOW_RATED_COLUMNS = [
+    NAME_COLUMN,
+    PLANT_CODE_COLUMN,
+    { label: 'Position', value: (row) => row.position },
+    { label: 'Status', value: (row) => row.status },
+    {
+        kind: 'total',
+        label: 'Rating',
+        value: (row) => <StarRating value={row.rating} size="sm" tone="warning" showValue valueFormat="decimal" />
+    }
+]
 
 export function PersonStatisticsRatingPage({ stats }) {
     const { lowestRatedOperators, ratingDistribution, summary } = stats
@@ -57,69 +70,16 @@ export function PersonStatisticsRatingPage({ stats }) {
                     hint="no rating recorded"
                 />
             </StatGroup>
-            <Panel title="Rating Distribution" innerClassName="p-3">
-                <CategoricalBarChart data={ratingDistribution} height={240} />
+            <Panel title="Rating Distribution">
+                <CategoricalBarChart data={ratingDistribution} />
             </Panel>
-            <Panel
+            <TablePanel
+                columns={LOW_RATED_COLUMNS}
+                empty="No low-rated operators in scope. Roster is healthy."
+                note={`Showing ${lowestRatedOperators.length}`}
+                rows={lowestRatedOperators}
                 title="Operators That Need Attention"
-                innerClassName="p-0"
-                right={
-                    <span className="text-[11px] text-text-tertiary">{`Showing ${lowestRatedOperators.length}`}</span>
-                }
-            >
-                {lowestRatedOperators.length === 0 ? (
-                    <div className="text-[12px] py-4 text-center text-text-tertiary">
-                        No low-rated operators in scope. Roster is healthy.
-                    </div>
-                ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-[12px] border-collapse">
-                            <thead>
-                                <tr className="text-text-tertiary">
-                                    <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                        Name
-                                    </th>
-                                    <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                        Plant
-                                    </th>
-                                    <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                        Position
-                                    </th>
-                                    <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                        Status
-                                    </th>
-                                    <th scope="col" className="text-right font-medium text-[12px] px-3 py-2">
-                                        Rating
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {lowestRatedOperators.map((row) => (
-                                    <tr key={row.id} className="border-t border-border-light">
-                                        <td className="px-3 py-2 font-semibold text-text-primary">{row.name}</td>
-                                        <td className="px-2 py-2 font-mono tabular-nums text-text-secondary">
-                                            {row.plant}
-                                        </td>
-                                        <td className="px-2 py-2 text-text-secondary">{row.position}</td>
-                                        <td className="px-2 py-2 text-text-secondary">{row.status}</td>
-                                        <td className="px-3 py-2 text-right">
-                                            <div className="inline-flex items-center justify-end gap-1.5">
-                                                <StarRating
-                                                    value={row.rating}
-                                                    size="sm"
-                                                    tone="warning"
-                                                    showValue
-                                                    valueFormat="decimal"
-                                                />
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </Panel>
+            />
         </div>
     )
 }

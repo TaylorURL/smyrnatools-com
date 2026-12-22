@@ -3,6 +3,7 @@ import React from 'react'
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { CategoricalBarChart } from './CategoricalBarChart'
+import { PanelRow } from './StatisticsPanels'
 import { StatusPieChart } from './StatusPieChart'
 
 export function PersonStatisticsStatusPage({ stats }) {
@@ -19,16 +20,14 @@ export function PersonStatisticsStatusPage({ stats }) {
                     hint="plant + name + phone gaps"
                 />
             </StatGroup>
-            <Panel title="Roster Status Mix" innerClassName="p-3">
-                {statusDistribution.length === 0 ? (
-                    <div className="text-[12px] py-6 text-center text-text-tertiary">No status data in scope.</div>
-                ) : (
+            <PanelRow>
+                <Panel title="Roster Status Mix">
                     <StatusPieChart data={statusDistribution} />
-                )}
-            </Panel>
-            <Panel title="By Status" innerClassName="p-3">
-                <CategoricalBarChart data={statusDistribution} height={220} />
-            </Panel>
+                </Panel>
+                <Panel title="By Status">
+                    <CategoricalBarChart data={statusDistribution} />
+                </Panel>
+            </PanelRow>
         </div>
     )
 }

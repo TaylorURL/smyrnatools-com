@@ -3,6 +3,18 @@ import React from 'react'
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { CategoricalBarChart } from './CategoricalBarChart'
+import { NAME_COLUMN, PLANT_CODE_COLUMN, TablePanel } from './StatisticsPanels'
+
+const STALE_COLUMNS = [
+    NAME_COLUMN,
+    PLANT_CODE_COLUMN,
+    { label: 'Role', value: (row) => row.role },
+    {
+        kind: 'total',
+        label: 'Last Login',
+        value: (row) => (row.daysSince == null ? 'Never' : `${fmtInt(row.daysSince)} d`)
+    }
+]
 
 /** Activity: how recently people logged in, with a chart and a list of unused accounts. */
 export function PersonStatisticsActivityPage({ stats }) {
@@ -30,53 +42,16 @@ export function PersonStatisticsActivityPage({ stats }) {
                 />
                 <Stat label="Never" value={fmtInt(summary.neverLoggedIn)} hint="never logged in" />
             </StatGroup>
-            <Panel title="Login Recency" innerClassName="p-3">
-                <CategoricalBarChart data={lastLoginDistribution} height={240} />
+            <Panel title="Login Recency">
+                <CategoricalBarChart data={lastLoginDistribution} />
             </Panel>
-            <Panel
+            <TablePanel
+                columns={STALE_COLUMNS}
+                empty="All managers are current."
+                note={`Top ${staleManagers.length}`}
+                rows={staleManagers}
                 title="Stale Accounts"
-                innerClassName="p-0"
-                right={<span className="text-[11px] text-text-tertiary">{`Top ${staleManagers.length}`}</span>}
-            >
-                {staleManagers.length === 0 ? (
-                    <div className="text-[12px] py-4 text-center text-text-tertiary">All managers are current.</div>
-                ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-[12px] border-collapse">
-                            <thead>
-                                <tr className="text-text-tertiary">
-                                    <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                        Name
-                                    </th>
-                                    <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                        Plant
-                                    </th>
-                                    <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                        Role
-                                    </th>
-                                    <th scope="col" className="text-right font-medium text-[12px] px-3 py-2">
-                                        Last Login
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {staleManagers.map((row) => (
-                                    <tr key={row.id} className="border-t border-border-light">
-                                        <td className="px-3 py-2 font-semibold text-text-primary">{row.name}</td>
-                                        <td className="px-2 py-2 font-mono tabular-nums text-text-secondary">
-                                            {row.plant}
-                                        </td>
-                                        <td className="px-2 py-2 text-text-secondary">{row.role}</td>
-                                        <td className="px-3 py-2 text-right font-mono tabular-nums font-semibold">
-                                            {row.daysSince == null ? 'Never' : `${fmtInt(row.daysSince)} d`}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </Panel>
+            />
         </div>
     )
 }
