@@ -2,15 +2,15 @@ import React, { useState } from 'react'
 
 import DispatchYardChip from './DispatchYardChip'
 
-/** How many trucks a plant's yard shows on one line before the rest fold behind a More button. */
+/** How many trucks a plant's yard shows before the rest fold behind a More button. */
 const SHOWN = 3
 
-/** A plant's trucks in the yard, longest first: three on one line, and the rest behind More. */
+/** A plant's trucks in the yard, longest first: three of them, wrapped to the column, and the rest behind More. */
 export default function DispatchYardChips({ chips, mixerInfo, now }) {
     const [open, setOpen] = useState(false)
     const shown = open ? chips : chips.slice(0, SHOWN)
     return (
-        <div className={`flex items-center gap-1.5 ${open ? 'flex-wrap' : 'flex-nowrap'}`}>
+        <div className="flex flex-wrap items-center gap-1.5">
             {shown.map(([truck, kind]) => (
                 <DispatchYardChip
                     key={truck.samsara_id}
