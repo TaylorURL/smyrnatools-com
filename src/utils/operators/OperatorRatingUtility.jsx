@@ -10,7 +10,7 @@ export const renderStars = (val) => <StarRating value={Number(val) || 0} tone="w
 /** Shows stars only for statuses where rating is meaningful; everyone else gets N/A. */
 export const renderStarsOrNA = (operator) => {
     if (!RATING_ELIGIBLE_STATUSES.includes(operator.status)) {
-        return <span className="text-text-tertiary text-[11.5px] italic">N/A</span>
+        return <span className="text-text-tertiary text-[12px] italic">N/A</span>
     }
     return renderStars(operator.rating)
 }

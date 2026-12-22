@@ -7,9 +7,9 @@ import UserUtility from '../../utils/users/UserUtility'
 
 /** Size-variant Tailwind class mappings for the label and initials badge. */
 const SIZE_CONFIG = {
-    large: { fontSize: 'text-base', initialsFontSize: 'text-[13px]', initialsSize: 'h-8 w-8' },
-    medium: { fontSize: 'text-sm', initialsFontSize: 'text-[11px]', initialsSize: 'h-[26px] w-[26px]' },
-    small: { fontSize: 'text-xs', initialsFontSize: 'text-[10px]', initialsSize: 'h-5 w-5' }
+    large: { fontSize: 'text-[15px]', initialsFontSize: 'text-[13px]', initialsSize: 'h-8 w-8' },
+    medium: { fontSize: 'text-sm', initialsFontSize: 'text-[12px]', initialsSize: 'h-7 w-7' },
+    small: { fontSize: 'text-xs', initialsFontSize: 'text-[12px]', initialsSize: 'h-6 w-6' }
 }
 
 /** Looks up a user by ID and shows their name, with an optional initials badge or icon.
@@ -71,19 +71,17 @@ function UserLabel({
     }, [userId])
 
     const hoverClass = interactive
-        ? 'transition-colors duration-150 hover:text-text-primary rounded-md px-1 -mx-1 hover:bg-bg-hover'
+        ? 'transition-colors duration-150 hover:text-text-primary rounded-[4px] px-1 -mx-1 hover:bg-bg-hover'
         : ''
     const baseClass = `inline-flex items-center gap-2 text-text-primary ${sizeStyles.fontSize} ${hoverClass} ${className}`
-    const initialsBaseClass = `inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white shadow-sm ${sizeStyles.initialsFontSize} ${sizeStyles.initialsSize}`
+    const initialsBaseClass = `inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white ${sizeStyles.initialsFontSize} ${sizeStyles.initialsSize}`
 
     if (isLoading) {
         return (
             <span className={baseClass} aria-busy="true">
                 {showIcon && <i className="fas fa-user text-text-tertiary" aria-hidden="true" />}
-                {showInitials && (
-                    <span className={`${initialsBaseClass} bg-bg-tertiary text-text-tertiary shadow-none`}>?</span>
-                )}
-                <span className="h-3.5 w-20 animate-pulse rounded bg-bg-tertiary" />
+                {showInitials && <span className={`${initialsBaseClass} bg-bg-tertiary text-text-tertiary`}>?</span>}
+                <span className="h-3.5 w-20 animate-pulse-slow rounded-[3px] motion-reduce:animate-none bg-bg-tertiary" />
             </span>
         )
     }

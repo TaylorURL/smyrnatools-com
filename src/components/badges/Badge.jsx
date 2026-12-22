@@ -21,49 +21,12 @@ const TONE_ICON_CLS = {
     warning: 'text-status-warning'
 }
 
-/** Sizes per badge size. Left padding is lighter because the dot already adds weight there. */
+/** Sizes per badge size. The height is fixed, so 12px text fits without its tails being cut off. */
 const SIZE_STYLES = {
-    lg: {
-        dotSize: 'h-2 w-2',
-        gap: 'gap-2',
-        iconSize: 'text-[11px]',
-        pad: 'pl-2.5 pr-3 py-1',
-        removeSize: 'h-4 w-4',
-        text: 'text-[13px]'
-    },
-    md: {
-        dotSize: 'h-1.5 w-1.5',
-        gap: 'gap-1.5',
-        iconSize: 'text-[10px]',
-        pad: 'pl-2 pr-2.5 py-1',
-        removeSize: 'h-3.5 w-3.5',
-        text: 'text-[12px]'
-    },
-    sm: {
-        dotSize: 'h-1.5 w-1.5',
-        gap: 'gap-1.5',
-        iconSize: 'text-[10px]',
-        pad: 'pl-1.5 pr-2 py-[3px]',
-        removeSize: 'h-3 w-3',
-        text: 'text-[11.5px]'
-    },
-    xs: {
-        dotSize: 'h-1.5 w-1.5',
-        gap: 'gap-1',
-        iconSize: 'text-[9px]',
-        // 2px is the least vertical padding that keeps g, y, p and q from being cut off.
-        pad: 'pl-1 pr-1.5 py-0.5',
-        removeSize: 'h-3 w-3',
-        text: 'text-[10.5px]'
-    }
-}
-
-/** Every shape maps to `rounded` on purpose: all badges share one corner radius. */
-const SHAPE_CLS = {
-    pill: 'rounded',
-    rounded: 'rounded',
-    'rounded-md': 'rounded',
-    square: 'rounded'
+    lg: { box: 'h-7 gap-2 px-3 text-[13px]', dot: 'h-2 w-2', icon: 'text-[12px]', remove: 'h-4 w-4' },
+    md: { box: 'h-6 gap-1 px-2 text-[12px]', dot: 'h-1.5 w-1.5', icon: 'text-[10px]', remove: 'h-4 w-4' },
+    sm: { box: 'h-5 gap-1 px-2 text-[12px]', dot: 'h-1.5 w-1.5', icon: 'text-[10px]', remove: 'h-3 w-3' },
+    xs: { box: 'h-4 gap-1 px-1 text-[12px]', dot: 'h-1.5 w-1.5', icon: 'text-[10px]', remove: 'h-3 w-3' }
 }
 
 /** Label for a numeric `count`, capped at "99+". Null for zero, negatives and non-numbers,
@@ -80,7 +43,7 @@ const renderIconNode = (node, sizeCfg, colorCls) => {
     if (!node) return null
     if (typeof node === 'string') {
         const name = node.replace(/^fa-/, '')
-        return <i className={`fas fa-${name} ${sizeCfg.iconSize} ${colorCls}`} aria-hidden="true" />
+        return <i className={`fas fa-${name} ${sizeCfg.icon} ${colorCls}`} aria-hidden="true" />
     }
     return node
 }
@@ -101,7 +64,7 @@ export default function Badge({
     tone = 'neutral',
     variant,
     size = 'sm',
-    shape = 'rounded',
+    shape: _shape,
     weight: _weight,
     uppercase: _uppercase,
     icon,
@@ -122,7 +85,6 @@ export default function Badge({
     ...rest
 }) {
     const sizeCfg = SIZE_STYLES[size] ?? SIZE_STYLES.sm
-    const shapeCls = SHAPE_CLS[shape] ?? SHAPE_CLS.rounded
     const isCustom = variant === 'custom' || variant === 'custom-solid'
 
     const interactive = Boolean(onClick) || as === 'button' || Boolean(href)
@@ -137,13 +99,11 @@ export default function Badge({
     const classes = [
         'inline-flex items-center justify-center text-center align-middle shrink-0 box-border whitespace-nowrap leading-none',
         '!normal-case !tracking-normal !font-medium !text-text-primary !bg-bg-tertiary !rounded-[3px]',
-        sizeCfg.text,
-        sizeCfg.pad,
-        sizeCfg.gap,
-        shapeCls,
-        interactive && 'cursor-pointer transition-[transform,filter] duration-100 ease-out hover:brightness-95',
+        sizeCfg.box,
+        interactive &&
+            'cursor-pointer transition-colors duration-150 hover:!bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent',
         active && 'ring-1 ring-inset ring-accent/40',
-        pulse && 'animate-pulse',
+        pulse && 'animate-pulse motion-reduce:animate-none',
         className
     ]
         .filter(Boolean)
@@ -160,7 +120,7 @@ export default function Badge({
         renderIconNode(icon, sizeCfg, isCustom ? '' : iconColorCls)
     ) : renderDot ? (
         <span
-            className={`shrink-0 rounded-full ${sizeCfg.dotSize} ${dotColorCls}`}
+            className={`shrink-0 rounded-full ${sizeCfg.dot} ${dotColorCls}`}
             /* eslint-disable-next-line react/forbid-dom-props -- data-driven dot colour for variant="custom" */
             style={customColor ? { background: customColor } : undefined}
             aria-hidden="true"
@@ -190,7 +150,7 @@ export default function Badge({
                 e.stopPropagation()
                 onRemove?.()
             }}
-            className={`-mr-1 ml-0.5 inline-flex items-center justify-center hover:bg-current/10 ${sizeCfg.removeSize} ${sizeCfg.iconSize}`}
+            className={`-mr-1 inline-flex items-center justify-center hover:bg-current/10 ${sizeCfg.remove} ${sizeCfg.icon}`}
             aria-label="Remove"
         >
             <i className="fas fa-times" aria-hidden="true" />
@@ -220,5 +180,3 @@ export default function Badge({
         </Element>
     )
 }
-
-export { cleanStyleProp, SIZE_STYLES }

@@ -11,8 +11,8 @@ const TONE_FILL_CLS = {
 }
 
 const SIZE_CLS = {
-    md: 'h-[18px] min-w-[18px] px-[5px] text-[10.5px]',
-    sm: 'h-4 min-w-[16px] px-1 text-[9.5px]'
+    md: 'h-5 min-w-5 px-1 text-[12px]',
+    sm: 'h-4 min-w-4 px-1 text-[12px]'
 }
 
 /** Count label capped at "9+" (sm) or "99+" (md), so the bubble stays round

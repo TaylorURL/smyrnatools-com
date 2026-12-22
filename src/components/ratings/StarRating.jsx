@@ -18,39 +18,12 @@ const TONE_FILLED_CLS = {
 
 const EMPTY_CLS = 'text-border-light'
 
-/**
- * Per-size rhythm. Star pixel size, gap between stars, and inline-value text
- * size scale together so xs rows feel dense and lg pickers feel grabbable.
- */
+/** Star, gap and label sizes, which grow together. */
 const SIZE_STYLES = {
-    lg: {
-        gap: 'gap-1.5',
-        notRated: '!text-[14px]',
-        pickerTap: 'p-1',
-        star: 'text-[22px]',
-        value: 'text-[14px] ml-2'
-    },
-    md: {
-        gap: 'gap-1',
-        notRated: '!text-[12px]',
-        pickerTap: 'p-0.5',
-        star: 'text-[16px]',
-        value: 'text-[12px] ml-1.5'
-    },
-    sm: {
-        gap: 'gap-0.5',
-        notRated: '!text-[11px]',
-        pickerTap: 'p-0',
-        star: 'text-[12px]',
-        value: 'text-[11px] ml-1'
-    },
-    xs: {
-        gap: 'gap-px',
-        notRated: '!text-[10px]',
-        pickerTap: 'p-0',
-        star: 'text-[10px]',
-        value: 'text-[10px] ml-1'
-    }
+    lg: { gap: 'gap-1', notRated: '!text-[14px]', pickerTap: 'p-1', star: 'text-[22px]', value: 'text-[14px] ml-2' },
+    md: { gap: 'gap-1', notRated: '!text-[12px]', pickerTap: 'p-1', star: 'text-[16px]', value: 'text-[12px] ml-2' },
+    sm: { gap: 'gap-1', notRated: '!text-[12px]', pickerTap: 'p-0', star: 'text-[12px]', value: 'text-[12px] ml-1' },
+    xs: { gap: 'gap-px', notRated: '!text-[12px]', pickerTap: 'p-0', star: 'text-[10px]', value: 'text-[12px] ml-1' }
 }
 
 const VALUE_FORMATTERS = {
@@ -200,7 +173,7 @@ export default function StarRating({
                 tabIndex={0}
                 onKeyDown={handleKeyDown}
                 onMouseLeave={() => setHoverValue(null)}
-                className={`${containerClasses} focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 rounded`}
+                className={`${containerClasses} rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary`}
                 {...cleanedRest}
             >
                 {slots.map(({ starNumber }) => (
@@ -212,7 +185,7 @@ export default function StarRating({
                         aria-label={`${starNumber} star${starNumber === 1 ? '' : 's'}`}
                         onMouseEnter={() => setHoverValue(starNumber)}
                         onClick={() => handleClick(starNumber)}
-                        className={`${sizeCfg.pickerTap} inline-flex items-center justify-center bg-transparent border-0 cursor-pointer transition-transform duration-100 ease-out hover:scale-110`}
+                        className={`${sizeCfg.pickerTap} inline-flex items-center justify-center bg-transparent border-0 cursor-pointer`}
                     >
                         <StarSlot
                             fillPercent={Math.max(
@@ -225,7 +198,7 @@ export default function StarRating({
                     </button>
                 ))}
                 {showValue && normalizedValue != null && (
-                    <span className={`${sizeCfg.value} text-text-primary font-medium`}>
+                    <span className={`${sizeCfg.value} font-medium tabular-nums text-text-primary`}>
                         {formatter(normalizedValue, max)}
                     </span>
                 )}
@@ -239,12 +212,10 @@ export default function StarRating({
                 <StarSlot key={starNumber} fillPercent={fill} filledCls={filledCls} sizeCls={sizeCfg.star} />
             ))}
             {showValue && normalizedValue != null && (
-                <span className={`${sizeCfg.value} text-text-primary font-medium`}>
+                <span className={`${sizeCfg.value} font-medium tabular-nums text-text-primary`}>
                     {formatter(normalizedValue, max)}
                 </span>
             )}
         </span>
     )
 }
-
-export { SIZE_STYLES }
