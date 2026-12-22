@@ -5,7 +5,7 @@ import { DashboardAtAGlance } from '../../components/dashboards/DashboardAtAGlan
 import DashboardHeader from '../../components/dashboards/DashboardHeader'
 import DashboardPeopleSection from '../../components/dashboards/DashboardPeopleSection'
 import DashboardPodcastPanel from '../../components/dashboards/DashboardPodcastPanel'
-import DashboardSkeleton from '../../components/dashboards/DashboardSkeleton'
+import { LeadSkeleton, PeopleSkeleton } from '../../components/dashboards/DashboardSkeleton'
 import EmbeddedViewModal from '../../components/dashboards/EmbeddedViewModal'
 import FleetOverviewSection from '../../components/dashboards/FleetOverviewSection'
 import StaleNotesPrompt from '../../components/notes/StaleNotesPrompt'
@@ -23,14 +23,13 @@ import { useStatusHistory } from '../../hooks/histories/useStatusHistory'
 import { useStaleNotes } from '../../hooks/notes/useStaleNotes'
 import { usePlantNotifications } from '../../hooks/plants/usePlantNotifications'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
-import { useAccentColor } from '../../hooks/themes/useAccentColor'
 import { PlantService } from '../../services/plants/PlantService'
 
-/** The dashboard: alerts, fleet and people in the middle, podcast on the left, snapshot on the
- *  right. The side columns are desktop only. */
+/** The dashboard: a strip of figures, then alerts, fleet and people, with the podcast in a column of
+ *  its own. The podcast runs beside all three panels when there is room, and beside People when
+ *  there isn't. */
 export default function DashboardView() {
     const { preferences } = usePreferences()
-    const accentColor = useAccentColor()
     const isMobile = useIsMobile()
     const [embeddedView, setEmbeddedView] = useState(null)
     const [embeddedViewSearch, setEmbeddedViewSearch] = useState('')
@@ -38,7 +37,6 @@ export default function DashboardView() {
     const [embeddedViewProps, setEmbeddedViewProps] = useState(null)
     const [, startTransition] = useTransition()
     const filterTimeoutRef = useRef(null)
-    const scrollContainerRef = useRef(null)
     const { plantSetRef } = usePlantFilter('', '', [], [])
     const {
         allPlants,
@@ -244,9 +242,8 @@ export default function DashboardView() {
         (stats.equipment?.issues || 0)
 
     return (
-        <div className="dashboard-full-width global-flush-top flush-top text-text-primary bg-bg-secondary flex flex-col overflow-hidden absolute inset-0">
+        <div className="text-text-primary bg-bg-secondary flex flex-col overflow-hidden absolute inset-0">
             <DashboardHeader
-                accentColor={accentColor}
                 heroRegionSub={heroRegionSub}
                 isLoading={showSkeleton}
                 isMobile={isMobile}
@@ -255,33 +252,33 @@ export default function DashboardView() {
                 refreshing={refreshing}
                 regionDisplayName={regionDisplayName}
             />
-            <div ref={scrollContainerRef} className="flex-1 overflow-y-auto min-h-0">
-                <div className="flex w-full flex-col gap-6 px-4 pb-10 sm:px-6 lg:px-8">
+            <div className="flex-1 overflow-y-auto min-h-0">
+                {/* Its width, not the window's, decides the columns: the rail can be open or closed. */}
+                <div className="flex w-full flex-col gap-4 px-4 pb-6 [container-type:inline-size] md:px-6">
                     <DashboardAtAGlance
                         alertCount={alertCount}
                         displayStats={displayStats}
                         loading={showSkeleton}
                         openIssues={openIssues}
                     />
-                    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-                        <main className="flex min-w-0 flex-col gap-6">
-                            {error && (
-                                <div
-                                    role="alert"
-                                    className="flex items-center justify-between rounded-md text-text-primary px-4 py-3 bg-status-danger/5 border border-status-danger/30 animate-fade-in-fast"
-                                >
-                                    <span className="text-[13px] font-semibold">{error}</span>
-                                    <button
-                                        type="button"
-                                        onClick={() => setRefreshKey((v) => v + 1)}
-                                        className="bg-transparent border-none text-text-primary cursor-pointer font-semibold text-[12px] px-2 py-1 rounded-md transition-colors duration-150 hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
-                                    >
-                                        Retry
-                                    </button>
-                                </div>
-                            )}
+                    {error && (
+                        <div
+                            role="alert"
+                            className="flex items-center justify-between gap-4 rounded-card border border-status-danger/30 bg-status-danger/5 px-4 py-3 text-text-primary animate-fade-in-fast motion-reduce:animate-none"
+                        >
+                            <span className="text-[13px] font-medium">{error}</span>
+                            <button type="button" onClick={() => setRefreshKey((v) => v + 1)} className="btn-secondary">
+                                Retry
+                            </button>
+                        </div>
+                    )}
+                    <div
+                        className="grid grid-cols-1 gap-4 md:grid-cols-2 [@container(min-width:960px)]:grid-cols-[minmax(0,3fr)_minmax(280px,1fr)]"
+                        aria-busy={showSkeleton}
+                    >
+                        <div className="flex min-w-0 flex-col gap-4 md:col-span-2 [@container(min-width:960px)]:col-span-1">
                             {showSkeleton ? (
-                                <DashboardSkeleton isMobile={isMobile} />
+                                <LeadSkeleton />
                             ) : (
                                 <>
                                     <DashboardAlertsPanel
@@ -291,24 +288,29 @@ export default function DashboardView() {
                                         setEmbeddedViewSearch={setEmbeddedViewSearch}
                                     />
                                     <FleetOverviewSection
-                                        accentColor={accentColor}
                                         displayStats={displayStats}
                                         isAggregate={isAggregate}
-                                        selectedRegion={selectedRegion}
                                         stats={stats}
-                                    />
-                                    <DashboardPeopleSection
-                                        accentColor={accentColor}
-                                        displayStats={displayStats}
-                                        isAggregate={isAggregate}
-                                        managerStats={managerStats}
                                     />
                                 </>
                             )}
-                        </main>
+                        </div>
+                        {showSkeleton ? (
+                            <PeopleSkeleton />
+                        ) : (
+                            <DashboardPeopleSection
+                                displayStats={displayStats}
+                                isAggregate={isAggregate}
+                                managerStats={managerStats}
+                            />
+                        )}
                         {/* The podcast is desktop-only: the player and episode list take
                             more height than a phone can spare. */}
-                        {!isMobile && <DashboardPodcastPanel />}
+                        {!isMobile && (
+                            <div className="min-w-0 [@container(min-width:960px)]:col-start-2 [@container(min-width:960px)]:row-span-2 [@container(min-width:960px)]:row-start-1">
+                                <DashboardPodcastPanel />
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
@@ -335,7 +337,6 @@ export default function DashboardView() {
             />
             {embeddedView && (
                 <EmbeddedViewModal
-                    accentColor={accentColor}
                     embeddedView={embeddedView}
                     embeddedViewProps={embeddedViewProps}
                     embeddedViewSearch={embeddedViewSearch}

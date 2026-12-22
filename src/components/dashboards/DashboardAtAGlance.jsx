@@ -1,6 +1,7 @@
 import React from 'react'
 
 import { Stat, StatGroup } from '../layout/Panel'
+import Skeleton from '../layout/Skeleton'
 
 const KPI_LABELS = ['Fleet', 'Active', 'In shop', 'Spare', 'Allocation', 'Verified', 'Operators', 'Open issues']
 
@@ -9,13 +10,17 @@ const KPI_LABELS = ['Fleet', 'Active', 'In shop', 'Spare', 'Allocation', 'Verifi
 export function DashboardAtAGlance({ alertCount, displayStats, loading = false, openIssues }) {
     if (loading) {
         return (
-            <StatGroup columns={8} aria-busy="true">
+            <StatGroup aria-busy="true">
                 {KPI_LABELS.map((label) => (
                     <Stat
                         key={label}
                         label={label}
+                        hint={'\u00a0'}
                         value={
-                            <span className="inline-block h-7 w-14 rounded-sm bg-bg-tertiary align-middle animate-pulse motion-reduce:animate-none" />
+                            <span className="relative block">
+                                {'\u00a0'}
+                                <Skeleton className="absolute inset-y-1 left-0 w-14" />
+                            </span>
                         }
                     />
                 ))}
@@ -47,7 +52,7 @@ export function DashboardAtAGlance({ alertCount, displayStats, loading = false, 
     const stationary = stats.pickups?.stationary || 0
 
     return (
-        <StatGroup columns={8} className="animate-fade-in-fast motion-reduce:animate-none">
+        <StatGroup className="animate-fade-in-fast motion-reduce:animate-none">
             <Stat label="Fleet" value={(stats.fleetTotal || 0).toLocaleString()} hint="assets" />
             <Stat
                 label="Active"
