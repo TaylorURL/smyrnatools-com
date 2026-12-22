@@ -6,7 +6,6 @@ import { DetailViewContext } from '../../context/sections/DetailViewContext'
 import { usePlantPermissions } from '../../hooks/plants/usePlantPermissions'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { useRegionTransfer } from '../../hooks/regions/useRegionTransfer'
-import StarRating from '../ratings/StarRating'
 import DetailViewDeleteModal from './detail-view/DetailViewDeleteModal'
 import DetailViewHeader from './detail-view/DetailViewHeader'
 import DetailViewMessagePortal from './detail-view/DetailViewMessagePortal'
@@ -14,18 +13,8 @@ import DetailViewMobileNav from './detail-view/DetailViewMobileNav'
 import DetailViewNotFound from './detail-view/DetailViewNotFound'
 import DetailViewTransferModal from './detail-view/DetailViewTransferModal'
 
-/** The building blocks of every detail page. Keep the `dv-input` and `dv-btn` classes: the focus
- *  ring and press effect are styled on them in `src/styles/index.css`. */
-
-const DEFAULT_ACCENT = DEFAULT_ACCENT_COLOR
-
-const LABEL_CLASS = 'flex items-center gap-1 text-[12px] font-medium text-text-secondary'
-const VALUE_BOX_CLASS = 'rounded-[4px] border border-border-light bg-bg-secondary px-3 py-2 text-[13px]'
-const INPUT_CLASS =
-    'dv-input h-9 w-full rounded-[4px] border border-border-medium bg-bg-primary px-3 text-[13px] text-text-primary outline-none focus-visible:outline-none transition-[border-color,box-shadow] duration-150'
-
-/** One tab of cards. A lone card fills the width unless `keepHalfWidth` is set, which keeps it
- *  half width to match other asset types (trailer Cleanliness). */
+/** One tab of cards, two across from 1024. An odd last card takes the whole row unless `keepHalfWidth`
+ *  is set, which keeps it half width to match other asset types (trailer Cleanliness). */
 export function Section({ id, title, icon, children, keepHalfWidth = false }) {
     const { activeSection, registerSection } = useContext(DetailViewContext)
     useEffect(() => {
@@ -33,240 +22,42 @@ export function Section({ id, title, icon, children, keepHalfWidth = false }) {
     }, [id, title, icon, registerSection])
     if (activeSection !== id) return null
 
-    const childArray = React.Children.toArray(children)
-    const count = childArray.length
-    const gridClass = count === 1 && !keepHalfWidth ? 'flex flex-col gap-5' : 'grid grid-cols-2 gap-5'
-
-    const renderChildren = () => {
-        if (count === 3) {
-            return (
-                <>
-                    {childArray[0]}
-                    {childArray[1]}
-                    <div className="col-span-full">{childArray[2]}</div>
-                </>
-            )
-        }
-        if (count === 5) {
-            return (
-                <>
-                    {childArray[0]}
-                    {childArray[1]}
-                    {childArray[2]}
-                    {childArray[3]}
-                    <div className="col-span-full">{childArray[4]}</div>
-                </>
-            )
-        }
-        return childArray
-    }
-
     return (
         <div className="flex flex-col gap-3">
-            <div className="dv-section-header md:sr-only">
-                <h2 className="m-0 font-heading text-[18px] font-semibold tracking-tight text-text-primary">{title}</h2>
-            </div>
-            <div className={`dv-section-grid ${gridClass}`}>{renderChildren()}</div>
-        </div>
-    )
-}
-
-export function Card({ title, icon: _icon, children, actions, fullWidth }) {
-    return (
-        <div
-            className={`overflow-hidden rounded-card border border-border-light bg-bg-primary ${fullWidth ? 'col-[1_/_-1]' : ''}`}
-        >
-            {title && (
-                <div className="flex min-h-[44px] items-center justify-between gap-2 border-b border-border-light px-4 py-2">
-                    <h3 className="m-0 font-heading text-[15px] font-semibold tracking-tight text-text-primary">
-                        {title}
-                    </h3>
-                    {actions && <div className="flex items-center gap-1.5">{actions}</div>}
-                </div>
-            )}
-            <div className="flex flex-col gap-4 p-4">{children}</div>
-        </div>
-    )
-}
-
-export function Row({ children, cols = 2 }) {
-    return (
-        <div className="grid gap-2.5" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
-            {children}
-        </div>
-    )
-}
-
-export function Field({ label, value, empty = '-', icon }) {
-    const hasValue = value !== undefined && value !== null && value !== ''
-    return (
-        <div className="flex flex-col gap-1">
-            <span className={LABEL_CLASS}>
-                {icon && <i className={`${icon} text-text-secondary text-[10px]`}></i>}
-                {label}
-            </span>
-            <span className={`${VALUE_BOX_CLASS} ${hasValue ? 'text-text-primary' : 'text-text-tertiary'}`}>
-                {hasValue ? value : empty}
-            </span>
-        </div>
-    )
-}
-
-export function Input({ label, icon, ...props }) {
-    return (
-        <div className="flex flex-col gap-1">
-            {label && (
-                <label className={LABEL_CLASS}>
-                    {icon && <i className={`${icon} text-text-secondary text-[10px]`}></i>}
-                    {label}
-                </label>
-            )}
-            <input {...props} className={INPUT_CLASS} style={props.style} />
-        </div>
-    )
-}
-
-export function Select({ label, icon, options = [], placeholder, ...props }) {
-    // --select-chevron-sm carries the caret SVG, stroke included, so the
-    // dark theme swaps it the same way it swaps a colour token.
-    const selectBg = 'var(--bg-primary) var(--select-chevron-sm) right 10px center/14px no-repeat'
-    return (
-        <div className="flex flex-col gap-1">
-            {label && (
-                <label className={LABEL_CLASS}>
-                    {icon && <i className={`${icon} text-text-secondary text-[10px]`}></i>}
-                    {label}
-                </label>
-            )}
-            <select
-                {...props}
-                className="dv-input h-9 w-full cursor-pointer appearance-none rounded-[4px] border border-border-medium text-[13px] text-text-primary outline-none focus-visible:outline-none transition-[border-color,box-shadow] duration-150"
-                style={{
-                    background: selectBg,
-                    padding: '0 32px 0 12px',
-                    ...props.style
-                }}
-            >
-                {placeholder && <option value="">{placeholder}</option>}
-                {options.map((opt) => (
-                    <option
-                        key={typeof opt === 'string' ? opt : opt.value}
-                        value={typeof opt === 'string' ? opt : opt.value}
-                    >
-                        {typeof opt === 'string' ? opt : opt.label}
-                    </option>
-                ))}
-            </select>
-        </div>
-    )
-}
-
-export function Textarea({ label, icon, ...props }) {
-    return (
-        <div className="flex flex-col gap-1">
-            {label && (
-                <label className={LABEL_CLASS}>
-                    {icon && <i className={`${icon} text-text-secondary text-[10px]`}></i>}
-                    {label}
-                </label>
-            )}
-            <textarea
-                {...props}
-                className="dv-input w-full min-h-[96px] resize-y rounded-md border border-border-light bg-bg-primary px-2.5 py-1.5 text-[12.5px] leading-[1.5] text-text-primary outline-none focus-visible:outline-none transition-[border-color,box-shadow] duration-150"
-                style={props.style}
-            />
-        </div>
-    )
-}
-
-export function Button({ variant = 'primary', block, children, ...props }) {
-    const { preferences } = usePreferences()
-    const accent = preferences.accentColor || DEFAULT_ACCENT
-    const variants = {
-        danger: { background: 'var(--status-danger)', color: 'var(--on-accent)' },
-        ghost: { background: 'transparent', color: 'var(--text-secondary)' },
-        outline: { background: 'var(--bg-primary)', border: `1px solid ${accent}`, color: accent },
-        primary: { background: accent, color: 'var(--on-accent)' },
-        secondary: { background: 'var(--bg-secondary)', color: 'var(--text-primary)' },
-        warning: { background: 'var(--status-warning)', color: 'var(--on-accent)' }
-    }
-    const v = variants[variant] || variants.primary
-    return (
-        <button
-            type="button"
-            {...props}
-            className={`dv-btn inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[12px] font-semibold transition-[opacity,transform] duration-150 ${block ? 'w-full' : 'w-auto'} ${props.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer opacity-100'}`}
-            style={{
-                border: v.border || '1px solid transparent',
-                ...v,
-                ...props.style
-            }}
-        >
-            {children}
-        </button>
-    )
-}
-
-export function Divider() {
-    return <div className="my-1 h-px bg-border-light"></div>
-}
-
-export function Banner({ type = 'info', icon, children }) {
-    // Theme colours, not fixed ones, so the text stays readable in every theme.
-    const types = {
-        error: { bg: 'var(--tint-danger-wash)', border: 'var(--tint-danger-line)', icon: 'fa-times-circle' },
-        info: { bg: 'var(--tint-info-wash)', border: 'var(--tint-info-line)', icon: 'fa-info-circle' },
-        success: { bg: 'var(--tint-success-wash)', border: 'var(--tint-success-line)', icon: 'fa-check-circle' },
-        warning: { bg: 'var(--notice-warning-bg)', border: 'var(--tint-warning-line)', icon: 'fa-exclamation-triangle' }
-    }
-    const t = types[type] || types.info
-    return (
-        <div
-            className="flex items-center gap-2 rounded-md px-3 py-2 text-[12px] text-text-primary"
-            style={{
-                background: t.bg,
-                border: `1px solid ${t.border}`
-            }}
-        >
-            <i className={`fas ${icon || t.icon} text-[12px]`}></i>
-            <span className="flex-1">{children}</span>
-        </div>
-    )
-}
-
-export function Toggle({ label, checked, onChange, disabled }) {
-    const { preferences } = usePreferences()
-    const accent = preferences.accentColor || DEFAULT_ACCENT
-    return (
-        <label className={`flex items-center gap-2 ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}>
+            <h2 className="m-0 font-heading text-[15px] font-semibold text-text-primary md:sr-only">{title}</h2>
             <div
-                className="relative h-5 w-9 rounded-full p-1 transition-colors duration-200"
-                style={{ background: checked ? accent : 'var(--border-medium)' }}
+                className={`flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:[&>*]:basis-[calc(50%-0.5rem)] lg:[&>.col-span-full]:basis-full ${keepHalfWidth ? '' : 'lg:[&>*]:grow'}`}
             >
-                <div
-                    className="h-4 w-4 rounded-full bg-bg-primary shadow-card transition-transform duration-200"
-                    style={{ transform: checked ? 'translateX(16px)' : 'translateX(0)' }}
-                ></div>
+                {children}
             </div>
-            <input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} className="hidden" />
-            {label && <span className="text-[12.5px] font-medium text-text-primary">{label}</span>}
-        </label>
+        </div>
     )
 }
 
-export function Rating({ value = 0, onChange, max = 5, disabled }) {
-    // A step larger than the `xs` the list rows use: here the stars are a
-    // control rather than a readout, so they need a target worth pressing.
+/** A child with its own label is a field and takes one column of at least 240px. Anything else, and
+ *  a picker with a button beside it, takes the whole row so neither is cut short. */
+const FIELD_GRID_CLASS =
+    'grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] items-start gap-4 p-4 [&>*]:min-w-0 [&>.form-row-2]:contents [&_.form-group]:mb-0 [&_.form-group]:min-w-0 [&_.form-group]:overflow-visible [&>:has(.operator-select-container)]:col-span-full [&>:not(:has(>label))]:col-span-full'
+
+export function Card({ title, children }) {
     return (
-        <StarRating
-            value={value}
-            onChange={disabled ? undefined : onChange}
-            max={max}
-            size="sm"
-            tone="warning"
-            showValue={value > 0}
-            valueFormat="fraction"
-        />
+        <div className="min-w-0 overflow-hidden rounded-card border border-border-light bg-bg-primary">
+            {title && (
+                <h3 className="m-0 border-b border-border-light px-4 py-3 font-heading text-[15px] font-semibold text-text-primary">
+                    {title}
+                </h3>
+            )}
+            <div className={FIELD_GRID_CLASS}>{children}</div>
+        </div>
+    )
+}
+
+function BusyNote({ className, children }) {
+    return (
+        <div className={`flex flex-col items-center justify-center gap-3 ${className}`}>
+            <div className="h-10 w-10 animate-dv-spin rounded-full border-[3px] border-border-light border-t-accent motion-reduce:animate-none"></div>
+            <span className="text-[13px] font-medium text-text-secondary">{children}</span>
+        </div>
     )
 }
 
@@ -323,7 +114,6 @@ function DetailViewSection({
     if (notFound) {
         return (
             <DetailViewNotFound
-                accent={accent}
                 className={className}
                 notFoundDescription={notFoundDescription}
                 notFoundMessage={notFoundMessage}
@@ -338,15 +128,7 @@ function DetailViewSection({
                 className={`${className} fixed bottom-0 right-0 left-[var(--rail-width,0px)] top-[var(--topbar-height,0px)] z-shell flex flex-col bg-bg-secondary`}
                 style={{ '--dv-accent': accent }}
             >
-                {isSaving && (
-                    <div className="absolute inset-0 z-nav flex flex-col items-center justify-center gap-3 bg-bg-primary/95">
-                        <div
-                            className="h-10 w-10 rounded-full border-[3px] border-border-light animate-dv-spin"
-                            style={{ borderTopColor: accent }}
-                        ></div>
-                        <span className="text-[12.5px] font-medium text-text-secondary">Saving changes...</span>
-                    </div>
-                )}
+                {isSaving && <BusyNote className="absolute inset-0 z-nav bg-bg-primary/95">Saving changes...</BusyNote>}
                 <DetailViewHeader
                     headerActions={headerActions}
                     icon={icon}
@@ -361,7 +143,7 @@ function DetailViewSection({
                                 {transfer.hasTransferPerm && onRegionTransfer && currentRegion && (
                                     <button
                                         type="button"
-                                        className="global-button-secondary"
+                                        className="btn-secondary"
                                         onClick={transfer.openTransfer}
                                         disabled={isSaving}
                                         title="Transfer Region"
@@ -377,22 +159,15 @@ function DetailViewSection({
                     activeSection={activeSection}
                     setActiveSection={setActiveSection}
                 />
-                <div className="dv-container flex min-h-0 flex-1 overflow-hidden w-full">
+                <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
                     {isLoading ? (
-                        <div className="flex flex-1 flex-col items-center justify-center gap-3">
-                            <div
-                                className="h-10 w-10 rounded-full border-[3px] border-border-light animate-dv-spin"
-                                style={{ borderTopColor: accent }}
-                            ></div>
-                            <span className="text-[12.5px] font-medium text-text-secondary">{loadingMessage}</span>
-                        </div>
+                        <BusyNote className="flex-1">{loadingMessage}</BusyNote>
                     ) : (
                         <>
-                            <main className="dv-main-content min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-bg-secondary px-4 py-6 sm:px-6 lg:px-8">
+                            <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-bg-secondary px-4 py-4 md:px-6 md:py-6">
                                 <div className="w-full animate-dv-fade-in">{children}</div>
                             </main>
                             <DetailViewMobileNav
-                                accent={accent}
                                 activeSection={activeSection}
                                 footerActions={footerActions}
                                 sections={sections}
@@ -410,7 +185,6 @@ function DetailViewSection({
                     show={showDeleteConfirmation}
                 />
                 <DetailViewTransferModal
-                    accent={accent}
                     assetType={assetType}
                     closeTransfer={transfer.closeTransfer}
                     currentRegion={currentRegion}
@@ -432,14 +206,4 @@ function DetailViewSection({
 }
 DetailViewSection.Section = Section
 DetailViewSection.Card = Card
-DetailViewSection.Row = Row
-DetailViewSection.Field = Field
-DetailViewSection.Input = Input
-DetailViewSection.Select = Select
-DetailViewSection.Textarea = Textarea
-DetailViewSection.Button = Button
-DetailViewSection.Divider = Divider
-DetailViewSection.Banner = Banner
-DetailViewSection.Toggle = Toggle
-DetailViewSection.Rating = Rating
 export default DetailViewSection
