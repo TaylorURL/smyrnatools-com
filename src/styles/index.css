@@ -378,10 +378,10 @@ html.theme-transitioning *,
 html.theme-transitioning *::before,
 html.theme-transitioning *::after {
     transition:
-        background-color 0.4s ease,
-        color 0.4s ease,
-        border-color 0.4s ease,
-        box-shadow 0.4s ease !important;
+        background-color 300ms ease-in-out,
+        color 300ms ease-in-out,
+        border-color 300ms ease-in-out,
+        box-shadow 300ms ease-in-out !important;
 }
 
 /* @layer base — minimal native-element resets Tailwind preflight misses */
@@ -466,7 +466,6 @@ html.theme-transitioning *::after {
     h5,
     h6 {
         font-family: var(--font-heading);
-        letter-spacing: 0.01em;
         /* Left to itself a heading breaks wherever the line runs out, which
            strands one word on the last line at the widths a sidebar leaves. */
         text-wrap: balance;
