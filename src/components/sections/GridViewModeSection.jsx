@@ -20,12 +20,7 @@ function GridViewModeSection({ filteredItems, handleSelectItem, cardComponent: C
                         className="animate-fade-in-up"
                         style={{ animationDelay: `${index * delay}ms` }}
                     >
-                        <Card
-                            {...{ [itemPropName]: item }}
-                            plantName={item.assignedPlant}
-                            onSelect={handleSelectItem}
-                            {...getCardProps(item)}
-                        />
+                        <Card {...{ [itemPropName]: item }} onSelect={handleSelectItem} {...getCardProps(item)} />
                     </div>
                 )
             })}

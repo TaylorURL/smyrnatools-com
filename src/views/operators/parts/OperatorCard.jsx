@@ -8,22 +8,8 @@ import CardSection from '../../../components/sections/CardSection'
 import DateUtility from '../../../utils/dates/DateUtility'
 import { getOperatorStatusTone } from '../../../utils/operators/OperatorStatusUtility'
 
-function OperatorCard({
-    operator,
-    plantName,
-    onSelect,
-    onDelete: _onDelete,
-    trainers,
-    children,
-    rating,
-    isDuplicateName
-}) {
+function OperatorCard({ operator, onSelect, onDelete: _onDelete, trainerName, children, rating, isDuplicateName }) {
     if (!operator) return null
-    let trainerName = 'None'
-    if (operator.assignedTrainer && operator.assignedTrainer !== '0' && Array.isArray(trainers)) {
-        const trainerObj = trainers.find((t) => t.employeeId === operator.assignedTrainer)
-        trainerName = trainerObj ? trainerObj.name : 'Unknown'
-    }
     const hasScheduledOff = Array.isArray(operator.daysOff) && operator.daysOff.length > 0
     const displayRating =
         typeof rating === 'number'
@@ -62,7 +48,7 @@ function OperatorCard({
             )}
             {children}
             <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3">
-                <CardField label="Plant">{plantName || 'None'}</CardField>
+                <CardField label="Plant">{operator.plantCode || 'None'}</CardField>
                 <CardField label="Status">
                     <Badge tone={getOperatorStatusTone(operator.status)}>{operator.status || 'Unknown'}</Badge>
                 </CardField>
@@ -84,7 +70,7 @@ function OperatorCard({
                 </CardField>
                 {operator.position && <CardField label="Position">{operator.position}</CardField>}
                 {!operator.isTrainer && operator.status !== 'Active' && (
-                    <CardField label="Trainer">{trainerName}</CardField>
+                    <CardField label="Trainer">{trainerName || 'None'}</CardField>
                 )}
                 <CardField label="Rating">
                     <StarRating value={displayRating} tone="warning" size="sm" />
