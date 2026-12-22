@@ -232,7 +232,16 @@ function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, d
         />
     )
 
-    const title = 'Comments'
+    const title = (
+        <>
+            Comments
+            {!isLoading && (
+                <span className="ml-2 font-sans text-[13px] font-normal tabular-nums tracking-normal text-text-secondary">
+                    {activeComments.length}
+                </span>
+            )}
+        </>
+    )
     const toolbar = (
         <NoteTabs
             activeTab={activeTab}

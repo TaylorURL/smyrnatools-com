@@ -95,8 +95,8 @@ const RoleCard = ({
                 className="flex w-full cursor-pointer items-center gap-4 border-none bg-transparent px-4 py-3 text-left transition-colors duration-150 hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
             >
                 <span className="flex min-w-0 flex-1 flex-col gap-x-4 gap-y-1 md:flex-row md:items-center">
-                    <span className="flex min-w-0 flex-1 items-center gap-2">
-                        <span className="truncate font-heading text-[15px] font-semibold text-text-primary">
+                    <span className="flex min-w-0 flex-1 items-center gap-2 max-md:flex-wrap">
+                        <span className="font-heading text-[15px] font-semibold text-text-primary md:truncate">
                             {role.name}
                         </span>
                         {isElevated && (
