@@ -96,9 +96,7 @@ export function AssetStatisticsHoursPage({ onSelectAsset, stats }) {
                     rows={topByHours}
                     valueAccessor={(row) => row.hours}
                     valueFormatter={(value, row) =>
-                        row.age != null
-                            ? `${fmtInt(Math.round(value))}h · ${row.age}yr`
-                            : `${fmtInt(Math.round(value))}h`
+                        [`${fmtInt(Math.round(value))}h`, row.age != null && `${row.age}yr`].filter(Boolean)
                     }
                 />
             </ListPanel>
@@ -109,9 +107,10 @@ export function AssetStatisticsHoursPage({ onSelectAsset, stats }) {
                     onSelect={onSelectAsset}
                     rows={hoursPerYearTopList}
                     valueAccessor={(row) => row.hoursPerYear}
-                    valueFormatter={(value, row) =>
-                        `${fmtFloat(value, 0)}h/yr · ${fmtInt(Math.round(row.hours))}h total`
-                    }
+                    valueFormatter={(value, row) => [
+                        `${fmtFloat(value, 0)}h/yr`,
+                        `${fmtInt(Math.round(row.hours))}h total`
+                    ]}
                 />
             </ListPanel>
         </div>

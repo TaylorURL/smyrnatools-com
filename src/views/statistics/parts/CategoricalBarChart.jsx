@@ -19,8 +19,9 @@ const widthOf = (text) =>
         NAME_GAP
     )
 
-/** The parts of a name that a line may end after: a space or an en dash, kept with the part. */
-const partsOf = (name) => name.match(/[^ –]*(?:– *| +|$)/g).filter(Boolean)
+/** The parts of a name that a line may end after: a space or an en dash, kept with the part.
+ *  A "<" or ">" stays with its figure. */
+const partsOf = (name) => name.match(/(?:[<>] )?[^ –]*(?:– *| +|$)/g).filter(Boolean)
 
 /** Splits a name at its spaces and dashes into lines that fit `width`. */
 const wrapName = (name, width) =>
