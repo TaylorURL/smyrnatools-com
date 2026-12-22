@@ -13,7 +13,7 @@ export function Stat({ hint, label, value, valueColor }) {
             >
                 {value}
             </span>
-            {hint && <span className="text-[12px] text-text-tertiary">{hint}</span>}
+            {hint && <span className="text-[12px] text-text-secondary">{hint}</span>}
         </div>
     )
 }
