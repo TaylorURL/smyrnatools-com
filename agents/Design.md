@@ -1,6 +1,6 @@
 # Design
 
-Read this before any visual change, so every view looks like one product in both themes.
+Read this before any visual change, so every view looks like one product.
 
 - Style with Tailwind v3 only: no hardcoded hex colour, no raw CSS, no raw palette classes (`bg-white`, `text-gray-500`). The one exception is the sign-in page (`src/views/auth`): it sits on a video, so it keeps its white palette and its own type.
 - Use the theme tokens (`bg-bg-primary`, `text-text-primary`, `border-border-light`, `bg-accent`), defined in `tailwind.config.js` and backed by CSS variables in `src/styles/index.css`.
@@ -8,7 +8,7 @@ Read this before any visual change, so every view looks like one product in both
 ## Motion
 
 - Speed goes by the size of what moves: `duration-150` for hovers, focus rings and colour flips, `duration-200` for buttons, badges and dropdowns, `duration-300` for panels, modals, page fades and list reveals.
-- Only two curves: `ease-out` for anything entering or leaving, and by default; `ease-in-out` for loops and reversible state, such as theme toggles and tab switches. A control that overshoots its resting place reads as a toy in a console someone works a shift in front of.
+- Only two curves: `ease-out` for anything entering or leaving, and by default; `ease-in-out` for loops and reversible state, such as theme toggles and tab switches. Overshoot reads as a toy in a console someone works a shift in front of.
 - Prefer the named animations in `tailwind.config.js` (`animate-fade-in`, `animate-slide-up`, `animate-pop-in`) over ad-hoc `transition` rules. `@keyframes` live there, never in a CSS file.
 - Pair every continuous loop (`animate-pulse-slow`) with `motion-reduce:animate-none`.
 
@@ -16,7 +16,7 @@ Read this before any visual change, so every view looks like one product in both
 
 - A phone is under 768 px everywhere: `max-md:` in classes, `max-width: 767.98px` in CSS, `useIsMobile` in code.
 - Page gutter: `px-4 md:px-6` for header, toolbar, table, cards and footer alike. Above the title: `pt-4 md:pt-6`.
-- The page scrolls, not a box inside it, except on two pages: Dispatch's board scrolls inside itself, and Material Logistics' frame fills the area to the footer.
+- The page scrolls, not a box inside it. Three exceptions: Dispatch's board, Material Logistics' frame, which fills the area to the footer, and a table wider than its page.
 - Records fill the width: cards two across from 1024 px, fields as many across as fit at 240 px or more.
 - A list's side panel docks from 1800 px at 440 px wide; below that it opens as a popup.
 
@@ -56,7 +56,7 @@ className="transition-colors duration-150 hover:bg-bg-hover focus-visible:outlin
 
 ## Spacing
 
-Whole 4 px steps, never `gap-1.5` or `p-2.5`. Cards and the grid between them: `p-4`, `gap-4`. Form row: `py-2` or `py-3`, `gap-2`. Modal body: `p-6`, `gap-4` or `gap-6`.
+Whole 4 px steps, not `gap-1.5` or `p-2.5`. Cards and the grid between them: `p-4`, `gap-4`. Form row: `py-2` or `py-3`, `gap-2`. Modal body: `p-6`, `gap-4` or `gap-6`.
 
 ## Typography
 
@@ -69,14 +69,14 @@ IBM Plex, self-hosted from `public/fonts`: `font-heading` (Sans Condensed) for t
 
 ## Patterns
 
-Reach for these before inventing a new shape. Files are in `src/components`.
+Reach for these first. Files are in `src/components`.
 
 - Shell: a dark left rail tinted with the user's accent (`sidebarBackground(accent)` in `NavigationSidebar.jsx`), grouped into Fleet, People and Admin, beside a `bg-bg-secondary` page. The active item takes `bg-white/[0.11] text-white`: no edge bar, check mark or icon tile.
 - Menus, pickers and sub-navs: plain rows; the selected one takes `bg-bg-tertiary` and medium weight. No check, coloured edge, accent tint or icon tile.
 - Switchers (`layout/Switcher.jsx`): joined buttons in one `border-border-medium` outline, the chosen one marked the same way. No accent-filled pill.
 - On and off: `layout/Toggle.jsx`, `size="small"` in menus.
 - Cards: `rounded-card border border-border-light bg-bg-primary p-4`, no coloured edge, in columns that fill the width (`repeat(auto-fill,minmax(...))`).
-- Tables: a sticky `<thead>` in the same `<table>` as the rows. Cells `px-3 py-2 text-[13px]`, headings the same padding in the label style. A wide table scrolls sideways inside its card with the first column fixed; no column is dropped or cut off. Dispatch keeps its own density.
+- Tables: a sticky `<thead>` in the same `<table>` as the rows. Cells `px-3 py-2 text-[13px]`, headings the same padding in the label style. A table that fits scrolls with the page. A wider one scrolls in its own box, no taller than the window, so headings and the sideways bar stay in view, with the first column fixed. No column is dropped or cut off. Dispatch keeps its own density.
 - Fleet and people lists show cards on a phone, whatever view was picked on a desktop.
 - Empty state (`layout/EmptyState.jsx`): a plain icon, a 20 px title, one line, at most one `.btn-primary`.
 - Loading: bars fade in place, with the gutters and row heights of what replaces them.
@@ -99,4 +99,4 @@ Reach for these before inventing a new shape. Files are in `src/components`.
 
 ## Two-theme test
 
-Before calling a visual change done, check in both themes that text has at least 4.5:1 contrast with its background, and that shadows and borders still show.
+Before calling a visual change done, check in both that text has at least 4.5:1 contrast and that shadows and borders still show.
