@@ -157,7 +157,7 @@ function RegionSwitcher({ accentColor, regionCode, permittedRegions, onChange, c
                 type="button"
                 aria-haspopup="listbox"
                 aria-expanded={open}
-                aria-label={`Region: ${current ? regionNameOf(current) : 'loading'}`}
+                aria-label={`Region: ${current ? regionNameOf(current) : 'loading'}${compact && current ? `, ${regionCodeOf(current)}` : ''}`}
                 title={current ? regionNameOf(current) : undefined}
                 disabled={permittedRegions.length === 0}
                 onClick={(e) => {

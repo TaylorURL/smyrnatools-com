@@ -14,12 +14,18 @@ const NAME_GAP = 6
 
 const widthOf = (text) => text.length * CHARACTER_WIDTH + NAME_GAP
 
-/** Splits a name at its spaces into lines that fit `width`. */
+/** The parts of a name that a line may end after: a space or an en dash, kept with the part. */
+const partsOf = (name) => name.match(/[^ –]*(?:– *| +|$)/g).filter(Boolean)
+
+/** Splits a name at its spaces and dashes into lines that fit `width`. */
 const wrapName = (name, width) =>
-    name.split(' ').reduce((lines, word) => {
-        const joined = lines.length ? `${lines.at(-1)} ${word}` : word
-        return lines.length && widthOf(joined) <= width ? [...lines.slice(0, -1), joined] : [...lines, word]
-    }, [])
+    partsOf(name)
+        .reduce((lines, part) => {
+            const joined = lines.length ? `${lines.at(-1)}${part}` : part
+            const fits = lines.length && widthOf(joined.trimEnd()) <= width
+            return fits ? [...lines.slice(0, -1), joined] : [...lines, part]
+        }, [])
+        .map((line) => line.trimEnd())
 
 function CategoryTick({ payload, slot, x, y }) {
     return (
@@ -46,7 +52,7 @@ export function CategoricalBarChart({ data, valueKey = 'count', xKey = 'label' }
         )
     }
     const names = data.map((row) => String(row[xKey]))
-    const smallestSlot = Math.ceil(Math.max(...names.flatMap((name) => name.split(' ')).map(widthOf)))
+    const smallestSlot = Math.ceil(Math.max(...names.flatMap(partsOf).map((part) => widthOf(part.trimEnd()))))
     const slot = Math.max(smallestSlot, (width - Y_AXIS_WIDTH - RIGHT_MARGIN) / names.length)
     const nameLines = Math.max(...names.map((name) => wrapName(name, slot).length))
     return (

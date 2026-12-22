@@ -325,10 +325,13 @@ function ManagersView({ title = 'Managers', onSelectManager }) {
                                 items={filteredManagers}
                                 labels={LIST_COLUMN_LABELS}
                                 onSort={handleHeaderClick}
+                                pinnedColumn={1}
                                 renderRow={(manager) => (
                                     <tr key={manager.id} onClick={() => handleSelectManager(manager)}>
                                         <td className="font-mono tabular-nums">{manager.plantCode || '\u2014'}</td>
-                                        <td className="font-semibold">{manager.email || '\u2014'}</td>
+                                        <td className="font-semibold max-md:min-w-40 max-md:[overflow-wrap:anywhere]">
+                                            {manager.email || '\u2014'}
+                                        </td>
                                         <td className="text-text-secondary">{manager.firstName || '\u2014'}</td>
                                         <td className="text-text-secondary">{manager.lastName || '\u2014'}</td>
                                         <td className="text-text-secondary">

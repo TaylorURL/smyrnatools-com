@@ -12,10 +12,11 @@ const ICON_BUTTON_CLASS =
     'relative -my-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border-none bg-transparent text-[12px] text-text-tertiary cursor-pointer transition-colors duration-150 hover:bg-bg-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
 const COPY_BUTTON_CLASS = `${ICON_BUTTON_CLASS} -mx-1`
 
-/** Long text ends in an ellipsis. The limits keep the number, plant, operator and status columns
- *  inside a 1024px window. */
-const PLANT_TEXT_CLASS = 'block max-w-[120px] truncate 2xl:max-w-60'
-const TEXT_CLASS = 'block max-w-40 truncate 2xl:max-w-60'
+/** Long text wraps, so a column can shrink to its longest word. */
+const TEXT_CLASS = 'block max-w-40 break-words 2xl:max-w-60'
+
+/** A button's name with its count as the bubble draws it. */
+const withCount = (label, count) => (count > 0 ? `${label}, ${count > 9 ? '9+' : count}` : label)
 
 /** One row of the asset list. Cells come from the config's columns, each drawn by its `type`. */
 export default function AssetListRow({
@@ -129,8 +130,8 @@ export default function AssetListRow({
                                             onOperatorComment?.(operator)
                                         }}
                                         className={ICON_BUTTON_CLASS}
-                                        title="Operator comments"
-                                        aria-label={`Operator comments${operator.commentsCount > 0 ? `, ${operator.commentsCount > 9 ? '9+' : operator.commentsCount}` : ''}`}
+                                        title={withCount('Operator comments', operator.commentsCount)}
+                                        aria-label={withCount('Operator comments', operator.commentsCount)}
                                     >
                                         <i className="fas fa-comment" aria-hidden="true" />
                                         <CountBubble
@@ -188,10 +189,10 @@ export default function AssetListRow({
                     {showNAForRetired ? (
                         <span className="text-text-secondary">N/A</span>
                     ) : (
-                        <div className="flex items-center">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <StarRating value={rating} tone="warning" size="xs" />
                             {col.dirtyWarning && rating > 0 && rating < 3 && (
-                                <Badge tone="danger" variant="soft" size="xs" className="ml-2">
+                                <Badge tone="danger" variant="soft" size="xs">
                                     Dirty
                                 </Badge>
                             )}
@@ -333,8 +334,8 @@ export default function AssetListRow({
                                 onComment(item.id, identifier)
                             }}
                             className={ICON_BUTTON_CLASS}
-                            title="View comments"
-                            aria-label={`View comments${item.commentsCount > 0 ? `, ${item.commentsCount > 9 ? '9+' : item.commentsCount}` : ''}`}
+                            title={withCount('View comments', item.commentsCount)}
+                            aria-label={withCount('View comments', item.commentsCount)}
                         >
                             <i className="fas fa-comments" />
                             <CountBubble
@@ -351,8 +352,8 @@ export default function AssetListRow({
                                 onIssue(item.id, identifier)
                             }}
                             className={ICON_BUTTON_CLASS}
-                            title="View issues"
-                            aria-label={`View issues${item.openIssuesCount > 0 ? `, ${item.openIssuesCount > 9 ? '9+' : item.openIssuesCount}` : ''}`}
+                            title={withCount('View issues', item.openIssuesCount)}
+                            aria-label={withCount('View issues', item.openIssuesCount)}
                         >
                             <i className="fas fa-tools" />
                             <CountBubble
@@ -396,7 +397,7 @@ export default function AssetListRow({
             const plantName = plant?.name || item[col.key || 'assignedPlant']
             return (
                 <td key={col.key || 'plant'} className={cellClass}>
-                    <span className={PLANT_TEXT_CLASS} title={plantName || undefined}>
+                    <span className={TEXT_CLASS} title={plantName || undefined}>
                         {plantName || '---'}
                     </span>
                 </td>

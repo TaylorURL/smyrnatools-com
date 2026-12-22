@@ -47,7 +47,7 @@ function useBoxHeight(cardRef) {
 }
 
 function ColumnHeading({ label, width, sortDirection, onSort }) {
-    const content = 'flex w-full items-center gap-2 whitespace-nowrap px-3 py-2'
+    const content = 'flex w-full items-center gap-2 whitespace-nowrap px-2 py-2'
     return (
         <th
             scope="col"
@@ -76,19 +76,37 @@ function ColumnHeading({ label, width, sortDirection, onSort }) {
     )
 }
 
+/** Keeps one column in view while the table scrolls sideways, by its place in the row. Written out in
+ *  full so Tailwind finds the classes. */
+const PINNED_COLUMN = [
+    '[&_td:nth-child(1)]:sticky [&_td:nth-child(1)]:z-10 [&_th:nth-child(1)]:z-30 [&_tr>:nth-child(1)]:left-0 [&_tr>:nth-child(1)]:border-r',
+    '[&_td:nth-child(2)]:sticky [&_td:nth-child(2)]:z-10 [&_th:nth-child(2)]:z-30 [&_tr>:nth-child(2)]:left-0 [&_tr>:nth-child(2)]:border-r',
+    '[&_td:nth-child(3)]:sticky [&_td:nth-child(3)]:z-10 [&_th:nth-child(3)]:z-30 [&_tr>:nth-child(3)]:left-0 [&_tr>:nth-child(3)]:border-r'
+]
+
 /** The table of every list page: one card, headings that stay in view and cells of one size.
  *  `renderRow` returns a `<tr>` whose cells set only their own weight and colour. `colWidths` are
- *  hints; a column grows when its content needs it. */
-function ListViewModeSection({ colWidths, items, labels, onSort, renderRow, sortDirection, sortKey }) {
+ *  hints; a column grows when its content needs it. `pinnedColumn` is the index of the column that
+ *  names the record. */
+function ListViewModeSection({
+    colWidths,
+    items,
+    labels,
+    onSort,
+    pinnedColumn = 0,
+    renderRow,
+    sortDirection,
+    sortKey
+}) {
     const cardRef = useRef(null)
     const boxHeight = useBoxHeight(cardRef)
     return (
         <div
             ref={cardRef}
-            className={`isolate mx-4 mb-6 rounded-card border border-border-light bg-bg-primary md:mx-6 ${boxHeight ? 'overflow-auto overscroll-auto [&_td:first-child]:sticky [&_td:first-child]:z-10 [&_th:first-child]:z-30 [&_tr>:first-child]:left-0 [&_tr>:first-child]:border-r' : 'overflow-clip'}`}
+            className={`isolate mx-4 mb-6 rounded-card border border-border-light bg-bg-primary md:mx-6 ${boxHeight ? `overflow-auto overscroll-auto ${PINNED_COLUMN[pinnedColumn]}` : 'overflow-clip'}`}
             style={{ '--heading-top': boxHeight ? '0px' : 'var(--sticky-cover-height, 0px)', maxHeight: boxHeight }}
         >
-            <table className="w-full border-separate border-spacing-0 text-left text-text-primary [&_td]:h-12 [&_td]:border-border-light [&_td]:px-3 [&_td]:py-2 [&_td]:align-middle [&_td]:text-[13px]">
+            <table className="w-full border-separate border-spacing-0 text-left text-text-primary [&_td]:h-10 [&_td:has(button)]:h-12 [&_td]:border-border-light [&_td]:px-2 [&_td]:py-2 [&_td]:align-middle [&_td]:text-[13px]">
                 <thead>
                     <tr>
                         {labels.map((label, index) => (
@@ -106,7 +124,7 @@ function ListViewModeSection({ colWidths, items, labels, onSort, renderRow, sort
                     {items.map((item, index) => {
                         const row = renderRow(item)
                         return React.cloneElement(row, {
-                            className: `animate-slide-in-row cursor-pointer bg-bg-primary transition-colors duration-150 motion-reduce:animate-none hover:bg-bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&:not(:last-child)>td]:border-b [&>td:first-child]:bg-inherit`,
+                            className: `animate-slide-in-row cursor-pointer bg-bg-primary transition-colors duration-150 motion-reduce:animate-none hover:bg-bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&:not(:last-child)>td]:border-b [&>td]:bg-inherit`,
                             style: { animationDelay: `${getRowDelay(index)}ms` }
                         })
                     })}

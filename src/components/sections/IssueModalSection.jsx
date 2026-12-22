@@ -210,6 +210,7 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
                             author={getCreatorName(issue)}
                             createdAt={issue.time_created}
                             text={issue.issue}
+                            textLeads
                             permanent={issue.permanent}
                             resolved={!!issue.time_completed}
                             autoResolved={issue.auto_resolved === true}
@@ -218,11 +219,7 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
                                 <>
                                     {!issue.time_completed && (
                                         <>
-                                            <NoteAction
-                                                label="Resolve, mark resolved"
-                                                onClick={() => handleCompleteIssue(issue.id)}
-                                                tone="success"
-                                            >
+                                            <NoteAction onClick={() => handleCompleteIssue(issue.id)} tone="success">
                                                 Resolve
                                             </NoteAction>
                                             <NoteAction label="Send message" onClick={() => setMessageIssue(issue)}>

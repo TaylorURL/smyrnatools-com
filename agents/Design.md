@@ -77,7 +77,7 @@ Reach for these first. Files are in `src/components`.
 - Switchers (`layout/Switcher.jsx`): joined buttons in one `border-border-medium` outline, the chosen one marked the same way. No accent-filled pill.
 - On and off: `layout/Toggle.jsx`, `size="small"` in menus.
 - Cards: `rounded-card border border-border-light bg-bg-primary p-4`, no coloured edge, in columns that fill the width (`repeat(auto-fill,minmax(...))`).
-- Tables: a sticky `<thead>` in the same `<table>` as the rows. Cells `px-3 py-2 text-[13px]`, headings the same padding in the label style. A table that fits scrolls with the page. A wider one scrolls in its own box, no taller than the window, so headings and the sideways bar stay in view, with the first column fixed. No column is dropped or cut off. Dispatch keeps its own density.
+- Tables: a sticky `<thead>` in the same `<table>` as the rows. Cells `py-2 text-[13px]` with `px-2` in the list tables and `px-3` elsewhere, headings the same padding in the label style. A table that fits scrolls with the page. A wider one scrolls in its own box, no taller than the window, so headings and the sideways bar stay in view, with the column that names the record fixed. No column is dropped or cut off. Dispatch keeps its own density.
 - Fleet and people lists show cards on a phone, whatever view was picked on a desktop.
 - Empty state (`layout/EmptyState.jsx`): a plain icon, a 20 px title, one line, at most one `.btn-primary`.
 - Loading: bars fade in place, with the gutters and row heights of what replaces them.
@@ -94,7 +94,7 @@ Reach for these first. Files are in `src/components`.
 - Match the surface: a select in a card uses `bg-bg-primary`, in a modal `bg-bg-secondary`.
 - Calendar popovers: `bg-bg-secondary border-border-light shadow-modal rounded-card`.
 - Time inputs accept "8", "8a", "830" and "8:30 PM", and take 12 or 24 hours from the user's preference, not the locale.
-- Tooltips: `bg-text-primary text-bg-primary text-xs px-2 py-1 rounded-md shadow-sm animate-fade-in-fast` with an 80 ms delay.
+- Tooltips: `bg-text-primary text-bg-primary text-xs px-2 py-1 rounded-[4px]`, no shadow, fading in after 80 ms.
 - Selects drop the native chevron (`appearance-none`) for an SVG one that reads in both themes.
 - Detail-view forms take their classes from `src/constants/sections/DetailFormConstants.js`.
 

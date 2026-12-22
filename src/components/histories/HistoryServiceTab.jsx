@@ -42,13 +42,7 @@ function IssueRow({ entry, getCreatorName, onCompleteIssue, onDeleteIssue }) {
             end={
                 <div className="flex items-center gap-2">
                     {!entry.isCompleted && (
-                        <button
-                            type="button"
-                            onClick={() => onCompleteIssue(issue.id)}
-                            title="Mark as resolved"
-                            aria-label="Mark resolved, mark issue as resolved"
-                            className="btn-secondary"
-                        >
+                        <button type="button" onClick={() => onCompleteIssue(issue.id)} className="btn-secondary">
                             <i className="fas fa-check text-[12px]" aria-hidden="true" />
                             Mark resolved
                         </button>

@@ -21,7 +21,7 @@ export const CONTROL =
     'h-9 rounded-[4px] border border-border-medium bg-bg-primary text-[13px] text-text-primary transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent'
 
 /** The one card grid, on the page's own side margins. */
-export const CARD_GRID = 'grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 px-4 pb-6 md:px-6'
+export const CARD_GRID = 'grid grid-cols-[repeat(auto-fill,minmax(272px,1fr))] gap-4 px-4 pb-6 md:px-6'
 
 /** The docked comments and issues panel. Below this width it would squeeze the table, so lists
  *  open a dialog instead. */

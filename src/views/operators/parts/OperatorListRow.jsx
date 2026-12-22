@@ -42,6 +42,7 @@ function OperatorListRow({
     style,
     trainerName
 }) {
+    const commentsLabel = `View comments${operator.commentsCount > 0 ? `, ${operator.commentsCount > 9 ? '9+' : operator.commentsCount}` : ''}`
     return (
         <tr onClick={() => onSelect(operator)} className={className} style={style}>
             <td className="font-mono tabular-nums">{operator.plantCode || '—'}</td>
@@ -86,8 +87,8 @@ function OperatorListRow({
                             e.stopPropagation()
                             onOpenComments(operator)
                         }}
-                        title="View comments"
-                        aria-label={`View comments${operator.commentsCount > 0 ? `, ${operator.commentsCount > 9 ? '9+' : operator.commentsCount}` : ''}`}
+                        title={commentsLabel}
+                        aria-label={commentsLabel}
                         className={ROW_BUTTON}
                     >
                         <i className="fas fa-comments" aria-hidden="true"></i>
