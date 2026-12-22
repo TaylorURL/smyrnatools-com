@@ -103,7 +103,7 @@ export default function Badge({
         sizeCfg.box,
         removable && '!h-9 !pr-0',
         interactive &&
-            'cursor-pointer transition-colors duration-150 hover:!bg-border-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent',
+            'cursor-pointer transition-colors duration-150 hover:!bg-border-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary',
         active && 'ring-1 ring-inset ring-accent/40',
         pulse && 'animate-pulse motion-reduce:animate-none',
         className
