@@ -7,13 +7,14 @@ import TractorsView from '../../views/tractors/TractorsView'
 import TrailersView from '../../views/trailers/TrailersView'
 import Dialog from '../dialogs/Dialog'
 
-/** Maps view keys to their component and display title. */
+/** Maps view keys to their component and display title. Components are read on render, since the
+ *  views import this file and may not have loaded yet when it does. */
 const VIEW_CONFIG = {
-    equipment: { component: EquipmentsView, title: 'Equipment' },
-    mixers: { component: MixersView, title: 'Mixers' },
-    operators: { component: OperatorsView, title: 'Operators' },
-    tractors: { component: TractorsView, title: 'Tractors' },
-    trailers: { component: TrailersView, title: 'Trailers' }
+    equipment: { component: () => EquipmentsView, title: 'Equipment' },
+    mixers: { component: () => MixersView, title: 'Mixers' },
+    operators: { component: () => OperatorsView, title: 'Operators' },
+    tractors: { component: () => TractorsView, title: 'Tractors' },
+    trailers: { component: () => TrailersView, title: 'Trailers' }
 }
 
 /**
@@ -42,7 +43,7 @@ export default function EmbeddedViewModal({
 
     const config = VIEW_CONFIG[embeddedView]
     if (!config) return null
-    const ViewComponent = config.component
+    const ViewComponent = config.component()
     return (
         <Dialog
             open
