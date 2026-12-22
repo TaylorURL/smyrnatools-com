@@ -636,37 +636,6 @@ html.theme-transitioning *::after {
         @apply min-w-0;
     }
 
-    .add-view-form .form-section {
-        @apply flex flex-col gap-4 rounded-card p-4 mb-0;
-        background: var(--bg-secondary);
-        border: 1px solid var(--border-light);
-    }
-
-    .add-view-form .form-section + .form-section {
-        @apply mt-0;
-    }
-
-    .add-view-form .form-section-title {
-        @apply flex items-center gap-2 pb-2 font-heading text-[15px] font-semibold;
-        overflow-wrap: anywhere;
-        color: var(--text-primary);
-        border-bottom: 1px solid var(--border-light);
-    }
-
-    .add-view-form .form-section-title i {
-        @apply text-sm;
-        color: var(--text-tertiary);
-    }
-
-    .add-view-form .form-row {
-        @apply grid grid-cols-1 gap-4;
-    }
-
-    @media (min-width: 480px) {
-        .add-view-form .form-row {
-            grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
-        }
-    }
     /* The same column as DialogField: label, 8px, control. */
     .add-view-form .form-group {
         @apply mb-0 flex flex-col gap-2;
@@ -734,10 +703,6 @@ html.theme-transitioning *::after {
     @media (max-width: 480px) {
         .add-view-form {
             @apply !gap-1 !p-3;
-        }
-
-        .add-view-form .form-section {
-            @apply !p-3;
         }
 
         .add-view-form input[type='datetime-local'],
@@ -959,15 +924,6 @@ html.theme-transitioning *::after {
         color: var(--notice-info);
     }
 
-    .form-row {
-        @apply grid grid-cols-1 gap-3;
-    }
-
-    @media (min-width: 480px) {
-        .form-row {
-            grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
-        }
-    }
     .form-row-2 {
         @apply grid grid-cols-2 gap-3;
     }
