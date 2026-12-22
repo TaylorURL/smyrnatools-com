@@ -42,7 +42,11 @@ function InlineMoreList({ items, itemKey, itemTitle, renderItem }) {
     const [open, setOpen] = useState(false)
     const shown = open ? items : items.slice(0, 1)
     return shown.map((item, index) => (
-        <div key={itemKey(item)} className="flex items-baseline gap-2 text-[12.5px]" title={itemTitle(item)}>
+        <div
+            key={itemKey(item)}
+            className="flex flex-wrap items-baseline gap-x-2 text-[12.5px]"
+            title={itemTitle(item)}
+        >
             {renderItem(item)}
             {items.length > 1 && index === shown.length - 1 && (
                 <button
@@ -111,26 +115,26 @@ function PlantRow({ plant, yard, sites, late, rotation, rate, yards, aujsLive, m
             className={`border-b border-border-light transition-colors duration-300 ease-out animate-fade-in motion-reduce:animate-none last:border-b-0 ${complete ? 'bg-bg-secondary' : ''}`}
         >
             <td
-                className={`w-px whitespace-nowrap py-1 pl-4 pr-3 align-top ${late.length ? 'shadow-[inset_3px_0_0_var(--status-danger)]' : ''}`}
+                className={`py-1 pl-4 pr-3 align-top ${late.length ? 'shadow-[inset_3px_0_0_var(--status-danger)]' : ''}`}
             >
-                <div className="flex items-baseline gap-2">
-                    <span className="font-mono text-[11.5px] text-text-tertiary">{plant.plant_code}</span>
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="shrink-0 font-mono text-[11.5px] text-text-tertiary">{plant.plant_code}</span>
                     <span className="font-heading text-[14.5px] font-semibold text-text-primary">
                         {plant.plant_name}
                     </span>
                 </div>
             </td>
-            <td className="w-px whitespace-nowrap px-3 py-1 align-top">
+            <td data-label="Trucks in Rotation" className="px-3 py-1 align-top">
                 <DispatchRotationCell rotation={rotation} />
             </td>
-            <td className="px-3 py-1 align-top">
+            <td data-label="In Yard" className="px-3 py-1 align-top">
                 {chips.length ? (
                     <DispatchYardChips chips={chips} mixerInfo={mixerInfo} now={now} />
                 ) : (
                     <span className="text-[12.5px] text-text-tertiary">Yard Clear</span>
                 )}
             </td>
-            <td className="w-px whitespace-nowrap px-3 py-1 align-top">
+            <td data-label="Delayed Operators" className="px-3 py-1 align-top">
                 {sites.length ? (
                     <InlineMoreList
                         items={sites}
@@ -140,7 +144,7 @@ function PlantRow({ plant, yard, sites, late, rotation, rate, yards, aujsLive, m
                         }
                         renderItem={(truck) => (
                             <>
-                                <span className="w-[52px] shrink-0 font-mono text-text-primary">
+                                <span className="min-w-[52px] shrink-0 font-mono text-text-primary">
                                     {truck.truck_name}
                                 </span>
                                 <span className="font-medium tabular-nums text-status-danger">
@@ -153,7 +157,7 @@ function PlantRow({ plant, yard, sites, late, rotation, rate, yards, aujsLive, m
                     <span className="text-[12.5px] text-text-tertiary">None</span>
                 )}
             </td>
-            <td className="w-px whitespace-nowrap px-3 py-1 align-top">
+            <td data-label="Status" className="px-3 py-1 align-top">
                 <DispatchPlantStatus running={!!rotation?.trucks.length} yardsLeft={ordered?.remaining}>
                     {!aujsLive ? (
                         <span className="text-[12.5px] text-text-tertiary">No Schedule</span>
@@ -168,7 +172,7 @@ function PlantRow({ plant, yard, sites, late, rotation, rate, yards, aujsLive, m
                     )}
                 </DispatchPlantStatus>
             </td>
-            <td className="w-px whitespace-nowrap px-3 py-1 align-top">
+            <td data-label="Loaded per Hour" className="px-3 py-1 align-top">
                 <DispatchLoadingRateCell rate={rate} />
             </td>
         </tr>
@@ -354,7 +358,7 @@ export default function DispatchView() {
                 </TabFadeIn>
             ) : (
                 <TabFadeIn animationKey="live" className="flex min-h-0 flex-1 flex-col">
-                    <div className="flex shrink-0 flex-wrap items-baseline gap-x-7 gap-y-1 px-4 pb-3 pt-3 sm:px-6 lg:px-8">
+                    <div className="flex shrink-0 flex-wrap items-baseline gap-x-7 gap-y-1 px-4 pb-3 pt-3 md:px-6">
                         <Count label="Total Yardage" value={yardage('total')} />
                         <Count label="Remaining Yardage" value={yardage('remaining')} />
                         <Count label="Trucks in Rotation" value={rotationTotal} />
@@ -364,21 +368,21 @@ export default function DispatchView() {
                     {isLoading ? (
                         <BoardSkeleton />
                     ) : (
-                        <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-6 lg:px-8">
+                        <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 md:px-6">
                             {orderedPlants.length === 0 ? (
                                 <p className="m-0 text-sm text-text-secondary">No plants in this region.</p>
                             ) : (
-                                <section className="min-h-0 flex-1 overflow-auto rounded-card border border-border-light bg-bg-primary shadow-card animate-fade-in">
+                                <section className="dispatch-board min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-card border border-border-light bg-bg-primary shadow-card animate-fade-in">
                                     <table className="w-full border-collapse">
                                         <thead className="sticky top-0 z-[1] bg-bg-primary">
                                             <tr>
                                                 <DispatchColumnHead
-                                                    className={`${head} w-px whitespace-nowrap pl-4`}
+                                                    className={`${head} w-[min(198px,13cqw)] pl-4`}
                                                     label="Plant"
                                                     note="The plant's number and name."
                                                 />
                                                 <DispatchColumnHead
-                                                    className={`${head} w-px whitespace-nowrap`}
+                                                    className={`${head} w-[min(234px,14.5cqw)]`}
                                                     label="Trucks in Rotation"
                                                     note="Trucks loading in the yard, on the road or at a job site right now."
                                                 />
@@ -388,18 +392,17 @@ export default function DispatchView() {
                                                     note="Running trucks in the yard, each on a clock that turns red at 20 minutes."
                                                 />
                                                 <DispatchColumnHead
-                                                    className={`${head} w-px whitespace-nowrap`}
+                                                    className={`${head} w-[min(229px,14.2cqw)]`}
                                                     label="Delayed Operators"
                                                     note="Running trucks that have stayed at one job site for more than an hour."
-                                                    noteWidth="max-w-[205px]"
                                                 />
                                                 <DispatchColumnHead
-                                                    className={`${head} w-px whitespace-nowrap`}
+                                                    className={`${head} w-[min(234px,14.5cqw)]`}
                                                     label="Status"
                                                     note="Whether the plant has trucks working, the yards it still has to load and where it stands on the AUJS schedule."
                                                 />
                                                 <DispatchColumnHead
-                                                    className={`${head} w-px whitespace-nowrap`}
+                                                    className={`${head} w-[min(234px,11cqw)]`}
                                                     label="Loaded per Hour"
                                                     note="Yards and trucks the plant has loaded an hour today, from its first truck to its last."
                                                 />

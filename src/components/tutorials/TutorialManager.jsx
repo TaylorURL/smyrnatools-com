@@ -156,7 +156,7 @@ function TutorialPopup({ tutorialId, onDismiss }) {
                         style={placement.arrow}
                     />
                 )}
-                <h2 id={titleId} className="m-0 font-heading text-[15px] font-semibold leading-snug text-text-primary">
+                <h2 id={titleId} className="m-0 font-heading text-[20px] font-semibold leading-tight text-text-primary">
                     {tutorial.title}
                 </h2>
                 <p id={messageId} className="m-0 mt-1 text-[13px] leading-relaxed text-text-secondary">

@@ -39,7 +39,7 @@ function LegalPage({ title, summary, effective, children }) {
             </header>
             <main className="flex-1">
                 <article className={`${COLUMN_CLS} pb-12 pt-4 md:pt-6`}>
-                    <h1 className="m-0 font-heading text-[28px] font-semibold leading-tight text-text-primary">
+                    <h1 className="m-0 font-heading text-[20px] font-semibold md:text-[28px] leading-tight text-text-primary">
                         {title}
                     </h1>
                     <p className="mb-0 mt-2 text-[15px] leading-relaxed text-text-secondary">{summary}</p>
@@ -56,7 +56,9 @@ function LegalPage({ title, summary, effective, children }) {
 export function LegalSection({ heading, children }) {
     return (
         <section className="flex flex-col gap-2">
-            <h2 className="m-0 font-heading text-[20px] font-semibold leading-tight text-text-primary">{heading}</h2>
+            <h2 className="m-0 font-heading text-[15px] font-semibold leading-tight text-text-primary md:text-[20px]">
+                {heading}
+            </h2>
             {children}
         </section>
     )

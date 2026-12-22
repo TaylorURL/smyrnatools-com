@@ -256,7 +256,7 @@ export default function DashboardView() {
                 regionDisplayName={regionDisplayName}
             />
             <div ref={scrollContainerRef} className="flex-1 overflow-y-auto min-h-0">
-                <div className="flex w-full flex-col gap-6 px-4 pb-10 sm:px-6 lg:px-8">
+                <div className="flex w-full flex-col gap-6 px-4 pb-10 md:px-6">
                     <DashboardAtAGlance
                         alertCount={alertCount}
                         displayStats={displayStats}

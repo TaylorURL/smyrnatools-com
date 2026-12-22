@@ -47,7 +47,7 @@ function ErrorFallback() {
     return (
         <div className="flex h-full w-full overflow-y-auto bg-bg-secondary px-4">
             <div className="m-auto flex w-full max-w-md flex-col items-center gap-3 rounded-card border border-border-light bg-bg-primary px-6 py-8 text-center">
-                <h1 className="m-0 font-heading text-[28px] font-semibold leading-tight text-text-primary">
+                <h1 className="m-0 font-heading text-[20px] font-semibold md:text-[28px] leading-tight text-text-primary">
                     Something went wrong
                 </h1>
                 <p className="m-0 text-sm text-text-secondary">

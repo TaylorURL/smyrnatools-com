@@ -3,7 +3,7 @@ import React, { useMemo } from 'react'
 import { BADGE_PILL_TINTS } from '../../../constants/sections/TopSectionConstants'
 
 const SEGMENT =
-    'group inline-flex items-baseline gap-2 rounded-[3px] border-none bg-transparent px-2 py-1 text-[13px] text-text-secondary cursor-pointer transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent'
+    'group inline-flex items-baseline gap-2 rounded-[3px] border-none bg-transparent px-2 py-1 text-[13px] text-text-secondary cursor-pointer transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
 
 /** Splits "5 Active · 2 Shop" into clickable counts that filter the list; anything else is plain
  *  text. Colours go in `style` because Tailwind can't see runtime values. */

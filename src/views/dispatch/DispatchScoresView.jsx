@@ -79,11 +79,11 @@ export default function DispatchScoresView({ plants, scores, isLoading, limit })
     const overMinutes = rows.reduce((n, r) => n + Number(r.row?.over_minutes || 0), 0)
     const fleetScore = visits ? Math.round((100 * (visits - idle)) / visits) : null
     const head = 'border-b border-border-light px-3 py-2 text-left text-[12px] font-medium text-text-tertiary'
-    const cell = 'w-px whitespace-nowrap px-3 py-2 align-top text-[13px] tabular-nums'
+    const cell = 'px-3 py-2 align-top text-[13px] tabular-nums'
 
     return (
         <>
-            <div className="flex shrink-0 flex-wrap items-baseline gap-x-8 gap-y-1 px-4 pb-3 pt-3 sm:px-6 lg:px-8">
+            <div className="flex shrink-0 flex-wrap items-baseline gap-x-8 gap-y-1 px-4 pb-3 pt-3 md:px-6">
                 <Stat
                     label={`Yard Stays Under ${limit} Minutes`}
                     value={fleetScore === null ? 'No Stays' : `${fleetScore}%`}
@@ -96,18 +96,18 @@ export default function DispatchScoresView({ plants, scores, isLoading, limit })
             {isLoading ? (
                 <BoardSkeleton />
             ) : (
-                <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-6 lg:px-8">
-                    <section className="min-h-0 flex-1 overflow-auto rounded-card border border-border-light bg-bg-primary shadow-card animate-fade-in">
+                <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 md:px-6">
+                    <section className="dispatch-board min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-card border border-border-light bg-bg-primary shadow-card animate-fade-in">
                         <table className="w-full border-collapse">
                             <thead className="sticky top-0 z-[1] bg-bg-primary">
                                 <tr>
                                     <DispatchColumnHead
-                                        className={`${head} w-px whitespace-nowrap pl-4`}
+                                        className={`${head} w-[min(234px,16cqw)] pl-4`}
                                         label="Plant"
                                         note="The plant whose yard the trucks waited in."
                                     />
                                     <DispatchColumnHead
-                                        className={`${head} w-px whitespace-nowrap`}
+                                        className={`${head} w-[min(234px,13cqw)]`}
                                         label="Rank"
                                         note={`Where the plant places by the share of yard stays under ${limit} minutes.`}
                                     />
@@ -117,25 +117,25 @@ export default function DispatchScoresView({ plants, scores, isLoading, limit })
                                         note={`The share of yard stays that ended in under ${limit} minutes.`}
                                     />
                                     <DispatchColumnHead
-                                        className={`${head} w-px whitespace-nowrap text-right`}
+                                        className={`${head} w-[min(234px,13cqw)] text-right`}
                                         label="Yard Stays"
                                         note="Times a truck waited in the yard for a minute or more."
                                         alignRight
                                     />
                                     <DispatchColumnHead
-                                        className={`${head} w-px whitespace-nowrap text-right`}
+                                        className={`${head} w-[min(234px,13cqw)] text-right`}
                                         label={`Over ${limit} Minutes`}
                                         note={`Yard stays that ran past ${limit} minutes.`}
                                         alignRight
                                     />
                                     <DispatchColumnHead
-                                        className={`${head} w-px whitespace-nowrap text-right`}
+                                        className={`${head} w-[min(234px,12cqw)] text-right`}
                                         label="Average Stay"
                                         note="How long a yard stay lasted on average."
                                         alignRight
                                     />
                                     <DispatchColumnHead
-                                        className={`${head} w-px whitespace-nowrap pr-4 text-right`}
+                                        className={`${head} w-[min(234px,13cqw)] pr-4 text-right`}
                                         label="Longest Stay"
                                         note="The longest any one truck waited in the yard."
                                         alignRight
@@ -158,10 +158,10 @@ export default function DispatchScoresView({ plants, scores, isLoading, limit })
                                                     {plant.plant_name}
                                                 </span>
                                             </td>
-                                            <td className={`${cell} text-text-secondary`}>
+                                            <td data-label="Rank" className={`${cell} text-text-secondary`}>
                                                 {rankOf.get(plant.plant_code) || ''}
                                             </td>
-                                            <td className="px-3 py-2 align-top">
+                                            <td data-label="Score" className="px-3 py-2 align-top">
                                                 {score === null ? (
                                                     <span className="text-[12.5px] text-text-tertiary">
                                                         No Yard Stays
@@ -169,11 +169,11 @@ export default function DispatchScoresView({ plants, scores, isLoading, limit })
                                                 ) : (
                                                     <div className="flex items-center gap-4">
                                                         <span
-                                                            className={`w-12 font-heading text-[18px] font-semibold tabular-nums ${tone.text}`}
+                                                            className={`w-12 shrink-0 font-heading text-[18px] font-semibold tabular-nums ${tone.text}`}
                                                         >
                                                             {score}%
                                                         </span>
-                                                        <div className="h-2 min-w-[80px] max-w-[420px] flex-1 overflow-hidden rounded-full bg-bg-tertiary">
+                                                        <div className="h-2 min-w-0 max-w-[420px] flex-1 overflow-hidden rounded-full bg-bg-tertiary">
                                                             <div
                                                                 className={`h-full rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none ${tone.bar}`}
                                                                 // eslint-disable-next-line react/forbid-dom-props
@@ -183,18 +183,28 @@ export default function DispatchScoresView({ plants, scores, isLoading, limit })
                                                     </div>
                                                 )}
                                             </td>
-                                            <td className={`${cell} text-right text-text-primary`}>
+                                            <td
+                                                data-label="Yard Stays"
+                                                className={`${cell} text-right text-text-primary`}
+                                            >
                                                 {row?.visits || 0}
                                             </td>
                                             <td
+                                                data-label={`Over ${limit} Minutes`}
                                                 className={`${cell} text-right ${row?.idle ? 'font-medium text-status-danger' : 'text-text-primary'}`}
                                             >
                                                 {row?.idle || 0}
                                             </td>
-                                            <td className={`${cell} text-right text-text-primary`}>
+                                            <td
+                                                data-label="Average Stay"
+                                                className={`${cell} text-right text-text-primary`}
+                                            >
                                                 {row ? minutesText(row.avg_minutes) : ''}
                                             </td>
-                                            <td className={`${cell} pr-4 text-right text-text-primary`}>
+                                            <td
+                                                data-label="Longest Stay"
+                                                className={`${cell} pr-4 text-right text-text-primary`}
+                                            >
                                                 {row ? minutesText(row.longest_minutes) : ''}
                                             </td>
                                         </tr>
