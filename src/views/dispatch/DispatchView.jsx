@@ -143,9 +143,6 @@ function PlantRow({ plant, yard, sites, late, rotation, rate, yards, aujsLive, m
                                 <span className="w-[52px] shrink-0 font-mono text-text-primary">
                                     {truck.truck_name}
                                 </span>
-                                <span className="flex-1 text-text-secondary">
-                                    {String(truck.site_address || 'Job site').split(',')[0]}
-                                </span>
                                 <span className="font-medium tabular-nums text-status-danger">
                                     {shortDuration(now - new Date(truck.site_since).getTime())}
                                 </span>
@@ -394,6 +391,7 @@ export default function DispatchView() {
                                                     className={`${head} w-px whitespace-nowrap`}
                                                     label="Delayed Operators"
                                                     note="Running trucks that have stayed at one job site for more than an hour."
+                                                    noteWidth="max-w-[205px]"
                                                 />
                                                 <DispatchColumnHead
                                                     className={`${head} w-px whitespace-nowrap`}
