@@ -30,6 +30,47 @@ const PLACE_CODE_PATTERN = /^RMX_[A-Z]{2}_(\d{3,5})_/
 /** AUJS tickets name a plant by the same code: "14005 - SAN LEON", "14115-Junction RMC". */
 const TICKET_PLANT_PATTERN = /^(\d{5})(?!\d)/
 
+/** A truck that has loaded today may stand in a shop's area until its yard clock reaches this, since
+ *  drivers stop there between loads. One that has not loaded today is at the shop once it stops. */
+const SHOP_GRACE_MS = 45 * 60_000
+
+/** Degrees, about 10 m: a truck already in a shop's area leaves it only once this far out, so a parked
+ *  truck whose GPS drifts over the edge stays put. */
+const SHOP_EDGE_DEG = 0.0001
+
+interface ShopArea {
+    plant: string
+    name: string
+    north: number
+    south: number
+    west: number
+    east: number
+}
+
+/** The shop and its apron at each plant that has one. Samsara's own shop fences cover only the
+ *  building, inside the fence of the plant, so a truck by the shop door reads as in the yard. */
+const SHOP_AREAS: ShopArea[] = [
+    { plant: '403', name: 'SHOP_TX_14701_Baytown', north: 29.76512, south: 29.76442, west: -94.9212, east: -94.92055 },
+    { plant: '408', name: 'SHOP_TX_14703_Conroe', north: 30.30771, south: 30.30699, west: -95.47733, east: -95.47655 },
+    {
+        plant: '410',
+        name: 'SHOP_TX_14704_Freeport',
+        north: 28.99109,
+        south: 28.99052,
+        west: -95.33512,
+        east: -95.33443
+    },
+    { plant: '453', name: 'SHOP_TX_14742_Bryan', north: 30.66189, south: 30.66121, west: -96.41065, east: -96.40982 },
+    {
+        plant: '455',
+        name: 'SHOP_TX_14714_Huntsville - Champion Road',
+        north: 30.70636,
+        south: 30.70599,
+        west: -95.51065,
+        east: -95.51006
+    }
+]
+
 interface SnapshotVehicle {
     id: string
     name: string
@@ -37,6 +78,8 @@ interface SnapshotVehicle {
     isMoving: boolean
     placeName: string
     address: string
+    latitude: number | null
+    longitude: number | null
     locationTime: number | null
 }
 
@@ -209,10 +252,12 @@ interface PlantLoads {
     loads: number
     first: string
     last: string
+    /** When each truck last loaded, by the number in its name: AUJS writes "bay28" or "28" for BAY28. */
+    trucks?: Record<string, string>
 }
 
-/** What each plant has loaded today by its AUJS tickets: yards, loads, and when the first and last were
- *  ticketed. A load counts at the plant that loaded it, whichever plant took the order. Null when the
+/** What each plant has loaded today by its AUJS tickets: yards, loads, when the first and last were
+ *  ticketed, and each truck's last. A load counts at the plant that loaded it, whichever plant took the order. Null when the
  *  tickets were not sent. */
 function loadsByPlant(body: any, plantBySamsaraCode: Map<string, string>): Record<string, PlantLoads> | null {
     if (!Array.isArray(body?.tickets)) return null
@@ -230,13 +275,24 @@ function loadsByPlant(body: any, plantBySamsaraCode: Map<string, string>): Recor
         const loads = Number(t?.loads)
         if (!plantCode || !first || !last || !(yards > 0) || !(loads > 0)) continue
         if (isTestOrder(t) || testOrders.has(String(t.orderId))) continue
-        const plant = (plants[plantCode] ??= { first, last, loads: 0, yards: 0 })
+        const plant = (plants[plantCode] ??= { first, last, loads: 0, trucks: {}, yards: 0 })
         plant.yards += yards
         plant.loads += loads
         if (first < plant.first) plant.first = first
         if (last > plant.last) plant.last = last
+        for (const [name, value] of Object.entries(t.trucks ?? {})) {
+            const number = digitsOf(name)
+            const at = isoOrNull(value)
+            if (number && at && !(plant.trucks![number] >= at)) plant.trucks![number] = at
+        }
     }
     return plants
+}
+
+/** True when a truck has an AUJS ticket today at any plant. */
+function hasLoadedToday(plants: Record<string, PlantLoads> | null, truckName: string, now: Date): boolean {
+    const number = digitsOf(truckName)
+    return Object.values(plants ?? {}).some((plant) => sameLocalDay(plant.trucks?.[number] ?? null, now))
 }
 
 /** A snapshot with the day's orders stands this long against ones sent without them. */
@@ -329,8 +385,35 @@ function parseSnapshot(body: any): SnapshotVehicle[] | null {
             locationTime: Number.isFinite(v.locationTime) ? Number(v.locationTime) : null,
             name: v.name.trim(),
             address: typeof v.address === 'string' ? v.address.slice(0, 200) : '',
+            latitude: Number.isFinite(v.latitude) ? v.latitude : null,
+            longitude: Number.isFinite(v.longitude) ? v.longitude : null,
             placeName: typeof v.placeName === 'string' ? v.placeName : ''
         }))
+}
+
+/** The shop area a truck is in, or null. One only driving through is not in the shop until it stops. */
+function shopAreaOf(vehicle: SnapshotVehicle, prev: YardRow | undefined): ShopArea | null {
+    const { latitude, longitude } = vehicle
+    if (latitude === null || longitude === null) return null
+    const area = SHOP_AREAS.find((shop) => {
+        const edge = prev?.place_name === shop.name ? SHOP_EDGE_DEG : 0
+        return (
+            latitude <= shop.north + edge &&
+            latitude >= shop.south - edge &&
+            longitude >= shop.west - edge &&
+            longitude <= shop.east + edge
+        )
+    })
+    if (!area || (vehicle.isMoving && prev?.place_name !== area.name)) return null
+    return area
+}
+
+/** True while a truck in a shop's area is still working the plant: it has loaded today, was not
+ *  already at the shop, and has not stood in the yard past the limit. */
+function isBetweenLoads(shop: ShopArea, prev: YardRow | undefined, loadedToday: boolean, now: Date): boolean {
+    if (!loadedToday || prev?.place_name === shop.name) return false
+    const since = prev?.in_yard && sameLocalDay(prev.yard_since, now) ? Date.parse(prev.yard_since!) : now.getTime()
+    return now.getTime() - since < SHOP_GRACE_MS
 }
 
 /** When a clock should read as started: Samsara's own time, unless it lags too far behind. */
@@ -580,13 +663,15 @@ Deno.serve(async (req) => {
     const [
         { data: plants, error: plantsError },
         { data: mixers, error: mixersError },
-        { data: existing, error: existingError }
+        { data: existing, error: existingError },
+        { data: feed, error: feedError }
     ] = await Promise.all([
         supabase.from('plants').select('plant_code, colocated_alias_codes'),
         supabase.from('mixers').select('id, truck_number, status').neq('status', 'Retired'),
-        supabase.from('dispatch_yard_trucks').select('*')
+        supabase.from('dispatch_yard_trucks').select('*'),
+        supabase.from('dispatch_feed').select('aujs_plants').eq('id', 1).maybeSingle()
     ])
-    if (plantsError || mixersError || existingError) {
+    if (plantsError || mixersError || existingError || feedError) {
         return errorResponse('Could not read plants, mixers or yard state', headers, 500)
     }
 
@@ -602,17 +687,26 @@ Deno.serve(async (req) => {
     const seen = new Set<string>()
     const visits: YardVisit[] = []
     let inYard = 0
-    for (const vehicle of vehicles) {
-        const match = vehicle.placeName.match(PLACE_CODE_PATTERN)
-        const plantCode = (match && plantBySamsaraCode.get(match[1])) || null
+    for (const sent of vehicles) {
+        const prev = previous.get(sent.id)
+        const match = sent.placeName.match(PLACE_CODE_PATTERN)
+        let vehicle = sent
+        let plantCode = (match && plantBySamsaraCode.get(match[1])) || null
+        const shop = shopAreaOf(sent, prev)
+        if (shop && isBetweenLoads(shop, prev, hasLoadedToday(feed?.aujs_plants, sent.name, now), now)) {
+            plantCode = shop.plant
+        } else if (shop) {
+            plantCode = null
+            vehicle = { ...sent, address: shop.name, placeName: shop.name }
+        }
         const mixerId = matchMixer(vehicle.name, mixersByNumber)
         if (!mixerId) continue
         // A truck is followed outside the plant yards only once it has been in one.
         if (!plantCode && !previous.has(vehicle.id)) continue
         seen.add(vehicle.id)
         if (plantCode) inYard += 1
-        const next = nextRow(vehicle, plantCode, mixerId, previous.get(vehicle.id), now, operating)
-        visits.push(...visitChanges(previous.get(vehicle.id), next, now, operating))
+        const next = nextRow(vehicle, plantCode, mixerId, prev, now, operating)
+        visits.push(...visitChanges(prev, next, now, operating))
         upserts.push(next)
     }
     for (const row of previous.values()) {
