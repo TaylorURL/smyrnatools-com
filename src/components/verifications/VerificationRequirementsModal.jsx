@@ -2,7 +2,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
 import useDialogClose from '../../hooks/dialogs/useDialogClose'
-import { useAccentColor } from '../../hooks/themes/useAccentColor'
 import useVerificationModalData from '../../hooks/verifications/useVerificationModalData'
 import { UserService } from '../../services/users/UserService'
 import ErrorReporterUtility from '../../utils/monitoring/ErrorReporterUtility'
@@ -11,6 +10,7 @@ import GrammarUtility from '../../utils/text/GrammarUtility'
 import { ValidationUtility } from '../../utils/validations/ValidationUtility'
 import ConfirmDialog from '../dialogs/ConfirmDialog'
 import Dialog from '../dialogs/Dialog'
+import { Banner } from './Banner'
 import VerificationChecklistSection, { parseHoursValue } from './VerificationChecklistSection'
 import VerificationCommentsSection from './VerificationCommentsSection'
 import VerificationIssuesSection from './VerificationIssuesSection'
@@ -48,10 +48,6 @@ function buildVerifyFailureReason(rawMessage, itemTypeDisplay) {
     return `We could not save this verification. Try again — if it keeps failing, refresh the page or contact support.`
 }
 
-/** A flat danger notice: the reason verification can't go ahead. */
-const NOTICE_DANGER =
-    'rounded-[4px] border border-[color:var(--notice-danger-border)] bg-[color:var(--notice-danger-bg)] px-3 py-2 text-[13px] leading-snug text-[color:var(--notice-danger-strong)]'
-
 /** How many of the requirements are met, as a line of text and a thin bar
  *  that turns green once nothing is left in the way. */
 function ProgressTrack({ blockers, total }) {
@@ -59,11 +55,11 @@ function ProgressTrack({ blockers, total }) {
     const percent = total === 0 ? 100 : Math.round((completed / total) * 100)
     return (
         <div>
-            <div className="mb-1.5 flex items-baseline justify-between">
+            <div className="mb-2 flex items-baseline gap-2 justify-between">
                 <span className="text-[12px] font-medium text-text-secondary">
                     {blockers === 0 ? 'Ready to verify' : `${completed} of ${total} requirements met`}
                 </span>
-                <span className="text-[12px] tabular-nums text-text-tertiary">{percent}%</span>
+                <span className="text-[12px] tabular-nums text-text-secondary">{percent}%</span>
             </div>
             <div className="h-1 w-full overflow-hidden rounded-full bg-bg-tertiary">
                 <div
@@ -105,7 +101,6 @@ export default function VerificationRequirementsModal({
     service,
     status
 }) {
-    const accentColor = useAccentColor()
     const { anchorRef, handleClose } = useDialogClose(onClose)
     const [isSavingPhone, setIsSavingPhone] = useState(false)
     const [pendingDeleteIssueId, setPendingDeleteIssueId] = useState(null)
@@ -313,7 +308,17 @@ export default function VerificationRequirementsModal({
                 toolbar={<ProgressTrack blockers={blockers} total={totalRequirements} />}
                 footer={
                     <>
-                        <button type="button" onClick={onClose} disabled={isVerifying} className="btn-secondary">
+                        {verifyError && (
+                            <Banner tone="danger" icon="fa-exclamation-triangle" role="alert">
+                                {verifyError}
+                            </Banner>
+                        )}
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            disabled={isVerifying}
+                            className="btn-secondary max-md:h-11"
+                        >
                             Cancel
                         </button>
                         <button
@@ -321,7 +326,7 @@ export default function VerificationRequirementsModal({
                             onClick={handleSaveAndVerify}
                             disabled={!canVerify || isVerifying}
                             aria-busy={isVerifying}
-                            className="btn-primary"
+                            className="btn-primary justify-center max-md:h-11 max-md:flex-1"
                         >
                             {isVerifying && <i className="fas fa-spinner fa-spin text-[12px]" aria-hidden="true" />}
                             {isVerifying
@@ -370,7 +375,6 @@ export default function VerificationRequirementsModal({
 
                     {assignedOperator && sectionsReady.operator && (
                         <VerificationOperatorSection
-                            accentColor={accentColor}
                             expanded={isSectionExpanded('operator')}
                             isLoadingOperator={isLoadingOperator}
                             isSavingPhone={isSavingPhone}
@@ -389,11 +393,11 @@ export default function VerificationRequirementsModal({
 
                     {itemId && service && sectionsReady.issues && (
                         <VerificationIssuesSection
-                            accentColor={accentColor}
                             canAddIssue={typeof service?.addIssue === 'function'}
                             canDelete={canDelete}
                             expanded={isSectionExpanded('issues')}
                             hasHighSeverityIssues={hasHighSeverityIssues}
+                            isIssueRequired={isMixerInShopWithoutIssues}
                             isLoadingIssues={isLoadingIssues}
                             onAddIssue={handleAddIssue}
                             onCompleteIssue={handleCompleteIssue}
@@ -404,9 +408,15 @@ export default function VerificationRequirementsModal({
                         />
                     )}
 
+                    {isMixerInShopWithoutIssues && (
+                        <Banner tone="danger" icon="fa-exclamation-triangle">
+                            Mixers in &quot;In Shop&quot; status need at least one active issue before they can be
+                            verified. Add an issue describing why this mixer is in the shop.
+                        </Banner>
+                    )}
+
                     {itemId && service && sectionsReady.comments && (
                         <VerificationCommentsSection
-                            accentColor={accentColor}
                             canAddComment={typeof service?.addComment === 'function'}
                             comments={comments}
                             expanded={isSectionExpanded('comments')}
@@ -416,19 +426,6 @@ export default function VerificationRequirementsModal({
                             onToggle={() => toggleSection('comments')}
                             userNames={userNames}
                         />
-                    )}
-
-                    {isMixerInShopWithoutIssues && (
-                        <div className={NOTICE_DANGER}>
-                            Mixers in &quot;In Shop&quot; status need at least one active issue before they can be
-                            verified. Add an issue describing why this mixer is in the shop.
-                        </div>
-                    )}
-
-                    {verifyError && (
-                        <div role="alert" aria-live="polite" className={NOTICE_DANGER}>
-                            {verifyError}
-                        </div>
                     )}
                 </div>
             </Dialog>
