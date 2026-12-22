@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
 import Badge from '../../components/badges/Badge'
+import EmptyState from '../../components/layout/EmptyState'
 import TopSection from '../../components/sections/TopSection'
 import { useRolePermissionHandlers } from '../../hooks/roles/useRolePermissionHandlers'
 import { useRolesData } from '../../hooks/roles/useRolesData'
@@ -182,17 +183,9 @@ function RolesView() {
                         />
                     ))}
                     {sortedRoles.length === 0 && (
-                        <div className="flex flex-col items-center justify-center rounded-card border border-border-light bg-bg-primary px-6 py-16 text-center animate-fade-in motion-reduce:animate-none">
-                            <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-accent/10 text-accent">
-                                <i className="fas fa-shield-alt text-3xl" aria-hidden="true" />
-                            </div>
-                            <h3 className="mb-2 font-heading text-xl font-semibold text-text-primary">
-                                No Roles Found
-                            </h3>
-                            <p className="max-w-md text-sm text-text-secondary">
-                                {searchQuery ? 'No roles match your search.' : 'There are no roles in the system yet.'}
-                            </p>
-                        </div>
+                        <EmptyState icon="fa-shield-alt" title="No Roles Found">
+                            {searchQuery ? 'No roles match your search.' : 'There are no roles in the system yet.'}
+                        </EmptyState>
                     )}
                 </div>
             </div>

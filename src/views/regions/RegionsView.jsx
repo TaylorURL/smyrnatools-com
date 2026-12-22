@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 
 import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
 import Badge from '../../components/badges/Badge'
+import EmptyState from '../../components/layout/EmptyState'
 import ListViewModeSection from '../../components/sections/ListViewModeSection'
 import { FilterSelect } from '../../components/sections/top-section/FilterSelect'
 import TopSection from '../../components/sections/TopSection'
@@ -201,9 +202,17 @@ function RegionsView({ title = 'Regions' }) {
             {isLoading ? (
                 <AssetListSkeleton viewMode={viewMode} columnCount={LIST_COLUMN_LABELS.length} />
             ) : filteredRegions.length === 0 ? (
-                <div className="px-4 pb-6 md:px-6">
-                    <RegionsEmptyState hasSearch={!!searchText} onAddClick={() => setShowAddSheet(true)} />
-                </div>
+                <EmptyState
+                    icon="fa-map-marker-alt"
+                    title="No Regions Found"
+                    action={
+                        <button type="button" className="btn-primary" onClick={() => setShowAddSheet(true)}>
+                            Add Region
+                        </button>
+                    }
+                >
+                    {searchText ? 'No regions match your search criteria.' : 'There are no regions in the system yet.'}
+                </EmptyState>
             ) : viewMode === 'grid' ? (
                 <div className={CARD_GRID}>
                     {filteredRegions.map((region) => (
@@ -221,27 +230,6 @@ function RegionsView({ title = 'Regions' }) {
             {showAddSheet && (
                 <RegionsAddView onClose={() => setShowAddSheet(false)} onRegionAdded={handleRegionAdded} />
             )}
-        </div>
-    )
-}
-
-function RegionsEmptyState({ hasSearch, onAddClick }) {
-    return (
-        <div className="flex flex-col items-center justify-center rounded-card border border-border-light bg-bg-primary px-6 py-16 text-center animate-fade-in motion-reduce:animate-none">
-            <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-accent/10 text-accent">
-                <i className="fas fa-map-marker-alt text-3xl" aria-hidden="true" />
-            </div>
-            <h3 className="mb-2 font-heading text-xl font-semibold text-text-primary">No Regions Found</h3>
-            <p className="mb-6 max-w-md text-sm text-text-secondary">
-                {hasSearch ? 'No regions match your search criteria.' : 'There are no regions in the system yet.'}
-            </p>
-            <button
-                type="button"
-                className="rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-white transition duration-150 hover:bg-accent-hover hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none motion-reduce:transform-none"
-                onClick={onAddClick}
-            >
-                Add Region
-            </button>
         </div>
     )
 }

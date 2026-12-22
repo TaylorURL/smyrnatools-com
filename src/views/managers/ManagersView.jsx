@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 
 import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
 import Badge from '../../components/badges/Badge'
+import EmptyState from '../../components/layout/EmptyState'
 import PageHeader from '../../components/layout/PageHeader'
 import TabFadeIn from '../../components/layout/TabFadeIn'
 import GridViewModeSection from '../../components/sections/GridViewModeSection'
@@ -303,17 +304,11 @@ function ManagersView({ title = 'Managers', onSelectManager }) {
                         {isLoading ? (
                             <AssetListSkeleton viewMode={shownViewMode} columnCount={LIST_COLUMN_LABELS.length} />
                         ) : filteredManagers.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
-                                <div className="w-20 h-20 bg-bg-tertiary rounded-full flex items-center justify-center mb-6">
-                                    <i className="fas fa-user-tie text-3xl text-text-tertiary"></i>
-                                </div>
-                                <h3 className="text-xl font-bold text-text-primary mb-2">No Managers Found</h3>
-                                <p className="text-text-secondary mb-6 max-w-md">
-                                    {searchText || selectedPlant || roleFilter
-                                        ? 'No managers match your search criteria.'
-                                        : 'There are no managers in the system yet.'}
-                                </p>
-                            </div>
+                            <EmptyState icon="fa-user-tie" title="No Managers Found">
+                                {searchText || selectedPlant || roleFilter
+                                    ? 'No managers match your search criteria.'
+                                    : 'There are no managers in the system yet.'}
+                            </EmptyState>
                         ) : shownViewMode === 'grid' ? (
                             <GridViewModeSection
                                 filteredItems={filteredManagers}
