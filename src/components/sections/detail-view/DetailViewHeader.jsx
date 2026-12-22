@@ -1,5 +1,7 @@
 import React from 'react'
 
+import TabButton from '../../layout/TabButton'
+
 /** Detail page header: back link, large name, tools and Save on the right, and tabs along the bottom.
  *  On phones the tools show only their icons, and Save and the tabs move to DetailViewMobileNav. */
 export default function DetailViewHeader({
@@ -45,26 +47,16 @@ export default function DetailViewHeader({
                     </div>
                 </div>
                 {tabs && (
-                    <div className="-mb-px hidden items-center gap-6 md:flex" role="tablist" aria-label="Sections">
-                        {tabs.map((section) => {
-                            const active = activeSection === section.id
-                            return (
-                                <button
-                                    type="button"
-                                    key={section.id}
-                                    role="tab"
-                                    aria-selected={active}
-                                    onClick={() => setActiveSection(section.id)}
-                                    className={`border-x-0 border-t-0 border-b-2 bg-transparent px-0 pb-2.5 text-[13px] font-medium cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:text-text-primary ${
-                                        active
-                                            ? 'border-text-primary text-text-primary'
-                                            : 'border-transparent text-text-secondary hover:text-text-primary'
-                                    }`}
-                                >
-                                    {section.title}
-                                </button>
-                            )
-                        })}
+                    <div className="hidden items-center gap-6 md:flex" role="tablist" aria-label="Sections">
+                        {tabs.map((section) => (
+                            <TabButton
+                                key={section.id}
+                                role="tab"
+                                label={section.title}
+                                isActive={activeSection === section.id}
+                                onClick={() => setActiveSection(section.id)}
+                            />
+                        ))}
                     </div>
                 )}
             </div>
