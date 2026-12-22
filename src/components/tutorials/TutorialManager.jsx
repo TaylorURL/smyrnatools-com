@@ -26,10 +26,9 @@ const TUTORIALS = {
 /** The bubble's pointer: a square turned 45 degrees, half outside the bubble, with a border only
  *  on its two outer sides. Keyed by the bubble's side of the target. */
 const ARROWS = {
-    // Sits over the footer, so it takes the footer's fill.
-    above: '-bottom-[6px] -translate-x-1/2 border-b border-r bg-bg-secondary',
-    below: '-top-[6px] -translate-x-1/2 border-l border-t bg-bg-primary',
-    beside: '-left-[6px] -translate-y-1/2 border-b border-l bg-bg-primary'
+    above: '-bottom-[7px] -translate-x-1/2 border-b border-r',
+    below: '-top-[7px] -translate-x-1/2 border-l border-t',
+    beside: '-left-[7px] -translate-y-1/2 border-b border-l'
 }
 /** Room between the halo and the bubble, and between the bubble and the window's edge. */
 const GAP = 16
@@ -72,7 +71,10 @@ function TutorialPopup({ tutorialId, onDismiss }) {
         const place = () => {
             const targetRect = document.querySelector(tutorial.targetSelector)?.getBoundingClientRect()
             const popupEl = popupRef.current
-            if (!popupEl || !targetRect?.width || !targetRect.height) return false
+            if (!popupEl || !targetRect?.width || !targetRect.height) {
+                setPlacement(null)
+                return false
+            }
             const bubble = placeBubble(targetRect, popupEl.getBoundingClientRect(), tutorial.beside)
             setPlacement({ ...bubble, targetRect })
             return true
@@ -141,7 +143,7 @@ function TutorialPopup({ tutorialId, onDismiss }) {
                 aria-modal="false"
                 aria-labelledby={titleId}
                 aria-describedby={messageId}
-                className={`fixed z-app-state w-[280px] max-w-[calc(100vw-24px)] rounded-card border border-border-light bg-bg-primary shadow-modal transition-opacity duration-200 ease-out motion-reduce:transition-none ${placement ? 'visible opacity-100' : 'invisible opacity-0'}`}
+                className={`fixed z-app-state w-[280px] max-w-[calc(100vw-24px)] rounded-card border border-border-light bg-bg-primary p-4 shadow-modal transition-opacity duration-200 ease-out motion-reduce:transition-none ${placement ? 'visible opacity-100' : 'invisible opacity-0'}`}
                 style={{
                     left: placement ? placement.left : -9999,
                     top: placement ? placement.top : -9999
@@ -150,22 +152,17 @@ function TutorialPopup({ tutorialId, onDismiss }) {
                 {placement && (
                     <span
                         aria-hidden="true"
-                        className={`absolute h-3 w-3 rotate-45 border-border-light ${ARROWS[placement.side]}`}
+                        className={`absolute h-3 w-3 rotate-45 border-border-light bg-bg-primary ${ARROWS[placement.side]}`}
                         style={placement.arrow}
                     />
                 )}
-                <div className="p-4">
-                    <h2
-                        id={titleId}
-                        className="m-0 font-heading text-[15px] font-semibold leading-snug text-text-primary"
-                    >
-                        {tutorial.title}
-                    </h2>
-                    <p id={messageId} className="m-0 mt-1 text-[13px] leading-relaxed text-text-secondary">
-                        {tutorial.message}
-                    </p>
-                </div>
-                <div className="flex justify-end gap-2 rounded-b-card border-t border-border-light bg-bg-secondary px-4 py-3">
+                <h2 id={titleId} className="m-0 font-heading text-[15px] font-semibold leading-snug text-text-primary">
+                    {tutorial.title}
+                </h2>
+                <p id={messageId} className="m-0 mt-1 text-[13px] leading-relaxed text-text-secondary">
+                    {tutorial.message}
+                </p>
+                <div className="mt-4 flex justify-end">
                     <button type="button" onClick={onDismiss} className="btn-primary">
                         Got it
                     </button>
