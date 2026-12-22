@@ -1,104 +1,132 @@
+/* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { CHART_HEIGHT, CHART_PADDING, CHART_WIDTH, MAX_STAR_RATING } from '../../constants/histories/HistoryConstants'
+import { MAX_STAR_RATING } from '../../constants/histories/HistoryConstants'
 import { DateUtility } from '../../utils/dates/DateUtility'
 import { starLabel } from '../../utils/statistics/PersonStatisticsUtility'
-import HistoryEmptyState from '../histories/HistoryEmptyState'
-import { TimelineSectionTitle } from '../histories/TimelineItem'
+import TimelineItem, { Timeline, TimelineSectionTitle } from '../histories/TimelineItem'
+import EmptyState from '../layout/EmptyState'
 import StatCard from '../statistics/StatCard'
 import StatCardGrid from '../statistics/StatCardGrid'
+import StarRating from './StarRating'
 
-/* Left gutter wide enough for the longest axis label ("5 Stars") at 12px. */
-const AXIS_GUTTER = 72
-const USABLE_WIDTH = CHART_WIDTH - AXIS_GUTTER - CHART_PADDING
 const RATING_VALUES = [5, 4, 3, 2, 1]
+/** Past this many ratings the dots would touch, so they show only under the pointer. */
+const MAX_DOTS = 30
 
-/**
- * SVG line chart plotting star ratings over time with average / total /
- * current stat cards. Empty-state fallback when `data` is empty.
- */
+/** Distance from the top of the plot, in percent: 5 stars at the top edge, 1 at the bottom. */
+const toY = (rating) => ((MAX_STAR_RATING - rating) / (MAX_STAR_RATING - 1)) * 100
+
+/** Ratings placed by date. The line is stepped because a rating holds until the next one. */
+function RatingPlot({ data, title }) {
+    const start = data[0].date.getTime()
+    const span = data[data.length - 1].date.getTime() - start
+    const points = data.map((point) => ({
+        ...point,
+        x: span ? ((point.date.getTime() - start) / span) * 100 : 0,
+        y: toY(point.rating)
+    }))
+    const line = points.map(({ x, y }, index) => (index ? `H${x}V${y}` : `M${x} ${y}`)).join('')
+    return (
+        <div className="rounded-card border border-border-light bg-bg-primary p-4">
+            <div className="flex gap-3 py-2 pr-2">
+                <div className="relative w-12 shrink-0 text-right text-[12px] text-text-secondary" aria-hidden="true">
+                    {RATING_VALUES.map((rating) => (
+                        <span
+                            key={rating}
+                            className="absolute right-0 -translate-y-1/2 whitespace-nowrap"
+                            style={{ top: `${toY(rating)}%` }}
+                        >
+                            {starLabel(rating)}
+                        </span>
+                    ))}
+                </div>
+                <div className="relative h-[200px] min-w-0 flex-1" role="img" aria-label={`${title} rating chart`}>
+                    {RATING_VALUES.map((rating) => (
+                        <div
+                            key={rating}
+                            className="absolute inset-x-0 border-t border-border-light"
+                            style={{ top: `${toY(rating)}%` }}
+                        />
+                    ))}
+                    <svg
+                        className="absolute inset-0 h-full w-full overflow-visible"
+                        viewBox="0 0 100 100"
+                        preserveAspectRatio="none"
+                    >
+                        <path
+                            d={line}
+                            className="fill-none stroke-accent"
+                            strokeWidth="2"
+                            vectorEffect="non-scaling-stroke"
+                        />
+                    </svg>
+                    {points.map((point, index) => (
+                        <div
+                            key={index}
+                            className="group absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center hover:z-10"
+                            style={{ left: `${point.x}%`, top: `${point.y}%` }}
+                        >
+                            <span
+                                className={`h-2 w-2 rounded-full bg-accent ring-2 ring-bg-primary ${data.length > MAX_DOTS ? 'opacity-0 group-hover:opacity-100' : ''}`}
+                            />
+                            <span
+                                className={`pointer-events-none absolute bottom-full whitespace-nowrap rounded-[4px] bg-text-primary px-2 py-1 text-xs text-bg-primary opacity-0 transition-opacity delay-[80ms] duration-150 group-hover:opacity-100 motion-reduce:transition-none ${point.x > 50 ? 'right-0' : 'left-0'}`}
+                            >
+                                {starLabel(point.rating)} · {DateUtility.formatDate(point.timestamp)}
+                            </span>
+                        </div>
+                    ))}
+                </div>
+            </div>
+            <div className="flex justify-between gap-4 pl-[60px] pr-2 pt-2 text-[12px] text-text-secondary">
+                <span>{DateUtility.formatDate(data[0].timestamp)}</span>
+                <span className="text-right">{DateUtility.formatDate(data[data.length - 1].timestamp)}</span>
+            </div>
+        </div>
+    )
+}
+
+/** Star ratings over time: average, total and current, the chart, then each rating with its date.
+ *  One rating makes no line, so it gets no chart. */
 export default function RatingChart({ data, title, emptyTitle, emptySubtitle }) {
     if (!data?.length) {
-        return <HistoryEmptyState title={emptyTitle} subtitle={emptySubtitle} />
+        return (
+            <EmptyState icon="fa-star" title={emptyTitle}>
+                {emptySubtitle}
+            </EmptyState>
+        )
     }
     const averageRating = (data.reduce((sum, point) => sum + point.rating, 0) / data.length).toFixed(1)
-    const currentRating = data[data.length - 1]?.rating ?? null
     return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-6">
             <StatCardGrid>
                 <StatCard label="Average Rating" value={`${averageRating} Stars`} />
                 <StatCard label="Total Ratings" value={data.length} />
-                <StatCard label="Current Rating" value={currentRating == null ? '—' : starLabel(currentRating)} />
+                <StatCard label="Current Rating" value={starLabel(data[data.length - 1].rating)} />
             </StatCardGrid>
-            <TimelineSectionTitle title={title} />
-            <div className="overflow-x-auto rounded-card border border-border-light bg-bg-primary p-3">
-                <svg
-                    className="w-full min-h-[250px]"
-                    viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT + CHART_PADDING * 2}`}
-                    preserveAspectRatio="xMidYMid meet"
-                    role="img"
-                    aria-label={`${title} rating chart`}
-                >
-                    <g transform={`translate(${AXIS_GUTTER}, ${CHART_PADDING})`}>
-                        {RATING_VALUES.map((rating) => {
-                            const y = (MAX_STAR_RATING - rating) * (CHART_HEIGHT / MAX_STAR_RATING)
-                            return (
-                                <g key={rating}>
-                                    <line
-                                        x1="0"
-                                        y1={y}
-                                        x2={USABLE_WIDTH}
-                                        y2={y}
-                                        stroke="var(--border-light)"
-                                        strokeWidth="1"
-                                        strokeDasharray="4"
-                                    />
-                                    <text x="-10" y={y + 5} textAnchor="end" fontSize="12" fill="var(--text-secondary)">
-                                        {starLabel(rating)}
-                                    </text>
-                                </g>
-                            )
-                        })}
-                        {data.map((point, index) => {
-                            const x = (index / (data.length - 1 || 1)) * USABLE_WIDTH
-                            const y = (MAX_STAR_RATING - point.rating) * (CHART_HEIGHT / MAX_STAR_RATING)
-                            const nextPoint = data[index + 1]
-                            return (
-                                <g key={index}>
-                                    {nextPoint && (
-                                        <line
-                                            x1={x}
-                                            y1={y}
-                                            x2={((index + 1) / (data.length - 1)) * USABLE_WIDTH}
-                                            y2={(MAX_STAR_RATING - nextPoint.rating) * (CHART_HEIGHT / MAX_STAR_RATING)}
-                                            stroke="var(--accent)"
-                                            strokeWidth="2.5"
-                                        />
-                                    )}
-                                    <circle
-                                        cx={x}
-                                        cy={y}
-                                        r="5"
-                                        fill="var(--accent)"
-                                        stroke="var(--bg-primary)"
-                                        strokeWidth="2"
-                                    />
-                                    <text
-                                        x={x}
-                                        y={CHART_HEIGHT + 20}
-                                        textAnchor="middle"
-                                        fontSize="11"
-                                        fill="var(--text-secondary)"
-                                        transform={`rotate(-45, ${x}, ${CHART_HEIGHT + 20})`}
-                                    >
-                                        {DateUtility.formatDate(point.timestamp)}
-                                    </text>
-                                </g>
-                            )
-                        })}
-                    </g>
-                </svg>
-            </div>
+            <section className="flex flex-col gap-3">
+                <TimelineSectionTitle title={title} />
+                {data.length > 1 && <RatingPlot data={data} title={title} />}
+                <Timeline>
+                    {data
+                        .slice()
+                        .reverse()
+                        .map((point, index) => (
+                            <TimelineItem
+                                key={index}
+                                date={DateUtility.formatDate(point.timestamp)}
+                                isCurrent={index === 0}
+                                label={
+                                    <>
+                                        <StarRating value={point.rating} size="xs" tone="warning" />
+                                        {starLabel(point.rating)}
+                                    </>
+                                }
+                            />
+                        ))}
+                </Timeline>
+            </section>
         </div>
     )
 }

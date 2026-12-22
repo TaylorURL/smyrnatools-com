@@ -8,7 +8,6 @@ import useHistoryData from '../../hooks/histories/useHistoryData'
 import { DateUtility } from '../../utils/dates/DateUtility'
 import { HistoryUtility } from '../../utils/histories/HistoryUtility'
 import HistoryAssignmentsTab from '../histories/HistoryAssignmentsTab'
-import HistoryEmptyState from '../histories/HistoryEmptyState'
 import HistoryMileageTab from '../histories/HistoryMileageTab'
 import HistoryOperatorsTab from '../histories/HistoryOperatorsTab'
 import HistoryOverviewTab from '../histories/HistoryOverviewTab'
@@ -18,6 +17,8 @@ import HistoryServiceTab from '../histories/HistoryServiceTab'
 import HistorySimpleTimelineTab from '../histories/HistorySimpleTimelineTab'
 import HistoryTimelineTab from '../histories/HistoryTimelineTab'
 import HistoryViewModal from '../histories/HistoryViewModal'
+import TimelineItem, { Timeline } from '../histories/TimelineItem'
+import EmptyState from '../layout/EmptyState'
 import Skeleton, { SkeletonStack } from '../layout/Skeleton'
 import RatingChart from '../ratings/RatingChart'
 import StarRating from '../ratings/StarRating'
@@ -137,32 +138,39 @@ function HistoryViewSection({ item, onClose, type }) {
     const renderContent = () => {
         if (isLoading) {
             return (
-                <SkeletonStack count={5} gapClassName="gap-0">
-                    {(i) => (
-                        <div className="border-b border-border-light py-3">
-                            <Skeleton className="mb-2 h-3.5 w-40" />
-                            <Skeleton className={`h-3 ${['w-full', 'w-3/4', 'w-5/6', 'w-2/3', 'w-1/2'][i % 5]}`} />
-                        </div>
-                    )}
+                <SkeletonStack count={1}>
+                    <Timeline>
+                        {['w-full', 'w-3/4', 'w-5/6', 'w-2/3', 'w-1/2'].map((width) => (
+                            <TimelineItem
+                                key={width}
+                                date={<Skeleton className="h-3 w-28" />}
+                                label={<Skeleton className="h-3 w-40" />}
+                            >
+                                <Skeleton className={`mt-2 h-3 ${width}`} />
+                            </TimelineItem>
+                        ))}
+                    </Timeline>
                 </SkeletonStack>
             )
         }
         if (error) {
             return (
-                <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
-                    <p className="m-0 text-[13px] text-text-secondary">{error}</p>
-                    <button type="button" className="btn-secondary" onClick={fetchHistory}>
-                        Try again
-                    </button>
-                </div>
+                <EmptyState
+                    icon="fa-exclamation-triangle"
+                    title={error}
+                    action={
+                        <button type="button" className="btn-secondary" onClick={fetchHistory}>
+                            Try again
+                        </button>
+                    }
+                />
             )
         }
         if (history.length === 0 && activeTab !== 'timeline') {
             return (
-                <HistoryEmptyState
-                    title={`No history records found for this ${type}.`}
-                    subtitle={`History entries will appear here when changes are made to this ${type}.`}
-                />
+                <EmptyState icon="fa-history" title={`No history records found for this ${type}.`}>
+                    {`History entries will appear here when changes are made to this ${type}.`}
+                </EmptyState>
             )
         }
         switch (activeTab) {
