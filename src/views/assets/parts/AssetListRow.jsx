@@ -130,7 +130,7 @@ export default function AssetListRow({
                                         }}
                                         className={ICON_BUTTON_CLASS}
                                         title="Operator comments"
-                                        aria-label="Operator comments"
+                                        aria-label={`Operator comments${operator.commentsCount > 0 ? `, ${operator.commentsCount > 9 ? '9+' : operator.commentsCount}` : ''}`}
                                     >
                                         <i className="fas fa-comment" aria-hidden="true" />
                                         <CountBubble
@@ -331,7 +331,7 @@ export default function AssetListRow({
                             }}
                             className={ICON_BUTTON_CLASS}
                             title="View comments"
-                            aria-label="View comments"
+                            aria-label={`View comments${item.commentsCount > 0 ? `, ${item.commentsCount > 9 ? '9+' : item.commentsCount}` : ''}`}
                         >
                             <i className="fas fa-comments" />
                             <CountBubble
@@ -349,7 +349,7 @@ export default function AssetListRow({
                             }}
                             className={ICON_BUTTON_CLASS}
                             title="View issues"
-                            aria-label="View issues"
+                            aria-label={`View issues${item.openIssuesCount > 0 ? `, ${item.openIssuesCount > 9 ? '9+' : item.openIssuesCount}` : ''}`}
                         >
                             <i className="fas fa-tools" />
                             <CountBubble

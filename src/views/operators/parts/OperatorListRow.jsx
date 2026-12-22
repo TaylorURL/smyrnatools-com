@@ -87,7 +87,7 @@ function OperatorListRow({
                             onOpenComments(operator)
                         }}
                         title="View comments"
-                        aria-label="View comments"
+                        aria-label={`View comments${operator.commentsCount > 0 ? `, ${operator.commentsCount > 9 ? '9+' : operator.commentsCount}` : ''}`}
                         className={ROW_BUTTON}
                     >
                         <i className="fas fa-comments" aria-hidden="true"></i>
