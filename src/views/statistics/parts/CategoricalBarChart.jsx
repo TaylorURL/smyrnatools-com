@@ -5,14 +5,16 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { PLAN_STATS_CHART_TOOLTIP_STYLE } from '../../../constants/plans/PlanStatisticsConstants'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 
-const Y_AXIS_WIDTH = 40
+const VALUE_AXIS_WIDTH = 40
 const RIGHT_MARGIN = 8
 const LINE_HEIGHT = 15
-/** Average width of a 12 px character, and the gap kept between two names. */
-const CHARACTER_WIDTH = 6.3
-const NAME_GAP = 6
+const NAME_GAP = 3
+/** Widest line of a name written beside its bar. */
+const SIDE_NAME_WIDTH = 112
 
-const widthOf = (text) => text.length * CHARACTER_WIDTH + NAME_GAP
+/** Width a name needs at 12 px, with the gap to the next one. Digits are wider than letters. */
+const widthOf = (text) =>
+    [...text].reduce((sum, char) => sum + (/\d/.test(char) ? 7.2 : char === ' ' ? 3 : 6.3), NAME_GAP)
 
 /** The parts of a name that a line may end after: a space or an en dash, kept with the part. */
 const partsOf = (name) => name.match(/[^ –]*(?:– *| +|$)/g).filter(Boolean)
@@ -27,11 +29,13 @@ const wrapName = (name, width) =>
         }, [])
         .map((line) => line.trimEnd())
 
-function CategoryTick({ payload, slot, x, y }) {
+function CategoryTick({ beside, payload, room, x, y }) {
+    const lines = wrapName(String(payload.value), room)
+    const firstLine = beside ? 4 - ((lines.length - 1) * LINE_HEIGHT) / 2 : 10
     return (
-        <text x={x} y={y} textAnchor="middle" fontSize={12} fill="var(--text-secondary)">
-            {wrapName(String(payload.value), slot).map((line, index) => (
-                <tspan key={line} x={x} dy={index ? LINE_HEIGHT : 10}>
+        <text x={x} y={y} textAnchor={beside ? 'end' : 'middle'} fontSize={12} fill="var(--text-secondary)">
+            {lines.map((line, index) => (
+                <tspan key={index} x={x} dy={index ? LINE_HEIGHT : firstLine}>
                     {line}
                 </tspan>
             ))}
@@ -40,8 +44,8 @@ function CategoryTick({ payload, slot, x, y }) {
 }
 
 /** Bar chart for bucketed counts. `xKey` and `valueKey` name the label and count fields; the value
- *  is always shown as a number of assets. Every name is drawn in full: names wrap, and a chart with
- *  more of them than fit scrolls sideways inside its card. */
+ *  is always shown as a number of assets. Every bar and name is in view: names wrap under upright
+ *  bars, and where the card is too narrow for that the bars lie down with the names beside them. */
 export function CategoricalBarChart({ data, valueKey = 'count', xKey = 'label' }) {
     const [width, setWidth] = useState(0)
     if (!data?.length) {
@@ -52,50 +56,63 @@ export function CategoricalBarChart({ data, valueKey = 'count', xKey = 'label' }
         )
     }
     const names = data.map((row) => String(row[xKey]))
-    const smallestSlot = Math.ceil(Math.max(...names.flatMap(partsOf).map((part) => widthOf(part.trimEnd()))))
-    const slot = Math.max(smallestSlot, (width - Y_AXIS_WIDTH - RIGHT_MARGIN) / names.length)
-    const nameLines = Math.max(...names.map((name) => wrapName(name, slot).length))
+    const longestPart = Math.max(...names.flatMap(partsOf).map((part) => widthOf(part.trimEnd())))
+    const slot = (width - VALUE_AXIS_WIDTH - RIGHT_MARGIN) / names.length
+    const beside = width > 0 && longestPart > slot
+    const room = beside ? Math.max(longestPart, SIDE_NAME_WIDTH) : slot
+    const lines = names.map((name) => wrapName(name, room))
+    const nameLines = Math.max(...lines.map((parts) => parts.length))
+    const nameAxis = {
+        dataKey: xKey,
+        interval: 0,
+        stroke: 'var(--border-medium)',
+        tick: <CategoryTick beside={beside} room={room} />,
+        tickLine: false
+    }
+    const valueAxis = {
+        allowDecimals: false,
+        axisLine: false,
+        tick: { fill: 'var(--text-secondary)', fontSize: 12 },
+        tickFormatter: fmtInt,
+        tickLine: false
+    }
     return (
-        <div className="overflow-x-auto overflow-y-hidden">
-            <div
-                className="h-[220px] text-accent [html.dark_&]:text-accent-hover"
-                style={{ minWidth: smallestSlot * names.length + Y_AXIS_WIDTH + RIGHT_MARGIN }}
-            >
-                <ResponsiveContainer width="100%" height="100%" onResize={setWidth}>
-                    <BarChart data={data} margin={{ bottom: 0, left: 0, right: RIGHT_MARGIN, top: 12 }}>
-                        <CartesianGrid stroke="var(--border-light)" vertical={false} />
-                        <XAxis
-                            dataKey={xKey}
-                            height={nameLines * LINE_HEIGHT + 12}
-                            interval={0}
-                            stroke="var(--border-medium)"
-                            tick={<CategoryTick slot={slot} />}
-                            tickLine={false}
-                        />
-                        <YAxis
-                            allowDecimals={false}
-                            axisLine={false}
-                            tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
-                            tickFormatter={fmtInt}
-                            tickLine={false}
-                            width={Y_AXIS_WIDTH}
-                        />
-                        <Tooltip
-                            contentStyle={PLAN_STATS_CHART_TOOLTIP_STYLE}
-                            cursor={{ fill: 'var(--bg-hover)' }}
-                            formatter={(value) => [fmtInt(value), 'Assets']}
-                            itemStyle={{ color: 'var(--text-primary)' }}
-                        />
-                        <Bar
-                            dataKey={valueKey}
-                            fill="currentColor"
-                            maxBarSize={48}
-                            name="Assets"
-                            radius={[4, 4, 0, 0]}
-                        />
-                    </BarChart>
-                </ResponsiveContainer>
-            </div>
+        <div
+            className="h-[220px] text-accent [html.dark_&]:text-accent-hover"
+            style={beside ? { height: names.length * (nameLines * LINE_HEIGHT + 12) + 40 } : undefined}
+        >
+            <ResponsiveContainer width="100%" height="100%" onResize={setWidth}>
+                <BarChart
+                    data={data}
+                    layout={beside ? 'vertical' : 'horizontal'}
+                    margin={{ bottom: 0, left: 0, right: beside ? 16 : RIGHT_MARGIN, top: beside ? 0 : 12 }}
+                >
+                    <CartesianGrid stroke="var(--border-light)" horizontal={!beside} vertical={beside} />
+                    {beside ? (
+                        <XAxis type="number" {...valueAxis} />
+                    ) : (
+                        <XAxis {...nameAxis} height={nameLines * LINE_HEIGHT + 12} />
+                    )}
+                    {beside ? (
+                        <YAxis type="category" {...nameAxis} width={Math.max(...lines.flat().map(widthOf)) + 8} />
+                    ) : (
+                        <YAxis {...valueAxis} width={VALUE_AXIS_WIDTH} />
+                    )}
+                    <Tooltip
+                        contentStyle={PLAN_STATS_CHART_TOOLTIP_STYLE}
+                        cursor={{ fill: 'var(--bg-hover)' }}
+                        formatter={(value) => [fmtInt(value), 'Assets']}
+                        itemStyle={{ color: 'var(--text-primary)' }}
+                    />
+                    <Bar
+                        dataKey={valueKey}
+                        fill="currentColor"
+                        maxBarSize={beside ? 16 : 48}
+                        name="Assets"
+                        radius={beside ? [0, 4, 4, 0] : [4, 4, 0, 0]}
+                    />
+                </BarChart>
+            </ResponsiveContainer>
         </div>
     )
 }
