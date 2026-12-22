@@ -108,7 +108,7 @@ function RolesView() {
     if (isLoading && roles.length === 0) return <RolesLoadingSkeleton />
 
     return (
-        <div className="min-h-screen supports-[height:1dvh]:min-h-[100dvh] bg-bg-secondary pb-16">
+        <div className="min-h-screen supports-[height:1dvh]:min-h-[100dvh] bg-bg-secondary pb-6">
             <TopSection
                 title="Roles & Permissions"
                 badge={badge}

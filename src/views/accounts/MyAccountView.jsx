@@ -241,7 +241,7 @@ function MyAccountView({ onSelectView, userId }) {
             <div className="flex gap-6 px-4 md:px-6">
                 <AccountSideNav activeId={activeSection} onJump={jumpTo} sections={sectionsForTab} />
 
-                <div className="flex min-w-0 flex-1 flex-col gap-4 pb-8 pt-4">
+                <div className="flex min-w-0 flex-1 flex-col gap-4 pb-6 pt-4">
                     {message && (
                         <Notice
                             tone={messageIsError ? 'danger' : 'success'}
