@@ -9,8 +9,13 @@ import { getStatusTone } from '../../../constants/statuses/StatusPaletteConstant
 /** Row buttons are 36px square with their margins pulled in, so a row stays one line tall unless
  *  the operator has trainees to list. */
 const ICON_BUTTON_CLASS =
-    'relative -my-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border-none bg-transparent text-[12px] text-text-tertiary cursor-pointer transition-colors duration-150 hover:bg-bg-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset'
+    'relative -my-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border-none bg-transparent text-[12px] text-text-tertiary cursor-pointer transition-colors duration-150 hover:bg-bg-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
 const COPY_BUTTON_CLASS = `${ICON_BUTTON_CLASS} -mx-1`
+
+/** Long text ends in an ellipsis. The limits keep the number, plant, operator and status columns
+ *  inside a 1024px window. */
+const PLANT_TEXT_CLASS = 'block max-w-[120px] truncate 2xl:max-w-60'
+const TEXT_CLASS = 'block max-w-40 truncate 2xl:max-w-60'
 
 /** One row of the asset list. Cells come from the config's columns, each drawn by its `type`. */
 export default function AssetListRow({
@@ -112,9 +117,11 @@ export default function AssetListRow({
                     {operator?.name ? (
                         <div className="flex flex-col gap-1">
                             <div className="flex items-center gap-1">
-                                <span className="whitespace-nowrap font-medium">{operator.name}</span>
+                                <span className={`${TEXT_CLASS} font-medium`} title={operator.name}>
+                                    {operator.name}
+                                </span>
                                 {copyButton(operator.name, 'Copy operator name')}
-                                <span className="ml-1 inline-flex items-center border-l border-border-light pl-1">
+                                <span className="ml-auto inline-flex items-center border-l border-border-light pl-1">
                                     <button
                                         type="button"
                                         onClick={(event) => {
@@ -266,18 +273,21 @@ export default function AssetListRow({
             const isDuplicate = normalizedKey && duplicates[col.duplicateKey]?.has(normalizedKey)
             return (
                 <td key={col.key} className={cellClass}>
-                    {val || '---'}
-                    {isDuplicate && (
-                        <Badge
-                            tone="warning"
-                            variant="soft"
-                            size="xs"
-                            icon="exclamation-triangle"
-                            title={col.warningTitle}
-                            aria-label={col.warningTitle}
-                            className="ml-2"
-                        />
-                    )}
+                    <div className="flex items-center gap-2">
+                        <span className={TEXT_CLASS} title={val || undefined}>
+                            {val || '---'}
+                        </span>
+                        {isDuplicate && (
+                            <Badge
+                                tone="warning"
+                                variant="soft"
+                                size="xs"
+                                icon="exclamation-triangle"
+                                title={col.warningTitle}
+                                aria-label={col.warningTitle}
+                            />
+                        )}
+                    </div>
                 </td>
             )
         }
@@ -312,7 +322,7 @@ export default function AssetListRow({
             const identifier = config.getModalIdentifier(item)
             return (
                 <td key={col.key} className={cellClass}>
-                    <div className="flex items-center">
+                    <div className="-ml-3 flex items-center">
                         <button
                             type="button"
                             onClick={(event) => {
@@ -380,9 +390,12 @@ export default function AssetListRow({
 
         if (col.type === 'plant') {
             const plant = plants.find((p) => p.code === item[col.key || 'assignedPlant'])
+            const plantName = plant?.name || item[col.key || 'assignedPlant']
             return (
                 <td key={col.key || 'plant'} className={cellClass}>
-                    {plant?.name || item[col.key || 'assignedPlant'] || '---'}
+                    <span className={PLANT_TEXT_CLASS} title={plantName || undefined}>
+                        {plantName || '---'}
+                    </span>
                 </td>
             )
         }
@@ -390,7 +403,9 @@ export default function AssetListRow({
         const val = col.getValue ? col.getValue(item) : item[col.key]
         return (
             <td key={col.key} className={cellClass}>
-                {val || '---'}
+                <span className={TEXT_CLASS} title={val ? String(val) : undefined}>
+                    {val || '---'}
+                </span>
             </td>
         )
     }
