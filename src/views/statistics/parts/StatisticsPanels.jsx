@@ -68,7 +68,7 @@ export const NARROW_CELL =
 /** Cell styles by column `kind`; `total` is the figure a row is ranked by. */
 const CELL_KINDS = {
     code: 'font-mono tabular-nums text-text-secondary',
-    number: 'whitespace-nowrap text-right font-mono tabular-nums text-text-primary',
+    number: 'whitespace-nowrap [@container(max-width:399.98px)]:whitespace-normal text-right font-mono tabular-nums text-text-primary',
     quiet: 'whitespace-nowrap text-right font-mono tabular-nums text-text-secondary',
     text: 'text-text-secondary',
     total: 'whitespace-nowrap text-right font-mono font-semibold tabular-nums text-text-primary'
