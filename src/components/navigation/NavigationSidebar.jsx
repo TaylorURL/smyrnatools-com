@@ -393,7 +393,9 @@ export function SidebarContent({
                     type="button"
                     onClick={() => onMenuClick('MyAccount')}
                     data-tutorial-target="account-nav"
-                    aria-label={compact ? `My account — ${userName || ''}` : undefined}
+                    aria-label={
+                        compact ? `My account — ${[userName, userInitials].filter(Boolean).join(', ')}` : undefined
+                    }
                     title={userName || 'My account'}
                     aria-current={selectedView === 'MyAccount' ? 'page' : undefined}
                     className={`flex h-11 w-full shrink-0 items-center gap-2 rounded-[4px] border-none px-2 text-left cursor-pointer transition-colors duration-150 ${RAIL_FOCUS} ${selectedView === 'MyAccount' ? 'bg-white/[0.11]' : 'bg-transparent hover:bg-white/[0.06]'}`}

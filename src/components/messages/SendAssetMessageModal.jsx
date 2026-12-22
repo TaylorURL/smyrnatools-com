@@ -115,6 +115,12 @@ export default function SendAssetMessageModal({ item, itemNumber, itemType, onCl
 
     const disabled = !selectedManager || sending
 
+    const recipientLabel = selectedManager
+        ? [`${selectedManager.firstName} ${selectedManager.lastName}`, recipientMeta(selectedManager)]
+              .filter(Boolean)
+              .join(' · ')
+        : 'Select a recipient'
+
     const footer = sent ? (
         <button type="button" onClick={handleClose} className="btn-primary">
             Done
@@ -160,7 +166,9 @@ export default function SendAssetMessageModal({ item, itemNumber, itemType, onCl
                                     onClick={() => setDropdownOpen((prev) => !prev)}
                                     aria-haspopup="listbox"
                                     aria-expanded={dropdownOpen}
-                                    aria-label="Select recipient"
+                                    aria-label={
+                                        selectedManager ? `Select recipient: ${recipientLabel}` : recipientLabel
+                                    }
                                     className={`${DIALOG_INPUT} flex cursor-pointer items-center gap-2 text-left`}
                                 >
                                     {selectedManager ? (

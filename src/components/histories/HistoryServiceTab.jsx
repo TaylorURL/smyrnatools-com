@@ -46,7 +46,7 @@ function IssueRow({ entry, getCreatorName, onCompleteIssue, onDeleteIssue }) {
                             type="button"
                             onClick={() => onCompleteIssue(issue.id)}
                             title="Mark as resolved"
-                            aria-label="Mark issue as resolved"
+                            aria-label="Mark resolved, mark issue as resolved"
                             className="btn-secondary"
                         >
                             <i className="fas fa-check text-[12px]" aria-hidden="true" />
