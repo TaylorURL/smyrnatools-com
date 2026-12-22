@@ -163,7 +163,7 @@ export default function VerificationChecklistSection({
                         hint="Service is overdue after six months. Verify by checking hours of service on the asset."
                     >
                         {lastServiceDate && serviceOverdue && (
-                            <Notice>Service is overdue. Schedule service for this asset.</Notice>
+                            <Notice icon="fa-clock">Service is overdue. Schedule service for this asset.</Notice>
                         )}
                     </SimpleField>
                 )}
