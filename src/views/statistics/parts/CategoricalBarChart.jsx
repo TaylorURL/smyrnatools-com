@@ -83,6 +83,7 @@ export function CategoricalBarChart({ data, valueKey = 'count', xKey = 'label' }
         >
             <ResponsiveContainer width="100%" height="100%" onResize={setWidth}>
                 <BarChart
+                    key={beside ? 'beside' : 'below'}
                     data={data}
                     layout={beside ? 'vertical' : 'horizontal'}
                     margin={{ bottom: 0, left: 0, right: beside ? 16 : RIGHT_MARGIN, top: beside ? 0 : 12 }}
