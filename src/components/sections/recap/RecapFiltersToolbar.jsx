@@ -2,9 +2,9 @@ import React from 'react'
 
 import { DATE_OPTIONS, TYPE_OPTIONS } from '../../../constants/recaps/RecapConstants'
 import { formatFieldName } from '../../../utils/recaps/RecapUtility'
+import DialogSearchField from '../../dialogs/DialogSearchField'
 import Switcher from '../../layout/Switcher'
 import { FilterSelect } from '../top-section/FilterSelect'
-import { SearchInput } from '../top-section/SearchInput'
 
 const PERIOD_LABELS = { all: 'All time', day: '24 hours', month: '30 days', week: '7 days' }
 const TYPE_LABELS = { all: 'Everything', mixers: 'Mixers', operators: 'Operators', terminated: 'Terminated' }
@@ -45,7 +45,9 @@ function RecapFiltersToolbar({
     return (
         <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-2">
-                <SearchInput
+                <DialogSearchField
+                    type="search"
+                    label="Search recap by name"
                     className="min-w-[200px] flex-1"
                     placeholder="Search trucks and operators"
                     value={searchQuery}
