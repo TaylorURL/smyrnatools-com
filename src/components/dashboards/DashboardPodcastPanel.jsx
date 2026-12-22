@@ -1,9 +1,9 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
-import { useAccentColor } from '../../hooks/themes/useAccentColor'
 import { reachableUrl } from '../../services/database/DatabaseFailoverService'
 import { formatCentralDate } from '../../utils/plans/PlanUtility'
+import { Panel } from '../layout/Panel'
 
 const SHOW_ID = '705426'
 /* Only the 10 newest episodes are listed. The feed is newest first, so the first 10 are kept. */
@@ -96,10 +96,21 @@ const parseFeed = (xmlText) => {
         .filter((ep) => ep.audioUrl)
 }
 
-/** Podcast player in the dashboard's side rail. Plays episodes in an `<audio>` element with its
+/** Date and length of an episode, on one line. */
+function EpisodeMeta({ episode }) {
+    const duration = formatDuration(episode.duration)
+    return (
+        <span className="mt-1 block text-xs font-normal tabular-nums text-text-secondary">
+            {formatDate(episode.pubDate)}
+            {duration && ` · ${duration}`}
+        </span>
+    )
+}
+
+/** Podcast player in the dashboard's side column. It takes the height of the panels beside it and
+ *  scrolls its episodes when they need more. Plays episodes in an `<audio>` element with its
  *  own controls, and shows a link to the episode page if the audio fails to load. */
 export default function DashboardPodcastPanel() {
-    const accent = useAccentColor()
     const audioRef = useRef(null)
     const [episodes, setEpisodes] = useState([])
     const [loading, setLoading] = useState(true)
@@ -166,96 +177,69 @@ export default function DashboardPodcastPanel() {
     const progressPct = audioDuration > 0 ? (currentTime / audioDuration) * 100 : 0
 
     return (
-        <aside
-            className="flex w-full min-w-0 flex-col gap-3 self-start animate-fade-in-up motion-reduce:animate-none"
-            aria-label="SRM podcast player"
-        >
-            <header className="flex items-baseline justify-between gap-2 px-0.5">
-                <span className="font-heading text-[16px] font-semibold tracking-tight text-text-primary">
-                    SRM Podcast
-                </span>
-                {episodes.length > 0 && (
-                    <span className="text-[10.5px] font-mono tabular-nums text-text-tertiary">
-                        {episodes.length} ep
-                    </span>
-                )}
-            </header>
-
-            {/* Always shown, even while loading or after an error. Play stays disabled until
-                there is audio to play. */}
-            <div className="rounded-card border border-border-light bg-bg-primary overflow-hidden shadow-sm transition-shadow duration-200 hover:shadow-card">
-                <div className="flex items-start gap-3 px-3 pt-3">
-                    <div
-                        className="shrink-0 rounded-md overflow-hidden flex items-center justify-center text-text-primary w-14 h-14 bg-bg-tertiary"
-                        style={selected?.artwork ? undefined : { background: `${accent}1f` }}
-                    >
-                        {selected?.artwork ? (
-                            <img
-                                src={selected.artwork}
-                                alt=""
-                                width={56}
-                                height={56}
-                                className="w-full h-full object-cover"
-                                loading="lazy"
-                            />
-                        ) : (
-                            <i className="fas fa-podcast text-[22px]" aria-hidden="true" />
-                        )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                        <div
-                            className="text-[12.5px] font-semibold leading-snug text-text-primary line-clamp-2"
-                            title={selected?.title}
-                        >
-                            {loading
-                                ? 'Loading episodes…'
-                                : error
-                                  ? 'Couldn’t load feed'
-                                  : selected?.title || 'No episodes available'}
-                        </div>
-                        <div className="flex items-center gap-1.5 mt-1 text-[10.5px] font-mono tabular-nums text-text-tertiary">
-                            {selected ? (
-                                <>
-                                    <span>{formatDate(selected.pubDate)}</span>
-                                    {selected.duration && (
-                                        <>
-                                            <span>·</span>
-                                            <span>{formatDuration(selected.duration)}</span>
-                                        </>
-                                    )}
-                                </>
+        <aside className="relative h-full min-w-0" aria-label="SRM podcast player">
+            <Panel
+                title="SRM Podcast"
+                className="absolute inset-0 flex flex-col"
+                innerClassName="flex min-h-0 flex-1 flex-col"
+                right={
+                    episodes.length > 0 && (
+                        <span className="text-xs tabular-nums text-text-secondary">{episodes.length} ep</span>
+                    )
+                }
+            >
+                {/* Always shown, even while loading or after an error. Play stays disabled until
+                    there is audio to play. */}
+                <div className="flex shrink-0 flex-col gap-3 border-b border-border-light p-4">
+                    <div className="flex items-start gap-3">
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[4px] bg-bg-tertiary text-text-secondary">
+                            {selected?.artwork ? (
+                                <img
+                                    src={selected.artwork}
+                                    alt=""
+                                    width={56}
+                                    height={56}
+                                    className="h-full w-full object-cover"
+                                    loading="lazy"
+                                />
                             ) : (
-                                <span>No episode selected</span>
+                                <i className="fas fa-podcast text-[20px]" aria-hidden="true" />
+                            )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <div
+                                className="line-clamp-2 text-[13px] font-semibold leading-snug text-text-primary"
+                                title={selected?.title}
+                            >
+                                {loading
+                                    ? 'Loading episodes…'
+                                    : error
+                                      ? 'Couldn’t load feed'
+                                      : selected?.title || 'No episodes available'}
+                            </div>
+                            {selected ? (
+                                <EpisodeMeta episode={selected} />
+                            ) : (
+                                <span className="mt-1 block text-xs text-text-secondary">No episode selected</span>
                             )}
                         </div>
                     </div>
-                </div>
 
-                <div className="px-3 py-3 flex flex-col gap-2">
                     <div className="flex items-center gap-3">
                         <button
                             type="button"
                             onClick={togglePlay}
                             disabled={!selected || audioError}
-                            className="w-10 h-10 rounded-full border-0 flex items-center justify-center text-white cursor-pointer transition duration-150 disabled:cursor-not-allowed disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
-                            style={{ background: accent }}
+                            className="btn-primary w-9 justify-center px-0"
                             aria-label={isPlaying ? 'Pause' : 'Play'}
                             title={isPlaying ? 'Pause' : 'Play'}
                         >
                             <i className={`fas ${isPlaying ? 'fa-pause' : 'fa-play'} text-[13px]`} aria-hidden="true" />
                         </button>
-                        <div className="flex-1 min-w-0 flex flex-col gap-1">
-                            <div
-                                className="relative h-1.5 rounded-full bg-bg-tertiary overflow-hidden"
-                                role="progressbar"
-                                aria-valuenow={Math.round(progressPct)}
-                                aria-valuemin={0}
-                                aria-valuemax={100}
-                            >
-                                <div
-                                    className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-150 ease-out"
-                                    style={{ background: accent, width: `${progressPct}%` }}
-                                />
+                        <div className="min-w-0 flex-1">
+                            {/* The slider is see-through and lies over the drawn track, which shows its
+                                focus ring. */}
+                            <div className="relative flex h-5 items-center">
                                 <input
                                     type="range"
                                     min={0}
@@ -265,10 +249,16 @@ export default function DashboardPodcastPanel() {
                                     onChange={seek}
                                     disabled={!selected || !audioDuration || audioError}
                                     aria-label="Seek"
-                                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
+                                    className="peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
                                 />
+                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-bg-tertiary peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-bg-primary">
+                                    <div
+                                        className="h-full rounded-full bg-accent transition-[width] duration-150 ease-out motion-reduce:transition-none"
+                                        style={{ width: `${progressPct}%` }}
+                                    />
+                                </div>
                             </div>
-                            <div className="flex items-center justify-between text-[10px] font-mono tabular-nums text-text-tertiary">
+                            <div className="flex items-center justify-between text-xs tabular-nums text-text-secondary">
                                 <span>{formatPlayerTime(currentTime)}</span>
                                 <span>{formatPlayerTime(audioDuration)}</span>
                             </div>
@@ -276,13 +266,13 @@ export default function DashboardPodcastPanel() {
                     </div>
 
                     {audioError && selected?.fallbackUrl && (
-                        <div className="text-[11px] leading-snug text-text-tertiary">
+                        <div className="text-xs text-text-secondary">
                             Playback blocked.{' '}
                             <a
                                 href={selected.fallbackUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-text-secondary transition-colors duration-150 hover:text-text-primary focus-visible:outline-none focus-visible:underline"
+                                className="rounded-[4px] font-medium text-text-primary underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
                             >
                                 Open Episode <i className="fas fa-arrow-up-right-from-square" aria-hidden="true" />
                             </a>
@@ -303,41 +293,36 @@ export default function DashboardPodcastPanel() {
                         />
                     )}
                 </div>
-            </div>
 
-            {!loading && !error && episodes.length > 1 && (
-                <div className="text-[12px] font-medium text-text-tertiary px-1">Episodes</div>
-            )}
+                {!loading && !error && episodes.length > 1 && (
+                    <div className="shrink-0 border-b border-border-light bg-bg-tertiary px-4 py-2 text-xs font-medium text-text-secondary">
+                        Episodes
+                    </div>
+                )}
 
-            <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-1 pr-0.5">
-                {episodes.map((ep) => {
-                    const active = ep.key === selectedKey
-                    const stateClass = active
-                        ? 'bg-bg-tertiary border-border-medium text-text-primary font-semibold'
-                        : 'bg-transparent border-transparent text-text-secondary font-medium hover:bg-bg-hover'
-                    return (
-                        <button
-                            type="button"
-                            key={ep.key}
-                            onClick={() => setSelectedKey(ep.key)}
-                            className={`text-left cursor-pointer rounded-md border px-2.5 py-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary ${stateClass}`}
-                            title={ep.title}
-                            aria-pressed={active}
-                        >
-                            <div className="text-[12.5px] leading-snug line-clamp-2">{ep.title}</div>
-                            <div className="flex items-center gap-1.5 mt-1 text-[10.5px] font-mono tabular-nums text-text-tertiary">
-                                <span>{formatDate(ep.pubDate)}</span>
-                                {ep.duration && (
-                                    <>
-                                        <span>·</span>
-                                        <span>{formatDuration(ep.duration)}</span>
-                                    </>
-                                )}
-                            </div>
-                        </button>
-                    )
-                })}
-            </div>
+                <div className="min-h-0 flex-1 overflow-y-auto">
+                    {episodes.map((ep) => {
+                        const active = ep.key === selectedKey
+                        return (
+                            <button
+                                type="button"
+                                key={ep.key}
+                                onClick={() => setSelectedKey(ep.key)}
+                                className={`block w-full cursor-pointer border-0 border-b border-solid border-border-light px-4 py-2 text-left text-[13px] leading-snug transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${
+                                    active
+                                        ? 'bg-bg-tertiary font-medium text-text-primary'
+                                        : 'bg-transparent text-text-primary hover:bg-bg-hover'
+                                }`}
+                                title={ep.title}
+                                aria-pressed={active}
+                            >
+                                <span className="line-clamp-2">{ep.title}</span>
+                                <EpisodeMeta episode={ep} />
+                            </button>
+                        )
+                    })}
+                </div>
+            </Panel>
         </aside>
     )
 }

@@ -7,13 +7,18 @@ import { Panel } from '../layout/Panel'
 const allocationColorClass = (pct) =>
     pct >= 80 ? 'bg-status-active' : pct >= 50 ? 'bg-status-warning' : 'bg-status-danger'
 
-/** Allocation bar with its percent. On phones it shrinks with the column so the table fits. */
+const COUNT_HEADINGS = ['Total', 'Active', 'Spare', 'In Shop', 'Stationary']
+
+/** Shared by the first cell of every row: it stays put when the table scrolls sideways. */
+const FIRST_CELL = 'sticky left-0 z-10 bg-inherit py-2 pl-4 pr-3 text-left'
+
+/** Allocation bar with its percent. */
 function AllocationBar({ percent }) {
     const pct = Math.min(100, Math.max(0, percent || 0))
     return (
-        <div className="flex items-center gap-1.5 sm:gap-2 sm:min-w-[120px]">
+        <div className="flex min-w-[136px] items-center gap-3">
             <div
-                className="flex-1 h-1.5 rounded-full overflow-hidden bg-bg-tertiary"
+                className="h-1.5 flex-1 overflow-hidden rounded-full bg-bg-tertiary"
                 role="progressbar"
                 aria-valuenow={pct}
                 aria-valuemin={0}
@@ -21,59 +26,44 @@ function AllocationBar({ percent }) {
                 aria-label={`Allocation ${pct} percent`}
             >
                 <div
-                    className={`h-full rounded-full transition-[width] duration-500 ease-out ${allocationColorClass(pct)}`}
+                    className={`h-full rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none ${allocationColorClass(pct)}`}
                     style={{ width: `${pct}%` }}
                 />
             </div>
-            <span className="text-[11px] sm:text-[11.5px] font-semibold font-mono tabular-nums sm:min-w-[36px] text-right text-text-primary">
-                {pct}%
-            </span>
+            <span className="w-9 text-right tabular-nums">{pct}%</span>
         </div>
     )
 }
 
-/** One row of the fleet table. The Spare, In shop and Stationary columns hide on small screens
- *  so a phone fits the rest without scrolling sideways. */
+/** One row of the fleet table. A count the asset type doesn't have shows as a dash. */
 function FleetRow({ active, allocation, dotColor, isTotal, label, shop, spare, stationary, total }) {
-    const rowClass = isTotal
-        ? 'font-semibold bg-bg-secondary border-t border-border-medium'
-        : 'transition-colors duration-150 hover:bg-bg-hover'
     return (
-        <tr className={rowClass}>
-            <td className="px-3 py-2 text-[12.5px] text-text-primary">
-                <div className="flex items-center gap-2">
+        <tr
+            className={
+                isTotal
+                    ? 'border-t border-border-medium bg-bg-secondary font-semibold'
+                    : 'border-t border-border-light bg-bg-primary transition-colors duration-150 hover:bg-bg-hover'
+            }
+        >
+            <th scope="row" className={`${FIRST_CELL} ${isTotal ? 'font-semibold' : 'font-normal'}`}>
+                <span className="flex items-center gap-2">
                     <span
-                        className="w-2 h-2 rounded-sm flex-shrink-0"
+                        className="h-2 w-2 shrink-0 rounded-full"
                         style={{ background: dotColor }}
                         aria-hidden="true"
                     />
-                    <span>{label}</span>
-                </div>
-            </td>
-            <td className="px-3 py-2 text-right font-mono tabular-nums text-[12.5px] font-semibold text-text-primary">
-                {total ?? '—'}
-            </td>
-            <td className="px-3 py-2 text-right font-mono tabular-nums text-[12.5px] font-semibold text-text-primary">
-                {active ?? '—'}
-            </td>
-            <td
-                className={`hidden sm:table-cell px-3 py-2 text-right font-mono tabular-nums text-[12.5px] font-semibold ${
-                    spare != null ? 'text-text-primary' : 'text-text-tertiary'
-                }`}
-            >
-                {spare ?? '—'}
-            </td>
-            <td className="hidden sm:table-cell px-3 py-2 text-right font-mono tabular-nums text-[12.5px] font-semibold text-text-primary">
-                {shop ?? '—'}
-            </td>
-            <td
-                className={`hidden md:table-cell px-3 py-2 text-right font-mono tabular-nums text-[12.5px] font-semibold ${
-                    stationary != null ? 'text-text-primary' : 'text-text-tertiary'
-                }`}
-            >
-                {stationary ?? '—'}
-            </td>
-            <td className="px-2 sm:px-3 py-2 sm:w-[220px]">
+                    {label}
+                </span>
+            </th>
+            {[total, active, spare, shop, stationary].map((count, index) => (
+                <td
+                    key={COUNT_HEADINGS[index]}
+                    className={`px-3 py-2 text-right tabular-nums ${count == null ? 'text-text-secondary' : ''}`}
+                >
+                    {count ?? '—'}
+                </td>
+            ))}
+            <td className="w-1/4 py-2 pl-3 pr-4">
                 <AllocationBar percent={allocation} />
             </td>
         </tr>
@@ -81,7 +71,7 @@ function FleetRow({ active, allocation, dotColor, isTotal, label, shop, spare, s
 }
 
 /** Fleet table: one row per asset type with its status counts and allocation, then a totals row. */
-export default function FleetOverviewSection({ accentColor: _accentColor, displayStats, isAggregate, stats }) {
+export default function FleetOverviewSection({ displayStats, isAggregate, stats }) {
     const m = displayStats.mixers || {}
     const t = displayStats.tractors || {}
     const tr = displayStats.trailers || {}
@@ -117,59 +107,32 @@ export default function FleetOverviewSection({ accentColor: _accentColor, displa
             id="fleet"
             title="Fleet"
             innerClassName=""
-            right={<span className="text-[11px] text-text-tertiary">Active, spare, in-shop by asset type</span>}
+            right={<span className="text-xs text-text-secondary">Active, spare, in-shop by asset type</span>}
         >
-            {/* Scrolls sideways only if a column is ever too wide; the hidden columns already
-                make the table fit a phone. */}
-            <div className="overflow-x-auto -mx-px">
-                <table className="w-full border-collapse">
+            {/* Scrolls sideways when the panel is too narrow for every column, by keyboard too. */}
+            <div
+                role="region"
+                aria-label="Fleet"
+                tabIndex={0}
+                className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+            >
+                <table className="w-full border-collapse whitespace-nowrap text-[13px] leading-5 text-text-primary">
                     <thead>
-                        <tr className="bg-bg-secondary">
-                            <th
-                                scope="col"
-                                className="px-3 py-2 text-left text-[11px] font-semibold text-text-secondary border-b border-border-light"
-                            >
+                        <tr className="bg-bg-tertiary text-xs text-text-secondary">
+                            <th scope="col" className={`${FIRST_CELL} font-medium`}>
                                 Asset Type
                             </th>
-                            <th
-                                scope="col"
-                                className="px-3 py-2 text-right text-[11px] font-semibold text-text-secondary border-b border-border-light"
-                            >
-                                Total
-                            </th>
-                            <th
-                                scope="col"
-                                className="px-3 py-2 text-right text-[11px] font-semibold text-text-secondary border-b border-border-light"
-                            >
-                                Active
-                            </th>
-                            <th
-                                scope="col"
-                                className="hidden sm:table-cell px-3 py-2 text-right text-[11px] font-semibold text-text-secondary border-b border-border-light"
-                            >
-                                Spare
-                            </th>
-                            <th
-                                scope="col"
-                                className="hidden sm:table-cell px-3 py-2 text-right text-[11px] font-semibold text-text-secondary border-b border-border-light"
-                            >
-                                In Shop
-                            </th>
-                            <th
-                                scope="col"
-                                className="hidden md:table-cell px-3 py-2 text-right text-[11px] font-semibold text-text-secondary border-b border-border-light"
-                            >
-                                Stationary
-                            </th>
-                            <th
-                                scope="col"
-                                className="px-2 sm:px-3 py-2 text-left text-[11px] font-semibold text-text-secondary border-b border-border-light"
-                            >
+                            {COUNT_HEADINGS.map((heading) => (
+                                <th key={heading} scope="col" className="px-3 py-2 text-right font-medium">
+                                    {heading}
+                                </th>
+                            ))}
+                            <th scope="col" className="py-2 pl-3 pr-4 text-left font-medium">
                                 Allocation
                             </th>
                         </tr>
                     </thead>
-                    <tbody className="border-border-light">
+                    <tbody>
                         {!isAggregate && (
                             <FleetRow
                                 active={m.activeOperators ?? m.active}
