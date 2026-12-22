@@ -1,154 +1,50 @@
 import React from 'react'
 
-import { Panel } from '../../../components/layout/Panel'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
+import { NAME_COLUMN, PanelRow, PLANT_CODE_COLUMN, PLANT_COLUMN, TablePanel } from './StatisticsPanels'
+
+const POSITION_COLUMN = { label: 'Position', value: (row) => row.position }
+const RECENT_HIRE_COLUMNS = [
+    NAME_COLUMN,
+    PLANT_CODE_COLUMN,
+    POSITION_COLUMN,
+    { label: 'Status', value: (row) => row.status },
+    { kind: 'total', label: 'Days on Roster', value: (row) => `${fmtInt(row.tenureDays)} d` }
+]
+const MISSING_TRAINER_COLUMNS = [
+    PLANT_COLUMN,
+    { kind: 'total', label: 'Active Roster', value: (row) => fmtInt(row.active) }
+]
+const NO_HIRE_COLUMNS = [NAME_COLUMN, PLANT_CODE_COLUMN, POSITION_COLUMN]
 
 /** Tables under hiring: hires from the last 90 days, plants with no trainer, and no-hires. */
 export function PersonStatisticsHiringRosterPanels({ noHireList, plantsMissingTrainers, recentHires }) {
+    const missing = plantsMissingTrainers.length
     return (
         <>
-            <Panel
+            <TablePanel
+                columns={RECENT_HIRE_COLUMNS}
+                empty="No new hires within the last 90 days."
+                note={`${recentHires.length} new`}
+                rows={recentHires}
                 title="Recent Hires (Last 90 Days)"
-                innerClassName="p-0"
-                right={<span className="text-[11px] text-text-tertiary">{`${recentHires.length} new`}</span>}
-            >
-                {recentHires.length === 0 ? (
-                    <div className="text-[12px] py-4 text-center text-text-tertiary">
-                        No new hires within the last 90 days.
-                    </div>
-                ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-[12px] border-collapse">
-                            <thead>
-                                <tr className="text-text-tertiary">
-                                    <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                        Name
-                                    </th>
-                                    <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                        Plant
-                                    </th>
-                                    <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                        Position
-                                    </th>
-                                    <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                        Status
-                                    </th>
-                                    <th scope="col" className="text-right font-medium text-[12px] px-3 py-2">
-                                        Days on Roster
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {recentHires.map((row) => (
-                                    <tr key={row.id} className="border-t border-border-light">
-                                        <td className="px-3 py-2 font-semibold text-text-primary">{row.name}</td>
-                                        <td className="px-2 py-2 font-mono tabular-nums text-text-secondary">
-                                            {row.plant}
-                                        </td>
-                                        <td className="px-2 py-2 text-text-secondary">{row.position}</td>
-                                        <td className="px-2 py-2 text-text-secondary">{row.status}</td>
-                                        <td className="px-3 py-2 text-right font-mono tabular-nums font-semibold text-text-primary">
-                                            {fmtInt(row.tenureDays)} d
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </Panel>
-
-            <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
-                <Panel
+            />
+            <PanelRow>
+                <TablePanel
+                    columns={MISSING_TRAINER_COLUMNS}
+                    empty="Every plant with roster has a trainer."
+                    note={missing > 0 ? `${missing} plant${missing === 1 ? '' : 's'}` : 'Coverage complete'}
+                    rows={plantsMissingTrainers}
                     title="Plants Missing Trainer Coverage"
-                    innerClassName="p-0"
-                    right={
-                        <span className="text-[11px] text-text-tertiary">
-                            {plantsMissingTrainers.length > 0
-                                ? `${plantsMissingTrainers.length} plant${plantsMissingTrainers.length === 1 ? '' : 's'}`
-                                : 'Coverage complete'}
-                        </span>
-                    }
-                >
-                    {plantsMissingTrainers.length === 0 ? (
-                        <div className="text-[12px] py-4 text-center text-text-tertiary">
-                            Every plant with roster has a trainer.
-                        </div>
-                    ) : (
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-[12px] border-collapse">
-                                <thead>
-                                    <tr className="text-text-tertiary">
-                                        <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                            Plant
-                                        </th>
-                                        <th scope="col" className="text-right font-medium text-[12px] px-3 py-2">
-                                            Active Roster
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {plantsMissingTrainers.map((row) => (
-                                        <tr key={row.code} className="border-t border-border-light">
-                                            <td className="px-3 py-2">
-                                                <span className="font-mono tabular-nums font-semibold text-text-primary">
-                                                    {row.code}
-                                                </span>
-                                                {row.name !== row.code && (
-                                                    <span className="ml-2 text-text-secondary">{row.name}</span>
-                                                )}
-                                            </td>
-                                            <td className="px-3 py-2 text-right font-mono tabular-nums font-semibold">
-                                                {fmtInt(row.active)}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-                </Panel>
-                <Panel
+                />
+                <TablePanel
+                    columns={NO_HIRE_COLUMNS}
+                    empty="No declined applicants on file."
+                    note={`${noHireList.length} on file`}
+                    rows={noHireList}
                     title="Declined / No-Hire"
-                    innerClassName="p-0"
-                    right={<span className="text-[11px] text-text-tertiary">{`${noHireList.length} on file`}</span>}
-                >
-                    {noHireList.length === 0 ? (
-                        <div className="text-[12px] py-4 text-center text-text-tertiary">
-                            No declined applicants on file.
-                        </div>
-                    ) : (
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-[12px] border-collapse">
-                                <thead>
-                                    <tr className="text-text-tertiary">
-                                        <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                            Name
-                                        </th>
-                                        <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                            Plant
-                                        </th>
-                                        <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                            Position
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {noHireList.map((row) => (
-                                        <tr key={row.id} className="border-t border-border-light">
-                                            <td className="px-3 py-2 font-semibold text-text-primary">{row.name}</td>
-                                            <td className="px-2 py-2 font-mono tabular-nums text-text-secondary">
-                                                {row.plant}
-                                            </td>
-                                            <td className="px-3 py-2 text-text-secondary">{row.position}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-                </Panel>
-            </div>
+                />
+            </PanelRow>
         </>
     )
 }

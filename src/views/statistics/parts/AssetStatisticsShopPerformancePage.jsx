@@ -1,12 +1,12 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
+import EmptyState from '../../../components/layout/EmptyState'
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
-import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtFloat, fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { AssetWatchlistTable } from './AssetWatchlistTable'
 import { CategoricalBarChart } from './CategoricalBarChart'
-import { StatusPill } from './StatusPill'
+import { ChartNote, ListPanel, PanelRow, PLANT_COLUMN, TablePanel } from './StatisticsPanels'
 
 /** Shop sub-status hues, matching `STATUS_PALETTE` in the chart module so a
  *  sub-status keeps one colour between the tiles and the status donut. */
@@ -18,32 +18,43 @@ const SUB_STATUS_PALETTE = {
     'Waiting For Shop': 'var(--status-waiting)'
 }
 
-/** One shop sub-status: how many assets and their average days there (null if no dates). */
-function SubStatusTile({ accent, count, days, label, share }) {
-    const color = SUB_STATUS_PALETTE[label] || accent
+/** One shop sub-status, drawn like `TierTile`: how many assets and their average days there (null
+ *  if no dates). */
+function SubStatusTile({ count, days, label, share }) {
     return (
-        <div className="rounded-lg p-3 flex flex-col gap-1 bg-bg-secondary border border-border-light">
-            <div className="flex items-center gap-2">
-                <span className="inline-block w-2 h-2 rounded-full shrink-0" style={{ background: color }} />
-                <span className="text-[12px] font-medium text-text-tertiary truncate">{label}</span>
+        <div className="flex flex-col gap-1 rounded-card border border-border-light bg-bg-primary p-4">
+            <div className="flex items-baseline gap-2">
+                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: SUB_STATUS_PALETTE[label] }} />
+                <span className="text-[12px] font-medium text-text-secondary">{label}</span>
             </div>
             <div className="flex items-baseline gap-2">
-                <span className="font-mono tabular-nums font-bold text-text-primary" style={{ fontSize: 22 }}>
+                <span className="font-heading text-[20px] font-semibold tabular-nums text-text-primary">
                     {fmtInt(count)}
                 </span>
-                {share > 0 && <span className="text-[11px] text-text-tertiary">{fmtPct(share * 100)}</span>}
+                {share > 0 && (
+                    <span className="text-[12px] tabular-nums text-text-secondary">{fmtPct(share * 100)}</span>
+                )}
             </div>
-            <div className="text-[10.5px] text-text-tertiary">
+            <div className="text-[12px] text-text-secondary">
                 {days != null ? `${fmtFloat(days)}d avg in this bucket` : 'tenure not recorded'}
             </div>
         </div>
     )
 }
 
+const dash = (count) => (count > 0 ? fmtInt(count) : '—')
+const SUB_STATUS_COLUMNS = [
+    { kind: 'number', label: 'In Shop', title: 'In active repair', value: (row) => dash(row.inShop) },
+    { kind: 'number', label: '3rd Party', title: 'Outsourced repair work', value: (row) => dash(row.thirdParty) },
+    { kind: 'number', label: 'Ready', title: 'Done, awaiting pickup', value: (row) => dash(row.readyForPickup) },
+    { kind: 'number', label: 'Waiting', title: 'Waiting to enter the shop', value: (row) => dash(row.waitingForShop) },
+    { kind: 'number', label: 'Down', title: 'Down in the yard, urgent', value: (row) => dash(row.downInYard) }
+]
+const SHOP_LOAD_COLUMNS = [PLANT_COLUMN, { kind: 'total', label: 'Total', value: (row) => fmtInt(row.total) }]
+
 /** Shop Performance: assets in the shop right now, and days since they went In Shop. Types with
  *  `hasShopSubStatuses` (mixers) are also split by sub-status. */
-export function AssetStatisticsShopPerformancePage({ accentColor, onSelectAsset, stats }) {
-    const accent = accentColor || DEFAULT_ACCENT_COLOR
+export function AssetStatisticsShopPerformancePage({ onSelectAsset, stats }) {
     const { shopPerformance, summary } = stats
     const {
         avgShopDays,
@@ -67,17 +78,16 @@ export function AssetStatisticsShopPerformancePage({ accentColor, onSelectAsset,
     if (totalInShop === 0) {
         return (
             <div className="flex flex-col gap-4">
-                <StatGroup columns={4}>
+                <StatGroup>
                     <Stat label="In shop" value="0" hint="shop is empty" />
                     <Stat label="Shop rate" value="0%" hint="of operational fleet" />
                     <Stat label="Avg days in shop" value="—" hint="no shop entries" />
                     <Stat label={`Stuck > ${stuckThreshold}d`} value="0" hint="nothing flagged" />
                 </StatGroup>
-                <Panel title="Nothing in the shop right now" innerClassName="p-6">
-                    <div className="flex items-center justify-center gap-2 py-4 text-[12.5px] text-text-secondary">
-                        <i className="fas fa-circle-check text-[18px]" />
+                <Panel>
+                    <EmptyState icon="fa-circle-check" title="Nothing in the shop right now">
                         Every operational asset in scope is on the road or on standby.
-                    </div>
+                    </EmptyState>
                 </Panel>
             </div>
         )
@@ -85,7 +95,7 @@ export function AssetStatisticsShopPerformancePage({ accentColor, onSelectAsset,
 
     return (
         <div className="flex flex-col gap-4">
-            <StatGroup columns={4}>
+            <StatGroup>
                 <Stat label="In shop" value={fmtInt(totalInShop)} hint={`${fmtPct(shopRate * 100)} of fleet`} />
                 <Stat
                     label="Avg days in shop"
@@ -101,164 +111,44 @@ export function AssetStatisticsShopPerformancePage({ accentColor, onSelectAsset,
             </StatGroup>
 
             {supportsSubStatuses && (
-                <Panel title="Where the queue stands" innerClassName="p-3">
-                    <div className="grid gap-3 grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-                        <SubStatusTile
-                            accent={accent}
-                            count={inShopCount}
-                            days={subStatusDistribution.find((row) => row.label === 'In Shop')?.avgDays}
-                            label="In Shop"
-                            share={totalInShop > 0 ? inShopCount / totalInShop : 0}
-                        />
-                        <SubStatusTile
-                            accent={accent}
-                            count={thirdPartyCount}
-                            days={subStatusDistribution.find((row) => row.label === 'Third Party Work')?.avgDays}
-                            label="Third Party Work"
-                            share={totalInShop > 0 ? thirdPartyCount / totalInShop : 0}
-                        />
-                        <SubStatusTile
-                            accent={accent}
-                            count={readyForPickupCount}
-                            days={subStatusDistribution.find((row) => row.label === 'Ready For Pickup')?.avgDays}
-                            label="Ready For Pickup"
-                            share={totalInShop > 0 ? readyForPickupCount / totalInShop : 0}
-                        />
-                        <SubStatusTile
-                            accent={accent}
-                            count={waitingForShopCount}
-                            days={subStatusDistribution.find((row) => row.label === 'Waiting For Shop')?.avgDays}
-                            label="Waiting For Shop"
-                            share={totalInShop > 0 ? waitingForShopCount / totalInShop : 0}
-                        />
-                        <SubStatusTile
-                            accent={accent}
-                            count={downInYardCount}
-                            days={subStatusDistribution.find((row) => row.label === 'Down In Yard')?.avgDays}
-                            label="Down In Yard"
-                            share={totalInShop > 0 ? downInYardCount / totalInShop : 0}
-                        />
+                <Panel title="Where the queue stands">
+                    <div className="grid grid-cols-2 gap-4 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
+                        {[
+                            ['In Shop', inShopCount],
+                            ['Third Party Work', thirdPartyCount],
+                            ['Ready For Pickup', readyForPickupCount],
+                            ['Waiting For Shop', waitingForShopCount],
+                            ['Down In Yard', downInYardCount]
+                        ].map(([label, count]) => (
+                            <SubStatusTile
+                                key={label}
+                                count={count}
+                                days={subStatusDistribution.find((row) => row.label === label)?.avgDays}
+                                label={label}
+                                share={count / totalInShop}
+                            />
+                        ))}
                     </div>
                 </Panel>
             )}
 
-            <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
-                <Panel title="Days Currently in Shop" innerClassName="p-3">
-                    <CategoricalBarChart accent={accent} data={tenureDistribution} height={220} />
-                    <div className="mt-2 text-[11px] text-text-tertiary">
+            <PanelRow>
+                <Panel title="Days Currently in Shop">
+                    <CategoricalBarChart data={tenureDistribution} />
+                    <ChartNote>
                         Histogram of how long each asset has been in its current shop sub-status. Tail past 30 days is
                         where shop intervention pays off the most.
-                    </div>
+                    </ChartNote>
                 </Panel>
-                <Panel title="Shop Load by Plant" innerClassName="p-3">
-                    {shopByPlant.length === 0 ? (
-                        <div className="flex items-center justify-center gap-2 py-8 text-[12px] text-text-tertiary">
-                            <i className="fas fa-circle-info text-[14px]" />
-                            No plants currently have shop entries.
-                        </div>
-                    ) : (
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-[12px] border-collapse">
-                                <thead>
-                                    <tr className="text-text-tertiary">
-                                        <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                            Plant
-                                        </th>
-                                        <th scope="col" className="text-right font-medium text-[12px] px-2 py-2">
-                                            Total
-                                        </th>
-                                        {supportsSubStatuses && (
-                                            <>
-                                                <th
-                                                    scope="col"
-                                                    className="text-right font-medium text-[12px] px-2 py-2"
-                                                    title="In active repair"
-                                                >
-                                                    In Shop
-                                                </th>
-                                                <th
-                                                    scope="col"
-                                                    className="text-right font-medium text-[12px] px-2 py-2"
-                                                    title="Outsourced repair work"
-                                                >
-                                                    3rd Party
-                                                </th>
-                                                <th
-                                                    scope="col"
-                                                    className="text-right font-medium text-[12px] px-2 py-2"
-                                                    title="Done, awaiting pickup"
-                                                >
-                                                    Ready
-                                                </th>
-                                                <th
-                                                    scope="col"
-                                                    className="text-right font-medium text-[12px] px-2 py-2"
-                                                    title="Waiting to enter the shop"
-                                                >
-                                                    Waiting
-                                                </th>
-                                                <th
-                                                    scope="col"
-                                                    className="text-right font-medium text-[12px] px-2 py-2"
-                                                    title="Down in the yard, urgent"
-                                                >
-                                                    Down
-                                                </th>
-                                            </>
-                                        )}
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {shopByPlant.map((row) => (
-                                        <tr key={row.code} className="border-t border-border-light">
-                                            <td className="px-3 py-2">
-                                                <span className="font-mono tabular-nums font-semibold text-text-primary">
-                                                    {row.code}
-                                                </span>
-                                                {row.name !== row.code && (
-                                                    <span className="ml-2 text-text-secondary">{row.name}</span>
-                                                )}
-                                            </td>
-                                            <td className="px-2 py-2 text-right font-mono tabular-nums font-semibold text-text-primary">
-                                                {fmtInt(row.total)}
-                                            </td>
-                                            {supportsSubStatuses && (
-                                                <>
-                                                    <td className="px-2 py-2 text-right font-mono tabular-nums text-text-primary">
-                                                        {row.inShop > 0 ? fmtInt(row.inShop) : '—'}
-                                                    </td>
-                                                    <td className="px-2 py-2 text-right font-mono tabular-nums text-text-primary">
-                                                        {row.thirdParty > 0 ? fmtInt(row.thirdParty) : '—'}
-                                                    </td>
-                                                    <td className="px-2 py-2 text-right font-mono tabular-nums text-text-primary">
-                                                        {row.readyForPickup > 0 ? fmtInt(row.readyForPickup) : '—'}
-                                                    </td>
-                                                    <td className="px-2 py-2 text-right font-mono tabular-nums text-text-primary">
-                                                        {row.waitingForShop > 0 ? fmtInt(row.waitingForShop) : '—'}
-                                                    </td>
-                                                    <td className="px-2 py-2 text-right font-mono tabular-nums text-text-primary">
-                                                        {row.downInYard > 0 ? fmtInt(row.downInYard) : '—'}
-                                                    </td>
-                                                </>
-                                            )}
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-                </Panel>
-            </div>
+                <TablePanel
+                    columns={supportsSubStatuses ? [...SHOP_LOAD_COLUMNS, ...SUB_STATUS_COLUMNS] : SHOP_LOAD_COLUMNS}
+                    empty="No plants currently have shop entries."
+                    rows={shopByPlant}
+                    title="Shop Load by Plant"
+                />
+            </PanelRow>
 
-            <Panel
-                title="Stuck in Shop"
-                innerClassName="p-0"
-                right={
-                    <span className="text-[11px] text-text-tertiary">
-                        {`Top ${stuckInShop.length} by days in shop`}
-                    </span>
-                }
-            >
+            <ListPanel title="Stuck in Shop" note={`Top ${stuckInShop.length} by days in shop`}>
                 <AssetWatchlistTable
                     headerLabel="Days in shop"
                     onSelect={onSelectAsset}
@@ -266,72 +156,25 @@ export function AssetStatisticsShopPerformancePage({ accentColor, onSelectAsset,
                     valueAccessor={(row) => row.days}
                     valueFormatter={(value) => (value == null ? '—' : `${fmtInt(value)}d`)}
                 />
-            </Panel>
+            </ListPanel>
 
             {supportsSubStatuses && readyForPickupQueue.length > 0 && (
-                <Panel
+                <ListPanel
                     title="Ready-for-Pickup Queue"
-                    innerClassName="p-0"
-                    right={
-                        <span className="text-[11px] text-text-tertiary">
-                            {`${readyForPickupQueue.length} asset${readyForPickupQueue.length === 1 ? '' : 's'} waiting`}
-                        </span>
-                    }
+                    note={`${readyForPickupQueue.length} asset${readyForPickupQueue.length === 1 ? '' : 's'} waiting`}
                 >
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-[12px] border-collapse">
-                            <thead>
-                                <tr className="text-text-tertiary">
-                                    <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                        Asset
-                                    </th>
-                                    <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                        Plant
-                                    </th>
-                                    <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                        Status
-                                    </th>
-                                    <th scope="col" className="text-right font-medium text-[12px] px-3 py-2">
-                                        Waiting
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {readyForPickupQueue.map((row) => (
-                                    <tr key={row.id} className="border-t border-border-light">
-                                        <td className="px-3 py-2">
-                                            <button
-                                                type="button"
-                                                onClick={() => onSelectAsset?.(row)}
-                                                className="font-mono tabular-nums font-semibold bg-transparent border-none cursor-pointer p-0 text-left text-text-primary transition-transform duration-150 ease-out motion-reduce:transition-none"
-                                            >
-                                                {row.identifier}
-                                            </button>
-                                            {row.operatorName && (
-                                                <div className="text-[10.5px] text-text-tertiary truncate">
-                                                    {row.operatorName}
-                                                </div>
-                                            )}
-                                        </td>
-                                        <td className="px-2 py-2 font-mono tabular-nums text-text-secondary">
-                                            {row.plant}
-                                        </td>
-                                        <td className="px-2 py-2">
-                                            <StatusPill status={row.status} />
-                                        </td>
-                                        <td className="px-3 py-2 text-right font-mono tabular-nums font-semibold text-text-primary">
-                                            {row.days == null ? '—' : `${fmtInt(row.days)}d`}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </Panel>
+                    <AssetWatchlistTable
+                        headerLabel="Waiting"
+                        onSelect={onSelectAsset}
+                        rows={readyForPickupQueue}
+                        valueAccessor={(row) => row.days}
+                        valueFormatter={(value) => (value == null ? '—' : `${fmtInt(value)}d`)}
+                    />
+                </ListPanel>
             )}
 
             {summary.total > 0 && totalInShop / summary.total < 0.05 && (
-                <div className="flex items-center justify-center gap-2 py-2 text-[12px] text-text-secondary">
+                <div className="flex items-center justify-center gap-2 py-2 text-[13px] text-text-secondary">
                     <i className="fas fa-circle-check text-[14px]" />
                     Shop is running lean — under 5% of the fleet is in repair.
                 </div>

@@ -1,9 +1,12 @@
 import React from 'react'
 
-import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
+import { Stat, StatGroup } from '../../../components/layout/Panel'
 import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { AssetStatisticsEmpty } from './AssetStatisticsEmpty'
 import { AssetWatchlistTable } from './AssetWatchlistTable'
+import { ListPanel, NAME_COLUMN, PanelRow, PLANT_CODE_COLUMN, TablePanel } from './StatisticsPanels'
+
+const BENCH_COLUMNS = [{ ...NAME_COLUMN, label: 'Operator' }, PLANT_CODE_COLUMN]
 
 /** Operator coverage, for types with `hasOperatorAssignment`: Active assets with no operator next
  *  to operators with no asset, so they can be paired. */
@@ -32,7 +35,7 @@ export function AssetStatisticsOperatorsPage({ onSelectAsset, stats }) {
 
     return (
         <div className="flex flex-col gap-4">
-            <StatGroup columns={4}>
+            <StatGroup>
                 <Stat
                     label="Coverage"
                     value={fmtPct(coverageRate)}
@@ -43,14 +46,8 @@ export function AssetStatisticsOperatorsPage({ onSelectAsset, stats }) {
                 <Stat label="On the bench" value={fmtInt(benchedOperators)} hint="active operator, no asset" />
             </StatGroup>
 
-            <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
-                <Panel
-                    title="Active Assets Without an Operator"
-                    innerClassName="p-0"
-                    right={
-                        <span className="text-[11px] text-text-tertiary">{`Showing ${unassignedAssetList.length}`}</span>
-                    }
-                >
+            <PanelRow>
+                <ListPanel title="Active Assets Without an Operator" note={`Showing ${unassignedAssetList.length}`}>
                     <AssetWatchlistTable
                         headerLabel="Plant"
                         onSelect={onSelectAsset}
@@ -58,44 +55,15 @@ export function AssetStatisticsOperatorsPage({ onSelectAsset, stats }) {
                         valueAccessor={(row) => row.plant}
                         valueFormatter={(value) => value}
                     />
-                </Panel>
-                <Panel
+                </ListPanel>
+                <TablePanel
+                    columns={BENCH_COLUMNS}
+                    empty="Every active operator has an assigned asset."
+                    note={`Showing ${benchedList.length}`}
+                    rows={benchedList}
                     title="Operators on the Bench"
-                    innerClassName="p-0"
-                    right={<span className="text-[11px] text-text-tertiary">{`Showing ${benchedList.length}`}</span>}
-                >
-                    {benchedList.length === 0 ? (
-                        <div className="text-[12px] py-4 text-center text-text-tertiary">
-                            Every active operator has an assigned asset.
-                        </div>
-                    ) : (
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-[12px] border-collapse">
-                                <thead>
-                                    <tr className="text-text-tertiary">
-                                        <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                            Operator
-                                        </th>
-                                        <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                            Plant
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {benchedList.map((op) => (
-                                        <tr key={op.id} className="border-t border-border-light">
-                                            <td className="px-3 py-2 font-semibold text-text-primary">{op.name}</td>
-                                            <td className="px-3 py-2 font-mono tabular-nums text-text-secondary">
-                                                {op.plant}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-                </Panel>
-            </div>
+                />
+            </PanelRow>
         </div>
     )
 }

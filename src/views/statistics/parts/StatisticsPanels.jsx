@@ -1,0 +1,145 @@
+/* eslint-disable react/forbid-dom-props */
+import React from 'react'
+
+import { Panel } from '../../../components/layout/Panel'
+
+/** Panels side by side at equal height, one under the other where the column is too narrow for two.
+ *  One alone fills the row. */
+export function PanelRow({ children }) {
+    return <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,400px),1fr))] gap-4">{children}</div>
+}
+
+/** The line under a chart that says how to read it. */
+export function ChartNote({ children }) {
+    return <p className="m-0 mt-2 text-[12px] text-text-secondary">{children}</p>
+}
+
+/** A panel whose content reaches its edges, with a short count on the right of its title. */
+export function ListPanel({ children, note, title }) {
+    return (
+        <Panel
+            title={title}
+            innerClassName="p-0"
+            right={note && <span className="text-[12px] text-text-secondary">{note}</span>}
+        >
+            {children}
+        </Panel>
+    )
+}
+
+/** Cell styles by column `kind`; `total` is the figure a row is ranked by. */
+const CELL_KINDS = {
+    code: 'font-mono tabular-nums text-text-secondary',
+    number: 'text-right font-mono tabular-nums text-text-primary',
+    quiet: 'text-right font-mono tabular-nums text-text-secondary',
+    text: 'text-text-secondary',
+    total: 'text-right font-mono font-semibold tabular-nums text-text-primary'
+}
+const HEAD = 'sticky top-0 whitespace-nowrap bg-bg-primary px-3 py-2 text-xs font-medium text-text-secondary'
+
+/** Columns that several people tables share. */
+export const NAME_COLUMN = { label: 'Name', value: (row) => row.name }
+export const PLANT_CODE_COLUMN = { kind: 'code', label: 'Plant', value: (row) => row.plant }
+export const PLANT_COLUMN = {
+    label: 'Plant',
+    value: (row) => (
+        <>
+            <span className="font-mono tabular-nums">{row.code}</span>
+            {row.name !== row.code && <span className="ml-2 font-normal text-text-secondary">{row.name}</span>}
+        </>
+    )
+}
+
+/** A panel holding one table, or the line `empty` when it has no rows. A column is
+ *  `{ label, value(row), kind?, title? }`; the first is the row's name and stays put sideways.
+ *  The table scrolls in its own box until the card can always hold it; from there the headings
+ *  stick to the page, which a scroll box would prevent. The focus mark is an outline because the
+ *  fixed cells would cover a ring. */
+export function TablePanel({ columns, empty, note, rows, title }) {
+    const fits =
+        columns.length > 3
+            ? '[@container(min-width:640px)]:max-h-none [@container(min-width:640px)]:overflow-visible'
+            : '[@container(min-width:340px)]:max-h-none [@container(min-width:340px)]:overflow-visible'
+    return (
+        <ListPanel note={note} title={title}>
+            {rows.length === 0 ? (
+                <div className="px-4 py-4 text-center text-[13px] text-text-secondary">{empty}</div>
+            ) : (
+                <div className="[container-type:inline-size]">
+                    <div
+                        role="region"
+                        aria-label={title}
+                        tabIndex={0}
+                        className={`isolate max-h-[80dvh] overflow-auto focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${fits}`}
+                    >
+                        <table className="w-full border-separate border-spacing-0 text-[13px] [&_td]:border-t [&_td]:border-border-light">
+                            <thead>
+                                <tr>
+                                    {columns.map(({ kind = 'text', label, title: hint }, index) => (
+                                        <th
+                                            key={label}
+                                            scope="col"
+                                            title={hint}
+                                            className={`${HEAD} ${index === 0 ? 'left-0 z-20' : 'z-10'} ${CELL_KINDS[kind].startsWith('text-right') ? 'text-right' : 'text-left'}`}
+                                        >
+                                            {label}
+                                        </th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {rows.map((row) => (
+                                    <tr key={row.id || row.code}>
+                                        {columns.map(({ kind = 'text', label, value }, index) => (
+                                            <td
+                                                key={label}
+                                                className={`px-3 py-2 ${
+                                                    index === 0
+                                                        ? 'sticky left-0 min-w-[140px] bg-bg-primary font-semibold text-text-primary [overflow-wrap:anywhere]'
+                                                        : CELL_KINDS[kind]
+                                                }`}
+                                            >
+                                                {value(row)}
+                                            </td>
+                                        ))}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            )}
+        </ListPanel>
+    )
+}
+
+/** Ranked bars scaled to `max`, laid out like `CleanlinessPlantList`. A row is
+ *  `{ code?, count, name, note, value }`; in a narrow card the bar and figures drop under the name. */
+export function BarList({ max, rows }) {
+    return (
+        <div className="flex flex-col gap-2">
+            {rows.map(({ code, count, name, note, value }) => (
+                <div key={code || name} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
+                    <div className="flex min-w-0 flex-1 basis-40 gap-2">
+                        {code && <span className="w-12 shrink-0 font-mono tabular-nums text-text-primary">{code}</span>}
+                        <span className="min-w-0 text-text-secondary [overflow-wrap:anywhere]">{name}</span>
+                    </div>
+                    <div className="ml-auto flex shrink-0 items-center gap-2">
+                        <div className="h-4 w-24 overflow-hidden rounded-[3px] bg-bg-tertiary">
+                            <div
+                                className="h-full bg-accent [html.dark_&]:bg-accent-hover"
+                                style={{ width: `${max > 0 ? (count / max) * 100 : 0}%` }}
+                            />
+                        </div>
+                        <span className="w-16 text-right font-mono font-semibold tabular-nums text-text-primary">
+                            {value}
+                        </span>
+                        <span className="w-16 whitespace-nowrap text-right font-mono text-[12px] tabular-nums text-text-secondary">
+                            {note}
+                        </span>
+                    </div>
+                </div>
+            ))}
+        </div>
+    )
+}

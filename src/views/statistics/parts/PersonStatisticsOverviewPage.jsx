@@ -5,6 +5,7 @@ import StarRating from '../../../components/ratings/StarRating'
 import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { HighlightRow } from './HighlightRow'
 import { LaunchpadTile } from './LaunchpadTile'
+import { PanelRow } from './StatisticsPanels'
 import { StatusPieChart } from './StatusPieChart'
 
 /** Overview: highlights, top roles and tiles for each section, for operators or managers (`kind`).
@@ -19,18 +20,16 @@ export function PersonStatisticsOverviewPage({ kind, onSelectSection, stats }) {
         <div className="flex flex-col gap-4">
             <Panel title="Roster Snapshot" innerClassName="p-0">
                 <HighlightRow
-                    icon="fa-users"
                     label={isOperators ? 'Operators' : 'Managers'}
                     value={`${fmtInt(summary.total)} on roster`}
                     hint={`${fmtInt(summary.activeCount)} active · ${fmtInt(summary.retiredCount)} terminated / inactive`}
                 />
                 {isOperators && summary.ratingSamples > 0 && (
                     <HighlightRow
-                        icon="fa-star"
                         label="Rating"
                         value={
                             summary.avgRating != null ? (
-                                <span className="inline-flex items-center gap-1.5">
+                                <span className="inline-flex items-center gap-2">
                                     <StarRating
                                         value={summary.avgRating}
                                         size="sm"
@@ -38,7 +37,7 @@ export function PersonStatisticsOverviewPage({ kind, onSelectSection, stats }) {
                                         showValue
                                         valueFormat="decimal"
                                     />
-                                    <span className="text-text-tertiary">avg</span>
+                                    <span className="text-text-secondary">avg</span>
                                 </span>
                             ) : (
                                 '—'
@@ -49,7 +48,6 @@ export function PersonStatisticsOverviewPage({ kind, onSelectSection, stats }) {
                 )}
                 {!isOperators && (
                     <HighlightRow
-                        icon="fa-right-to-bracket"
                         label="Login recency"
                         value={
                             summary.avgLastLoginDays != null
@@ -65,7 +63,6 @@ export function PersonStatisticsOverviewPage({ kind, onSelectSection, stats }) {
                 )}
                 {!isOperators && stats.managerCoverage && (
                     <HighlightRow
-                        icon="fa-shield-halved"
                         label="Coverage risk"
                         value={
                             stats.managerCoverage.uncoveredPlants.length === 0 &&
@@ -82,7 +79,6 @@ export function PersonStatisticsOverviewPage({ kind, onSelectSection, stats }) {
                 )}
                 {!isOperators && stats.managerCoverage && (
                     <HighlightRow
-                        icon="fa-user-shield"
                         label="Role tiers"
                         value={`${fmtInt(stats.managerCoverage.roleTiers.admin)} admin · ${fmtInt(stats.managerCoverage.roleTiers.lead)} lead`}
                         hint={`${fmtInt(stats.managerCoverage.roleTiers.manager)} manager · ${fmtInt(stats.managerCoverage.roleTiers.viewer)} viewer`}
@@ -90,7 +86,6 @@ export function PersonStatisticsOverviewPage({ kind, onSelectSection, stats }) {
                 )}
                 {isOperators && stats.hiringTraining && (
                     <HighlightRow
-                        icon="fa-user-plus"
                         label="Hiring pipeline"
                         value={
                             stats.hiringTraining.pendingStarts.length + stats.hiringTraining.inTraining.length > 0
@@ -101,27 +96,26 @@ export function PersonStatisticsOverviewPage({ kind, onSelectSection, stats }) {
                     />
                 )}
                 <HighlightRow
-                    icon="fa-industry"
                     label="Plants represented"
                     value={`${fmtInt(summary.plantsRepresented)} plants`}
                     hint={`${fmtInt(perPlant.length)} in scoped per-plant rollup`}
                 />
             </Panel>
 
-            <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
+            <PanelRow>
                 {topRoles.length > 0 && (
                     <Panel title={isOperators ? 'Top positions' : 'Top roles'} innerClassName="p-0">
                         <div className="flex flex-col">
                             {topRoles.map((row) => (
                                 <div
                                     key={row.label}
-                                    className="flex items-center gap-3 px-3 py-2.5 border-t border-border-light first:border-t-0"
+                                    className="flex items-baseline gap-3 border-t border-border-light px-4 py-2 text-[13px] first:border-t-0"
                                 >
                                     <span className="font-mono tabular-nums font-semibold w-10 text-right text-text-primary">
                                         {fmtInt(row.count)}
                                     </span>
-                                    <span className="flex-1 truncate text-text-secondary">{row.label}</span>
-                                    <span className="text-[11px] text-text-tertiary">
+                                    <span className="min-w-0 flex-1 text-text-secondary">{row.label}</span>
+                                    <span className="text-[12px] tabular-nums text-text-secondary">
                                         {fmtPct((row.count / summary.total) * 100)}
                                     </span>
                                 </div>
@@ -130,7 +124,7 @@ export function PersonStatisticsOverviewPage({ kind, onSelectSection, stats }) {
                     </Panel>
                 )}
                 {isOperators && topStatuses.length > 0 && (
-                    <Panel title="Status Mix" innerClassName="p-3">
+                    <Panel title="Status Mix">
                         <StatusPieChart data={statusDistribution.slice(0, 6)} />
                     </Panel>
                 )}
@@ -140,12 +134,12 @@ export function PersonStatisticsOverviewPage({ kind, onSelectSection, stats }) {
                             {perPlant.slice(0, 6).map((row) => (
                                 <div
                                     key={row.code}
-                                    className="flex items-center gap-3 px-3 py-2.5 border-t border-border-light first:border-t-0"
+                                    className="flex items-baseline gap-3 border-t border-border-light px-4 py-2 text-[13px] first:border-t-0"
                                 >
                                     <span className="font-mono tabular-nums font-semibold w-12 text-text-primary">
                                         {row.code}
                                     </span>
-                                    <span className="flex-1 truncate text-text-secondary">{row.name}</span>
+                                    <span className="min-w-0 flex-1 text-text-secondary">{row.name}</span>
                                     <span className="font-mono tabular-nums font-semibold text-text-primary">
                                         {fmtInt(row.total)}
                                     </span>
@@ -154,13 +148,12 @@ export function PersonStatisticsOverviewPage({ kind, onSelectSection, stats }) {
                         </div>
                     </Panel>
                 )}
-            </div>
+            </PanelRow>
 
-            <Panel title="Jump Into Details" innerClassName="p-3">
-                <div className="grid gap-3 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <Panel title="Jump Into Details">
+                <div className="grid grid-cols-2 gap-4 md:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
                     {isOperators && (
                         <LaunchpadTile
-                            icon="fa-circle-half-stroke"
                             label="Roster Status"
                             section="status"
                             value={fmtInt(summary.activeCount)}
@@ -169,7 +162,6 @@ export function PersonStatisticsOverviewPage({ kind, onSelectSection, stats }) {
                         />
                     )}
                     <LaunchpadTile
-                        icon="fa-industry"
                         label="Plant Distribution"
                         section="plants"
                         value={fmtInt(perPlant.length)}
@@ -177,7 +169,6 @@ export function PersonStatisticsOverviewPage({ kind, onSelectSection, stats }) {
                         onSelect={onSelectSection}
                     />
                     <LaunchpadTile
-                        icon="fa-user-tag"
                         label={isOperators ? 'Positions' : 'Roles'}
                         section="roles"
                         value={fmtInt(roleDistribution.length)}
@@ -186,7 +177,6 @@ export function PersonStatisticsOverviewPage({ kind, onSelectSection, stats }) {
                     />
                     {isOperators && (
                         <LaunchpadTile
-                            icon="fa-user-plus"
                             label="Hiring & Training"
                             section="hiringTraining"
                             value={fmtInt(stats.hiringTraining?.pendingStarts.length || 0)}
@@ -200,7 +190,6 @@ export function PersonStatisticsOverviewPage({ kind, onSelectSection, stats }) {
                     )}
                     {isOperators && (
                         <LaunchpadTile
-                            icon="fa-star"
                             label="Ratings"
                             section="rating"
                             value={
@@ -222,7 +211,6 @@ export function PersonStatisticsOverviewPage({ kind, onSelectSection, stats }) {
                     )}
                     {!isOperators && stats.managerCoverage && (
                         <LaunchpadTile
-                            icon="fa-shield-halved"
                             label="Coverage & Risk"
                             section="coverage"
                             value={fmtInt(
@@ -239,7 +227,6 @@ export function PersonStatisticsOverviewPage({ kind, onSelectSection, stats }) {
                     )}
                     {!isOperators && (
                         <LaunchpadTile
-                            icon="fa-right-to-bracket"
                             label="Login Activity"
                             section="activity"
                             value={fmtInt(summary.neverLoggedIn)}
