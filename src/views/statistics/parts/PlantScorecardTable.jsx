@@ -6,7 +6,9 @@ const HEAD = 'sticky top-0 z-10 whitespace-nowrap bg-bg-primary px-3 py-2 text-x
 const NUMBER = 'px-3 py-2 text-right font-mono tabular-nums'
 
 /** Per-plant scorecard. Some columns show only if the config or `hasService` allows. Rates are
- *  worked out here from the raw counts in `rows` and `totalFleet`. */
+ *  worked out here from the raw counts in `rows` and `totalFleet`. It scrolls sideways in its own box
+ *  until the card is wide enough to always hold every column; from there the headings stick to the
+ *  page, which a scroll box would prevent. */
 export function PlantScorecardTable({ config, hasService, rows, totalFleet }) {
     if (!rows.length) {
         return (
@@ -32,43 +34,45 @@ export function PlantScorecardTable({ config, hasService, rows, totalFleet }) {
         }
     ].filter(Boolean)
     return (
-        <div className="overflow-x-auto 2xl:overflow-visible">
-            <table className="w-full border-separate border-spacing-0 text-[13px] [&_td]:border-t [&_td]:border-border-light">
-                <thead>
-                    <tr>
-                        <th scope="col" className={`${HEAD} left-0 z-20 text-left`}>
-                            Plant
-                        </th>
-                        {columns.map(({ label }) => (
-                            <th key={label} scope="col" className={`${HEAD} text-right`}>
-                                {label}
+        <div className="[container-type:inline-size]">
+            <div className="overflow-x-auto [@container(min-width:896px)]:overflow-visible">
+                <table className="w-full border-separate border-spacing-0 text-[13px] [&_td]:border-t [&_td]:border-border-light">
+                    <thead>
+                        <tr>
+                            <th scope="col" className={`${HEAD} left-0 z-20 text-left`}>
+                                Plant
                             </th>
-                        ))}
-                    </tr>
-                </thead>
-                <tbody>
-                    {rows.map((plant) => (
-                        <tr key={plant.code}>
-                            <td className="sticky left-0 min-w-[140px] bg-bg-primary px-3 py-2">
-                                <div className="flex items-baseline gap-2">
-                                    <span className="h-2 w-2 shrink-0 rounded-full bg-accent [html.dark_&]:bg-accent-hover" />
-                                    <span className="font-mono font-semibold tabular-nums text-text-primary">
-                                        {plant.code}
-                                    </span>
-                                    {plant.name !== plant.code && (
-                                        <span className="text-text-secondary">{plant.name}</span>
-                                    )}
-                                </div>
-                            </td>
-                            {columns.map(({ label, tone = 'text-text-primary', value }) => (
-                                <td key={label} className={`${NUMBER} ${tone}`}>
-                                    {value(plant)}
-                                </td>
+                            {columns.map(({ label }) => (
+                                <th key={label} scope="col" className={`${HEAD} text-right`}>
+                                    {label}
+                                </th>
                             ))}
                         </tr>
-                    ))}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {rows.map((plant) => (
+                            <tr key={plant.code}>
+                                <td className="sticky left-0 min-w-[140px] [overflow-wrap:anywhere] bg-bg-primary px-3 py-2">
+                                    <div className="flex items-baseline gap-2">
+                                        <span className="h-2 w-2 shrink-0 rounded-full bg-accent [html.dark_&]:bg-accent-hover" />
+                                        <span className="shrink-0 font-mono font-semibold tabular-nums text-text-primary">
+                                            {plant.code}
+                                        </span>
+                                        {plant.name !== plant.code && (
+                                            <span className="text-text-secondary">{plant.name}</span>
+                                        )}
+                                    </div>
+                                </td>
+                                {columns.map(({ label, tone = 'text-text-primary', value }) => (
+                                    <td key={label} className={`${NUMBER} ${tone}`}>
+                                        {value(plant)}
+                                    </td>
+                                ))}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
         </div>
     )
 }
