@@ -1,3 +1,4 @@
+/* eslint-disable react/forbid-dom-props */
 import React, { useLayoutEffect, useRef, useState } from 'react'
 
 const BASE_ROW_DELAY_MS = 80
@@ -35,7 +36,7 @@ function useBoxHeight(cardRef) {
         const measure = () => {
             const top = card.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop
             const room = Math.max(BOX_MIN_HEIGHT, Math.floor(page.clientHeight - top - BOX_BOTTOM_GAP))
-            setBoxHeight(table.offsetWidth > card.clientWidth ? room : null)
+            setBoxHeight(table.offsetWidth > card.clientWidth + 1 ? room : null)
         }
         const observer = new ResizeObserver(measure)
         const toolbar = page.querySelector('[data-section="top"]')
@@ -52,7 +53,7 @@ function ColumnHeading({ label, width, sortDirection, onSort }) {
             scope="col"
             style={{ width }}
             aria-sort={sortDirection && (sortDirection === 'asc' ? 'ascending' : 'descending')}
-            className="border-b border-border-light bg-bg-tertiary p-0 text-xs font-medium text-text-secondary"
+            className="sticky top-[var(--heading-top)] z-20 border-b border-border-light bg-bg-tertiary p-0 text-xs font-medium text-text-secondary"
         >
             {onSort ? (
                 <button
@@ -84,11 +85,11 @@ function ListViewModeSection({ colWidths, items, labels, onSort, renderRow, sort
     return (
         <div
             ref={cardRef}
-            className={`isolate mx-4 mb-6 rounded-card border border-border-light bg-bg-primary md:mx-6 ${boxHeight ? 'overflow-auto overscroll-auto [&_tr>:first-child]:sticky [&_tr>:first-child]:left-0 [&_tr>:first-child]:z-10 [&_tr>:first-child]:border-r' : 'overflow-clip'}`}
-            style={boxHeight ? { maxHeight: boxHeight } : undefined}
+            className={`isolate mx-4 mb-6 rounded-card border border-border-light bg-bg-primary md:mx-6 ${boxHeight ? 'overflow-auto overscroll-auto [&_td:first-child]:sticky [&_td:first-child]:z-10 [&_th:first-child]:z-30 [&_tr>:first-child]:left-0 [&_tr>:first-child]:border-r' : 'overflow-clip'}`}
+            style={{ '--heading-top': boxHeight ? '0px' : 'var(--sticky-cover-height, 0px)', maxHeight: boxHeight }}
         >
             <table className="w-full border-separate border-spacing-0 text-left text-text-primary [&_td]:border-border-light [&_td]:px-3 [&_td]:py-2 [&_td]:align-middle [&_td]:text-[13px]">
-                <thead className={`sticky z-20 ${boxHeight ? 'top-0' : 'top-[var(--sticky-cover-height,0px)]'}`}>
+                <thead>
                     <tr>
                         {labels.map((label, index) => (
                             <ColumnHeading

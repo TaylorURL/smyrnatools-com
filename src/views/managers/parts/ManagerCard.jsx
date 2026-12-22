@@ -13,7 +13,6 @@ function ManagerCard({ manager, plantName, onSelect }) {
             itemType="Manager"
             itemNumber={`${manager.firstName} ${manager.lastName}`}
             onSelect={onSelect ? () => onSelect(manager) : undefined}
-            statusColor={roleColor}
         >
             <div className="flex justify-between items-center py-1">
                 <div className="text-sm text-text-secondary">Email</div>

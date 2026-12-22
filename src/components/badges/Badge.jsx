@@ -101,7 +101,7 @@ export default function Badge({
         '!normal-case !tracking-normal !font-medium !text-text-primary !bg-bg-tertiary !rounded-[3px]',
         sizeCfg.box,
         interactive &&
-            'cursor-pointer transition-colors duration-150 hover:!bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent',
+            'cursor-pointer transition-colors duration-150 hover:!bg-border-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent',
         active && 'ring-1 ring-inset ring-accent/40',
         pulse && 'animate-pulse motion-reduce:animate-none',
         className

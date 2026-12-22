@@ -6,13 +6,6 @@ import StarRating from '../../../components/ratings/StarRating'
 import CardSection from '../../../components/sections/CardSection'
 import DateUtility from '../../../utils/dates/DateUtility'
 
-const STATUS_COLORS = {
-    active: 'var(--status-active)',
-    default: 'var(--status-spare)',
-    inactive: 'var(--status-danger)',
-    terminated: 'var(--status-spare)'
-}
-
 function OperatorCard({
     operator,
     plantName,
@@ -24,7 +17,6 @@ function OperatorCard({
     isDuplicateName
 }) {
     if (!operator) return null
-    const statusColor = STATUS_COLORS[operator.status] || STATUS_COLORS.default
     let trainerName = 'None'
     if (operator.assignedTrainer && operator.assignedTrainer !== '0' && Array.isArray(trainers)) {
         const trainerObj = trainers.find((t) => t.employeeId === operator.assignedTrainer)
@@ -43,7 +35,6 @@ function OperatorCard({
             itemType="Operator"
             itemNumber={operator.name}
             onSelect={onSelect ? () => onSelect(operator) : undefined}
-            statusColor={statusColor}
         >
             {hasScheduledOff && (
                 <Badge

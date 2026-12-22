@@ -144,7 +144,7 @@ function TopSection({
             {title && <PageHeader title={title} actions={actions} />}
             <div
                 ref={sectionRef}
-                className="sticky top-0 z-dropdown bg-bg-secondary px-4 py-4 md:px-6"
+                className={`sticky top-0 z-dropdown bg-bg-secondary px-4 py-4 md:px-6 ${title ? '-mt-4' : ''}`}
                 data-section="top"
                 aria-label="Page controls"
             >

@@ -100,7 +100,7 @@ function OperatorsView({
     const useSidePanel = !embedded && viewMode === 'list' && isWideViewport
     // Phones start on cards whatever was picked on a desktop, and their own choice isn't saved.
     const isMobile = useIsMobile()
-    const [phoneViewMode, setPhoneViewMode] = useState('grid')
+    const [phoneViewMode, setPhoneViewMode] = useState(embedded ? 'list' : 'grid')
     const shownViewMode = isMobile ? phoneViewMode : viewMode
 
     useOperatorsRealtime(setOperators)

@@ -9,7 +9,7 @@ import { getOperatorStatusTone } from '../../../utils/operators/OperatorStatusUt
 
 /** 36px tall, with margins pulled in so they don't make the row taller. */
 const ROW_BUTTON =
-    'relative -my-2 inline-flex h-9 shrink-0 items-center justify-center rounded-[4px] border-none bg-transparent text-[12px] text-text-tertiary cursor-pointer transition-colors duration-150 hover:bg-bg-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent'
+    'relative -my-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border-none bg-transparent text-[12px] text-text-tertiary cursor-pointer transition-colors duration-150 hover:bg-bg-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent'
 
 const computeDaysSinceStatusChange = (operator) => {
     const dateToUse = operator.statusChangedAt || operator.createdAt
@@ -53,7 +53,7 @@ function OperatorListRow({
                         onClick={(e) => handleCopyName(e, operator.name)}
                         title="Copy name"
                         aria-label="Copy operator name"
-                        className={`${ROW_BUTTON} w-7`}
+                        className={`${ROW_BUTTON} -mx-1`}
                     >
                         <i className="fas fa-copy"></i>
                     </button>
@@ -88,7 +88,7 @@ function OperatorListRow({
                         }}
                         title="View comments"
                         aria-label="View comments"
-                        className={`${ROW_BUTTON} w-9`}
+                        className={ROW_BUTTON}
                     >
                         <i className="fas fa-comments" aria-hidden="true"></i>
                         <CountBubble
@@ -106,7 +106,7 @@ function OperatorListRow({
                         }}
                         title="View history"
                         aria-label="View history"
-                        className={`${ROW_BUTTON} w-9`}
+                        className={ROW_BUTTON}
                     >
                         <i className="fas fa-history"></i>
                     </button>

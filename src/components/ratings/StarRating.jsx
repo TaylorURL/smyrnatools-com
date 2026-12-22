@@ -20,10 +20,10 @@ const EMPTY_CLS = 'text-border-light'
 
 /** Star, gap and label sizes, which grow together. */
 const SIZE_STYLES = {
-    lg: { gap: 'gap-1', notRated: '!text-[14px]', pickerTap: 'p-1', star: 'text-[22px]', value: 'text-[14px] ml-2' },
-    md: { gap: 'gap-1', notRated: '!text-[12px]', pickerTap: 'p-1', star: 'text-[16px]', value: 'text-[12px] ml-2' },
-    sm: { gap: 'gap-1', notRated: '!text-[12px]', pickerTap: 'p-0', star: 'text-[12px]', value: 'text-[12px] ml-1' },
-    xs: { gap: 'gap-px', notRated: '!text-[12px]', pickerTap: 'p-0', star: 'text-[10px]', value: 'text-[12px] ml-1' }
+    lg: { gap: 'gap-1', notRated: '!text-[14px]', star: 'text-[22px]', value: 'text-[14px] ml-2' },
+    md: { gap: 'gap-1', notRated: '!text-[12px]', star: 'text-[16px]', value: 'text-[12px] ml-2' },
+    sm: { gap: 'gap-1', notRated: '!text-[12px]', star: 'text-[12px]', value: 'text-[12px] ml-1' },
+    xs: { gap: 'gap-px', notRated: '!text-[12px]', star: 'text-[10px]', value: 'text-[12px] ml-1' }
 }
 
 const VALUE_FORMATTERS = {
@@ -158,8 +158,7 @@ export default function StarRating({
 
     const containerClasses = [
         'inline-flex items-center align-middle leading-none',
-        sizeCfg.gap,
-        isInteractive && 'cursor-pointer',
+        !isInteractive && sizeCfg.gap,
         className
     ]
         .filter(Boolean)
@@ -185,7 +184,7 @@ export default function StarRating({
                         aria-label={`${starNumber} star${starNumber === 1 ? '' : 's'}`}
                         onMouseEnter={() => setHoverValue(starNumber)}
                         onClick={() => handleClick(starNumber)}
-                        className={`${sizeCfg.pickerTap} inline-flex items-center justify-center bg-transparent border-0 cursor-pointer`}
+                        className={`-my-2 inline-flex h-9 w-9 items-center justify-center bg-transparent border-0 cursor-pointer`}
                     >
                         <StarSlot
                             fillPercent={Math.max(

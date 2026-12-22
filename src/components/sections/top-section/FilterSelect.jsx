@@ -17,7 +17,7 @@ export const FilterSelect = ({ value, options, onChange, ariaLabel }) => (
                     ? { label: option, value: option === 'All Positions' || option === 'All Freight' ? '' : option }
                     : option
             return (
-                <option key={label} value={optionValue}>
+                <option key={optionValue} value={optionValue}>
                     {label}
                 </option>
             )

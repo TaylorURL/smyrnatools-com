@@ -6,12 +6,11 @@ import StatusHistoryBar from '../../../components/histories/StatusHistoryBar'
 import StarRating from '../../../components/ratings/StarRating'
 import { getStatusTone } from '../../../constants/statuses/StatusPaletteConstants'
 
-/** Row buttons are 36px tall but pull in their margins, so they don't make the row taller. The ones
- *  inside a cell's text stay narrow to leave the columns their room. */
-const ROW_BUTTON_CLASS =
-    'relative -my-2 inline-flex h-9 shrink-0 items-center justify-center rounded-[4px] border-none bg-transparent text-[12px] text-text-tertiary cursor-pointer transition-colors duration-150 hover:bg-bg-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset'
-const ICON_BUTTON_CLASS = `${ROW_BUTTON_CLASS} w-9`
-const INLINE_BUTTON_CLASS = `${ROW_BUTTON_CLASS} w-7`
+/** Row buttons are 36px square with their margins pulled in, so a row stays one line tall unless
+ *  the operator has trainees to list. */
+const ICON_BUTTON_CLASS =
+    'relative -my-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border-none bg-transparent text-[12px] text-text-tertiary cursor-pointer transition-colors duration-150 hover:bg-bg-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset'
+const COPY_BUTTON_CLASS = `${ICON_BUTTON_CLASS} -mx-1`
 
 /** One row of the asset list. Cells come from the config's columns, each drawn by its `type`. */
 export default function AssetListRow({
@@ -54,7 +53,7 @@ export default function AssetListRow({
             onClick={(event) => handleCopy(event, text)}
             title={title}
             aria-label={title}
-            className={INLINE_BUTTON_CLASS}
+            className={COPY_BUTTON_CLASS}
         >
             <i className="fas fa-copy" />
         </button>
@@ -122,7 +121,7 @@ export default function AssetListRow({
                                             event.stopPropagation()
                                             onOperatorComment?.(operator)
                                         }}
-                                        className={INLINE_BUTTON_CLASS}
+                                        className={ICON_BUTTON_CLASS}
                                         title="Operator comments"
                                         aria-label="Operator comments"
                                     >
@@ -140,7 +139,7 @@ export default function AssetListRow({
                                             event.stopPropagation()
                                             onOperatorHistory?.(operator)
                                         }}
-                                        className={INLINE_BUTTON_CLASS}
+                                        className={ICON_BUTTON_CLASS}
                                         title="Operator history"
                                         aria-label="Operator history"
                                     >
@@ -227,7 +226,7 @@ export default function AssetListRow({
         if (col.type === 'tractor') {
             const tractor = item.assignedTractor ? tractors.find((t) => t.id === item.assignedTractor) : null
             return (
-                <td key={col.key} className={cellClass}>
+                <td key={col.key} className={`tabular-nums ${cellClass || ''}`}>
                     {tractor?.truckNumber || '---'}
                 </td>
             )
