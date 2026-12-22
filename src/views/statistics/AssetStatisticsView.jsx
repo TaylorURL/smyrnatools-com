@@ -78,7 +78,7 @@ function AssetStatisticsView({ config, onSelectAsset }) {
 
     if (isLoading && items.length === 0) {
         return (
-            <div className="flex-1 min-h-0 overflow-y-auto animate-fade-in-fast">
+            <div className="flex-1 min-h-0 overflow-y-auto pt-5 animate-fade-in-fast">
                 <AssetListSkeleton viewMode="list" />
             </div>
         )
@@ -120,7 +120,7 @@ function AssetStatisticsView({ config, onSelectAsset }) {
     }
 
     return (
-        <div className="flex-1 min-h-0 overflow-y-auto animate-fade-in-fast" data-content-scroll>
+        <div className="flex-1 animate-fade-in-fast">
             <div className="flex flex-col gap-5 px-4 py-5 md:px-6">
                 <StatisticsControls
                     anchor={periodState.anchor}
