@@ -1,8 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
-import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
 import TabFadeIn from '../../components/layout/TabFadeIn'
-import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import usePersonStatistics from '../../hooks/statistics/usePersonStatistics'
 import { usePersonStatisticsSections } from '../../hooks/statistics/usePersonStatisticsSections'
@@ -21,12 +19,12 @@ import { PersonStatisticsRolesPage } from './parts/PersonStatisticsRolesPage'
 import { PersonStatisticsStatusPage } from './parts/PersonStatisticsStatusPage'
 import { StatisticsControls } from './parts/StatisticsControls'
 import { StatisticsSectionTabs, StatisticsSidebar } from './parts/StatisticsSidebar'
+import { StatisticsSkeleton } from './parts/StatisticsSkeleton'
 
 /** Statistics for operators or managers, laid out like the asset statistics. It loads its own data,
  *  separate from the list. */
 function PersonStatisticsView({ kind }) {
     const { preferences } = usePreferences()
-    const accentColor = preferences.accentColor || DEFAULT_ACCENT_COLOR
     const [activeSection, setActiveSection] = useState('overview')
     const [selectedPlant, setSelectedPlant] = useState('')
     const periodState = useStatisticsPeriod('month')
@@ -101,15 +99,9 @@ function PersonStatisticsView({ kind }) {
         })
     }, [safeActiveSection])
 
-    if (isLoading && items.length === 0) {
-        return (
-            <div className="flex-1 min-h-0 overflow-y-auto animate-fade-in-fast">
-                <AssetListSkeleton viewMode="list" />
-            </div>
-        )
-    }
+    if (isLoading && items.length === 0) return <StatisticsSkeleton />
 
-    const commonProps = { accentColor, kind, stats }
+    const commonProps = { kind, stats }
     const renderActiveSection = () => {
         switch (safeActiveSection) {
             case 'status':

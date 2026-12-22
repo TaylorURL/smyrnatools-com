@@ -1,8 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
-import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
 import TabFadeIn from '../../components/layout/TabFadeIn'
-import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import useAssetData from '../../hooks/assets/useAssetData'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import useAssetStatistics from '../../hooks/statistics/useAssetStatistics'
@@ -22,12 +20,12 @@ import AssetStatisticsShopPerformancePage from './parts/AssetStatisticsShopPerfo
 import AssetStatisticsVerificationPage from './parts/AssetStatisticsVerificationPage'
 import { StatisticsControls } from './parts/StatisticsControls'
 import { StatisticsSectionTabs, StatisticsSidebar } from './parts/StatisticsSidebar'
+import { StatisticsSkeleton } from './parts/StatisticsSkeleton'
 
 /** Statistics for any asset type, set by `config`. It loads its own data with `useAssetData`, and
  *  the plant and date controls at the top apply to every section. */
 function AssetStatisticsView({ config, onSelectAsset }) {
     const { preferences } = usePreferences()
-    const accentColor = preferences.accentColor || DEFAULT_ACCENT_COLOR
     const [activeSection, setActiveSection] = useState('overview')
     const [selectedPlant, setSelectedPlant] = useState('')
     const periodState = useStatisticsPeriod('month')
@@ -76,16 +74,9 @@ function AssetStatisticsView({ config, onSelectAsset }) {
         })
     }, [safeActiveSection])
 
-    if (isLoading && items.length === 0) {
-        return (
-            <div className="flex-1 min-h-0 overflow-y-auto animate-fade-in-fast">
-                <AssetListSkeleton viewMode="list" />
-            </div>
-        )
-    }
+    if (isLoading && items.length === 0) return <StatisticsSkeleton />
 
     const commonPageProps = {
-        accentColor,
         config,
         onSelectAsset,
         stats

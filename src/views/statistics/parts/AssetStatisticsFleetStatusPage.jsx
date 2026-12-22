@@ -4,6 +4,7 @@ import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { AssetWatchlistTable } from './AssetWatchlistTable'
 import { CategoricalBarChart } from './CategoricalBarChart'
+import { ChartNote, ListPanel, PanelRow } from './StatisticsPanels'
 import { StatusPieChart } from './StatusPieChart'
 
 /** Fleet Status: status mix (In Shop split by sub-status), time in status, and the longest held.
@@ -20,26 +21,20 @@ export function AssetStatisticsFleetStatusPage({ onSelectAsset, stats }) {
                 <Stat label="Retired" value={fmtInt(summary.retiredCount)} hint="out of fleet" />
             </StatGroup>
 
-            <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
-                <Panel title="Status Mix" innerClassName="p-3">
+            <PanelRow>
+                <Panel title="Status Mix">
                     <StatusPieChart data={statusDistribution} />
                 </Panel>
-                <Panel title="Days in Current Status" innerClassName="p-3">
+                <Panel title="Days in Current Status">
                     <CategoricalBarChart data={tenureBuckets} />
-                    <div className="mt-2 text-[11px] text-text-tertiary">
+                    <ChartNote>
                         Tenure measured from <span className="font-semibold">statusChangedAt</span> (falls back to
                         createdAt). Useful for spotting shop tails or spares that have been parked too long.
-                    </div>
+                    </ChartNote>
                 </Panel>
-            </div>
+            </PanelRow>
 
-            <Panel
-                title="Longest in Current Status"
-                innerClassName="p-0"
-                right={
-                    <span className="text-[11px] text-text-tertiary">{`Showing ${longestInStatus.length} assets`}</span>
-                }
-            >
+            <ListPanel title="Longest in Current Status" note={`Showing ${longestInStatus.length} assets`}>
                 <AssetWatchlistTable
                     headerLabel="Days in status"
                     onSelect={onSelectAsset}
@@ -47,7 +42,7 @@ export function AssetStatisticsFleetStatusPage({ onSelectAsset, stats }) {
                     valueAccessor={(row) => row.days}
                     valueFormatter={(value) => `${fmtInt(value)}d`}
                 />
-            </Panel>
+            </ListPanel>
         </div>
     )
 }

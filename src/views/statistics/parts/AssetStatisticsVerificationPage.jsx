@@ -1,10 +1,10 @@
-/* eslint-disable react/forbid-dom-props */
 import React, { useMemo } from 'react'
 
-import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
+import { Stat, StatGroup } from '../../../components/layout/Panel'
 import { itemDisplayId } from '../../../hooks/statistics/useAssetStatistics'
 import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { AssetWatchlistTable } from './AssetWatchlistTable'
+import { ListPanel } from './StatisticsPanels'
 
 const displayStatus = (item) => {
     const status = String(item.status || 'Unknown')
@@ -102,38 +102,14 @@ export function AssetStatisticsVerificationPage({ config, onSelectAsset, stats }
                 />
             </StatGroup>
 
-            <div className="grid gap-4 grid-cols-2 md:grid-cols-4">
-                <Panel title="Missing VIN" innerClassName="p-3">
-                    <div className="font-mono tabular-nums font-bold text-text-primary" style={{ fontSize: 24 }}>
-                        {fmtInt(summary.missingVin)}
-                    </div>
-                    <div className="text-[11px] text-text-tertiary">asset records without a VIN</div>
-                </Panel>
-                <Panel title="Missing Make" innerClassName="p-3">
-                    <div className="font-mono tabular-nums font-bold text-text-primary" style={{ fontSize: 24 }}>
-                        {fmtInt(summary.missingMake)}
-                    </div>
-                    <div className="text-[11px] text-text-tertiary">manufacturer blank</div>
-                </Panel>
-                <Panel title="Missing Model" innerClassName="p-3">
-                    <div className="font-mono tabular-nums font-bold text-text-primary" style={{ fontSize: 24 }}>
-                        {fmtInt(summary.missingModel)}
-                    </div>
-                    <div className="text-[11px] text-text-tertiary">model name blank</div>
-                </Panel>
-                <Panel title="Missing Year" innerClassName="p-3">
-                    <div className="font-mono tabular-nums font-bold text-text-primary" style={{ fontSize: 24 }}>
-                        {fmtInt(summary.missingYear)}
-                    </div>
-                    <div className="text-[11px] text-text-tertiary">model year blank</div>
-                </Panel>
-            </div>
+            <StatGroup>
+                <Stat label="Missing VIN" value={fmtInt(summary.missingVin)} hint="asset records without a VIN" />
+                <Stat label="Missing Make" value={fmtInt(summary.missingMake)} hint="manufacturer blank" />
+                <Stat label="Missing Model" value={fmtInt(summary.missingModel)} hint="model name blank" />
+                <Stat label="Missing Year" value={fmtInt(summary.missingYear)} hint="model year blank" />
+            </StatGroup>
 
-            <Panel
-                title="Unverified Assets"
-                innerClassName="p-0"
-                right={<span className="text-[11px] text-text-tertiary">{`Showing ${unverifiedAssets.length}`}</span>}
-            >
+            <ListPanel title="Unverified Assets" note={`Showing ${unverifiedAssets.length}`}>
                 <AssetWatchlistTable
                     headerLabel="Days since edit"
                     onSelect={onSelectAsset}
@@ -141,13 +117,9 @@ export function AssetStatisticsVerificationPage({ config, onSelectAsset, stats }
                     valueAccessor={(row) => row.days}
                     valueFormatter={(value) => (value == null ? 'Never' : `${fmtInt(value)}d`)}
                 />
-            </Panel>
+            </ListPanel>
 
-            <Panel
-                title="Assets Missing Identification Fields"
-                innerClassName="p-0"
-                right={<span className="text-[11px] text-text-tertiary">{`Showing ${missingDataAssets.length}`}</span>}
-            >
+            <ListPanel title="Assets Missing Identification Fields" note={`Showing ${missingDataAssets.length}`}>
                 <AssetWatchlistTable
                     headerLabel="Fields missing"
                     onSelect={onSelectAsset}
@@ -155,7 +127,7 @@ export function AssetStatisticsVerificationPage({ config, onSelectAsset, stats }
                     valueAccessor={(row) => row.missing.length}
                     valueFormatter={(_value, row) => row.missing.join(', ')}
                 />
-            </Panel>
+            </ListPanel>
         </div>
     )
 }

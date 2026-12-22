@@ -5,6 +5,7 @@ import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility
 import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import { AssetWatchlistTable } from './AssetWatchlistTable'
 import { CategoricalBarChart } from './CategoricalBarChart'
+import { ChartNote, ListPanel } from './StatisticsPanels'
 
 const SERVICE_BUCKETS = [
     { label: '0–30d', max: 30 },
@@ -89,18 +90,14 @@ export function AssetStatisticsServicePage({ onSelectAsset, stats }) {
                 )}
             </StatGroup>
 
-            <Panel title="Days Since Last Service" innerClassName="p-3">
-                <CategoricalBarChart data={serviceBuckets} height={220} />
-                <div className="mt-2 text-[11px] text-text-tertiary">
+            <Panel title="Days Since Last Service">
+                <CategoricalBarChart data={serviceBuckets} />
+                <ChartNote>
                     Past-due threshold is <span className="font-semibold">180 days</span> for every asset type.
-                </div>
+                </ChartNote>
             </Panel>
 
-            <Panel
-                title="Longest Overdue"
-                innerClassName="p-0"
-                right={<span className="text-[11px] text-text-tertiary">{`Showing ${overdueServiceList.length}`}</span>}
-            >
+            <ListPanel title="Longest Overdue" note={`Showing ${overdueServiceList.length}`}>
                 <AssetWatchlistTable
                     headerLabel="Last serviced"
                     onSelect={onSelectAsset}
@@ -116,7 +113,7 @@ export function AssetStatisticsServicePage({ onSelectAsset, stats }) {
                             : base
                     }}
                 />
-            </Panel>
+            </ListPanel>
         </div>
     )
 }

@@ -7,6 +7,7 @@ import { starLabel } from '../../../utils/statistics/PersonStatisticsUtility'
 import { AssetWatchlistTable } from './AssetWatchlistTable'
 import { CategoricalBarChart } from './CategoricalBarChart'
 import { CleanlinessPlantList } from './CleanlinessPlantList'
+import { ChartNote, ListPanel, PanelRow } from './StatisticsPanels'
 
 function StarStrip({ rating }) {
     return <StarRating value={rating} tone="warning" size="sm" />
@@ -45,21 +46,17 @@ export function AssetStatisticsCleanlinessPage({ onSelectAsset, stats }) {
                 <Stat label="Plants rated" value={fmtInt(cleanlinessByPlant.length)} hint="have at least one rating" />
             </StatGroup>
 
-            <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
-                <Panel title="Cleanliness Distribution" innerClassName="p-3">
-                    <CategoricalBarChart data={distribution} height={220} />
-                    <div className="mt-2 text-[11px] text-text-tertiary">Below 3 Stars counts as dirty.</div>
+            <PanelRow>
+                <Panel title="Cleanliness Distribution">
+                    <CategoricalBarChart data={distribution} />
+                    <ChartNote>Below 3 Stars counts as dirty.</ChartNote>
                 </Panel>
-                <Panel title="Average Rating by Plant" innerClassName="p-3">
+                <Panel title="Average Rating by Plant">
                     <CleanlinessPlantList rows={cleanlinessByPlant} />
                 </Panel>
-            </div>
+            </PanelRow>
 
-            <Panel
-                title="Dirty Fleet"
-                innerClassName="p-0"
-                right={<span className="text-[11px] text-text-tertiary">{`Showing ${dirtyAssets.length}`}</span>}
-            >
+            <ListPanel title="Dirty Fleet" note={`Showing ${dirtyAssets.length}`}>
                 <AssetWatchlistTable
                     headerLabel="Rating"
                     onSelect={onSelectAsset}
@@ -67,7 +64,7 @@ export function AssetStatisticsCleanlinessPage({ onSelectAsset, stats }) {
                     valueAccessor={(row) => row.rating}
                     valueFormatter={(value) => <StarStrip rating={value} />}
                 />
-            </Panel>
+            </ListPanel>
         </div>
     )
 }

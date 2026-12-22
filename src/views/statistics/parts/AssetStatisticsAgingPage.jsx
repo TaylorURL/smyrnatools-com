@@ -4,6 +4,7 @@ import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { AssetWatchlistTable } from './AssetWatchlistTable'
 import { CategoricalBarChart } from './CategoricalBarChart'
+import { ChartNote, ListPanel } from './StatisticsPanels'
 
 /** Fleet Aging: assets by model year and the oldest ones still working. Assets with no year count
  *  as "Unknown" and aren't in the oldest list. */
@@ -40,19 +41,15 @@ export function AssetStatisticsAgingPage({ onSelectAsset, stats }) {
                 />
             </StatGroup>
 
-            <Panel title="Model Year Distribution" innerClassName="p-3">
-                <CategoricalBarChart data={histogram} height={240} />
-                <div className="mt-2 text-[11px] text-text-tertiary">
+            <Panel title="Model Year Distribution">
+                <CategoricalBarChart data={histogram} />
+                <ChartNote>
                     Buckets reflect age vs. {currentYear}. Assets without a recorded year roll into the
                     &quot;Unknown&quot; bucket.
-                </div>
+                </ChartNote>
             </Panel>
 
-            <Panel
-                title="Oldest Assets in Operation"
-                innerClassName="p-0"
-                right={<span className="text-[11px] text-text-tertiary">{`Showing ${oldestAssets.length}`}</span>}
-            >
+            <ListPanel title="Oldest Assets in Operation" note={`Showing ${oldestAssets.length}`}>
                 <AssetWatchlistTable
                     headerLabel="Year · Hours"
                     onSelect={onSelectAsset}
@@ -62,7 +59,7 @@ export function AssetStatisticsAgingPage({ onSelectAsset, stats }) {
                         row.hours != null && row.hours > 0 ? `${value} · ${fmtInt(Math.round(row.hours))}h` : `${value}`
                     }
                 />
-            </Panel>
+            </ListPanel>
         </div>
     )
 }

@@ -4,6 +4,7 @@ import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { CategoricalBarChart } from './CategoricalBarChart'
 import { PlantScorecardTable } from './PlantScorecardTable'
+import { ListPanel } from './StatisticsPanels'
 
 /** Plant Distribution: a scorecard per plant and a chart of the 12 biggest. `perPlant` comes sorted
  *  by size; assets with no plant are in an UNASSIGNED row, so totals add up. */
@@ -31,22 +32,18 @@ export function AssetStatisticsPlantDistributionPage({ config, stats }) {
                 <Stat label="Shop concentration" value={fmtInt(summary.shopCount)} hint="across all plants" />
             </StatGroup>
 
-            <Panel title="Top Plants by Fleet Count" innerClassName="p-3">
-                <CategoricalBarChart data={topPlants} height={240} />
+            <Panel title="Top Plants by Fleet Count">
+                <CategoricalBarChart data={topPlants} />
             </Panel>
 
-            <Panel
-                title="Per-Plant Scorecard"
-                innerClassName="p-0"
-                right={<span className="text-[11px] text-text-tertiary">{`Showing ${perPlant.length} plants`}</span>}
-            >
+            <ListPanel title="Per-Plant Scorecard" note={`Showing ${perPlant.length} plants`}>
                 <PlantScorecardTable
                     config={config}
                     hasService={summary.hasService}
                     rows={perPlant}
                     totalFleet={total}
                 />
-            </Panel>
+            </ListPanel>
         </div>
     )
 }

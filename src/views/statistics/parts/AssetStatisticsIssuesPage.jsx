@@ -1,8 +1,15 @@
 import React, { useMemo } from 'react'
 
-import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
+import { Stat, StatGroup } from '../../../components/layout/Panel'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { AssetWatchlistTable } from './AssetWatchlistTable'
+import { ListPanel, PLANT_COLUMN, TablePanel } from './StatisticsPanels'
+
+const PLANT_ISSUE_COLUMNS = [
+    PLANT_COLUMN,
+    { kind: 'total', label: 'Open Issues', value: (row) => fmtInt(row.openIssues) },
+    { kind: 'quiet', label: 'Fleet', value: (row) => fmtInt(row.total) }
+]
 
 /** Open issues per asset and per plant, from the `openIssuesCount` that `useAssetData` adds. */
 export function AssetStatisticsIssuesPage({ onSelectAsset, stats }) {
@@ -35,11 +42,7 @@ export function AssetStatisticsIssuesPage({ onSelectAsset, stats }) {
                 />
             </StatGroup>
 
-            <Panel
-                title="Assets With the Most Open Issues"
-                innerClassName="p-0"
-                right={<span className="text-[11px] text-text-tertiary">{`Showing ${topIssueAssets.length}`}</span>}
-            >
+            <ListPanel title="Assets With the Most Open Issues" note={`Showing ${topIssueAssets.length}`}>
                 <AssetWatchlistTable
                     headerLabel="Open issues"
                     onSelect={onSelectAsset}
@@ -47,57 +50,15 @@ export function AssetStatisticsIssuesPage({ onSelectAsset, stats }) {
                     valueAccessor={(row) => row.openIssues}
                     valueFormatter={(value) => fmtInt(value)}
                 />
-            </Panel>
+            </ListPanel>
 
-            <Panel
+            <TablePanel
+                columns={PLANT_ISSUE_COLUMNS}
+                empty="No open issues on any plant in scope."
+                note={`Showing ${plantsWithIssues.length}`}
+                rows={plantsWithIssues}
                 title="Issues by Plant"
-                innerClassName="p-0"
-                right={<span className="text-[11px] text-text-tertiary">{`Showing ${plantsWithIssues.length}`}</span>}
-            >
-                {plantsWithIssues.length === 0 ? (
-                    <div className="text-[12px] py-4 text-center text-text-tertiary">
-                        No open issues on any plant in scope.
-                    </div>
-                ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-[12px] border-collapse">
-                            <thead>
-                                <tr className="text-text-tertiary">
-                                    <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                        Plant
-                                    </th>
-                                    <th scope="col" className="text-right font-medium text-[12px] px-3 py-2">
-                                        Open Issues
-                                    </th>
-                                    <th scope="col" className="text-right font-medium text-[12px] px-3 py-2">
-                                        Fleet
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {plantsWithIssues.map((row) => (
-                                    <tr key={row.code} className="border-t border-border-light">
-                                        <td className="px-3 py-2">
-                                            <span className="font-mono tabular-nums font-semibold text-text-primary">
-                                                {row.code}
-                                            </span>
-                                            {row.name !== row.code && (
-                                                <span className="ml-2 text-text-secondary">{row.name}</span>
-                                            )}
-                                        </td>
-                                        <td className="px-3 py-2 text-right font-mono tabular-nums font-semibold text-text-primary">
-                                            {fmtInt(row.openIssues)}
-                                        </td>
-                                        <td className="px-3 py-2 text-right font-mono tabular-nums text-text-secondary">
-                                            {fmtInt(row.total)}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </Panel>
+            />
         </div>
     )
 }
