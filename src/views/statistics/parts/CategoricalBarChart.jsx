@@ -79,7 +79,7 @@ export function CategoricalBarChart({ data, valueKey = 'count', xKey = 'label' }
     return (
         <div
             className="h-[220px] text-accent [html.dark_&]:text-accent-hover"
-            style={beside ? { height: names.length * (nameLines * LINE_HEIGHT + 12) + 40 } : undefined}
+            style={beside ? { height: Math.max(220, names.length * (nameLines * LINE_HEIGHT + 12) + 40) } : undefined}
         >
             <ResponsiveContainer width="100%" height="100%" onResize={setWidth}>
                 <BarChart
