@@ -14,7 +14,7 @@ export function Section({ children, expanded, onToggle, status, subtitle, title 
                     {status}
                     <span className="min-w-0 flex-1">
                         <span className="block">{title}</span>
-                        <span className="mt-1 block font-body text-xs font-normal leading-tight text-text-secondary">
+                        <span className="mt-1 block font-sans text-xs font-normal leading-tight text-text-secondary">
                             {subtitle}
                         </span>
                     </span>

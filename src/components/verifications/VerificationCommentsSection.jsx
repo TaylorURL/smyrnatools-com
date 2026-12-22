@@ -91,7 +91,7 @@ function AddCommentComposer({ onAddComment }) {
                     type="button"
                     onClick={handleSubmit}
                     disabled={!text.trim() || isSubmitting}
-                    className="btn-primary max-md:h-11"
+                    className="btn-secondary max-md:h-11"
                 >
                     <i
                         className={`fas ${isSubmitting ? 'fa-spinner fa-spin' : 'fa-paper-plane'} text-[12px]`}
