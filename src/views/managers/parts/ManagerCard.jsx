@@ -20,6 +20,7 @@ function ManagerCard({ manager, plantName, onSelect }) {
                     <Badge
                         variant="custom"
                         bg={getRoleColor(manager)}
+                        className="!h-auto min-h-[20px] max-w-full !whitespace-normal !leading-tight"
                         title={`Role: ${manager.roleName}, Weight: ${manager.roleWeight || 0}`}
                     >
                         {manager.roleName || 'Unknown'}
