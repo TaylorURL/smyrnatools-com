@@ -36,7 +36,7 @@ function CategoryTick({ payload, slot, x, y }) {
 /** Bar chart for bucketed counts. `xKey` and `valueKey` name the label and count fields; the value
  *  is always shown as a number of assets. Every name is drawn in full: names wrap, and a chart with
  *  more of them than fit scrolls sideways inside its card. */
-export function CategoricalBarChart({ data, height = 220, valueKey = 'count', xKey = 'label' }) {
+export function CategoricalBarChart({ data, valueKey = 'count', xKey = 'label' }) {
     const [width, setWidth] = useState(0)
     if (!data?.length) {
         return (
@@ -52,8 +52,8 @@ export function CategoricalBarChart({ data, height = 220, valueKey = 'count', xK
     return (
         <div className="overflow-x-auto overflow-y-hidden">
             <div
-                className="text-accent [html.dark_&]:text-accent-hover"
-                style={{ height, minWidth: smallestSlot * names.length + Y_AXIS_WIDTH + RIGHT_MARGIN }}
+                className="h-[220px] text-accent [html.dark_&]:text-accent-hover"
+                style={{ minWidth: smallestSlot * names.length + Y_AXIS_WIDTH + RIGHT_MARGIN }}
             >
                 <ResponsiveContainer width="100%" height="100%" onResize={setWidth}>
                     <BarChart data={data} margin={{ bottom: 0, left: 0, right: RIGHT_MARGIN, top: 12 }}>
