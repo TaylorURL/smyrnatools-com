@@ -87,7 +87,7 @@ export function StatisticsControls({
                 <button
                     type="button"
                     onClick={() => setSelectedPlant('')}
-                    className="h-9 cursor-pointer rounded-[4px] border-none bg-transparent px-2 text-[13px] text-text-secondary underline-offset-2 transition-colors duration-150 ease-out hover:text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary motion-reduce:transition-none"
+                    className="h-9 cursor-pointer rounded-[4px] border-none bg-transparent px-2 text-[13px] text-text-secondary underline-offset-2 transition-colors duration-150 ease-out hover:text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none"
                 >
                     Clear plant
                 </button>

@@ -87,7 +87,7 @@ export function StatisticsTimeRange({
     setPeriod
 }) {
     return (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
             {/* Seven periods are wider than a phone, so the row scrolls. */}
             <div className="max-w-full overflow-x-auto [scrollbar-width:none]">
                 <div className="w-max">
