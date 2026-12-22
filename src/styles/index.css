@@ -182,7 +182,6 @@
     /* The dark layer behind dialogs. It stays dark in every theme. */
     --scrim: rgba(15, 23, 42, 0.65);
     --scrim-cutout: rgba(0, 0, 0, 0.6);
-    --status-retired: #dc2626;
     --status-ready: #16a34a;
     --status-third-party: #f59e0b;
     --status-waiting: #ea580c;
@@ -203,9 +202,8 @@
     --role-safety: #dc2626;
     --role-other: #64748b;
     --status-active: #1d7f45;
-    /* Aliases for the two spellings src/views still names. */
+    /* Alias for the spelling the views name. */
     --error: var(--danger);
-    --status-inshop: var(--status-shop);
     --status-warning: #a8670d;
     --status-danger: #c42b2b;
     --status-shop: #2563a8;
@@ -215,8 +213,6 @@
     --notice-warning-strong: #92400e;
     --notice-success: #16a34a;
     --notice-success-border: #bbf7d0;
-    --tint-warning-line: #fde68a;
-    --tint-success-ink-deep: #166534;
     --tint-emerald-ink: #059669;
     --tint-warning-ink-deep: #a16207;
     --tint-info-ink-deep: #1e40af;
@@ -306,8 +302,6 @@ html.dark {
     --notice-warning-strong: #fcd34d;
     --notice-success: #4ade80;
     --notice-success-border: #153d15;
-    --tint-warning-line: #45381a;
-    --tint-success-ink-deep: #86efac;
     --tint-emerald-ink: #34d399;
     --tint-warning-ink-deep: #fcd34d;
     --tint-info-ink-deep: #93c5fd;
