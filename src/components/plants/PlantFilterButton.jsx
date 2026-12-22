@@ -8,7 +8,7 @@ function PlantFilterButton({ displayText, onClick }) {
         <button
             type="button"
             onClick={onClick}
-            aria-label="Filter by plant"
+            aria-label={`Filter by plant: ${displayText}`}
             aria-haspopup="dialog"
             title="Filter by plant"
             className={`${CONTROL} inline-flex w-full cursor-pointer items-center gap-2 px-3 hover:bg-bg-hover md:w-auto`}
