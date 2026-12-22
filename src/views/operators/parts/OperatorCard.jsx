@@ -5,6 +5,17 @@ import PhoneLink from '../../../components/people/PhoneLink'
 import StarRating from '../../../components/ratings/StarRating'
 import CardSection from '../../../components/sections/CardSection'
 import DateUtility from '../../../utils/dates/DateUtility'
+import { getOperatorStatusTone } from '../../../utils/operators/OperatorStatusUtility'
+
+/** One labelled value on an operator or manager card; `wide` takes the whole row. */
+export function CardField({ children, label, wide }) {
+    return (
+        <div className={`min-w-0 ${wide ? 'col-span-2' : ''}`}>
+            <dt className="text-xs text-text-secondary">{label}</dt>
+            <dd className="m-0 break-words text-[13px] text-text-primary">{children}</dd>
+        </div>
+    )
+}
 
 function OperatorCard({
     operator,
@@ -36,90 +47,56 @@ function OperatorCard({
             itemNumber={operator.name}
             onSelect={onSelect ? () => onSelect(operator) : undefined}
         >
-            {hasScheduledOff && (
-                <Badge
-                    tone="accent"
-                    size="sm"
-                    shape="pill"
-                    icon="calendar-alt"
-                    title="Has scheduled days off"
-                    aria-label="Has scheduled days off"
-                    className="absolute top-2 right-2"
-                />
-            )}
-            {isDuplicateName && (
-                <Badge
-                    tone="warning"
-                    size="sm"
-                    shape="pill"
-                    icon="exclamation-triangle"
-                    title="Duplicate name"
-                    aria-label="Duplicate name"
-                    className="absolute top-2 right-8"
-                />
-            )}
-            {children}
-            <div className="flex justify-between items-center py-1">
-                <div className="text-sm text-text-secondary">Plant</div>
-                <div className="text-sm font-medium">{plantName || 'None'}</div>
-            </div>
-            <div className="flex justify-between items-center py-1">
-                <div className="text-sm text-text-secondary">Status</div>
-                <div className="text-sm font-medium">{operator.status || 'Unknown'}</div>
-            </div>
-            <div className="flex justify-between items-center py-1">
-                <div className="text-sm text-text-secondary">Employee ID</div>
-                <div className="text-sm font-medium">{operator.smyrnaId || 'Not Assigned'}</div>
-            </div>
-            <div className="flex justify-between items-center py-1">
-                <div className="text-sm text-text-secondary">Phone</div>
-                <div className="text-sm font-medium">
-                    {operator.phone ? <PhoneLink phone={operator.phone} /> : 'Not Set'}
-                </div>
-            </div>
-            {operator.status === 'Pending Start' && (
-                <div className="flex justify-between items-center py-1">
-                    <div className="text-sm text-text-secondary">Pending Start Date</div>
-                    <div className="text-sm font-medium">
-                        {operator.pendingStartDate ? DateUtility.formatDate(operator.pendingStartDate) : 'Not Set'}
-                    </div>
-                </div>
-            )}
-            <div className="flex justify-between items-center py-1">
-                <div className="text-sm text-text-secondary">Role</div>
-                <div className="text-sm font-medium">
-                    {operator.isTrainer ? (
+            {(hasScheduledOff || isDuplicateName) && (
+                <div className="absolute right-4 top-4 flex gap-1">
+                    {isDuplicateName && (
+                        <Badge
+                            tone="warning"
+                            icon="exclamation-triangle"
+                            title="Duplicate name"
+                            aria-label="Duplicate name"
+                        />
+                    )}
+                    {hasScheduledOff && (
                         <Badge
                             tone="accent"
-                            size="md"
-                            shape="pill"
-                            weight="semibold"
-                            uppercase={false}
-                            icon="graduation-cap"
-                        >
+                            icon="calendar-alt"
+                            title="Has scheduled days off"
+                            aria-label="Has scheduled days off"
+                        />
+                    )}
+                </div>
+            )}
+            {children}
+            <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3">
+                <CardField label="Plant">{plantName || 'None'}</CardField>
+                <CardField label="Status">
+                    <Badge tone={getOperatorStatusTone(operator.status)}>{operator.status || 'Unknown'}</Badge>
+                </CardField>
+                <CardField label="Employee ID">{operator.smyrnaId || 'Not Assigned'}</CardField>
+                <CardField label="Phone">{operator.phone ? <PhoneLink phone={operator.phone} /> : 'Not Set'}</CardField>
+                {operator.status === 'Pending Start' && (
+                    <CardField label="Pending Start Date">
+                        {operator.pendingStartDate ? DateUtility.formatDate(operator.pendingStartDate) : 'Not Set'}
+                    </CardField>
+                )}
+                <CardField label="Role">
+                    {operator.isTrainer ? (
+                        <Badge tone="accent" icon="graduation-cap">
                             Trainer
                         </Badge>
                     ) : (
                         'Operator'
                     )}
-                </div>
-            </div>
-            {operator.position && (
-                <div className="flex justify-between items-center py-1">
-                    <div className="text-sm text-text-secondary">Position</div>
-                    <div className="text-sm font-medium">{operator.position || 'Not Specified'}</div>
-                </div>
-            )}
-            {!operator.isTrainer && operator.status !== 'Active' && (
-                <div className="flex justify-between items-center py-1">
-                    <div className="text-sm text-text-secondary">Trainer</div>
-                    <div className="text-sm font-medium">{trainerName}</div>
-                </div>
-            )}
-            <div className="flex justify-between items-center py-1">
-                <div className="text-sm text-text-secondary">Rating</div>
-                <StarRating value={displayRating} tone="warning" size="sm" />
-            </div>
+                </CardField>
+                {operator.position && <CardField label="Position">{operator.position}</CardField>}
+                {!operator.isTrainer && operator.status !== 'Active' && (
+                    <CardField label="Trainer">{trainerName}</CardField>
+                )}
+                <CardField label="Rating">
+                    <StarRating value={displayRating} tone="warning" size="sm" />
+                </CardField>
+            </dl>
         </CardSection>
     )
 }

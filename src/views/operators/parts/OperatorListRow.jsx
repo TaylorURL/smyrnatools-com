@@ -9,7 +9,7 @@ import { getOperatorStatusTone } from '../../../utils/operators/OperatorStatusUt
 
 /** 36px tall, with margins pulled in so they don't make the row taller. */
 const ROW_BUTTON =
-    'relative -my-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border-none bg-transparent text-[12px] text-text-tertiary cursor-pointer transition-colors duration-150 hover:bg-bg-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent'
+    'relative -my-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border-none bg-transparent text-[12px] text-text-tertiary cursor-pointer transition-colors duration-150 hover:bg-bg-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
 
 const computeDaysSinceStatusChange = (operator) => {
     const dateToUse = operator.statusChangedAt || operator.createdAt
@@ -44,7 +44,7 @@ function OperatorListRow({
 }) {
     return (
         <tr onClick={() => onSelect(operator)} className={className} style={style}>
-            <td>{operator.plantCode || '—'}</td>
+            <td className="h-12 font-mono tabular-nums">{operator.plantCode || '—'}</td>
             <td className="font-semibold">
                 <div className="flex items-center gap-1">
                     <span className={duplicate ? 'duplicate' : ''}>{operator.name}</span>

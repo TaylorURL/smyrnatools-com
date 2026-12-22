@@ -20,7 +20,7 @@ import ManagerDetailView from './ManagerDetailView'
 import ManagerCard from './parts/ManagerCard'
 
 const LIST_COLUMN_LABELS = ['Plant', 'Email', 'First Name', 'Last Name', 'Role', 'Last Login']
-const LIST_COLUMN_WIDTHS = ['10%', '23%', '14%', '14%', '17%', '22%']
+const LIST_COLUMN_WIDTHS = ['10%', '24%', '14%', '14%', '16%', '22%']
 
 /** Managers in the selected region's plants (Home Office sees all). With `onSelectManager`, a pick
  *  goes to the caller instead of opening details. */
@@ -327,7 +327,7 @@ function ManagersView({ title = 'Managers', onSelectManager }) {
                                 onSort={handleHeaderClick}
                                 renderRow={(manager) => (
                                     <tr key={manager.id} onClick={() => handleSelectManager(manager)}>
-                                        <td>{manager.plantCode || '\u2014'}</td>
+                                        <td className="h-12 font-mono tabular-nums">{manager.plantCode || '\u2014'}</td>
                                         <td className="font-semibold">{manager.email || '\u2014'}</td>
                                         <td className="text-text-secondary">{manager.firstName || '\u2014'}</td>
                                         <td className="text-text-secondary">{manager.lastName || '\u2014'}</td>
