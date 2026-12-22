@@ -8,7 +8,7 @@ const HEAD = 'sticky top-0 z-10 bg-bg-tertiary px-3 py-2 text-xs font-medium tex
 /** A "top assets" table: name, plant, status, and one value column set by `headerLabel`,
  *  `valueAccessor` and `valueFormatter`. A value given as a list of parts is written with dots between
  *  them and breaks only there. `onSelect` gets the whole row. */
-export function AssetWatchlistTable({ headerLabel, onSelect, rows, valueAccessor, valueFormatter }) {
+export function AssetWatchlistTable({ fitsFrom = 340, headerLabel, onSelect, rows, valueAccessor, valueFormatter }) {
     if (!rows.length) {
         return (
             <div className="px-4 py-4 text-center text-[13px] text-text-secondary">
@@ -17,7 +17,7 @@ export function AssetWatchlistTable({ headerLabel, onSelect, rows, valueAccessor
         )
     }
     return (
-        <ScrollTable fitsFrom={640}>
+        <ScrollTable fitsFrom={fitsFrom}>
             <thead>
                 <tr>
                     <th scope="col" className={`${HEAD} left-0 z-20 whitespace-nowrap text-left`}>

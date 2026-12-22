@@ -84,6 +84,7 @@ export function PersonStatisticsRatingPage({ stats }) {
             </Panel>
             <TablePanel
                 columns={LOW_RATED_COLUMNS}
+                fitsFrom={372}
                 empty="No low-rated operators in scope. Roster is healthy."
                 note={`Showing ${lowestRatedOperators.length}`}
                 rows={lowestRatedOperators}

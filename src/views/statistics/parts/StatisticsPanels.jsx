@@ -35,8 +35,10 @@ export function ListPanel({ children, note, title }) {
 
 /** Card width from which a table is sure to fit, written out in full so Tailwind finds the classes. */
 const FITS_FROM = {
+    320: '[@container(min-width:320px)]:max-h-none [@container(min-width:320px)]:overflow-visible',
     340: '[@container(min-width:340px)]:max-h-none [@container(min-width:340px)]:overflow-visible',
-    640: '[@container(min-width:640px)]:max-h-none [@container(min-width:640px)]:overflow-visible',
+    356: '[@container(min-width:356px)]:max-h-none [@container(min-width:356px)]:overflow-visible',
+    372: '[@container(min-width:372px)]:max-h-none [@container(min-width:372px)]:overflow-visible',
     896: '[@container(min-width:896px)]:max-h-none [@container(min-width:896px)]:overflow-visible'
 }
 
@@ -95,13 +97,13 @@ export const PLANT_COLUMN = {
 /** A panel holding one table, or the line `empty` when it has no rows. A column is
  *  `{ label, value(row), kind?, title?, firstWidth? }`; the first is the row's name, at least
  *  `firstWidth` wide, and stays put sideways. */
-export function TablePanel({ columns, empty, note, rows, title }) {
+export function TablePanel({ columns, empty, fitsFrom = columns.length > 4 ? 356 : 320, note, rows, title }) {
     return (
         <ListPanel note={note} title={title}>
             {rows.length === 0 ? (
                 <div className="px-4 py-4 text-center text-[13px] text-text-secondary">{empty}</div>
             ) : (
-                <ScrollTable fitsFrom={columns.length > 3 ? 640 : 340}>
+                <ScrollTable fitsFrom={fitsFrom}>
                     <thead>
                         <tr>
                             {columns.map(({ kind = 'text', label, title: hint }, index) => (
