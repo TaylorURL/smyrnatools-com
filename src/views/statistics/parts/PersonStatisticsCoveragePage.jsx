@@ -58,7 +58,6 @@ export function PersonStatisticsCoveragePage({ stats }) {
     const { domainBreakdown, loginHealth, recentAdditions, roleTiers, spofPlants, uncoveredPlants } = managerCoverage
     const totalTiered = roleTiers.admin + roleTiers.lead + roleTiers.manager + roleTiers.viewer
     const totalManagers = summary.total
-    const hasDomains = domainBreakdown.length > 0
     const hiddenDomains = domainBreakdown.length - 8
 
     return (
@@ -82,42 +81,24 @@ export function PersonStatisticsCoveragePage({ stats }) {
                 />
             </StatGroup>
 
-            <PanelRow>
-                <Panel title="Role-Tier Balance">
-                    <div className={`grid grid-cols-2 gap-4 ${hasDomains ? '' : 'lg:grid-cols-4'}`}>
-                        {TIER_META.map((tier) => (
-                            <TierTile
-                                key={tier.id}
-                                color={tier.color}
-                                count={roleTiers[tier.id]}
-                                hint={tier.hint}
-                                label={tier.label}
-                                total={totalTiered}
-                            />
-                        ))}
-                    </div>
-                    <ChartNote>
-                        Tiers follow the same role weight that gates permissions, so the mix here matches who has what
-                        access.
-                    </ChartNote>
-                </Panel>
-                {hasDomains && (
-                    <Panel title="Email Domain Mix">
-                        <BarList
-                            max={domainBreakdown[0].count}
-                            rows={domainBreakdown.slice(0, 8).map((row) => ({
-                                count: row.count,
-                                name: row.label,
-                                note: totalManagers > 0 ? `${Math.round((row.count / totalManagers) * 100)}%` : '—',
-                                value: fmtInt(row.count)
-                            }))}
+            <Panel title="Role-Tier Balance">
+                <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+                    {TIER_META.map((tier) => (
+                        <TierTile
+                            key={tier.id}
+                            color={tier.color}
+                            count={roleTiers[tier.id]}
+                            hint={tier.hint}
+                            label={tier.label}
+                            total={totalTiered}
                         />
-                        {hiddenDomains > 0 && (
-                            <ChartNote>{`+ ${hiddenDomains} more domain${hiddenDomains === 1 ? '' : 's'}`}</ChartNote>
-                        )}
-                    </Panel>
-                )}
-            </PanelRow>
+                    ))}
+                </div>
+                <ChartNote>
+                    Tiers follow the same role weight that gates permissions, so the mix here matches who has what
+                    access.
+                </ChartNote>
+            </Panel>
 
             <PanelRow>
                 <TablePanel
@@ -143,6 +124,23 @@ export function PersonStatisticsCoveragePage({ stats }) {
                 rows={recentAdditions}
                 title="Recent Additions (Last 30 Days)"
             />
+
+            {domainBreakdown.length > 0 && (
+                <Panel title="Email Domain Mix">
+                    <BarList
+                        max={domainBreakdown[0].count}
+                        rows={domainBreakdown.slice(0, 8).map((row) => ({
+                            count: row.count,
+                            name: row.label,
+                            note: totalManagers > 0 ? `${Math.round((row.count / totalManagers) * 100)}%` : '—',
+                            value: fmtInt(row.count)
+                        }))}
+                    />
+                    {hiddenDomains > 0 && (
+                        <ChartNote>{`+ ${hiddenDomains} more domain${hiddenDomains === 1 ? '' : 's'}`}</ChartNote>
+                    )}
+                </Panel>
+            )}
         </div>
     )
 }
