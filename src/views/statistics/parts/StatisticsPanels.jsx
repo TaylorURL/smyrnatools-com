@@ -65,7 +65,7 @@ const CELL_KINDS = {
     text: 'text-text-secondary',
     total: 'text-right font-mono font-semibold tabular-nums text-text-primary'
 }
-const HEAD = 'sticky top-0 whitespace-nowrap bg-bg-primary px-3 py-2 text-xs font-medium text-text-secondary'
+const HEAD = 'sticky top-0 whitespace-nowrap bg-bg-tertiary px-3 py-2 text-xs font-medium text-text-secondary'
 
 /** Columns that several people tables share. */
 export const NAME_COLUMN = { label: 'Name', value: (row) => row.name }

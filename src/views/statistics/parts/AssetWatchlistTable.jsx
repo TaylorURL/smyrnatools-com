@@ -3,7 +3,7 @@ import React from 'react'
 import { ScrollTable } from './StatisticsPanels'
 import { StatusPill } from './StatusPill'
 
-const HEAD = 'sticky top-0 z-10 whitespace-nowrap bg-bg-primary px-3 py-2 text-xs font-medium text-text-secondary'
+const HEAD = 'sticky top-0 z-10 whitespace-nowrap bg-bg-tertiary px-3 py-2 text-xs font-medium text-text-secondary'
 
 /** A "top assets" table: name, plant, status, and one value column set by `headerLabel`,
  *  `valueAccessor` and `valueFormatter`. `onSelect` gets the whole row. */
