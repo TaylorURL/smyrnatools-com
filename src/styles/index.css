@@ -6,7 +6,6 @@
    spinner keeps turning, since a still spinner looks frozen. */
 @media (prefers-reduced-motion: reduce) {
     [class*='animate-pulse'],
-    [class*='animate-shimmer'],
     [class*='animate-fade-in'],
     [class*='animate-fade-out'],
     [class*='animate-fade-slide-in'],
@@ -176,8 +175,9 @@
     --warning: #ffc107;
     --success: #198754;
     /* Text on the accent. useAccentColor switches to the dark one on a light accent, in both themes. */
-    --on-accent: #ffffff;
-    --on-accent-dark: #15171a;
+    --on-accent: var(--on-accent-light);
+    --on-accent-light: #ffffff;
+    --on-accent-dark: #000000;
     --video-scrim-start: #0a1929;
     /* The dark layer behind dialogs. It stays dark in every theme. */
     --scrim: rgba(15, 23, 42, 0.65);
@@ -212,24 +212,18 @@
     --status-spare: #6e7178;
     --notice-danger: #dc2626;
     --notice-danger-strong: #991b1b;
-    --notice-danger-soft: #b91c1c;
     --notice-danger-bg: #fee2e2;
     --notice-danger-surface: rgba(220, 38, 38, 0.06);
     --notice-danger-border: #fecaca;
-    --notice-danger-border-strong: #f87171;
     --notice-warning-icon: #d97706;
     --notice-warning-strong: #92400e;
     --notice-warning-bg: #fffbeb;
-    --notice-warning-bg-strong: #fef3c7;
     --notice-warning-border: #fde68a;
     --notice-success: #16a34a;
-    --notice-success-bg: #dcfce7;
     --notice-success-border: #bbf7d0;
-    --notice-success-border-strong: #86efac;
     --notice-info: #0369a1;
     --notice-info-bg: #e0f2fe;
     --notice-info-border: #7dd3fc;
-    --tint-danger-wash: #fef2f2;
     --tint-warning-line: #fde68a;
     --tint-success-ink-deep: #166534;
     --tint-emerald-ink: #059669;
@@ -238,8 +232,6 @@
     --tint-purple-ink: #9333ea;
     --bg-sunken: #efeee9;
     --ink-faint: #94a3b8;
-    --tint-info-bg: #dbeafe;
-    --rating-star: #f59e0b;
 
     /* Focus rings, applied as `box-shadow: var(--ring)`. */
     --ring: none;
@@ -264,7 +256,6 @@
     --label-lg-size: 14px;
     --label-lg-leading: 1.36;
     --label-lg-tracking: 0.01em;
-    --label-sm-size: 12px;
 
     /* Stacking layers. Every z-index in the app names one of these, so the
      * numbers only ever move here. */
@@ -321,24 +312,18 @@ html.dark {
     --success: #22c55e;
     --notice-danger: #f87171;
     --notice-danger-strong: #fca5a5;
-    --notice-danger-soft: #fca5a5;
     --notice-danger-bg: #301c1c;
     --notice-danger-surface: rgba(248, 113, 113, 0.1);
     --notice-danger-border: #5c1d21;
-    --notice-danger-border-strong: #7f1d1d;
     --notice-warning-icon: #fbbf24;
     --notice-warning-strong: #fcd34d;
     --notice-warning-bg: #1a150a;
-    --notice-warning-bg-strong: #262216;
     --notice-warning-border: #3d3015;
     --notice-success: #4ade80;
-    --notice-success-bg: #162616;
     --notice-success-border: #153d15;
-    --notice-success-border-strong: #1d5c1d;
     --notice-info: #7dd3fc;
     --notice-info-bg: #0a101a;
     --notice-info-border: #1a2645;
-    --tint-danger-wash: #2a1a1a;
     --tint-warning-line: #45381a;
     --tint-success-ink-deep: #86efac;
     --tint-emerald-ink: #34d399;
@@ -347,8 +332,6 @@ html.dark {
     --tint-purple-ink: #c084fc;
     --bg-sunken: #121314;
     --ink-faint: #555555;
-    --tint-info-bg: #161b26;
-    --rating-star: #fbbf24;
     --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23a1a1aa'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
     --select-chevron-sm: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23a1a1aa' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
 }
@@ -637,37 +620,6 @@ html.theme-transitioning *::after {
         @apply min-w-0;
     }
 
-    .add-view-form .form-section {
-        @apply flex flex-col gap-4 rounded-card p-4 mb-0;
-        background: var(--bg-secondary);
-        border: 1px solid var(--border-light);
-    }
-
-    .add-view-form .form-section + .form-section {
-        @apply mt-0;
-    }
-
-    .add-view-form .form-section-title {
-        @apply flex items-center gap-2 pb-2 font-heading text-[15px] font-semibold;
-        overflow-wrap: anywhere;
-        color: var(--text-primary);
-        border-bottom: 1px solid var(--border-light);
-    }
-
-    .add-view-form .form-section-title i {
-        @apply text-sm;
-        color: var(--text-tertiary);
-    }
-
-    .add-view-form .form-row {
-        @apply grid grid-cols-1 gap-4;
-    }
-
-    @media (min-width: 480px) {
-        .add-view-form .form-row {
-            grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
-        }
-    }
     /* The same column as DialogField: label, 8px, control. */
     .add-view-form .form-group {
         @apply mb-0 flex flex-col gap-2;
@@ -735,10 +687,6 @@ html.theme-transitioning *::after {
     @media (max-width: 480px) {
         .add-view-form {
             @apply !gap-1 !p-3;
-        }
-
-        .add-view-form .form-section {
-            @apply !p-3;
         }
 
         .add-view-form input[type='datetime-local'],
@@ -842,42 +790,11 @@ html.theme-transitioning *::after {
         @apply flex-1;
     }
 
-    .unassign-operator-button {
-        @apply flex min-h-[36px] cursor-pointer items-center justify-center rounded-[4px] px-3 text-[13px] text-[color:var(--notice-danger)];
-        transition:
-            border-color 150ms,
-            background 150ms;
-        background: transparent;
-        border: 1px solid var(--notice-danger-border);
-    }
-
-    .unassign-operator-button:hover {
-        background: var(--notice-danger-bg);
-        border-color: var(--notice-danger-border-strong);
-    }
-
-    .assign-operator-button {
-        @apply flex min-h-[36px] cursor-pointer items-center justify-center rounded-[4px] px-3 text-[13px] text-[color:var(--notice-success)];
-        transition:
-            border-color 150ms,
-            background 150ms;
-        background: transparent;
-        border: 1px solid var(--notice-success-border);
-    }
-
-    .assign-operator-button:hover {
-        background: var(--notice-success-bg);
-        border-color: var(--notice-success-border-strong);
-    }
-
     /* Buttons: 36px tall, 4px corners. Secondary is grey-edged, primary is the accent, danger is
-       red-edged. The detail views' `global-button-*` names draw the same buttons. */
+       red-edged. */
     .btn-secondary,
-    .global-button-secondary,
     .btn-primary,
-    .global-button-primary,
-    .btn-danger,
-    .global-button-danger {
+    .btn-danger {
         @apply inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-[4px] border px-3 text-[13px] font-medium;
         transition:
             background-color 150ms,
@@ -885,116 +802,54 @@ html.theme-transitioning *::after {
             filter 150ms;
     }
 
-    .btn-secondary,
-    .global-button-secondary {
+    .btn-secondary {
         background: var(--bg-primary);
         border-color: var(--border-medium);
         color: var(--text-primary);
     }
 
-    .btn-secondary:hover:not(:disabled),
-    .global-button-secondary:hover:not(:disabled) {
+    .btn-secondary:hover:not(:disabled) {
         background: var(--bg-hover);
     }
 
-    .btn-primary,
-    .global-button-primary {
+    .btn-primary {
         background: var(--accent);
         border-color: var(--accent);
         color: var(--on-accent);
     }
 
-    .btn-primary:hover:not(:disabled),
-    .global-button-primary:hover:not(:disabled) {
+    .btn-primary:hover:not(:disabled) {
         filter: brightness(1.15);
     }
 
-    .btn-danger,
-    .global-button-danger {
+    .btn-danger {
         background: var(--bg-primary);
         border-color: color-mix(in srgb, var(--status-danger) 40%, transparent);
         color: var(--status-danger);
     }
 
-    .btn-danger:hover:not(:disabled),
-    .global-button-danger:hover:not(:disabled) {
+    .btn-danger:hover:not(:disabled) {
         background: color-mix(in srgb, var(--status-danger) 8%, var(--bg-primary));
         border-color: var(--status-danger);
     }
 
     /* Pressed: one step darker. Last of the states, so it wins over hover. */
     .btn-secondary:active:not(:disabled),
-    .global-button-secondary:active:not(:disabled),
     .btn-primary:active:not(:disabled),
-    .global-button-primary:active:not(:disabled),
-    .btn-danger:active:not(:disabled),
-    .global-button-danger:active:not(:disabled) {
+    .btn-danger:active:not(:disabled) {
         filter: brightness(0.92);
     }
 
     .btn-secondary:focus-visible,
-    .global-button-secondary:focus-visible,
     .btn-primary:focus-visible,
-    .global-button-primary:focus-visible,
-    .btn-danger:focus-visible,
-    .global-button-danger:focus-visible {
+    .btn-danger:focus-visible {
         @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-bg-primary;
     }
 
     .btn-secondary:disabled,
-    .global-button-secondary:disabled,
     .btn-primary:disabled,
-    .global-button-primary:disabled,
-    .btn-danger:disabled,
-    .global-button-danger:disabled {
+    .btn-danger:disabled {
         @apply cursor-not-allowed opacity-50;
-    }
-
-    .spare-status-note {
-        @apply mt-2 flex items-start gap-2 rounded-[4px] text-xs leading-snug;
-        padding: 0.5rem 0.75rem;
-        background: var(--notice-warning-bg);
-        border: 1px solid var(--notice-warning-border);
-        color: var(--notice-warning-strong);
-    }
-
-    .spare-status-note::before {
-        content: '\f071';
-        font-family: 'Font Awesome 6 Free';
-        font-weight: 900;
-        color: var(--rating-star);
-        font-size: var(--label-sm-size);
-    }
-
-    .down-in-yard-container {
-        @apply mt-2;
-    }
-
-    .down-in-yard-note {
-        @apply rounded-[4px] text-xs;
-        padding: 0.5rem 0.75rem;
-        background: var(--notice-info-bg);
-        border: 1px solid var(--notice-info-border);
-        color: var(--notice-info);
-    }
-
-    .form-row {
-        @apply grid grid-cols-1 gap-3;
-    }
-
-    @media (min-width: 480px) {
-        .form-row {
-            grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
-        }
-    }
-    .form-row-2 {
-        @apply grid grid-cols-2 gap-3;
-    }
-
-    @media (max-width: 767.98px) {
-        .form-row-2 {
-            grid-template-columns: minmax(0, 1fr);
-        }
     }
 
     .warning-text {
@@ -1010,15 +865,11 @@ html.theme-transitioning *::after {
     }
 }
 
-/* Dark-mode fixes for fixed Tailwind colours like bg-white and bg-red-50. Theme classes such as
- * bg-bg-primary need nothing here. */
+/* Dark-mode fixes for fixed Tailwind colours like bg-white. Theme classes such as bg-bg-primary
+ * need nothing here. */
 
 html.dark .bg-white {
     background-color: var(--bg-primary);
-}
-
-html.dark .bg-red-50 {
-    background-color: var(--tint-danger-wash);
 }
 
 html.dark .shadow-sm {

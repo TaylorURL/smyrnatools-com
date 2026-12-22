@@ -2,6 +2,7 @@
 import React from 'react'
 
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
+import { needsDarkText } from '../../hooks/themes/useAccentColor'
 import { useUserAccent } from '../../hooks/themes/useUserAccent'
 import UserUtility from '../../utils/users/UserUtility'
 
@@ -36,10 +37,13 @@ function UserAvatar({
     const fontSize = preset ? preset.fontSize : diameter < 40 ? 12 : 20
     const letters = (initialsProp ?? UserUtility.getInitials(name || '')) || ''
     const radiusClass = rounded === 'full' ? 'rounded-full' : 'rounded-[4px]'
+    const textClass = needsDarkText(finalAccent)
+        ? 'text-[color:var(--on-accent-dark)]'
+        : 'text-[color:var(--on-accent-light)]'
     const ringClass = ring ? 'ring-2 ring-bg-primary' : ''
     return (
         <span
-            className={`relative inline-flex shrink-0 select-none items-center justify-center font-semibold text-white animate-fade-in-fast motion-reduce:animate-none ${radiusClass} ${ringClass} ${className}`}
+            className={`relative inline-flex shrink-0 select-none items-center justify-center font-semibold animate-fade-in-fast motion-reduce:animate-none ${textClass} ${radiusClass} ${ringClass} ${className}`}
             style={{
                 background: finalAccent,
                 fontSize: `${fontSize}px`,
