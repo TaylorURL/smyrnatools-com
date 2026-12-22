@@ -6,7 +6,6 @@
    spinner keeps turning, since a still spinner looks frozen. */
 @media (prefers-reduced-motion: reduce) {
     [class*='animate-pulse'],
-    [class*='animate-shimmer'],
     [class*='animate-fade-in'],
     [class*='animate-fade-out'],
     [class*='animate-fade-slide-in'],
