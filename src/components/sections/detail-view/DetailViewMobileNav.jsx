@@ -8,7 +8,9 @@ export default function DetailViewMobileNav({ activeSection, footerActions, sect
             className="flex shrink-0 flex-col gap-2 border-t border-border-light bg-bg-primary px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pt-3 md:hidden"
             aria-label="Sections"
         >
-            {footerActions && <div className="flex gap-2 empty:hidden [&>*]:min-h-[44px]">{footerActions}</div>}
+            {footerActions && (
+                <div className="flex justify-center gap-2 empty:hidden [&>*]:min-h-[44px]">{footerActions}</div>
+            )}
             <div className="flex overflow-hidden rounded-[4px] border border-border-medium">
                 {sections.map((section) => {
                     const isActive = activeSection === section.id
