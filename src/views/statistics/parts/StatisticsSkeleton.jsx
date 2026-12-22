@@ -12,7 +12,7 @@ export function StatisticsSkeleton() {
             role="status"
             aria-busy="true"
             aria-live="polite"
-            className="min-h-0 flex-1 animate-fade-in-fast overflow-y-auto motion-reduce:animate-none"
+            className="flex-1 animate-fade-in-fast motion-reduce:animate-none"
         >
             <span className="sr-only">Loading…</span>
             <div className="flex flex-col gap-5 px-4 py-5 md:px-6">

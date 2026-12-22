@@ -111,7 +111,7 @@ function AssetStatisticsView({ config, onSelectAsset }) {
     }
 
     return (
-        <div className="flex-1 min-h-0 overflow-y-auto animate-fade-in-fast" data-content-scroll>
+        <div className="flex-1 animate-fade-in-fast">
             <div className="flex flex-col gap-5 px-4 py-5 md:px-6">
                 <StatisticsControls
                     anchor={periodState.anchor}
@@ -147,7 +147,7 @@ function AssetStatisticsView({ config, onSelectAsset }) {
                     <TabFadeIn animationKey={safeActiveSection} className="flex-1 min-w-0 flex flex-col gap-4">
                         {sectionMeta && (
                             <div className="flex flex-col gap-1">
-                                <h2 className="m-0 font-heading text-[20px] font-semibold leading-tight text-text-primary">
+                                <h2 className="m-0 font-heading text-[15px] md:text-[20px] font-semibold leading-tight text-text-primary">
                                     {sectionMeta.label}
                                 </h2>
                                 <span className="text-[13px] text-text-secondary">{sectionMeta.description}</span>

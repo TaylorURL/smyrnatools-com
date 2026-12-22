@@ -59,7 +59,7 @@ export function TablePanel({ columns, empty, note, rows, title }) {
     const fits =
         columns.length > 3
             ? '[@container(min-width:640px)]:max-h-none [@container(min-width:640px)]:overflow-visible'
-            : '[@container(min-width:360px)]:max-h-none [@container(min-width:360px)]:overflow-visible'
+            : '[@container(min-width:340px)]:max-h-none [@container(min-width:340px)]:overflow-visible'
     return (
         <ListPanel note={note} title={title}>
             {rows.length === 0 ? (
