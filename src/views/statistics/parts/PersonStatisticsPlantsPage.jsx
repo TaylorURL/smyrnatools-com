@@ -48,6 +48,7 @@ export function PersonStatisticsPlantsPage({ kind, stats }) {
             </Panel>
             <TablePanel
                 columns={columns}
+                fitsFrom={320}
                 empty="No plants in scope."
                 note={`Showing ${perPlant.length} plants`}
                 rows={perPlant}

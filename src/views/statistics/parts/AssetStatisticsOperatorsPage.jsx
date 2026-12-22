@@ -4,7 +4,7 @@ import { Stat, StatGroup } from '../../../components/layout/Panel'
 import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { AssetStatisticsEmpty } from './AssetStatisticsEmpty'
 import { AssetWatchlistTable } from './AssetWatchlistTable'
-import { ListPanel, NAME_COLUMN, PanelRow, PLANT_CODE_COLUMN, TablePanel } from './StatisticsPanels'
+import { ListPanel, NAME_COLUMN, PLANT_CODE_COLUMN, TablePanel } from './StatisticsPanels'
 
 const BENCH_COLUMNS = [{ ...NAME_COLUMN, label: 'Operator' }, PLANT_CODE_COLUMN]
 
@@ -46,24 +46,22 @@ export function AssetStatisticsOperatorsPage({ onSelectAsset, stats }) {
                 <Stat label="On the bench" value={fmtInt(benchedOperators)} hint="active operator, no asset" />
             </StatGroup>
 
-            <PanelRow>
-                <ListPanel title="Active Assets Without an Operator" note={`Showing ${unassignedAssetList.length}`}>
-                    <AssetWatchlistTable
-                        headerLabel="Plant"
-                        onSelect={onSelectAsset}
-                        rows={unassignedAssetList}
-                        valueAccessor={(row) => row.plant}
-                        valueFormatter={(value) => value}
-                    />
-                </ListPanel>
-                <TablePanel
-                    columns={BENCH_COLUMNS}
-                    empty="Every active operator has an assigned asset."
-                    note={`Showing ${benchedList.length}`}
-                    rows={benchedList}
-                    title="Operators on the Bench"
+            <ListPanel title="Active Assets Without an Operator" note={`Showing ${unassignedAssetList.length}`}>
+                <AssetWatchlistTable
+                    headerLabel="Plant"
+                    onSelect={onSelectAsset}
+                    rows={unassignedAssetList}
+                    valueAccessor={(row) => row.plant}
+                    valueFormatter={(value) => value}
                 />
-            </PanelRow>
+            </ListPanel>
+            <TablePanel
+                columns={BENCH_COLUMNS}
+                empty="Every active operator has an assigned asset."
+                note={`Showing ${benchedList.length}`}
+                rows={benchedList}
+                title="Operators on the Bench"
+            />
         </div>
     )
 }

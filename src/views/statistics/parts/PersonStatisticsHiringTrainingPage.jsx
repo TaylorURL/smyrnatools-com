@@ -9,20 +9,29 @@ import {
 } from '../../../utils/statistics/PersonStatisticsFormatUtility'
 import { AssetStatisticsEmpty } from './AssetStatisticsEmpty'
 import { PersonStatisticsHiringRosterPanels } from './PersonStatisticsHiringRosterPanels'
-import { NAME_COLUMN, PanelRow, PLANT_CODE_COLUMN, TablePanel } from './StatisticsPanels'
+import { NAME_COLUMN, PLANT_CODE_COLUMN, POSITION_COLUMN, TablePanel } from './StatisticsPanels'
 
-const POSITION_COLUMN = { label: 'Position', value: (row) => row.position }
 const PENDING_COLUMNS = [
     NAME_COLUMN,
     PLANT_CODE_COLUMN,
     POSITION_COLUMN,
-    { label: 'Start Date', value: (row) => formatPendingDate(row.pendingStartDate) },
+    {
+        label: 'Start Date',
+        value: (row) => <span className="block min-w-12">{formatPendingDate(row.pendingStartDate)}</span>
+    },
     { kind: 'total', label: 'Countdown', value: (row) => daysUntilLabel(row.daysUntilStart) }
 ]
 const TRAINING_COLUMNS = [
     NAME_COLUMN,
     PLANT_CODE_COLUMN,
-    { label: 'Trainer', value: (row) => row.assignedTrainerName || <span className="italic">No trainer</span> },
+    {
+        label: 'Trainer',
+        value: (row) => (
+            <span className="block min-w-20 [overflow-wrap:anywhere]">
+                {row.assignedTrainerName || <span className="italic">No trainer</span>}
+            </span>
+        )
+    },
     {
         kind: 'total',
         label: 'Days In',
@@ -130,25 +139,23 @@ export function PersonStatisticsHiringTrainingPage({ stats }) {
                 title="Pending Starts"
             />
 
-            <PanelRow>
-                <TablePanel
-                    columns={TRAINING_COLUMNS}
-                    empty="Nobody is in training right now."
-                    note={`${inTraining.length} active`}
-                    rows={inTraining}
-                    title="Currently in Training"
-                />
-                <TablePanel
-                    columns={TRAINER_COLUMNS}
-                    empty="No trainers flagged on the roster."
-                    note={`${trainers.length} trainers`}
-                    rows={trainers}
-                    title="Trainer Roster"
-                />
-            </PanelRow>
+            <TablePanel
+                columns={TRAINING_COLUMNS}
+                empty="Nobody is in training right now."
+                note={`${inTraining.length} active`}
+                rows={inTraining}
+                title="Currently in Training"
+            />
+            <TablePanel
+                columns={TRAINER_COLUMNS}
+                empty="No trainers flagged on the roster."
+                note={`${trainers.length} trainers`}
+                rows={trainers}
+                title="Trainer Roster"
+            />
 
             {periodActive && (
-                <PanelRow>
+                <>
                     <TablePanel
                         columns={HIRED_COLUMNS}
                         empty="No hires inside the selected window."
@@ -163,7 +170,7 @@ export function PersonStatisticsHiringTrainingPage({ stats }) {
                         rows={terminatedInPeriod}
                         title="Terminations in Period"
                     />
-                </PanelRow>
+                </>
             )}
 
             <PersonStatisticsHiringRosterPanels

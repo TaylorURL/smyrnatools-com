@@ -5,12 +5,12 @@ import StarRating from '../../../components/ratings/StarRating'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { starLabel } from '../../../utils/statistics/PersonStatisticsUtility'
 import { CategoricalBarChart } from './CategoricalBarChart'
-import { NAME_COLUMN, PLANT_CODE_COLUMN, TablePanel } from './StatisticsPanels'
+import { NAME_COLUMN, PLANT_CODE_COLUMN, POSITION_COLUMN, TablePanel } from './StatisticsPanels'
 
 const LOW_RATED_COLUMNS = [
     NAME_COLUMN,
     PLANT_CODE_COLUMN,
-    { label: 'Position', value: (row) => row.position },
+    POSITION_COLUMN,
     { label: 'Status', value: (row) => row.status },
     {
         kind: 'total',
@@ -84,6 +84,7 @@ export function PersonStatisticsRatingPage({ stats }) {
             </Panel>
             <TablePanel
                 columns={LOW_RATED_COLUMNS}
+                fitsFrom={372}
                 empty="No low-rated operators in scope. Roster is healthy."
                 note={`Showing ${lowestRatedOperators.length}`}
                 rows={lowestRatedOperators}

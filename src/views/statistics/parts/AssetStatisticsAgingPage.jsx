@@ -56,7 +56,7 @@ export function AssetStatisticsAgingPage({ onSelectAsset, stats }) {
                     rows={oldestAssets}
                     valueAccessor={(row) => row.year}
                     valueFormatter={(value, row) =>
-                        row.hours != null && row.hours > 0 ? `${value} · ${fmtInt(Math.round(row.hours))}h` : `${value}`
+                        [`${value}`, row.hours > 0 && `${fmtInt(Math.round(row.hours))}h`].filter(Boolean)
                     }
                 />
             </ListPanel>
