@@ -1,13 +1,15 @@
 import React from 'react'
 
-/** Solid fill per tone, with white text in both themes so the count reads at a glance. */
-const TONE_FILL_CLS = {
-    accent: 'bg-accent',
-    danger: 'bg-status-danger',
-    info: 'bg-status-shop',
-    neutral: 'bg-status-spare',
-    success: 'bg-status-active',
-    warning: 'bg-status-warning'
+/** Fill and number colour per tone. Status fills are light in the dark theme, so their number takes
+ *  the page surface: white in light, near black in dark. The accent is the user's own colour, the
+ *  same in both themes, so it keeps the colour made for it. */
+const TONE_CLS = {
+    accent: 'bg-accent text-[color:var(--on-accent)]',
+    danger: 'bg-status-danger text-bg-primary',
+    info: 'bg-status-shop text-bg-primary',
+    neutral: 'bg-status-spare text-bg-primary',
+    success: 'bg-status-active text-bg-primary',
+    warning: 'bg-status-warning text-bg-primary'
 }
 
 const SIZE_CLS = {
@@ -35,7 +37,7 @@ export default function CountBubble({
     if (!count || count <= 0) return null
     return (
         <span
-            className={`pointer-events-none inline-flex items-center justify-center rounded-full font-bold leading-none tabular-nums text-white ring-2 ${ring} ${TONE_FILL_CLS[tone] ?? TONE_FILL_CLS.danger} ${SIZE_CLS[size] ?? SIZE_CLS.md} ${className}`}
+            className={`pointer-events-none inline-flex items-center justify-center rounded-full font-bold leading-none tabular-nums ring-2 ${ring} ${TONE_CLS[tone] ?? TONE_CLS.danger} ${SIZE_CLS[size] ?? SIZE_CLS.md} ${className}`}
             title={title}
             aria-hidden={title ? undefined : 'true'}
         >
