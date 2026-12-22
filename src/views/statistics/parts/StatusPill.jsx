@@ -15,12 +15,18 @@ const STATUS_TO_TONE = {
     'Waiting For Shop': 'warning'
 }
 
-/** Status chip for a table cell. Badge renders a neutral theme-tracking
+/** Status chip for a table cell. On a phone a long status takes two lines. Badge renders a neutral theme-tracking
  *  body, so the tone only tints the leading dot. */
 export function StatusPill({ status }) {
     const tone = STATUS_TO_TONE[status] || 'neutral'
     return (
-        <Badge tone={tone} size="md" weight="semibold" uppercase={false} className="tabular-nums">
+        <Badge
+            tone={tone}
+            size="md"
+            weight="semibold"
+            uppercase={false}
+            className="tabular-nums max-md:!h-auto max-md:min-h-6 max-md:!whitespace-normal max-md:py-1 max-md:!text-left max-md:!leading-tight"
+        >
             {status}
         </Badge>
     )

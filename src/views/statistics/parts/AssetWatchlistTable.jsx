@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { ScrollTable } from './StatisticsPanels'
+import { NARROW_CELL, ScrollTable } from './StatisticsPanels'
 import { StatusPill } from './StatusPill'
 
 const HEAD = 'sticky top-0 z-10 bg-bg-tertiary px-3 py-2 text-xs font-medium text-text-secondary'
@@ -22,13 +22,13 @@ export function AssetWatchlistTable({ headerLabel, onSelect, rows, valueAccessor
                     <th scope="col" className={`${HEAD} left-0 z-20 whitespace-nowrap text-left`}>
                         Asset
                     </th>
-                    <th scope="col" className={`${HEAD} whitespace-nowrap text-left`}>
+                    <th scope="col" className={`${HEAD} ${NARROW_CELL} whitespace-nowrap text-left`}>
                         Plant
                     </th>
-                    <th scope="col" className={`${HEAD} whitespace-nowrap text-left`}>
+                    <th scope="col" className={`${HEAD} ${NARROW_CELL} whitespace-nowrap text-left`}>
                         Status
                     </th>
-                    <th scope="col" className={`${HEAD} text-right`}>
+                    <th scope="col" className={`${HEAD} ${NARROW_CELL} text-right`}>
                         {headerLabel}
                     </th>
                 </tr>
@@ -39,7 +39,7 @@ export function AssetWatchlistTable({ headerLabel, onSelect, rows, valueAccessor
                     const formatted = valueFormatter ? valueFormatter(value, row) : value
                     return (
                         <tr key={row.id || row.identifier}>
-                            <td className="sticky left-0 min-w-24 [overflow-wrap:anywhere] bg-bg-primary px-3 py-2">
+                            <td className="sticky left-0 min-w-20 bg-bg-primary px-3 py-2 [overflow-wrap:anywhere] [@container(max-width:639.98px)]:pr-2">
                                 <button
                                     type="button"
                                     onClick={() => onSelect?.(row)}
@@ -48,16 +48,18 @@ export function AssetWatchlistTable({ headerLabel, onSelect, rows, valueAccessor
                                     {row.identifier}
                                 </button>
                                 {row.operatorName && (
-                                    <div className="text-[12px] text-text-secondary">{row.operatorName}</div>
+                                    <div className="min-w-20 text-[12px] text-text-secondary">{row.operatorName}</div>
                                 )}
                             </td>
-                            <td className="min-w-16 px-3 py-2 font-mono tabular-nums text-text-secondary [overflow-wrap:anywhere]">
+                            <td className={`px-3 py-2 font-mono tabular-nums text-text-secondary ${NARROW_CELL}`}>
                                 {row.plant}
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2">
+                            <td className={`min-w-[100px] px-3 py-2 ${NARROW_CELL}`}>
                                 <StatusPill status={row.status} />
                             </td>
-                            <td className="min-w-16 px-3 py-2 text-right font-mono font-semibold tabular-nums text-text-primary">
+                            <td
+                                className={`px-3 py-2 text-right font-mono font-semibold tabular-nums text-text-primary ${NARROW_CELL}`}
+                            >
                                 {formatted}
                             </td>
                         </tr>
