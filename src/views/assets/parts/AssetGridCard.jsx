@@ -12,7 +12,12 @@ const BUTTON_CLASS =
  *  status colour it belongs to. */
 function CardFooterAction({ count, countTone, icon, label, onActivate }) {
     return (
-        <button type="button" onClick={onActivate} className={`${BUTTON_CLASS} gap-1 px-2 text-text-secondary`}>
+        <button
+            type="button"
+            onClick={onActivate}
+            aria-label={label}
+            className={`${BUTTON_CLASS} gap-1 px-2 text-text-secondary`}
+        >
             <i className={`fas ${icon}`} aria-hidden="true" />
             <span>{label}</span>
             {count > 0 && (
@@ -87,7 +92,8 @@ function AssetGridCard({
                     </button>
                     {config.hasVerification && isVerified !== undefined && (
                         <i
-                            className={`fas ${isVerified ? 'fa-circle-check text-status-active' : 'fa-circle-exclamation text-status-warning'} relative shrink-0 text-[12px]`}
+                            onClick={() => onSelect?.(item.id)}
+                            className={`fas ${isVerified ? 'fa-circle-check text-status-active' : 'fa-circle-exclamation text-status-warning'} relative shrink-0 cursor-pointer text-[12px]`}
                             title={isVerified ? 'Verified this week' : 'Not verified this week'}
                             role="img"
                             aria-label={isVerified ? 'Verified' : 'Unverified'}
@@ -140,8 +146,7 @@ function AssetGridCard({
                                     <StarRating value={value || 0} tone="warning" size="sm" />
                                 ) : (
                                     <span
-                                        className={`truncate tabular-nums ${isMonospace ? 'font-mono' : ''}`}
-                                        title={String(value)}
+                                        className={`min-w-0 break-words tabular-nums ${isMonospace ? 'font-mono' : ''}`}
                                     >
                                         {value}
                                     </span>
