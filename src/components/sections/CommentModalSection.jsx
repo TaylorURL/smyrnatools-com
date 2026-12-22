@@ -206,7 +206,7 @@ function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, d
                                 <span className="text-[13px] font-semibold text-text-primary">
                                     {getAuthorName(comment)}
                                 </span>
-                                <span className="text-[12px] tabular-nums text-text-tertiary">
+                                <span className="text-[12px] tabular-nums text-text-secondary">
                                     {formatDate(createdAt)}
                                 </span>
                                 <NoteStatusChip
@@ -231,7 +231,7 @@ function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, d
                             type="button"
                             onClick={() => handleDeleteComment(comment.id)}
                             aria-label="Delete comment"
-                            className={`${NOTE_ACTION_CLS} text-text-tertiary hover:text-status-danger`}
+                            className={`${NOTE_ACTION_CLS} text-text-secondary hover:text-status-danger`}
                         >
                             Delete
                         </button>

@@ -416,7 +416,7 @@ function RowCheckbox({ checked, indeterminate = false }) {
 
 /** A plain figure on the right of a row: plants in a district or region. */
 function RowCount({ children }) {
-    return <span className="text-[12px] font-normal tabular-nums text-text-tertiary">{children}</span>
+    return <span className="text-[12px] font-normal tabular-nums text-text-secondary">{children}</span>
 }
 
 /** A single-select row: a plant (with `code`), or a choice above the plants

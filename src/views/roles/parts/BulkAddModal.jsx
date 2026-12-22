@@ -115,7 +115,7 @@ const BulkAddModal = ({ isOpen, onClose, roles, onBulkAdd, accentColor: _accentC
                                         Already has it
                                     </span>
                                 )}
-                                <span className="shrink-0 text-[12px] font-normal tabular-nums text-text-tertiary">
+                                <span className="shrink-0 text-[12px] font-normal tabular-nums text-text-secondary">
                                     Weight {role.weight || 0}
                                 </span>
                             </label>
