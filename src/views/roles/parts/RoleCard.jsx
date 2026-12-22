@@ -193,7 +193,7 @@ const RoleCard = ({
                                 type="button"
                                 onClick={handleAddPerm}
                                 disabled={!newPerm.trim()}
-                                className="btn-primary"
+                                className="btn-secondary"
                             >
                                 Add
                             </button>
