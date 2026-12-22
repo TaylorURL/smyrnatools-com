@@ -870,13 +870,10 @@ html.theme-transitioning *::after {
     }
 
     /* Buttons: 36px tall, 4px corners. Secondary is grey-edged, primary is the accent, danger is
-       red-edged. The detail views' `global-button-*` names draw the same buttons. */
+       red-edged. */
     .btn-secondary,
-    .global-button-secondary,
     .btn-primary,
-    .global-button-primary,
-    .btn-danger,
-    .global-button-danger {
+    .btn-danger {
         @apply inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-[4px] border px-3 text-[13px] font-medium;
         transition:
             background-color 150ms,
@@ -884,68 +881,53 @@ html.theme-transitioning *::after {
             filter 150ms;
     }
 
-    .btn-secondary,
-    .global-button-secondary {
+    .btn-secondary {
         background: var(--bg-primary);
         border-color: var(--border-medium);
         color: var(--text-primary);
     }
 
-    .btn-secondary:hover:not(:disabled),
-    .global-button-secondary:hover:not(:disabled) {
+    .btn-secondary:hover:not(:disabled) {
         background: var(--bg-hover);
     }
 
-    .btn-primary,
-    .global-button-primary {
+    .btn-primary {
         background: var(--accent);
         border-color: var(--accent);
         color: var(--on-accent);
     }
 
-    .btn-primary:hover:not(:disabled),
-    .global-button-primary:hover:not(:disabled) {
+    .btn-primary:hover:not(:disabled) {
         filter: brightness(1.15);
     }
 
-    .btn-danger,
-    .global-button-danger {
+    .btn-danger {
         background: var(--bg-primary);
         border-color: color-mix(in srgb, var(--status-danger) 40%, transparent);
         color: var(--status-danger);
     }
 
-    .btn-danger:hover:not(:disabled),
-    .global-button-danger:hover:not(:disabled) {
+    .btn-danger:hover:not(:disabled) {
         background: color-mix(in srgb, var(--status-danger) 8%, var(--bg-primary));
         border-color: var(--status-danger);
     }
 
     /* Pressed: one step darker. Last of the states, so it wins over hover. */
     .btn-secondary:active:not(:disabled),
-    .global-button-secondary:active:not(:disabled),
     .btn-primary:active:not(:disabled),
-    .global-button-primary:active:not(:disabled),
-    .btn-danger:active:not(:disabled),
-    .global-button-danger:active:not(:disabled) {
+    .btn-danger:active:not(:disabled) {
         filter: brightness(0.92);
     }
 
     .btn-secondary:focus-visible,
-    .global-button-secondary:focus-visible,
     .btn-primary:focus-visible,
-    .global-button-primary:focus-visible,
-    .btn-danger:focus-visible,
-    .global-button-danger:focus-visible {
+    .btn-danger:focus-visible {
         @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-bg-primary;
     }
 
     .btn-secondary:disabled,
-    .global-button-secondary:disabled,
     .btn-primary:disabled,
-    .global-button-primary:disabled,
-    .btn-danger:disabled,
-    .global-button-danger:disabled {
+    .btn-danger:disabled {
         @apply cursor-not-allowed opacity-50;
     }
 
