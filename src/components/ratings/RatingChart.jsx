@@ -56,7 +56,7 @@ function RatingPlot({ data, title }) {
                     >
                         <path
                             d={line}
-                            className="fill-none stroke-accent"
+                            className="fill-none stroke-accent [html.dark_&]:stroke-accent-hover"
                             strokeWidth="2"
                             vectorEffect="non-scaling-stroke"
                         />
@@ -68,7 +68,7 @@ function RatingPlot({ data, title }) {
                             style={{ left: `${point.x}%`, top: `${point.y}%` }}
                         >
                             <span
-                                className={`h-2 w-2 rounded-full bg-accent ring-2 ring-bg-primary ${data.length > MAX_DOTS ? 'opacity-0 group-hover:opacity-100' : ''}`}
+                                className={`h-2 w-2 rounded-full bg-accent [html.dark_&]:bg-accent-hover ring-2 ring-bg-primary ${data.length > MAX_DOTS ? 'opacity-0 group-hover:opacity-100' : ''}`}
                             />
                             <span
                                 className={`pointer-events-none absolute bottom-full whitespace-nowrap rounded-[4px] bg-text-primary px-2 py-1 text-xs text-bg-primary opacity-0 transition-opacity delay-[80ms] duration-150 group-hover:opacity-100 motion-reduce:transition-none ${point.x > 50 ? 'right-0' : 'left-0'}`}
