@@ -234,7 +234,7 @@ function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, d
 
     const title = (
         <>
-            Comments
+            Comments{' '}
             {!isLoading && (
                 <span className="ml-2 font-sans text-[13px] font-normal tabular-nums tracking-normal text-text-secondary">
                     {activeComments.length}
