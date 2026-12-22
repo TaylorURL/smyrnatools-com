@@ -1,7 +1,7 @@
 import { formatCentralDateTime } from '../../utils/plans/PlanUtility'
 export const SECTION_TITLE_CLASS = 'text-[13.5px] font-semibold leading-tight text-text-primary'
 
-export const SECTION_SUBTITLE_CLASS = 'text-[11.5px] leading-tight text-text-tertiary mt-0.5'
+export const SECTION_SUBTITLE_CLASS = 'text-[11.5px] leading-tight text-text-secondary mt-0.5'
 
 export const PILL_BASE =
     'inline-flex items-center rounded text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 shrink-0'

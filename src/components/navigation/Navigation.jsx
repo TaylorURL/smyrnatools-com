@@ -46,9 +46,9 @@ export default function Navigation({
     const isCompactPreference = (preferences.navStyle || 'top_bar_basic') === 'two_level_tabs'
 
     const [showNotifications, setShowNotifications] = useState(false)
-    const [notificationsAnchor, setNotificationsAnchor] = useState(null)
+    const [notificationsAnchor, setNotificationsAnchor] = useState(undefined)
     const [showOnlineUsers, setShowOnlineUsers] = useState(false)
-    const [onlineUsersAnchor, setOnlineUsersAnchor] = useState(null)
+    const [onlineUsersAnchor, setOnlineUsersAnchor] = useState(undefined)
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
     const isMobile = useIsMobile()
@@ -110,10 +110,16 @@ export default function Navigation({
     }
 
     // The rail's popovers open to its right, level with the button's bottom
-    // edge, so they never cover the rail itself.
+    // edge, so they never cover the rail itself. They are 24rem wide and stay
+    // 8px inside the window, also when it is made smaller while one is open.
     const anchorBeside = (el) => {
         const rect = el.getBoundingClientRect()
-        return { bottom: Math.max(8, window.innerHeight - rect.bottom), left: rect.right + 8, useLeft: true }
+        const bottom = Math.max(8, window.innerHeight - rect.bottom)
+        return {
+            bottom,
+            left: `max(8px, min(${rect.right + 8}px, 100vw - 24rem - 8px))`,
+            maxHeight: `min(76vh, 100vh - ${bottom + 8}px)`
+        }
     }
 
     const handleShowNotifications = (e) => {
@@ -144,14 +150,14 @@ export default function Navigation({
                         setShowNotifications(false)
                         onSelectView('Notifications', { initialConversationId: otherId })
                     }}
-                    anchorRect={notificationsAnchor}
+                    anchorStyle={notificationsAnchor}
                 />
             )}
             {showOnlineUsers && (
                 <OnlineUsersModal
                     isOpen={showOnlineUsers}
                     onClose={() => setShowOnlineUsers(false)}
-                    anchorRect={onlineUsersAnchor}
+                    anchorStyle={onlineUsersAnchor}
                 />
             )}
         </>

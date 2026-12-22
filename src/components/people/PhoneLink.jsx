@@ -28,7 +28,7 @@ function PhoneLink({ className = '', display, phone, style, title }) {
     return (
         <a
             href={`tel:${digits}`}
-            className={`text-current underline-offset-2 transition-colors duration-150 hover:text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary rounded-sm ${className}`.trim()}
+            className={`text-current underline-offset-2 transition-colors duration-150 hover:text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary rounded-[3px] ${className}`.trim()}
             style={style}
             title={title || `Call ${label}`}
             aria-label={`Call ${label}`}

@@ -66,7 +66,7 @@ function ConversationRow({ active, conversation, displayName, muted = false, onS
                             {displayName}
                         </span>
                     </span>
-                    <span className="shrink-0 text-[11px] tabular-nums text-text-tertiary">
+                    <span className="shrink-0 text-[11px] tabular-nums text-text-secondary">
                         {DateUtility.formatTimeAgo(latest?.createdAt)}
                     </span>
                 </div>

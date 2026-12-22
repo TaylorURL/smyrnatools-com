@@ -150,7 +150,7 @@ const StatusHistoryBar = memo(function StatusHistoryBar({ itemId, itemType, curr
     return (
         <div
             ref={wrapperRef}
-            className="relative mt-1.5 w-full max-w-[140px] rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            className="relative mt-1 w-full max-w-[140px] rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
             tabIndex={0}
             role="img"
             aria-label="Status history breakdown"
@@ -162,7 +162,7 @@ const StatusHistoryBar = memo(function StatusHistoryBar({ itemId, itemType, curr
             <div className="flex h-1 w-full gap-px overflow-hidden rounded-full bg-bg-hover">
                 {loading ? (
                     <div
-                        className="h-full w-full animate-shimmer"
+                        className="h-full w-full animate-shimmer motion-reduce:animate-none"
                         style={{
                             background:
                                 'linear-gradient(90deg, var(--bg-hover) 0%, var(--bg-secondary) 50%, var(--bg-hover) 100%)',
@@ -190,23 +190,21 @@ const StatusHistoryBar = memo(function StatusHistoryBar({ itemId, itemType, curr
             {shouldShowTooltip &&
                 createPortal(
                     <div
-                        className="pointer-events-none fixed z-panel min-w-[140px] -translate-x-1/2 rounded-card border border-border-light bg-bg-secondary p-2.5 shadow-modal animate-fade-in-fast"
+                        className="pointer-events-none fixed z-panel min-w-[140px] -translate-x-1/2 rounded-card border border-border-light bg-bg-secondary p-2 shadow-modal animate-fade-in-fast"
                         style={{ left: tooltipPosition.left, top: tooltipPosition.top }}
                     >
-                        <div className="mb-1.5 text-[12px] font-medium text-text-tertiary">
-                            {totalDays} days tracked
-                        </div>
+                        <div className="mb-1 text-[12px] font-medium text-text-secondary">{totalDays} days tracked</div>
                         {statusPercentages.map((item, index) => (
                             <div
                                 key={index}
-                                className={`flex items-center gap-1.5 ${index < statusPercentages.length - 1 ? 'mb-1' : ''}`}
+                                className={`flex items-center gap-2 ${index < statusPercentages.length - 1 ? 'mb-1' : ''}`}
                             >
                                 <div
-                                    className="h-2 w-2 flex-shrink-0 rounded-sm"
+                                    className="h-2 w-2 shrink-0 rounded-full"
                                     style={{ background: getStatusColor(item.status) }}
                                 />
-                                <span className="flex-1 text-[11px] font-medium text-text-primary">{item.status}</span>
-                                <span className="text-[10px] text-text-secondary">{item.percentage}%</span>
+                                <span className="flex-1 text-[12px] font-medium text-text-primary">{item.status}</span>
+                                <span className="text-[12px] tabular-nums text-text-secondary">{item.percentage}%</span>
                             </div>
                         ))}
                     </div>,

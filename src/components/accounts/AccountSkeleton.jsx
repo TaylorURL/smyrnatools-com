@@ -23,7 +23,7 @@ export default function AccountSkeleton() {
             </div>
 
             <div className="flex-1 overflow-hidden">
-                <div className="w-full px-4 sm:px-6 lg:px-8 flex gap-8 h-full">
+                <div className="w-full px-4 md:px-6 flex gap-8 h-full">
                     <div className="hidden lg:flex flex-col gap-1.5 py-5 w-[200px]">
                         <Bar className="h-3 w-16 mb-2" />
                         {[1, 2, 3, 4, 5].map((i) => (

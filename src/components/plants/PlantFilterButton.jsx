@@ -1,36 +1,21 @@
-/* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-/** Chip that opens `PlantDropdownModal`. With `active` and an accent it is tinted, so a filtered
- *  list is easy to spot. */
-function PlantFilterButton({
-    accentColor,
-    active = false,
-    displayText,
-    isOpen = false,
-    onClick,
-    title = 'Filter by plant'
-}) {
-    const tinted = active && accentColor
+import { CONTROL } from '../../constants/sections/TopSectionConstants'
+
+/** The toolbar's plant filter, which opens `PlantDropdownModal`. */
+function PlantFilterButton({ displayText, onClick }) {
     return (
         <button
             type="button"
             onClick={onClick}
-            aria-label={title}
+            aria-label="Filter by plant"
             aria-haspopup="dialog"
-            aria-expanded={isOpen}
-            aria-pressed={!!active}
-            title={title}
-            className="inline-flex h-9 items-center gap-2 rounded-[4px] px-3 text-[13px] cursor-pointer transition-colors duration-150 hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 motion-reduce:transition-none"
-            style={{
-                background: tinted ? `${accentColor}12` : 'var(--bg-primary)',
-                border: `1px solid ${tinted ? accentColor : 'var(--border-medium)'}`,
-                color: 'var(--text-primary)'
-            }}
+            title="Filter by plant"
+            className={`${CONTROL} inline-flex w-full cursor-pointer items-center gap-2 px-3 hover:bg-bg-hover md:w-auto`}
         >
-            <i className="fas fa-industry text-[11px] text-text-tertiary" aria-hidden="true" />
-            <span className="truncate max-w-[200px]">{displayText}</span>
-            <i className="fas fa-chevron-down text-[9px] text-text-tertiary" aria-hidden="true" />
+            <i className="fas fa-industry text-[12px] text-text-tertiary" aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate text-left md:max-w-[200px]">{displayText}</span>
+            <i className="fas fa-chevron-down text-[10px] text-text-tertiary" aria-hidden="true" />
         </button>
     )
 }

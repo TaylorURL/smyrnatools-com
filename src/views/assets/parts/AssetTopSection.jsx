@@ -14,7 +14,6 @@ export default function AssetTopSection({
     config,
     data,
     filters,
-    forwardedRef,
     isExportDataDisabled,
     isExportingData,
     isExportingIssues,
@@ -73,14 +72,11 @@ export default function AssetTopSection({
         <TopSection
             addButtonLabel={config.addButtonLabel}
             badge={badge}
-            colWidths={config.listConfig.colWidths}
             customActions={customActions}
             customFilters={customFilters}
-            forwardedRef={forwardedRef}
             freightFilter={config.freightOptions ? filters.freightFilter : undefined}
             freightOptions={config.freightOptions}
             isLoading={data.isLoading || data.isRegionLoading}
-            listLabels={config.listConfig.headerLabels}
             onAddClick={onAddClick}
             onClearSearch={() => {
                 filters.setSearchInput('')
@@ -94,7 +90,6 @@ export default function AssetTopSection({
                       }
                     : undefined
             }
-            onHeaderClick={filters.handleHeaderClick}
             onPillClick={handlePillClick}
             onReset={handleReset}
             onSearchInputChange={(v) => {
@@ -116,8 +111,6 @@ export default function AssetTopSection({
             searchPlaceholder={config.searchPlaceholder}
             selectedPlant={filters.selectedPlant}
             showReset={filters.showReset}
-            sortDirection={filters.sortDirection}
-            sortKey={filters.sortKey}
             statusFilter={filters.statusFilter}
             statusOptions={config.statusOptions}
             title={pageTitle}

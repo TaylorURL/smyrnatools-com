@@ -7,7 +7,7 @@ import LoginView from './LoginView'
  *  mounts the same component, so it lives apart from App.jsx and its imports. */
 export default function FrontDoorView() {
     return (
-        <div className="relative z-base flex h-screen w-full flex-col overflow-hidden bg-transparent font-sans">
+        <div className="relative z-base flex h-screen w-full supports-[height:1dvh]:h-[100dvh] flex-col overflow-hidden bg-transparent font-sans">
             <LoginView />
             <AppFooter tone="dark" />
         </div>

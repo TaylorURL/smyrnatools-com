@@ -50,7 +50,7 @@ export function PersonStatisticsKPIStrip({ kind, summary }) {
     }
 
     return (
-        <StatGroup columns={5}>
+        <StatGroup>
             {tiles.slice(0, 5).map((tile) => (
                 <Stat key={tile.label} hint={tile.hint} label={tile.label} value={tile.value} />
             ))}

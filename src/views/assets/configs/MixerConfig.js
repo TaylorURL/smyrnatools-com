@@ -171,8 +171,8 @@ const MixerConfig = {
     listConfig: {
         colWidths: ['9%', '11%', '11%', '15%', '11%', '8%', '14%', '11%', '10%'],
         columns: [
-            { key: 'assignedPlant', label: 'Plant', type: 'plant', width: '9%' },
-            { copyTitle: 'Copy truck number', key: 'truckNumber', label: 'Truck #', type: 'truckNumber', width: '11%' },
+            { key: 'assignedPlant', label: 'Plant', type: 'plant' },
+            { copyTitle: 'Copy truck number', key: 'truckNumber', label: 'Truck #', type: 'truckNumber' },
             {
                 getDisplayStatus: (item) => {
                     if (item.status !== 'In Shop') return item.status
@@ -192,15 +192,13 @@ const MixerConfig = {
                 },
                 key: 'status',
                 label: 'Status',
-                type: 'status',
-                width: '11%'
+                type: 'status'
             },
             {
                 key: 'assignedOperator',
                 label: 'Operator',
                 lookupField: 'assignedOperator',
-                type: 'operator',
-                width: '15%'
+                type: 'operator'
             },
             {
                 dirtyWarning: true,
@@ -208,26 +206,23 @@ const MixerConfig = {
                 label: 'Cleanliness',
                 naForRetired: true,
                 ratingField: 'cleanlinessRating',
-                type: 'stars',
-                width: '11%'
+                type: 'stars'
             },
             {
                 getValue: (item) =>
                     typeof item.hours === 'number' && Number.isFinite(item.hours) ? item.hours.toLocaleString() : null,
                 key: 'hours',
                 label: 'Hours',
-                type: 'number',
-                width: '8%'
+                type: 'number'
             },
             {
                 getValue: (item) => item.vinNumber || item.vin,
                 key: 'vin',
                 label: 'VIN',
-                type: 'vin',
-                width: '14%'
+                type: 'vin'
             },
-            { key: 'verified', label: 'Verified', type: 'verified', width: '11%' },
-            { key: '_actions', label: 'More', type: 'actions', width: '10%' }
+            { key: 'verified', label: 'Verified', type: 'verified' },
+            { key: '_actions', label: 'More', type: 'actions' }
         ],
         headerLabels: ['Plant', 'Truck #', 'Status', 'Operator', 'Cleanliness', 'Hours', 'VIN', 'Verified', 'More']
     },

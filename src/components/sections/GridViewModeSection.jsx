@@ -1,76 +1,34 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { useIsMobile } from '../../hooks/devices/useIsMobile'
+import { CARD_GRID } from '../../constants/sections/TopSectionConstants'
 
-/**
- * Grid view mode for assets — flat container, no shadow. Cards arrange in a
- * responsive auto-fill grid.
- */
-function GridViewModeSection({
-    filteredItems,
-    operators,
-    plants,
-    tractors,
-    handleSelectItem,
-    gridClassName,
-    cardComponent,
-    itemPropName,
-    onShowCommentModal,
-    onShowIssueModal,
-    getCardProps
-}) {
-    operators = operators || []
-    plants = plants || []
-    tractors = tractors || []
-    const isMobile = useIsMobile()
+const BASE_DELAY_MS = 80
+const MIN_DELAY_MS = BASE_DELAY_MS / 2
+
+/** The card grid of Operators and Managers. Each card fades in a little after the last, faster for
+ *  long lists. */
+function GridViewModeSection({ filteredItems, handleSelectItem, cardComponent: Card, itemPropName, getCardProps }) {
+    const delayDecrement = (BASE_DELAY_MS - MIN_DELAY_MS) / Math.max(filteredItems.length, 1)
     return (
-        <div className="block max-h-[calc(100vh-250px)] supports-[height:1dvh]:max-h-[calc(100dvh-250px)] max-w-[100vw] overflow-auto overflow-x-hidden overscroll-none w-full">
-            <div
-                className={`grid ${isMobile ? 'gap-2.5 px-3 py-3' : 'gap-3 px-4 lg:px-6 py-4'} ${gridClassName || ''}`}
-                style={{
-                    gridTemplateColumns: `repeat(auto-fill, minmax(${isMobile ? '260px' : '300px'}, 1fr))`
-                }}
-            >
-                {filteredItems &&
-                    Array.isArray(filteredItems) &&
-                    filteredItems.map((item, index) => {
-                        const operator = operators.find((op) => op.employeeId === item.assignedOperator)
-                        const plant = plants.find((p) => p.code === item.assignedPlant)
-                        const tractor = tractors.find((t) => t.id === item.assignedTractor)
-                        const Card = cardComponent
-                        const number = item.identifyingNumber || item.truckNumber || item.trailerNumber || ''
-                        const baseDelay = 80
-                        const minDelay = baseDelay / 2
-                        const delayDecrement = Math.max(0, (baseDelay - minDelay) / filteredItems.length)
-                        const delay = Math.max(minDelay, baseDelay - delayDecrement * index)
-                        const additionalProps = getCardProps ? getCardProps(item) : {}
-                        const cardElement = (
-                            <Card
-                                key={item.id}
-                                {...{ [itemPropName]: item }}
-                                operatorName={operator?.name}
-                                tractorName={tractor?.truckNumber}
-                                plantName={plant?.name || item.assignedPlant}
-                                showOperatorWarning={false}
-                                showTractorWarning={false}
-                                onSelect={handleSelectItem}
-                                onShowCommentModal={() => onShowCommentModal && onShowCommentModal(item.id, number)}
-                                onShowIssueModal={() => onShowIssueModal && onShowIssueModal(item.id, number)}
-                                {...additionalProps}
-                            />
-                        )
-                        return (
-                            <div
-                                key={item.id}
-                                className="animate-fade-in-up"
-                                style={{ animationDelay: `${index * delay}ms` }}
-                            >
-                                {cardElement}
-                            </div>
-                        )
-                    })}
-            </div>
+        <div className={CARD_GRID}>
+            {filteredItems.map((item, index) => {
+                const delay = Math.max(MIN_DELAY_MS, BASE_DELAY_MS - delayDecrement * index)
+                return (
+                    <div
+                        key={item.id ?? item.employeeId}
+                        className="animate-fade-in-up"
+                        style={{ animationDelay: `${index * delay}ms` }}
+                    >
+                        <Card
+                            {...{ [itemPropName]: item }}
+                            plantName={item.assignedPlant}
+                            onSelect={handleSelectItem}
+                            {...getCardProps(item)}
+                        />
+                    </div>
+                )
+            })}
         </div>
     )
 }

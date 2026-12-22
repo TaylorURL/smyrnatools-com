@@ -19,12 +19,7 @@ function OfflineOverlay({ onRetry }) {
             titleId="offline-overlay-title"
             title="Connection lost"
             actions={
-                <button
-                    type="button"
-                    className="btn-primary flex-1 justify-center sm:flex-none"
-                    onClick={handleRetry}
-                    disabled={isRetrying}
-                >
+                <button type="button" className="btn-primary" onClick={handleRetry} disabled={isRetrying}>
                     <i
                         className={`fas fa-redo text-[12px] ${isRetrying ? 'animate-spin motion-reduce:animate-none' : ''}`}
                         aria-hidden="true"

@@ -26,10 +26,12 @@ function PlantPickerField({
                     aria-label={accessibleLabel}
                     aria-haspopup="dialog"
                     aria-expanded={!!isPlantModalOpen}
-                    className={`${DIALOG_INPUT} flex cursor-pointer items-center justify-between gap-2 text-left motion-reduce:transition-none`}
+                    className={`${DIALOG_INPUT} flex cursor-pointer items-center justify-between gap-2 text-left max-md:text-base motion-reduce:transition-none`}
                 >
-                    <span className="truncate">{plantDisplayText}</span>
-                    <i className="fas fa-chevron-down shrink-0 text-[10px] text-text-tertiary" aria-hidden="true" />
+                    <span className="truncate" title={plantDisplayText}>
+                        {plantDisplayText}
+                    </span>
+                    <i className="fas fa-chevron-down shrink-0 text-[12px] text-text-tertiary" aria-hidden="true" />
                 </button>
             </DialogField>
             {isPlantModalOpen && (

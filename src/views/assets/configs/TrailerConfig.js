@@ -109,26 +109,24 @@ const TrailerConfig = {
     listConfig: {
         colWidths: ['10%', '12%', '12%', '10%', '12%', '12%', '16%', '16%'],
         columns: [
-            { key: 'assignedPlant', label: 'Plant', type: 'plant', width: '10%' },
-            { key: 'status', label: 'Status', type: 'status', width: '12%' },
+            { key: 'assignedPlant', label: 'Plant', type: 'plant' },
+            { key: 'status', label: 'Status', type: 'status' },
             {
                 copyTitle: 'Copy trailer number',
                 key: 'trailerNumber',
                 label: 'Trailer #',
-                type: 'truckNumber',
-                width: '12%'
+                type: 'truckNumber'
             },
-            { key: 'trailerType', label: 'Type', width: '10%' },
-            { key: 'assignedTractor', label: 'Tractor', type: 'tractor', width: '12%' },
+            { key: 'trailerType', label: 'Type' },
+            { key: 'assignedTractor', label: 'Tractor', type: 'tractor' },
             {
                 key: 'cleanlinessRating',
                 label: 'Cleanliness',
                 ratingField: 'cleanlinessRating',
-                type: 'stars',
-                width: '12%'
+                type: 'stars'
             },
-            { getValue: (item) => item.vinNumber || item.vin, key: 'vin', label: 'VIN', type: 'vin', width: '16%' },
-            { key: '_actions', label: 'More', type: 'actions', width: '16%' }
+            { getValue: (item) => item.vinNumber || item.vin, key: 'vin', label: 'VIN', type: 'vin' },
+            { key: '_actions', label: 'More', type: 'actions' }
         ],
         headerLabels: ['Plant', 'Status', 'Trailer #', 'Type', 'Tractor', 'Cleanliness', 'VIN', 'More']
     },

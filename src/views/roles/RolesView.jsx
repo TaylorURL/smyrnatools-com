@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
 import Badge from '../../components/badges/Badge'
+import EmptyState from '../../components/layout/EmptyState'
 import TopSection from '../../components/sections/TopSection'
 import { useRolePermissionHandlers } from '../../hooks/roles/useRolePermissionHandlers'
 import { useRolesData } from '../../hooks/roles/useRolesData'
@@ -114,7 +115,6 @@ function RolesView() {
                 badge={badge}
                 hideViewModeToggle
                 hidePlantFilter
-                sticky
                 searchPlaceholder="Search roles or permissions..."
                 searchInput={searchQuery}
                 onSearchInputChange={setSearchQuery}
@@ -123,12 +123,8 @@ function RolesView() {
                 onAddClick={hasITAccess ? () => setShowCreateModal(true) : undefined}
                 customActions={
                     hasITAccess ? (
-                        <div className="flex items-center gap-2">
-                            <button
-                                type="button"
-                                onClick={() => setShowBulkAddModal(true)}
-                                className="inline-flex items-center gap-2 rounded-md bg-bg-tertiary px-4 py-2 text-sm font-semibold text-text-secondary transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
-                            >
+                        <>
+                            <button type="button" onClick={() => setShowBulkAddModal(true)} className="btn-secondary">
                                 <i className="fas fa-layer-group text-[12px]" aria-hidden="true" />
                                 Bulk Add
                             </button>
@@ -143,12 +139,12 @@ function RolesView() {
                             >
                                 IT Access
                             </Badge>
-                        </div>
+                        </>
                     ) : null
                 }
             />
 
-            <div className="px-3 py-4 sm:px-4 md:px-6 lg:px-8">
+            <div className="px-4 md:px-6">
                 {message && (
                     <div
                         role="status"
@@ -187,17 +183,9 @@ function RolesView() {
                         />
                     ))}
                     {sortedRoles.length === 0 && (
-                        <div className="flex flex-col items-center justify-center rounded-card border border-border-light bg-bg-primary px-6 py-16 text-center animate-fade-in motion-reduce:animate-none">
-                            <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-accent/10 text-accent">
-                                <i className="fas fa-shield-alt text-3xl" aria-hidden="true" />
-                            </div>
-                            <h3 className="mb-2 font-heading text-xl font-semibold text-text-primary">
-                                No Roles Found
-                            </h3>
-                            <p className="max-w-md text-sm text-text-secondary">
-                                {searchQuery ? 'No roles match your search.' : 'There are no roles in the system yet.'}
-                            </p>
-                        </div>
+                        <EmptyState icon="fa-shield-alt" title="No Roles Found">
+                            {searchQuery ? 'No roles match your search.' : 'There are no roles in the system yet.'}
+                        </EmptyState>
                     )}
                 </div>
             </div>

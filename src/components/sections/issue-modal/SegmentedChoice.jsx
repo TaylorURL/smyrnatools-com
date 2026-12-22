@@ -25,7 +25,7 @@ export default function SegmentedChoice({ ariaLabel, onChange, options, value })
                     >
                         {option.label}
                         {option.count != null && (
-                            <span className="font-normal tabular-nums text-text-tertiary">{option.count}</span>
+                            <span className="font-normal tabular-nums text-text-secondary">{option.count}</span>
                         )}
                     </button>
                 )

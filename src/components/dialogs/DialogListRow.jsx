@@ -16,8 +16,8 @@ export default function DialogListRow({
     const state = current
         ? 'bg-bg-tertiary font-medium'
         : disabled
-          ? 'cursor-not-allowed bg-transparent opacity-60'
-          : 'cursor-pointer bg-transparent hover:bg-bg-hover'
+          ? 'cursor-not-allowed bg-transparent opacity-50'
+          : 'cursor-pointer bg-transparent hover:bg-bg-hover active:bg-bg-tertiary'
     const isOption = role === 'option'
     return (
         <button
@@ -33,12 +33,14 @@ export default function DialogListRow({
         >
             {leading && <span className="flex h-5 shrink-0 items-center gap-3">{leading}</span>}
             <span className="min-w-0 flex-1">
-                <span className="block truncate">{title}</span>
+                <span className="block truncate" title={typeof title === 'string' ? title : undefined}>
+                    {title}
+                </span>
                 {detail && (
-                    <span className="mt-0.5 block truncate text-[12px] font-normal text-text-secondary">{detail}</span>
+                    <span className="mt-1 block truncate text-[12px] font-normal text-text-secondary">{detail}</span>
                 )}
             </span>
-            {aside && <span className="flex shrink-0 items-center">{aside}</span>}
+            {aside && <span className="flex min-h-5 shrink-0 items-center">{aside}</span>}
         </button>
     )
 }

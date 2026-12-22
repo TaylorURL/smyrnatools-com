@@ -166,7 +166,7 @@ export default function ConversationContextRail({
                                         <span className="font-mono tabular-nums text-[11.5px] font-bold text-text-primary">
                                             {meta.itemNumber || '—'}
                                         </span>
-                                        <span className="ml-auto text-[12px] font-medium text-text-tertiary">
+                                        <span className="ml-auto text-[12px] font-medium text-text-secondary">
                                             {label}
                                         </span>
                                         {isViewable && (

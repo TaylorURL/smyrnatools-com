@@ -325,7 +325,7 @@ export default function DashboardPodcastPanel() {
                             aria-pressed={active}
                         >
                             <div className="text-[12.5px] leading-snug line-clamp-2">{ep.title}</div>
-                            <div className="flex items-center gap-1.5 mt-1 text-[10.5px] font-mono tabular-nums text-text-tertiary">
+                            <div className="flex items-center gap-1.5 mt-1 text-[10.5px] font-mono tabular-nums text-text-secondary">
                                 <span>{formatDate(ep.pubDate)}</span>
                                 {ep.duration && (
                                     <>

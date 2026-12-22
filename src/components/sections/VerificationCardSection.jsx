@@ -1,8 +1,6 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useEffect, useState } from 'react'
 
-import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
-import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { Database } from '../../services/database/DatabaseService'
 import { formatCentralDate } from '../../utils/plans/PlanUtility'
 
@@ -21,8 +19,6 @@ function VerificationCardSection({
     assetId = null,
     assetType = null
 }) {
-    const { preferences } = usePreferences()
-    const accentColor = preferences.accentColor || DEFAULT_ACCENT_COLOR
     const [recentHistory, setRecentHistory] = useState([])
     const [resolvedNames, setResolvedNames] = useState({})
     // Clear first: the card is reused between assets, so one with no history would otherwise
@@ -144,23 +140,15 @@ function VerificationCardSection({
         return formatCentralDate(dateStr)
     }
     return (
-        <div className="flex flex-col gap-6">
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                    <div
-                        className="flex items-center justify-center w-12 h-12 rounded-card border-2"
-                        style={{
-                            background: isVerified ? accentColor : 'var(--bg-primary)',
-                            borderColor: accentColor
-                        }}
-                    >
-                        <i
-                            className={isVerified ? 'fas fa-check' : 'fas fa-hourglass-half'}
-                            style={{ color: isVerified ? 'white' : accentColor, fontSize: 20 }}
-                        ></i>
-                    </div>
-                    <div>
-                        <div className="text-text-primary text-base font-bold">
+        <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-3">
+                    <i
+                        className={`fas ${isVerified ? 'fa-check' : 'fa-hourglass-half'} w-5 text-center text-[20px] text-accent`}
+                        aria-hidden="true"
+                    ></i>
+                    <div className="min-w-0">
+                        <div className="font-heading text-[15px] font-semibold text-text-primary">
                             {isVerified ? 'Verified' : verificationLabel || 'Needs Verification'}
                         </div>
                         <div className="text-text-secondary text-xs">
@@ -172,74 +160,57 @@ function VerificationCardSection({
                     </div>
                 </div>
                 {!isVerified && canEdit && !verificationDisabled && (
-                    <button
-                        type="button"
-                        onClick={onVerify}
-                        data-verify-trigger="true"
-                        className="flex items-center gap-2 border-none rounded-[10px] text-white cursor-pointer text-sm font-semibold py-3 px-5"
-                        style={{ background: accentColor }}
-                    >
-                        <i className="fas fa-check"></i>
+                    <button type="button" onClick={onVerify} data-verify-trigger="true" className="btn-primary">
+                        <i className="fas fa-check text-[12px]"></i>
                         Verify Now
                     </button>
                 )}
             </div>
-            <div className="border-t border-border-light"></div>
-            <div className="flex flex-col">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4 border-t border-border-light pt-4">
                 {verificationItems.map((item, index) => (
-                    <div
-                        key={index}
-                        className={`flex items-center gap-3.5 py-3.5 ${index < verificationItems.length - 1 ? 'border-b border-bg-tertiary' : ''}`}
-                        title={item.title || ''}
-                    >
+                    <div key={index} className="flex min-w-0 items-start gap-3" title={item.title || ''}>
                         {/* An item may bring its own colours (a red calendar when lapsed);
                             otherwise the icon uses the accent. */}
                         <i
-                            className={`${item.icon} text-sm text-center w-5`}
-                            style={item.iconStyle || { color: accentColor }}
+                            className={`${item.icon} w-5 pt-1 text-center text-sm text-accent`}
+                            style={item.iconStyle}
                         ></i>
-                        <div className="text-text-secondary text-xs font-medium w-[90px]">{item.label}</div>
-                        <div className="text-text-primary flex-1 text-[13px] font-semibold" style={item.valueStyle}>
-                            {item.value}
+                        <div className="min-w-0 flex-1">
+                            <div className="text-xs font-medium text-text-secondary">{item.label}</div>
+                            <div
+                                className="break-words text-[13px] font-medium text-text-primary"
+                                style={item.valueStyle}
+                            >
+                                {item.value}
+                            </div>
                         </div>
                     </div>
                 ))}
             </div>
             {recentHistory.length > 0 && (
-                <>
-                    <div className="border-t border-border-light"></div>
-                    <div>
-                        <div className="text-text-secondary text-[12px] font-medium mb-3">Recent Changes</div>
-                        <div className="flex flex-col">
-                            {recentHistory.slice(0, 4).map((entry, index) => (
-                                <div
-                                    key={index}
-                                    className={`flex gap-3 py-2.5 ${index < Math.min(recentHistory.length, 4) - 1 ? 'border-b border-bg-tertiary' : ''}`}
-                                >
-                                    <div className="text-text-secondary shrink-0 text-[11px] w-[70px]">
-                                        {formatRelativeTime(entry.changed_at)}
-                                    </div>
-                                    <div className="text-text-secondary flex-1 text-xs">
-                                        <span className="font-semibold">{formatFieldName(entry.field_name)}</span>
-                                        <span className="text-text-secondary"> changed from </span>
-                                        <span>{formatValue(entry.old_value, entry.field_name)}</span>
-                                        <span className="text-text-secondary"> to </span>
-                                        <span>{formatValue(entry.new_value, entry.field_name)}</span>
-                                    </div>
+                <div className="border-t border-border-light pt-4">
+                    <div className="mb-1 text-xs font-medium text-text-secondary">Recent Changes</div>
+                    <div className="flex flex-col divide-y divide-border-light">
+                        {recentHistory.slice(0, 4).map((entry, index) => (
+                            <div key={index} className="flex gap-3 py-2 text-xs text-text-secondary">
+                                <div className="w-20 shrink-0 tabular-nums">{formatRelativeTime(entry.changed_at)}</div>
+                                <div className="min-w-0 flex-1 break-words">
+                                    <span className="font-semibold">{formatFieldName(entry.field_name)}</span>
+                                    <span> changed from </span>
+                                    <span>{formatValue(entry.old_value, entry.field_name)}</span>
+                                    <span> to </span>
+                                    <span>{formatValue(entry.new_value, entry.field_name)}</span>
                                 </div>
-                            ))}
-                        </div>
+                            </div>
+                        ))}
                     </div>
-                </>
+                </div>
             )}
             {noticeText && (
-                <>
-                    <div className="border-t border-border-light"></div>
-                    <div className="flex items-start gap-2.5">
-                        <i className="fas fa-info-circle text-xs mt-0.5" style={{ color: accentColor }}></i>
-                        <p className="text-text-secondary text-xs leading-relaxed m-0">{noticeText}</p>
-                    </div>
-                </>
+                <div className="flex items-start gap-2 border-t border-border-light pt-4">
+                    <i className="fas fa-info-circle pt-1 text-xs text-accent"></i>
+                    <p className="text-text-secondary text-xs leading-relaxed m-0">{noticeText}</p>
+                </div>
             )}
         </div>
     )

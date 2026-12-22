@@ -167,7 +167,7 @@ export default function PlantManagersEditor({ managerIds, onChange, disabled = f
                         >
                             <span className="min-w-0 truncate text-text-primary">{formatUserLabel(user)}</span>
                             {user.email && (
-                                <span className="min-w-0 flex-1 truncate text-[12px] text-text-tertiary">
+                                <span className="min-w-0 flex-1 truncate text-[12px] text-text-secondary">
                                     {user.email}
                                     {user.roleName ? ` · ${user.roleName}` : ''}
                                 </span>

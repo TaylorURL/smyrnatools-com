@@ -5,35 +5,37 @@ import React from 'react'
  *  borders. */
 export function Stat({ hint, label, value, valueColor }) {
     return (
-        <div className="flex flex-col gap-1 border-b border-r border-border-light bg-bg-primary px-4 py-3.5">
+        <div className="flex min-w-0 flex-col gap-1 border-b border-r border-border-light bg-bg-primary px-4 py-3">
             <span className="text-[12px] text-text-secondary">{label}</span>
             <span
-                className="font-heading text-[28px] font-semibold leading-none tracking-tight tabular-nums"
+                className="break-words font-heading text-[28px] font-semibold leading-tight tabular-nums"
                 style={{ color: valueColor || 'var(--text-primary)' }}
             >
                 {value}
             </span>
-            {hint && <span className="text-[11.5px] text-text-tertiary">{hint}</span>}
+            {hint && <span className="text-[12px] text-text-tertiary">{hint}</span>}
         </div>
     )
 }
 
-/** Draws one border around a grid of `Stat`s. The grid is shifted out by 1px so the outer
- *  edges of the cells sit under that border instead of doubling it. */
-export function StatGroup({ children, columns = 6, className = '' }) {
-    const colClass =
-        {
-            2: 'grid-cols-2',
-            3: 'grid-cols-2 sm:grid-cols-3',
-            4: 'grid-cols-2 sm:grid-cols-4',
-            5: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5',
-            6: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6',
-            7: 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-7',
-            8: 'grid-cols-2 sm:grid-cols-4 xl:grid-cols-8'
-        }[columns] || 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6'
+const STAT_COLUMNS = {
+    3: '[&>:last-child]:col-span-2 [@container(min-width:400px)]:grid-cols-3 [@container(min-width:400px)]:[&>:last-child]:col-span-1',
+    4: '[@container(min-width:520px)]:grid-cols-4',
+    5: '[&>:last-child]:col-span-2 [@container(min-width:720px)]:grid-cols-5 [@container(min-width:720px)]:[&>:last-child]:col-span-1',
+    8: '[@container(min-width:520px)_and_(max-width:1039.98px)]:grid-cols-4 [@container(min-width:1040px)]:grid-cols-8'
+}
+
+/** Draws one border around a row of `Stat`s. The row follows the strip's own width, not the
+ *  window's: all in one row when they fit, otherwise two across with an odd last one taking the
+ *  whole line. The grid is shifted out by 1px so the outer edges of the cells sit under that
+ *  border instead of doubling it. */
+export function StatGroup({ children, className = '' }) {
+    const count = React.Children.toArray(children).length
     return (
-        <div className={`overflow-hidden rounded-card border border-border-light bg-bg-primary ${className}`}>
-            <div className={`grid ${colClass} -mb-px -mr-px`}>{children}</div>
+        <div
+            className={`overflow-hidden rounded-card border border-border-light bg-bg-primary [container-type:inline-size] ${className}`}
+        >
+            <div className={`-mb-px -mr-px grid grid-cols-2 ${STAT_COLUMNS[count] || ''}`}>{children}</div>
         </div>
     )
 }
@@ -44,12 +46,12 @@ export function Panel({ children, id, right, title, className = '', innerClassNa
     return (
         <section
             id={id}
-            className={`scroll-mt-4 overflow-hidden rounded-card border border-border-light bg-bg-primary ${className}`}
+            className={`scroll-mt-4 overflow-clip rounded-card border border-border-light bg-bg-primary ${className}`}
         >
             {(title || right) && (
-                <header className="flex min-h-[44px] flex-wrap items-center gap-x-3 gap-y-1 border-b border-border-light px-4 py-2">
+                <header className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border-light px-4 py-2">
                     {title && (
-                        <h2 className="m-0 min-w-0 truncate font-heading text-[16px] font-semibold tracking-tight text-text-primary">
+                        <h2 className="m-0 min-w-0 truncate font-heading text-[15px] font-semibold text-text-primary">
                             {title}
                         </h2>
                     )}

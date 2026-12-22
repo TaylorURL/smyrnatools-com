@@ -10,7 +10,6 @@ import { useAssetStatisticsSections } from '../../hooks/statistics/useAssetStati
 import useStatisticsPeriod from '../../hooks/statistics/useStatisticsPeriod'
 import AssetStatisticsAgingPage from './parts/AssetStatisticsAgingPage'
 import AssetStatisticsCleanlinessPage from './parts/AssetStatisticsCleanlinessPage'
-import { AssetStatisticsControls } from './parts/AssetStatisticsControls'
 import AssetStatisticsFleetStatusPage from './parts/AssetStatisticsFleetStatusPage'
 import AssetStatisticsHoursPage from './parts/AssetStatisticsHoursPage'
 import AssetStatisticsIssuesPage from './parts/AssetStatisticsIssuesPage'
@@ -20,8 +19,9 @@ import AssetStatisticsOverviewPage from './parts/AssetStatisticsOverviewPage'
 import AssetStatisticsPlantDistributionPage from './parts/AssetStatisticsPlantDistributionPage'
 import AssetStatisticsServicePage from './parts/AssetStatisticsServicePage'
 import AssetStatisticsShopPerformancePage from './parts/AssetStatisticsShopPerformancePage'
-import { AssetStatisticsSectionTabs, AssetStatisticsSidebar } from './parts/AssetStatisticsSidebar'
 import AssetStatisticsVerificationPage from './parts/AssetStatisticsVerificationPage'
+import { StatisticsControls } from './parts/StatisticsControls'
+import { StatisticsSectionTabs, StatisticsSidebar } from './parts/StatisticsSidebar'
 
 /** Statistics for any asset type, set by `config`. It loads its own data with `useAssetData`, and
  *  the plant and date controls at the top apply to every section. */
@@ -78,7 +78,7 @@ function AssetStatisticsView({ config, onSelectAsset }) {
 
     if (isLoading && items.length === 0) {
         return (
-            <div className="flex-1 min-h-0 overflow-y-auto animate-fade-in-fast">
+            <div className="flex-1 min-h-0 overflow-y-auto pt-5 animate-fade-in-fast">
                 <AssetListSkeleton viewMode="list" />
             </div>
         )
@@ -120,45 +120,43 @@ function AssetStatisticsView({ config, onSelectAsset }) {
     }
 
     return (
-        <div className="flex-1 min-h-0 overflow-y-auto animate-fade-in-fast" data-content-scroll>
-            <div className="px-4 sm:px-6 lg:px-8 py-5 flex flex-col gap-5">
-                <div className="flex items-center flex-wrap gap-2">
-                    <AssetStatisticsControls
-                        accentColor={accentColor}
-                        anchor={periodState.anchor}
-                        availablePlantCodes={stats.availablePlantCodes}
-                        customEnd={periodState.customEnd}
-                        customStart={periodState.customStart}
-                        period={periodState.period}
-                        plantNames={stats.plantNames}
-                        range={periodState.range}
-                        selectedPlant={selectedPlant}
-                        setAnchor={periodState.setAnchor}
-                        setCustomEnd={periodState.setCustomEnd}
-                        setCustomStart={periodState.setCustomStart}
-                        setPeriod={periodState.setPeriod}
-                        setSelectedPlant={setSelectedPlant}
-                    />
-                </div>
+        <div className="flex-1 animate-fade-in-fast">
+            <div className="flex flex-col gap-5 px-4 py-5 md:px-6">
+                <StatisticsControls
+                    anchor={periodState.anchor}
+                    availablePlantCodes={stats.availablePlantCodes}
+                    customEnd={periodState.customEnd}
+                    customStart={periodState.customStart}
+                    noPlantsMessage="No plants with assets in scope"
+                    period={periodState.period}
+                    plantNames={stats.plantNames}
+                    range={periodState.range}
+                    selectedPlant={selectedPlant}
+                    setAnchor={periodState.setAnchor}
+                    setCustomEnd={periodState.setCustomEnd}
+                    setCustomStart={periodState.setCustomStart}
+                    setPeriod={periodState.setPeriod}
+                    setSelectedPlant={setSelectedPlant}
+                />
 
                 <AssetStatisticsKPIStrip config={config} summary={stats.summary} />
 
-                <AssetStatisticsSectionTabs
+                <StatisticsSectionTabs
                     activeSection={safeActiveSection}
                     onSelect={setActiveSection}
                     sections={sections}
                 />
 
                 <div className="flex gap-6 items-start">
-                    <AssetStatisticsSidebar
+                    <StatisticsSidebar
                         activeSection={safeActiveSection}
                         onSelect={setActiveSection}
                         sections={sections}
                     />
                     <TabFadeIn animationKey={safeActiveSection} className="flex-1 min-w-0 flex flex-col gap-4">
                         {sectionMeta && (
-                            <div className="flex flex-col gap-0.5">
-                                <h2 className="m-0 font-heading text-[20px] font-semibold tracking-tight text-text-primary">
+                            <div className="flex flex-col gap-1">
+                                <h2 className="m-0 font-heading text-[20px] font-semibold leading-tight text-text-primary">
                                     {sectionMeta.label}
                                 </h2>
                                 <span className="text-[13px] text-text-secondary">{sectionMeta.description}</span>

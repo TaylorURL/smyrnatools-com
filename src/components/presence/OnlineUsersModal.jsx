@@ -24,7 +24,7 @@ function formatLastActivity(lastActivity) {
     return `${Math.floor(diffMs / MILLISECONDS_PER_DAY)}d ago`
 }
 
-function OnlineUsersModal({ isOpen, onClose, anchorRect }) {
+function OnlineUsersModal({ isOpen, onClose, anchorStyle }) {
     const [onlineUsers, setOnlineUsers] = useState(() => UserPresenceService.getOnlineUsers())
     const [regionNames, setRegionNames] = useState(() => UserPresenceService.getRegionNames())
     const [roleColorMap, setRoleColorMap] = useState(() => UserPresenceService.getRoleColorMap())
@@ -70,18 +70,6 @@ function OnlineUsersModal({ isOpen, onClose, anchorRect }) {
 
     if (!isOpen) return null
 
-    /* Position is runtime-computed from anchorRect, must stay inline */
-    const modalStyle = {
-        position: 'fixed',
-        zIndex: 'var(--z-panel)',
-        ...(anchorRect?.useLeft
-            ? { bottom: anchorRect.bottom, left: anchorRect.left }
-            : {
-                  right: anchorRect ? window.innerWidth - anchorRect.right : '16px',
-                  top: anchorRect ? anchorRect.bottom + 8 : '80px'
-              })
-    }
-
     const modal = (
         <div className="fixed inset-0 z-backdrop">
             <button
@@ -94,11 +82,11 @@ function OnlineUsersModal({ isOpen, onClose, anchorRect }) {
                 role="dialog"
                 aria-modal="false"
                 aria-label="Online users"
-                style={modalStyle}
-                className="flex max-h-[76vh] w-96 max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-modal border border-border-light bg-bg-primary shadow-modal animate-fade-slide-in motion-reduce:animate-none"
+                style={anchorStyle}
+                className="fixed z-panel flex w-96 max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-card border border-border-light bg-bg-primary shadow-modal animate-fade-slide-in motion-reduce:animate-none"
             >
                 <div className="flex shrink-0 items-center gap-2 border-b border-border-light py-2 pl-4 pr-2">
-                    <span className="text-[14px] font-semibold text-text-primary">Online now</span>
+                    <span className="font-heading text-[15px] font-semibold text-text-primary">Online now</span>
                     {!isLoading && (
                         <span className="text-[12px] tabular-nums text-text-secondary">{onlineUsers.length}</span>
                     )}
@@ -146,7 +134,7 @@ function OnlineUsersModal({ isOpen, onClose, anchorRect }) {
                                     <div
                                         key={user.id}
                                         role="listitem"
-                                        className="flex items-center gap-3 border-b border-border-light px-4 py-2.5 transition-colors duration-150 ease-out last:border-b-0 hover:bg-bg-hover motion-reduce:transition-none"
+                                        className="flex items-center gap-3 border-b border-border-light px-4 py-2 transition-colors duration-150 ease-out last:border-b-0 hover:bg-bg-hover motion-reduce:transition-none"
                                     >
                                         <UserAvatar name={user.name} accentColor={accentByUserId[user.id]} size="md">
                                             <span
@@ -159,16 +147,16 @@ function OnlineUsersModal({ isOpen, onClose, anchorRect }) {
                                                 <span className="truncate text-[13px] font-medium text-text-primary">
                                                     {user.name || 'Unknown User'}
                                                     {user.isCurrentUser && (
-                                                        <span className="ml-1 font-normal text-text-tertiary">
+                                                        <span className="ml-1 font-normal text-text-secondary">
                                                             (you)
                                                         </span>
                                                     )}
                                                 </span>
-                                                <span className="flex shrink-0 items-center gap-1.5 text-[12px] tabular-nums text-text-tertiary">
+                                                <span className="flex shrink-0 items-center gap-2 text-[12px] tabular-nums text-text-secondary">
                                                     {(user.activeDevices || ['desktop']).map((d) => (
                                                         <i
                                                             key={d}
-                                                            className={`fas fa-${d === 'mobile' ? 'mobile-alt' : 'desktop'} text-[10px]`}
+                                                            className={`fas fa-${d === 'mobile' ? 'mobile-alt' : 'desktop'} text-[12px]`}
                                                             aria-hidden="true"
                                                         />
                                                     ))}
@@ -176,11 +164,11 @@ function OnlineUsersModal({ isOpen, onClose, anchorRect }) {
                                                 </span>
                                             </div>
                                             {(uniqueRoles.length > 0 || region) && (
-                                                <div className="flex min-w-0 items-center gap-x-2 text-[12px] text-text-secondary">
+                                                <div className="flex min-w-0 flex-wrap items-center gap-x-2 text-[12px] text-text-secondary">
                                                     {uniqueRoles.map((role) => (
                                                         <span
                                                             key={role.toLowerCase()}
-                                                            className="inline-flex shrink-0 items-center gap-1.5"
+                                                            className="inline-flex shrink-0 items-center gap-1"
                                                         >
                                                             <span
                                                                 className="h-1.5 w-1.5 shrink-0 rounded-full"

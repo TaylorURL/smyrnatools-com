@@ -83,7 +83,7 @@ export default function DispatchScoresView({ plants, scores, isLoading, limit })
 
     return (
         <>
-            <div className="flex shrink-0 flex-wrap items-baseline gap-x-8 gap-y-1 px-4 pb-3 pt-3 sm:px-6 lg:px-8">
+            <div className="flex shrink-0 flex-wrap items-baseline gap-x-8 gap-y-1 px-4 pb-3 pt-3 md:px-6">
                 <Stat
                     label={`Yard Stays Under ${limit} Minutes`}
                     value={fleetScore === null ? 'No Stays' : `${fleetScore}%`}
@@ -96,7 +96,7 @@ export default function DispatchScoresView({ plants, scores, isLoading, limit })
             {isLoading ? (
                 <BoardSkeleton />
             ) : (
-                <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-6 lg:px-8">
+                <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 md:px-6">
                     <section className="dispatch-board min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-card border border-border-light bg-bg-primary shadow-card animate-fade-in">
                         <table className="w-full border-collapse">
                             <thead className="sticky top-0 z-[1] bg-bg-primary">

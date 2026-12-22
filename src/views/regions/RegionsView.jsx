@@ -1,8 +1,12 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 
+import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
 import Badge from '../../components/badges/Badge'
-import Skeleton, { SkeletonStack } from '../../components/layout/Skeleton'
+import EmptyState from '../../components/layout/EmptyState'
+import ListViewModeSection from '../../components/sections/ListViewModeSection'
+import { FilterSelect } from '../../components/sections/top-section/FilterSelect'
 import TopSection from '../../components/sections/TopSection'
+import { CARD_GRID } from '../../constants/sections/TopSectionConstants'
 import { PlantService } from '../../services/plants/PlantService'
 import RegionsAddView from './RegionsAddView'
 import RegionsDetailView from './RegionsDetailView'
@@ -22,15 +26,8 @@ const REGION_TYPE_META = {
 }
 const DEFAULT_TYPE_META = { icon: 'map-marker-alt', tone: 'neutral' }
 
-/** Matches TopSection's FilterSelect. The arrow is a background SVG in `currentColor` so it
- *  follows the theme. */
-const FILTER_SELECT_CLS =
-    'appearance-none bg-no-repeat bg-[right_0.5rem_center] bg-[length:0.65em_auto] text-[12px] cursor-pointer font-medium rounded py-1.5 pl-2 pr-7 bg-bg-secondary border border-border-light text-text-primary hover:border-border-medium focus-visible:outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50'
-const FILTER_SELECT_STYLE = {
-    backgroundImage:
-        "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><polyline points='2.5,4.5 6,8 9.5,4.5'/></svg>\")",
-    minWidth: 130
-}
+const LIST_COLUMN_LABELS = ['Region Code', 'Name', 'Type']
+const LIST_COLUMN_WIDTHS = ['25%', '50%', '25%']
 
 function RegionGridCard({ region, onSelect }) {
     const type = getRegionType(region)
@@ -40,25 +37,23 @@ function RegionGridCard({ region, onSelect }) {
     return (
         <button
             type="button"
-            className="group flex flex-col overflow-hidden rounded-card border border-border-light bg-bg-primary text-left transition-colors duration-150 ease-out hover:border-border-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary active:translate-y-0 motion-reduce:transition-none motion-reduce:transform-none"
+            className="flex flex-col rounded-card border border-border-light bg-bg-primary p-0 text-left transition-colors duration-150 hover:border-border-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
             onClick={() => onSelect(code)}
             aria-label={`Open region ${code}${name ? ` — ${name}` : ''}`}
         >
-            <div className="flex items-center gap-3 border-b border-border-light px-5 py-4">
+            <div className="flex w-full items-start gap-3 p-4">
                 <div className="min-w-0 flex-1">
-                    <div className="truncate font-heading text-[20px] font-semibold tracking-tight text-text-primary">
-                        #{code}
-                    </div>
-                    <div className="truncate text-[12px] font-medium text-text-tertiary">Region</div>
+                    <div className="truncate font-heading text-[15px] font-semibold text-text-primary">#{code}</div>
+                    <div className="truncate text-[12px] font-medium text-text-secondary">Region</div>
                 </div>
-                <Badge tone={meta.tone} size="md" shape="pill" weight="semibold" icon={meta.icon} uppercase={false}>
+                <Badge tone={meta.tone} icon={meta.icon}>
                     {type || 'N/A'}
                 </Badge>
             </div>
 
-            <div className="px-5 py-3">
-                <span className="block text-[12px] font-medium text-text-tertiary">Name</span>
-                <span className="mt-0.5 block truncate text-[13px] font-semibold text-text-primary">{name || '—'}</span>
+            <div className="w-full border-t border-border-light px-4 py-3">
+                <span className="block text-[12px] font-medium text-text-secondary">Name</span>
+                <span className="block truncate text-[13px] text-text-primary">{name || '—'}</span>
             </div>
         </button>
     )
@@ -73,7 +68,6 @@ function RegionsView({ title = 'Regions' }) {
     const [selectedRegion, setSelectedRegion] = useState(null)
     const [selectedType, setSelectedType] = useState('')
     const [viewMode, setViewMode] = useState(() => localStorage.getItem(VIEW_MODE_STORAGE_KEY) || 'grid')
-    const headerRef = useRef(null)
     const handleViewModeChange = (next) => {
         setViewMode(next)
         localStorage.setItem(VIEW_MODE_STORAGE_KEY, next)
@@ -137,23 +131,43 @@ function RegionsView({ title = 'Regions' }) {
     }, [regions])
 
     const customFilters = (
-        <select
-            className={FILTER_SELECT_CLS}
-            style={FILTER_SELECT_STYLE}
+        <FilterSelect
             value={selectedType}
-            onChange={(e) => setSelectedType(e.target.value)}
-            aria-label="Region type filter"
-        >
-            <option value="">All Types</option>
-            <option value="Concrete">Concrete</option>
-            <option value="Aggregate">Aggregate</option>
-            <option value="Office">Office</option>
-        </select>
+            options={[{ label: 'All Types', value: '' }, 'Concrete', 'Aggregate', 'Office']}
+            onChange={setSelectedType}
+            ariaLabel="Region type filter"
+        />
     )
     const showReset = !!(searchText || selectedType)
     const onReset = () => {
         setSearchText('')
         setSelectedType('')
+    }
+    const renderRow = (region) => {
+        const type = getRegionType(region)
+        const meta = REGION_TYPE_META[type] || DEFAULT_TYPE_META
+        const code = getRegionCode(region)
+        return (
+            <tr
+                key={code}
+                onClick={() => handleSelectRegion(code)}
+                tabIndex={0}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        handleSelectRegion(code)
+                    }
+                }}
+            >
+                <td className="font-mono font-semibold">{code}</td>
+                <td className="font-medium">{getRegionName(region)}</td>
+                <td>
+                    <Badge tone={meta.tone} icon={meta.icon}>
+                        {type || 'N/A'}
+                    </Badge>
+                </td>
+            </tr>
+        )
     }
     if (selectedRegion) {
         return (
@@ -178,136 +192,44 @@ function RegionsView({ title = 'Regions' }) {
                 onSearchInputChange={setSearchText}
                 onClearSearch={() => setSearchText('')}
                 searchPlaceholder="Search by region name, code, or type..."
-                forwardedRef={headerRef}
                 viewMode={viewMode}
                 onViewModeChange={handleViewModeChange}
-                listLabels={['Region Code', 'Name', 'Type']}
-                colWidths={['25%', '50%', '25%']}
                 customFilters={customFilters}
                 showReset={showReset}
                 onReset={onReset}
                 hidePlantFilter={true}
             />
-            <div className="px-4 lg:px-6 py-4 lg:py-6">
-                {isLoading ? (
-                    <RegionsLoadingState viewMode={viewMode} />
-                ) : filteredRegions.length === 0 ? (
-                    <RegionsEmptyState hasSearch={!!searchText} onAddClick={() => setShowAddSheet(true)} />
-                ) : viewMode === 'grid' ? (
-                    <div
-                        className="grid gap-3"
-                        style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))' }}
-                    >
-                        {filteredRegions.map((region) => (
-                            <RegionGridCard key={getRegionCode(region)} region={region} onSelect={handleSelectRegion} />
-                        ))}
-                    </div>
-                ) : (
-                    <div className="overflow-x-auto rounded-card border border-border-light bg-bg-primary">
-                        <table className="w-full">
-                            <tbody className="divide-y divide-border-light">
-                                {filteredRegions.map((region) => {
-                                    const type = getRegionType(region)
-                                    const meta = REGION_TYPE_META[type] || DEFAULT_TYPE_META
-                                    const code = getRegionCode(region)
-                                    return (
-                                        <tr
-                                            key={code}
-                                            className="cursor-pointer bg-bg-primary transition-colors duration-150 hover:bg-bg-hover focus-within:bg-bg-hover"
-                                            onClick={() => handleSelectRegion(code)}
-                                            tabIndex={0}
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter' || e.key === ' ') {
-                                                    e.preventDefault()
-                                                    handleSelectRegion(code)
-                                                }
-                                            }}
-                                        >
-                                            <td className="px-5 py-4 text-sm font-bold text-accent">{code}</td>
-                                            <td className="px-5 py-4 text-sm font-medium text-text-primary">
-                                                {getRegionName(region)}
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <Badge
-                                                    tone={meta.tone}
-                                                    size="md"
-                                                    shape="pill"
-                                                    weight="semibold"
-                                                    icon={meta.icon}
-                                                    uppercase={false}
-                                                >
-                                                    {type || 'N/A'}
-                                                </Badge>
-                                            </td>
-                                        </tr>
-                                    )
-                                })}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </div>
+            {isLoading ? (
+                <AssetListSkeleton viewMode={viewMode} columnCount={LIST_COLUMN_LABELS.length} />
+            ) : filteredRegions.length === 0 ? (
+                <EmptyState
+                    icon="fa-map-marker-alt"
+                    title="No Regions Found"
+                    action={
+                        <button type="button" className="btn-primary" onClick={() => setShowAddSheet(true)}>
+                            Add Region
+                        </button>
+                    }
+                >
+                    {searchText ? 'No regions match your search criteria.' : 'There are no regions in the system yet.'}
+                </EmptyState>
+            ) : viewMode === 'grid' ? (
+                <div className={CARD_GRID}>
+                    {filteredRegions.map((region) => (
+                        <RegionGridCard key={getRegionCode(region)} region={region} onSelect={handleSelectRegion} />
+                    ))}
+                </div>
+            ) : (
+                <ListViewModeSection
+                    colWidths={LIST_COLUMN_WIDTHS}
+                    items={filteredRegions}
+                    labels={LIST_COLUMN_LABELS}
+                    renderRow={renderRow}
+                />
+            )}
             {showAddSheet && (
                 <RegionsAddView onClose={() => setShowAddSheet(false)} onRegionAdded={handleRegionAdded} />
             )}
-        </div>
-    )
-}
-
-function RegionsLoadingState({ viewMode }) {
-    if (viewMode === 'grid') {
-        return (
-            <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))' }}>
-                <SkeletonStack count={6} gapClassName="hidden">
-                    {() => (
-                        <div className="rounded-card border border-border-light bg-bg-primary p-5">
-                            <div className="mb-4 flex items-center gap-3">
-                                <Skeleton className="h-10 w-10" rounded="rounded-md" />
-                                <div className="flex-1">
-                                    <Skeleton className="mb-1.5 h-4 w-20" />
-                                    <Skeleton className="h-3 w-16" />
-                                </div>
-                                <Skeleton className="h-6 w-20" rounded="rounded-full" />
-                            </div>
-                            <Skeleton className="h-3 w-3/4" />
-                        </div>
-                    )}
-                </SkeletonStack>
-            </div>
-        )
-    }
-    return (
-        <div className="overflow-hidden rounded-card border border-border-light bg-bg-primary">
-            <SkeletonStack count={6} gapClassName="gap-0">
-                {() => (
-                    <div className="flex items-center gap-4 border-b border-border-light px-5 py-4 last:border-b-0">
-                        <Skeleton className="h-4 w-[25%]" />
-                        <Skeleton className="h-4 w-[50%]" />
-                        <Skeleton className="h-5 w-20" rounded="rounded-full" />
-                    </div>
-                )}
-            </SkeletonStack>
-        </div>
-    )
-}
-
-function RegionsEmptyState({ hasSearch, onAddClick }) {
-    return (
-        <div className="flex flex-col items-center justify-center rounded-card border border-border-light bg-bg-primary px-6 py-16 text-center animate-fade-in motion-reduce:animate-none">
-            <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-accent/10 text-accent">
-                <i className="fas fa-map-marker-alt text-3xl" aria-hidden="true" />
-            </div>
-            <h3 className="mb-2 font-heading text-xl font-semibold text-text-primary">No Regions Found</h3>
-            <p className="mb-6 max-w-md text-sm text-text-secondary">
-                {hasSearch ? 'No regions match your search criteria.' : 'There are no regions in the system yet.'}
-            </p>
-            <button
-                type="button"
-                className="rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-white transition duration-150 hover:bg-accent-hover hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none motion-reduce:transform-none"
-                onClick={onAddClick}
-            >
-                Add Region
-            </button>
         </div>
     )
 }

@@ -2,7 +2,7 @@ import React from 'react'
 
 /** Pulsing loading block, still for reduced motion. Screen readers skip it, so the container
  *  must announce the loading state, as `SkeletonStack` does. */
-export default function Skeleton({ className = '', rounded = 'rounded-md' }) {
+export default function Skeleton({ className = '', rounded = 'rounded-[4px]' }) {
     return (
         <div
             aria-hidden="true"

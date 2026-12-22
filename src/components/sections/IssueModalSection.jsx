@@ -240,7 +240,7 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
                                         <Badge tone={SEVERITY_TO_TONE[issue.severity] || 'warning'} size="xs">
                                             {issue.severity}
                                         </Badge>
-                                        <span className="text-[12px] tabular-nums text-text-tertiary">
+                                        <span className="text-[12px] tabular-nums text-text-secondary">
                                             {getCreatorName(issue)} · {formatDate(issue.time_created)}
                                         </span>
                                         <NoteStatusChip
@@ -282,7 +282,7 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
                                             type="button"
                                             onClick={() => handleDeleteIssue(issue.id)}
                                             aria-label="Delete issue"
-                                            className={`${NOTE_ACTION_CLS} text-text-tertiary hover:bg-bg-tertiary hover:text-status-danger`}
+                                            className={`${NOTE_ACTION_CLS} text-text-secondary hover:bg-bg-tertiary hover:text-status-danger`}
                                         >
                                             Delete
                                         </button>

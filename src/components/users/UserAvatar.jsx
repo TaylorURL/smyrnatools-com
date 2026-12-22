@@ -8,10 +8,9 @@ import UserUtility from '../../utils/users/UserUtility'
 /** Avatar sizes (width and font size) by name. A number for `size` overrides them. */
 const SIZE_PRESETS = {
     lg: { diameter: 34, fontSize: 13 },
-    md: { diameter: 28, fontSize: 11 },
-    sm: { diameter: 24, fontSize: 10 },
-    xl: { diameter: 56, fontSize: 18 },
-    xs: { diameter: 20, fontSize: 9 }
+    md: { diameter: 28, fontSize: 12 },
+    sm: { diameter: 24, fontSize: 12 },
+    xl: { diameter: 56, fontSize: 20 }
 }
 
 /** A user's initials on their accent colour, used for every avatar. Give `accentColor` if you have
@@ -34,13 +33,13 @@ function UserAvatar({
     const finalAccent = accentColor || resolvedFromHook || DEFAULT_ACCENT_COLOR
     const preset = typeof size === 'string' ? SIZE_PRESETS[size] || SIZE_PRESETS.md : null
     const diameter = preset ? preset.diameter : Number(size) || SIZE_PRESETS.md.diameter
-    const fontSize = preset ? preset.fontSize : Math.max(9, Math.round(diameter * 0.4))
+    const fontSize = preset ? preset.fontSize : diameter < 40 ? 12 : 20
     const letters = (initialsProp ?? UserUtility.getInitials(name || '')) || ''
-    const radiusClass = rounded === 'full' ? 'rounded-full' : rounded === 'lg' ? 'rounded-lg' : 'rounded-md'
+    const radiusClass = rounded === 'full' ? 'rounded-full' : 'rounded-[4px]'
     const ringClass = ring ? 'ring-2 ring-bg-primary' : ''
     return (
         <span
-            className={`relative inline-flex shrink-0 select-none items-center justify-center font-semibold text-white shadow-sm animate-fade-in-fast motion-reduce:animate-none ${radiusClass} ${ringClass} ${className}`}
+            className={`relative inline-flex shrink-0 select-none items-center justify-center font-semibold text-white animate-fade-in-fast motion-reduce:animate-none ${radiusClass} ${ringClass} ${className}`}
             style={{
                 background: finalAccent,
                 fontSize: `${fontSize}px`,
