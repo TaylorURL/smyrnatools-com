@@ -248,12 +248,9 @@
     --badge-success-bg: #dcfce7;
     --rating-star: #f59e0b;
 
-    /* One padding for every select and picker, so they line up. */
-    --control-padding: 0.5rem 0.75rem;
-
     /* Focus rings, applied as `box-shadow: var(--ring)`. */
     --ring: none;
-    --ring-accent: 0 0 0 3px color-mix(in srgb, var(--dv-accent, var(--accent)) 12%, transparent);
+    --ring-accent: 0 0 0 1px var(--accent);
     --ring-autofill: 0 0 0 1000px var(--bg-secondary) inset;
     --ring-light: 0 0 0 3px rgba(255, 255, 255, 0.08);
 
@@ -531,7 +528,7 @@ html.theme-transitioning *::after {
     /* Custom <select> chevron — preflight strips this entirely. */
     select {
         appearance: none;
-        padding: var(--control-padding);
+        padding: 0.5rem 0.75rem;
         @apply pr-10;
         border: 1px solid var(--border-light);
         border-radius: 4px;
@@ -667,7 +664,7 @@ html.theme-transitioning *::after {
     }
 
     .add-view-form .form-section {
-        @apply flex flex-col gap-4 rounded-xl p-4 mb-0;
+        @apply flex flex-col gap-4 rounded-card p-4 mb-0;
         background: var(--bg-secondary);
         border: 1px solid var(--border-light);
     }
@@ -677,15 +674,15 @@ html.theme-transitioning *::after {
     }
 
     .add-view-form .form-section-title {
-        @apply flex items-center gap-2.5 pb-2 text-[0.8125rem] font-semibold uppercase tracking-[0.5px];
+        @apply flex items-center gap-2 pb-2 font-heading text-[15px] font-semibold;
         overflow-wrap: anywhere;
-        color: var(--text-secondary);
+        color: var(--text-primary);
         border-bottom: 1px solid var(--border-light);
     }
 
     .add-view-form .form-section-title i {
-        @apply text-[0.875rem] opacity-80;
-        color: var(--accent);
+        @apply text-sm;
+        color: var(--text-tertiary);
     }
 
     .add-view-form .form-row {
@@ -697,9 +694,9 @@ html.theme-transitioning *::after {
             grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
         }
     }
-    /* The same column as DialogField: label, 6px, control. */
+    /* The same column as DialogField: label, 8px, control. */
     .add-view-form .form-group {
-        @apply flex flex-col gap-1.5;
+        @apply flex flex-col gap-2;
     }
 
     .add-view-form label {
@@ -741,14 +738,14 @@ html.theme-transitioning *::after {
         background-size: 18px;
     }
 
-    .add-view-form input[type='text']:focus-visible,
-    .add-view-form input[type='tel']:focus-visible,
-    .add-view-form input[type='number']:focus-visible,
-    .add-view-form input[type='date']:focus-visible,
-    .add-view-form input[type='datetime-local']:focus-visible,
-    .add-view-form select:focus-visible,
-    .add-view-form textarea:focus-visible {
-        @apply border-accent outline-none ring-2 ring-accent/30;
+    .add-view-form input[type='text']:focus,
+    .add-view-form input[type='tel']:focus,
+    .add-view-form input[type='number']:focus,
+    .add-view-form input[type='date']:focus,
+    .add-view-form input[type='datetime-local']:focus,
+    .add-view-form select:focus,
+    .add-view-form textarea:focus {
+        @apply border-accent outline-none ring-1 ring-accent;
     }
 
     .add-view-form input:disabled,
@@ -775,14 +772,9 @@ html.theme-transitioning *::after {
     /* Detail view styles. Accent colours come from --dv-accent, set by DetailViewSection, with a
      * fixed colour as backup. */
 
-    .form-section h3 {
-        @apply m-0 mb-2.5 pb-1.5 text-[0.6875rem] font-bold uppercase tracking-[0.06em];
-        color: var(--text-secondary);
-        border-bottom: 1px solid var(--border-light);
-    }
-
     .form-group {
-        @apply mb-4 overflow-hidden;
+        /* Not `overflow-hidden`, which would cut the ring off a focused field. */
+        @apply mb-4 flow-root min-w-0;
     }
 
     .form-group:last-child {
@@ -790,17 +782,16 @@ html.theme-transitioning *::after {
     }
 
     .form-group label {
-        @apply mb-1.5 block text-[12px] font-medium;
+        @apply mb-2 block text-xs font-medium;
         color: var(--text-secondary);
     }
 
     .form-control {
-        @apply box-border min-h-[36px] w-full max-w-full rounded-[4px] text-[13px];
+        @apply box-border min-h-[36px] w-full max-w-full rounded-[4px] px-3 py-1 text-[13px];
         /* Plain CSS, because Prettier breaks `transition-[border-color,box-shadow]` for Tailwind. */
         transition:
             border-color 150ms,
             box-shadow 150ms;
-        padding: 0.4375rem 0.75rem;
         border: 1px solid var(--border-medium);
         color: var(--text-primary);
         background: var(--bg-primary);
@@ -814,8 +805,7 @@ html.theme-transitioning *::after {
     }
 
     .form-control:focus {
-        @apply outline-none;
-        border-color: var(--dv-accent, var(--accent));
+        @apply border-accent outline-none;
         --ring: var(--ring-accent);
         box-shadow: var(--ring);
     }
@@ -842,16 +832,15 @@ html.theme-transitioning *::after {
     }
 
     textarea.form-control {
-        @apply min-h-[88px] resize-y leading-normal;
+        @apply min-h-[88px] resize-y py-2 leading-normal;
     }
 
     .operator-select-button {
-        @apply w-full cursor-pointer rounded text-left text-[0.8125rem];
-        padding: var(--control-padding);
+        @apply min-h-[36px] w-full cursor-pointer rounded-[4px] px-3 py-1 text-left text-[13px];
         transition:
             border-color 150ms,
             background 150ms;
-        border: 1px solid var(--border-light);
+        border: 1px solid var(--border-medium);
         color: var(--text-primary);
         background: var(--bg-primary);
     }
@@ -868,7 +857,7 @@ html.theme-transitioning *::after {
     }
 
     .operator-select-container {
-        @apply flex gap-1.5;
+        @apply flex gap-2;
     }
 
     .operator-select-container .operator-select-button {
@@ -876,8 +865,7 @@ html.theme-transitioning *::after {
     }
 
     .unassign-operator-button {
-        @apply flex cursor-pointer items-center justify-center rounded text-[0.8125rem] text-[color:var(--notice-danger)];
-        padding: var(--control-padding);
+        @apply flex min-h-[36px] cursor-pointer items-center justify-center rounded-[4px] px-3 text-[13px] text-[color:var(--notice-danger)];
         transition:
             border-color 150ms,
             background 150ms;
@@ -890,19 +878,8 @@ html.theme-transitioning *::after {
         border-color: var(--notice-danger-border-strong);
     }
 
-    html.dark .unassign-operator-button {
-        color: var(--notice-danger);
-        border-color: var(--notice-danger-border);
-    }
-
-    html.dark .unassign-operator-button:hover {
-        background: var(--notice-danger-bg);
-        border-color: var(--notice-danger-border-strong);
-    }
-
     .assign-operator-button {
-        @apply flex cursor-pointer items-center justify-center rounded text-[0.8125rem] text-[color:var(--notice-success)];
-        padding: var(--control-padding);
+        @apply flex min-h-[36px] cursor-pointer items-center justify-center rounded-[4px] px-3 text-[13px] text-[color:var(--notice-success)];
         transition:
             border-color 150ms,
             background 150ms;
