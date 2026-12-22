@@ -1033,35 +1033,11 @@ html.theme-transitioning *::after {
     }
 }
 
-/* Dark-mode fixes for fixed Tailwind colours like bg-white and text-gray-*. Theme classes such as
+/* Dark-mode fixes for fixed Tailwind colours like bg-white and bg-red-50. Theme classes such as
  * bg-bg-primary need nothing here. */
 
 html.dark .bg-white {
     background-color: var(--bg-primary);
-}
-
-html.dark .bg-white\/95 {
-    background-color: color-mix(in srgb, var(--bg-primary) 95%, transparent);
-}
-
-html.dark .bg-gray-100 {
-    background-color: var(--bg-secondary);
-}
-
-html.dark .text-gray-900 {
-    color: var(--text-primary);
-}
-
-html.dark .text-gray-600 {
-    color: var(--text-secondary);
-}
-
-html.dark .text-gray-400 {
-    color: var(--ink-faint);
-}
-
-html.dark .border-white\/15 {
-    border-color: var(--border-light);
 }
 
 html.dark .bg-red-50 {
@@ -1070,18 +1046,6 @@ html.dark .bg-red-50 {
 
 html.dark .shadow-sm {
     --tw-shadow: var(--shadow-sm);
-}
-
-html.dark .shadow {
-    --tw-shadow: var(--shadow);
-}
-
-html.dark .shadow-md {
-    --tw-shadow: var(--shadow-md);
-}
-
-html.dark .shadow-lg {
-    --tw-shadow: var(--shadow-lg);
 }
 
 html.dark input,
