@@ -7,7 +7,7 @@ import DateUtility from '../../utils/dates/DateUtility'
 import { DIALOG_CLOSE_BUTTON, DIALOG_CLOSE_ICON } from '../dialogs/Dialog'
 import UserAvatar from '../users/UserAvatar'
 
-const SECTION_LABEL = 'px-4 pb-1 pt-3 text-[12px] font-medium text-text-tertiary'
+const SECTION_LABEL = 'px-4 pb-1 pt-3 text-[12px] font-medium text-text-secondary'
 
 /** One thread in the messages popup: who, when, and a one-line preview. Unread threads are bold
  *  and show how many messages are new. */
@@ -19,7 +19,7 @@ function ConversationRow({ conversation, displayName, onSelectConversation, onVi
     return (
         <button
             type="button"
-            className="flex w-full cursor-pointer items-center gap-3 border-b border-border-light bg-transparent px-4 py-2.5 text-left transition-colors duration-150 ease-out last:border-b-0 hover:bg-bg-hover focus-visible:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
+            className="flex w-full cursor-pointer items-center gap-3 border-b border-border-light bg-transparent px-4 py-2 text-left transition-colors duration-150 ease-out last:border-b-0 hover:bg-bg-hover focus-visible:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
             onClick={() => (onSelectConversation ? onSelectConversation(conversation.otherId) : onViewAll())}
         >
             <UserAvatar name={displayName} userId={conversation.otherId} size="md" />
@@ -30,7 +30,7 @@ function ConversationRow({ conversation, displayName, onSelectConversation, onVi
                     >
                         {displayName}
                     </span>
-                    <span className="shrink-0 text-[12px] tabular-nums text-text-tertiary">
+                    <span className="shrink-0 text-[12px] tabular-nums text-text-secondary">
                         {DateUtility.formatTimeAgo(latest?.createdAt)}
                     </span>
                 </span>
@@ -53,7 +53,7 @@ function ConversationRow({ conversation, displayName, onSelectConversation, onVi
  * Anchored dropdown showing unread messages and recent conversations.
  * Footer links to the full NotificationsView (messages center).
  */
-function NotificationsModal({ isOpen, onClose, onViewAll, onSelectConversation, anchorRect, messagesHook }) {
+function NotificationsModal({ isOpen, onClose, onViewAll, onSelectConversation, anchorStyle, messagesHook }) {
     const panelRef = useRef(null)
     const { conversations = [], loading, markAllRead, unreadCount } = messagesHook
     const [userNames, setUserNames] = useState({})
@@ -106,18 +106,6 @@ function NotificationsModal({ isOpen, onClose, onViewAll, onSelectConversation, 
 
     if (!isOpen || typeof document === 'undefined' || !document.body) return null
 
-    /* Position is runtime-computed from anchorRect, must stay inline */
-    const modalStyle = {
-        position: 'fixed',
-        zIndex: 'var(--z-panel)',
-        ...(anchorRect?.useLeft
-            ? { bottom: anchorRect.bottom, left: anchorRect.left }
-            : {
-                  right: anchorRect ? window.innerWidth - anchorRect.right : '16px',
-                  top: anchorRect ? anchorRect.bottom + 8 : '80px'
-              })
-    }
-
     return ReactDOM.createPortal(
         <div className="fixed inset-0 z-backdrop">
             <button
@@ -131,11 +119,11 @@ function NotificationsModal({ isOpen, onClose, onViewAll, onSelectConversation, 
                 role="dialog"
                 aria-modal="false"
                 aria-label="Messages"
-                style={modalStyle}
-                className="flex max-h-[76vh] w-96 max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-modal border border-border-light bg-bg-primary shadow-modal animate-fade-slide-in motion-reduce:animate-none"
+                style={anchorStyle}
+                className="fixed z-panel flex w-96 max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-card border border-border-light bg-bg-primary shadow-modal animate-fade-slide-in motion-reduce:animate-none"
             >
                 <div className="flex shrink-0 items-center gap-2 border-b border-border-light py-2 pl-4 pr-2">
-                    <span className="text-[14px] font-semibold text-text-primary">Messages</span>
+                    <span className="font-heading text-[15px] font-semibold text-text-primary">Messages</span>
                     {unreadCount > 0 && (
                         <span className="text-[12px] tabular-nums text-text-secondary">{unreadCount} unread</span>
                     )}
@@ -144,7 +132,7 @@ function NotificationsModal({ isOpen, onClose, onViewAll, onSelectConversation, 
                             <button
                                 type="button"
                                 onClick={markAllRead}
-                                className="h-7 cursor-pointer rounded-[4px] border-none bg-transparent px-2 text-[12px] font-medium text-text-secondary transition-colors duration-150 ease-out hover:bg-bg-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none"
+                                className="h-9 cursor-pointer rounded-[4px] border-none bg-transparent px-2 text-[12px] font-medium text-text-secondary transition-colors duration-150 ease-out hover:bg-bg-hover hover:text-text-primary active:bg-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
                             >
                                 Mark all read
                             </button>
@@ -214,7 +202,7 @@ function NotificationsModal({ isOpen, onClose, onViewAll, onSelectConversation, 
                     <button
                         type="button"
                         onClick={onViewAll}
-                        className="flex w-full cursor-pointer items-center border-none bg-transparent px-4 py-2.5 text-left text-[13px] font-medium text-text-primary underline-offset-2 transition-colors duration-150 ease-out hover:bg-bg-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
+                        className="flex h-10 w-full cursor-pointer items-center border-none bg-transparent px-4 text-left text-[13px] font-medium text-text-primary underline-offset-2 transition-colors duration-150 ease-out hover:bg-bg-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
                     >
                         Open messages
                     </button>
