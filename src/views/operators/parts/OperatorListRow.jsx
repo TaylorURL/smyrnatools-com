@@ -44,7 +44,7 @@ function OperatorListRow({
 }) {
     return (
         <tr onClick={() => onSelect(operator)} className={className} style={style}>
-            <td className="h-12 font-mono tabular-nums">{operator.plantCode || '—'}</td>
+            <td className="font-mono tabular-nums">{operator.plantCode || '—'}</td>
             <td className="font-semibold">
                 <div className="flex items-center gap-1">
                     <span className={duplicate ? 'duplicate' : ''}>{operator.name}</span>

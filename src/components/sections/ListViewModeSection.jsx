@@ -88,7 +88,7 @@ function ListViewModeSection({ colWidths, items, labels, onSort, renderRow, sort
             className={`isolate mx-4 mb-6 rounded-card border border-border-light bg-bg-primary md:mx-6 ${boxHeight ? 'overflow-auto overscroll-auto [&_td:first-child]:sticky [&_td:first-child]:z-10 [&_th:first-child]:z-30 [&_tr>:first-child]:left-0 [&_tr>:first-child]:border-r' : 'overflow-clip'}`}
             style={{ '--heading-top': boxHeight ? '0px' : 'var(--sticky-cover-height, 0px)', maxHeight: boxHeight }}
         >
-            <table className="w-full border-separate border-spacing-0 text-left text-text-primary [&_td]:border-border-light [&_td]:px-3 [&_td]:py-2 [&_td]:align-middle [&_td]:text-[13px]">
+            <table className="w-full border-separate border-spacing-0 text-left text-text-primary [&_td]:h-12 [&_td]:border-border-light [&_td]:px-3 [&_td]:py-2 [&_td]:align-middle [&_td]:text-[13px]">
                 <thead>
                     <tr>
                         {labels.map((label, index) => (

@@ -327,7 +327,7 @@ function ManagersView({ title = 'Managers', onSelectManager }) {
                                 onSort={handleHeaderClick}
                                 renderRow={(manager) => (
                                     <tr key={manager.id} onClick={() => handleSelectManager(manager)}>
-                                        <td className="h-12 font-mono tabular-nums">{manager.plantCode || '\u2014'}</td>
+                                        <td className="font-mono tabular-nums">{manager.plantCode || '\u2014'}</td>
                                         <td className="font-semibold">{manager.email || '\u2014'}</td>
                                         <td className="text-text-secondary">{manager.firstName || '\u2014'}</td>
                                         <td className="text-text-secondary">{manager.lastName || '\u2014'}</td>
