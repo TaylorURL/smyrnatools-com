@@ -123,9 +123,6 @@ function PlantRow({ plant, yard, sites, late, rotation, rate, yards, aujsLive, m
             <td className="w-px whitespace-nowrap px-3 py-1 align-top">
                 <DispatchRotationCell rotation={rotation} />
             </td>
-            <td className="w-px whitespace-nowrap px-3 py-1 align-top">
-                <DispatchLoadingRateCell rate={rate} />
-            </td>
             <td className="px-3 py-1 align-top">
                 {chips.length ? (
                     <DispatchYardChips chips={chips} mixerInfo={mixerInfo} now={now} />
@@ -174,6 +171,9 @@ function PlantRow({ plant, yard, sites, late, rotation, rate, yards, aujsLive, m
                     )}
                 </DispatchPlantStatus>
             </td>
+            <td className="w-px whitespace-nowrap px-3 py-1 align-top">
+                <DispatchLoadingRateCell rate={rate} />
+            </td>
         </tr>
     )
 }
@@ -192,9 +192,9 @@ function Count({ label, value, tone }) {
     )
 }
 
-/** Every plant on one row: its trucks in rotation, what it loads an hour, trucks waiting in its yard
- *  on a clock that turns red at 20 minutes, its mixers on one job site over an hour, and its
- *  status against the AUJS schedule. Sized to fit one screen. */
+/** Every plant on one row: its trucks in rotation, trucks waiting in its yard on a clock that turns
+ *  red at 20 minutes, its mixers on one job site over an hour, its status against the AUJS
+ *  schedule, and what it loads an hour. Sized to fit one screen. */
 export default function DispatchView() {
     const { preferences } = usePreferences()
     const { feed, isLoading, mixerInfo, now, plants, trucks } = useDispatchYard(preferences.selectedRegion?.code || '')
@@ -386,11 +386,6 @@ export default function DispatchView() {
                                                     note="Trucks loading in the yard, on the road or at a job site right now."
                                                 />
                                                 <DispatchColumnHead
-                                                    className={`${head} w-px whitespace-nowrap`}
-                                                    label="Loaded per Hour"
-                                                    note="Yards and trucks the plant has loaded an hour today, from its first truck to its last."
-                                                />
-                                                <DispatchColumnHead
                                                     className={head}
                                                     label="In Yard (Longest First)"
                                                     note="Running trucks in the yard, each on a clock that turns red at 20 minutes."
@@ -404,6 +399,11 @@ export default function DispatchView() {
                                                     className={`${head} w-px whitespace-nowrap`}
                                                     label="Status"
                                                     note="Whether the plant has trucks working, the yards it still has to load and where it stands on the AUJS schedule."
+                                                />
+                                                <DispatchColumnHead
+                                                    className={`${head} w-px whitespace-nowrap`}
+                                                    label="Loaded per Hour"
+                                                    note="Yards and trucks the plant has loaded an hour today, from its first truck to its last."
                                                 />
                                             </tr>
                                         </thead>
