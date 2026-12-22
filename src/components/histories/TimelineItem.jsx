@@ -17,7 +17,7 @@ export function Timeline({ children, title }) {
  *  buttons in `end`. On a phone the date and `end` share the line above the entry. */
 export default function TimelineItem({ badge, children, date, dotColor, end, isCurrent, label }) {
     return (
-        <li className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 border-b border-border-light py-3 last:border-b-0 md:grid-cols-[160px_minmax(0,1fr)_auto]">
+        <li className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 border-b border-border-light py-3 last:border-b-0 md:grid-cols-[224px_minmax(0,1fr)_auto]">
             <div className="text-[12px] tabular-nums text-text-secondary">{date}</div>
             <div className="col-span-2 row-start-2 min-w-0 md:col-span-1 md:row-start-auto">
                 <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-text-primary">
