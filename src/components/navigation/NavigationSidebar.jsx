@@ -55,17 +55,18 @@ const iconClass = (icon, isActive) =>
 /** One destination in the rail. In compact mode the label moves to a
  *  tooltip and the count to a dot on the icon. */
 function SidebarItem({ icon, label, isActive, compact, touch, onClick, count = 0, countTone = 'danger' }) {
+    const cap = compact ? 9 : 99
     return (
         <button
             type="button"
             onClick={onClick}
             className={itemClass(isActive, touch)}
             aria-current={isActive ? 'page' : undefined}
-            aria-label={count > 0 ? `${label}, ${count}` : compact ? label : undefined}
+            aria-label={count > 0 ? `${label}, ${count > cap ? `${cap}+` : count}` : compact ? label : undefined}
             title={label}
         >
             <i className={iconClass(icon, isActive)} aria-hidden="true" />
-            {!compact && <span className="min-w-0 flex-1 truncate">{label}</span>}
+            {!compact && <span className="min-w-0 flex-1 truncate">{label}</span>}{' '}
             <CountBubble
                 count={count}
                 size={compact ? 'sm' : 'md'}
@@ -181,7 +182,7 @@ function RegionSwitcher({ accentColor, regionCode, permittedRegions, onChange, c
                 ) : (
                     <>
                         <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                            <span className="text-xs text-white/[0.68]">Region</span>
+                            <span className="text-xs text-white/[0.68]">Region</span>{' '}
                             <span className="truncate text-[13px] font-medium">
                                 {current ? regionNameOf(current) : 'Loading…'}
                             </span>
@@ -392,7 +393,9 @@ export function SidebarContent({
                     type="button"
                     onClick={() => onMenuClick('MyAccount')}
                     data-tutorial-target="account-nav"
-                    aria-label={compact ? `My account — ${userName || ''}` : undefined}
+                    aria-label={
+                        compact ? `My account — ${[userName, userInitials].filter(Boolean).join(', ')}` : undefined
+                    }
                     title={userName || 'My account'}
                     aria-current={selectedView === 'MyAccount' ? 'page' : undefined}
                     className={`flex h-11 w-full shrink-0 items-center gap-2 rounded-[4px] border-none px-2 text-left cursor-pointer transition-colors duration-150 ${RAIL_FOCUS} ${selectedView === 'MyAccount' ? 'bg-white/[0.11]' : 'bg-transparent hover:bg-white/[0.06]'}`}

@@ -31,7 +31,7 @@ export default function DialogSearchField({
                 onChange={(event) => onChange(event.target.value)}
                 disabled={disabled}
                 data-autofocus={autoFocus ? '' : undefined}
-                className={`${DIALOG_INPUT} pl-8 pr-10 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none`}
+                className={`${DIALOG_INPUT} text-ellipsis pl-8 pr-10 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none`}
             />
             {value && !disabled && (
                 <button

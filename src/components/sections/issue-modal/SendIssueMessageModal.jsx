@@ -87,6 +87,12 @@ function SendIssueMessageModal({ issue, itemNumber, itemType, creatorName, onClo
         setSending(false)
     }
 
+    const recipientLabel = selectedManager
+        ? [`${selectedManager.firstName} ${selectedManager.lastName}`, recipientMeta(selectedManager)]
+              .filter(Boolean)
+              .join(' · ')
+        : 'Select a recipient'
+
     const footer = sent ? (
         <button type="button" onClick={onClose} className="btn-primary">
             Done
@@ -141,6 +147,7 @@ function SendIssueMessageModal({ issue, itemNumber, itemType, creatorName, onClo
                                     onClick={() => setManagerDropdownOpen((prev) => !prev)}
                                     aria-haspopup="listbox"
                                     aria-expanded={managerDropdownOpen}
+                                    aria-label={`Send to: ${recipientLabel}`}
                                     className={`${DIALOG_INPUT} flex cursor-pointer items-center gap-2 text-left`}
                                 >
                                     {selectedManager ? (

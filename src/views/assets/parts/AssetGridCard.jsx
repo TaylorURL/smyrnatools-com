@@ -13,14 +13,9 @@ const BUTTON_CLASS =
  *  status colour it belongs to. */
 function CardFooterAction({ count, countTone, icon, label, onActivate }) {
     return (
-        <button
-            type="button"
-            onClick={onActivate}
-            aria-label={label}
-            className={`${BUTTON_CLASS} gap-1 px-2 text-text-secondary`}
-        >
+        <button type="button" onClick={onActivate} className={`${BUTTON_CLASS} gap-1 px-2 text-text-secondary`}>
             <i className={`fas ${icon}`} aria-hidden="true" />
-            <span>{label}</span>
+            <span>{label}</span>{' '}
             {count > 0 && (
                 <span
                     className={`font-medium tabular-nums ${countTone === 'danger' ? 'text-status-danger' : 'text-text-primary'}`}
@@ -38,7 +33,7 @@ function AssignmentIconButton({ ariaLabel, count, icon, onActivate }) {
             type="button"
             onClick={onActivate}
             title={ariaLabel}
-            aria-label={ariaLabel}
+            aria-label={`${ariaLabel}${count > 0 ? `, ${count > 9 ? '9+' : count}` : ''}`}
             className={`${BUTTON_CLASS} w-9 text-text-tertiary`}
         >
             <i className={`fas ${icon}`} aria-hidden="true" />

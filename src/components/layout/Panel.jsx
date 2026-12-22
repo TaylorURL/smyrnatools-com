@@ -22,14 +22,15 @@ const STAT_COLUMNS = {
     3: '[&>:last-child]:col-span-2 [@container(min-width:400px)]:grid-cols-3 [@container(min-width:400px)]:[&>:last-child]:col-span-1',
     4: '[@container(min-width:520px)]:grid-cols-4',
     5: '[&>:last-child]:col-span-2 [@container(min-width:720px)]:grid-cols-5 [@container(min-width:720px)]:[&>:last-child]:col-span-1',
-    6: '[@container(min-width:480px)_and_(max-width:1079.98px)]:grid-cols-3 [@container(min-width:1080px)]:grid-cols-6',
+    6: '[@container(min-width:480px)_and_(max-width:899.98px)]:grid-cols-3 [@container(min-width:900px)]:grid-cols-[repeat(6,auto)]',
     8: '[@container(min-width:520px)_and_(max-width:1039.98px)]:grid-cols-4 [@container(min-width:1040px)]:grid-cols-8'
 }
 
 /** Draws one border around a row of `Stat`s. The row follows the strip's own width, not the
  *  window's: all in one row when they fit, otherwise two across with an odd last one taking the
- *  whole line. The grid is shifted out by 1px so the outer edges of the cells sit under that
- *  border instead of doubling it. */
+ *  whole line. Six in a row are as wide as their text, so a long value keeps to one line. The
+ *  grid is shifted out by 1px so the outer edges of the cells sit under that border instead of
+ *  doubling it. */
 export function StatGroup({ children, className = '' }) {
     const count = React.Children.toArray(children).length
     return (

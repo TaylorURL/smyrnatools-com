@@ -207,6 +207,7 @@ export default function ComposeModal({ onClose, onSend }) {
                                                 filteredRecipients.map((r) => (
                                                     <DialogListRow
                                                         key={r.id}
+                                                        dense
                                                         role="option"
                                                         onClick={() => {
                                                             setSelectedRecipient(r)

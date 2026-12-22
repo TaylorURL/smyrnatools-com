@@ -40,7 +40,7 @@ export default function ReplyBar({ onSend, otherName }) {
                 placeholder={`Message ${otherName}…`}
                 aria-label={`Message ${otherName}`}
                 rows="1"
-                className="max-h-[100px] min-h-9 min-w-0 flex-1 resize-none rounded-[4px] border border-border-medium bg-bg-primary px-3 py-2 text-[13px] leading-[18px] text-text-primary placeholder:text-text-tertiary transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                className="max-h-[100px] min-h-9 min-w-0 flex-1 resize-none rounded-[4px] border border-border-medium bg-bg-primary px-3 py-2 text-[13px] leading-[18px] text-text-primary placeholder:truncate placeholder:text-text-tertiary transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
                 onInput={(e) => {
                     // Resizing runs in the next frame, not in the handler, so it doesn't force
                     // a layout that delays the typed character.

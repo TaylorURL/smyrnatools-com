@@ -64,6 +64,7 @@ function ColocationMark({ plant }) {
 
 /** Opens the managers dialog from a card or a table row, without opening the plant behind it. */
 function ManagersButton({ className = '', onManage, plant }) {
+    const countLabel = formatManagerCount(getPlantManagerIds(plant).length)
     return (
         <button
             type="button"
@@ -73,10 +74,10 @@ function ManagersButton({ className = '', onManage, plant }) {
             }}
             className={`btn-secondary ${className}`}
             title="Attach or remove managers for this plant"
-            aria-label="Manage plant managers"
+            aria-label={`${countLabel}, manage plant managers`}
         >
             <i className="fas fa-user-tie text-[12px] text-text-tertiary" aria-hidden="true" />
-            <span>{formatManagerCount(getPlantManagerIds(plant).length)}</span>
+            <span>{countLabel}</span>
             <i className="fas fa-pen text-[10px] text-text-tertiary" aria-hidden="true" />
         </button>
     )
