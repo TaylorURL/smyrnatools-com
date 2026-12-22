@@ -103,7 +103,7 @@ export function AssetStatisticsHoursPage({ onSelectAsset, stats }) {
 
             <ListPanel title="Hardest-Working Fleet (Hours per Year)" note={`Top ${hoursPerYearTopList.length}`}>
                 <AssetWatchlistTable
-                    fitsFrom={356}
+                    fitsFrom={372}
                     headerLabel="Hrs / yr"
                     onSelect={onSelectAsset}
                     rows={hoursPerYearTopList}
