@@ -91,7 +91,10 @@ function LoginView() {
                         id="portal-landing"
                         className="mx-auto w-full max-w-xl px-4 py-8 md:px-6 lg:max-w-[1080px] lg:pt-20 animate-fade-in-up motion-reduce:animate-none"
                     >
-                        <section aria-labelledby="portal-heading" className="relative isolate mb-6 flex w-fit flex-col gap-2">
+                        <section
+                            aria-labelledby="portal-heading"
+                            className="relative isolate mb-6 flex w-fit flex-col gap-2"
+                        >
                             <TextScrim />
                             <h1
                                 id="portal-heading"
