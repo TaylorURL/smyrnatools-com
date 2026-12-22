@@ -1050,3 +1050,39 @@ html.dark textarea::placeholder {
 [style*='border-radius:999'][style*='color: rgb'] {
     color: var(--text-primary) !important;
 }
+
+/* A Dispatch table always fits its card: fixed columns sized from the card's own width, and in a
+ * card too narrow for columns each plant stacks, with every value under its column's name. */
+.dispatch-board {
+    container-type: inline-size;
+}
+.dispatch-board table {
+    table-layout: fixed;
+}
+@container (max-width: 859px) {
+    .dispatch-board thead {
+        display: none;
+    }
+    .dispatch-board table,
+    .dispatch-board tbody {
+        display: block;
+    }
+    .dispatch-board tbody tr {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        padding: 6px 0;
+    }
+    .dispatch-board tbody td {
+        text-align: left;
+        padding-left: 16px;
+    }
+    .dispatch-board tbody td:first-child {
+        grid-column: 1 / -1;
+    }
+    .dispatch-board tbody td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 11px;
+        color: var(--text-tertiary);
+    }
+}
