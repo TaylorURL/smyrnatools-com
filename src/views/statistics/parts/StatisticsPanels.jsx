@@ -3,10 +3,14 @@ import React, { createContext, useContext } from 'react'
 
 import { Panel } from '../../../components/layout/Panel'
 
-/** Panels side by side at equal height, one under the other where the column is too narrow for two.
- *  One alone fills the row. */
+/** Panels side by side, each as tall as its content, one under the other where the column is too
+ *  narrow for two. One alone fills the row. */
 export function PanelRow({ children }) {
-    return <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,400px),1fr))] gap-4">{children}</div>
+    return (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,400px),1fr))] items-start gap-4">
+            {children}
+        </div>
+    )
 }
 
 /** The line under a chart that says how to read it. */
