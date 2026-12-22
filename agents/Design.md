@@ -63,6 +63,7 @@ Whole 4 px steps, not `gap-1.5` or `p-2.5`. Cards and the grid between them: `p-
 IBM Plex, self-hosted from `public/fonts`: `font-heading` (Sans Condensed) for titles and big numbers, `font-sans` (Sans) by default, `font-mono` for plant codes, unit numbers and IDs in a column. Sizes are 12, 13, 14, 15, 20, 26 and 28 px only.
 
 - Titles are `font-heading font-semibold`: page `text-[20px] md:text-[28px] leading-tight`, record `text-[20px] md:text-[26px] leading-tight`, card `text-[15px]`.
+- A section heading on a statistics or legal page is `text-[15px] md:text-[20px]`.
 - Large metric: `font-heading text-[28px] font-semibold tabular-nums`. Numeric columns take `tabular-nums` too.
 - Body: `text-sm text-text-primary`; helper text: `text-sm text-text-secondary`; label: `text-xs font-medium text-text-secondary`.
 - Title Case with whole words for column headings, tabs, buttons, menu rows, stat labels and short status labels ("On a Job Site Over 1 Hour"); sentence case for sentences, help text and messages. Never widely spaced capitals.
