@@ -16,22 +16,18 @@ export default function ManagerSecuritySection({
     passwordError
 }) {
     return (
-        <DetailViewSection.Section id="security" title="Security" icon="fas fa-shield-alt">
+        <DetailViewSection.Section id="security" title="Security" icon="fas fa-shield-alt" keepHalfWidth>
             <DetailViewSection.Card title="Password Management" icon="fas fa-key">
                 {!showPasswordField ? (
-                    <div className="flex flex-col gap-1.5">
-                        <label>Password</label>
-                        <div className="flex items-center gap-3 mt-2">
-                            <span className="text-text-secondary text-sm">••••••••</span>
-                            <button
-                                type="button"
-                                className="flex items-center gap-2 rounded-card border border-border-light bg-bg-primary px-4 py-2 text-sm font-semibold text-text-primary transition-colors hover:bg-bg-hover"
-                                onClick={onShowPasswordField}
-                            >
-                                <i className="fas fa-key"></i> Change Password
+                    <div className="flex flex-col gap-2">
+                        <span className="text-xs font-medium text-text-secondary">Password</span>
+                        <div className="flex items-center gap-3">
+                            <span className="text-sm text-text-secondary">••••••••</span>
+                            <button type="button" className="btn-secondary" onClick={onShowPasswordField}>
+                                <i className="fas fa-key" aria-hidden="true"></i> Change Password
                             </button>
                         </div>
-                        <p className="text-text-secondary text-[13px] mt-2 mb-0">
+                        <p className="m-0 text-[13px] text-text-secondary">
                             Click &quot;Change Password&quot; to set a new password for this manager.
                         </p>
                     </div>
@@ -54,12 +50,8 @@ export default function ManagerSecuritySection({
                             </p>
                         )}
                         <p className="text-text-secondary text-[13px] mt-2 mb-3">{PASSWORD_REQUIREMENT}</p>
-                        <button
-                            type="button"
-                            className="flex items-center gap-2 rounded-card border border-border-light bg-bg-primary px-4 py-2 text-sm font-semibold text-text-primary transition-colors hover:bg-bg-hover"
-                            onClick={onCancelPasswordChange}
-                        >
-                            <i className="fas fa-times"></i> Cancel
+                        <button type="button" className="btn-secondary" onClick={onCancelPasswordChange}>
+                            <i className="fas fa-times" aria-hidden="true"></i> Cancel
                         </button>
                     </div>
                 )}
