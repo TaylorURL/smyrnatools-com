@@ -1,5 +1,6 @@
 import React from 'react'
 
+import Badge from '../../components/badges/Badge'
 import { FIELD_NAME_LABELS, INACTIVE_STATUSES } from '../../constants/recaps/RecapConstants'
 import { formatCentralDate, formatCentralDateTime } from '../plans/PlanUtility'
 
@@ -19,9 +20,9 @@ export const formatValue = (value, fieldName, operatorNames) => {
             const isTerminated = opData.status === 'Terminated'
             if (isTerminated) {
                 return (
-                    <span className="operator-terminated">
-                        <span className="operator-name-strikethrough">{opData.name}</span>
-                        <span className="terminated-badge">Terminated</span>
+                    <span className="inline-flex flex-wrap items-center gap-2">
+                        <span className="line-through">{opData.name}</span>
+                        <Badge tone="neutral">Terminated</Badge>
                     </span>
                 )
             }

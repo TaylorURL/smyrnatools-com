@@ -116,9 +116,9 @@ function TutorialPopup({ tutorialId, onDismiss }) {
                             </mask>
                         </defs>
                         <rect
+                            className="fill-[var(--scrim-cutout)]"
                             height="100%"
                             mask="url(#tutorial-mask)"
-                            style={{ fill: 'var(--scrim-cutout)' }}
                             width="100%"
                             x="0"
                             y="0"

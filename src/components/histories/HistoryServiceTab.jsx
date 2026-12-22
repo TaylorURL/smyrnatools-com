@@ -1,16 +1,14 @@
-/* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { RESOLVED_ISSUE_COLOR, SEVERITY_COLORS } from '../../constants/histories/HistoryConstants'
 import { SEVERITY_TO_TONE } from '../../constants/issues/IssueModalConstants'
 import { DateUtility } from '../../utils/dates/DateUtility'
 import { HistoryUtility } from '../../utils/histories/HistoryUtility'
 import Badge from '../badges/Badge'
+import EmptyState from '../layout/EmptyState'
 import ErrorMessage from '../shell/ErrorMessage'
 import StatCard from '../statistics/StatCard'
 import StatCardGrid from '../statistics/StatCardGrid'
-import HistoryEmptyState from './HistoryEmptyState'
-import TimelineItem, { TimelineDate, TimelineHeader, TimelineMeta, TimelineSectionTitle } from './TimelineItem'
+import TimelineItem, { Timeline } from './TimelineItem'
 
 /** Combines service entries and issues into one chronological timeline. */
 function buildCombinedTimeline(serviceData, issues) {
@@ -33,105 +31,48 @@ function buildCombinedTimeline(serviceData, issues) {
     ].sort((a, b) => new Date(b.date) - new Date(a.date))
 }
 
-/** A service-history row in the combined timeline. */
-function ServiceRow({ entry, isLast }) {
+/** An issue in the combined timeline: how serious, what is wrong, who reported it and when it was
+ *  resolved, with its actions at the end of the row. */
+function IssueRow({ entry, getCreatorName, onCompleteIssue, onDeleteIssue }) {
+    const issue = entry.issue
     return (
-        <TimelineItem dotClassName="bg-status-active" isLast={isLast}>
-            <TimelineHeader
-                label={
-                    <>
-                        <i className="fas fa-wrench mr-1" /> {entry.serviceType}
-                    </>
-                }
-            />
-            <TimelineMeta>
-                <TimelineDate date={DateUtility.formatDate(entry.date)} />
-            </TimelineMeta>
-        </TimelineItem>
-    )
-}
-
-/** Header line for an issue card: severity and, once closed, resolved. */
-function IssueCardHeader({ isCompleted, severity }) {
-    return (
-        <div className="mb-1 flex flex-wrap items-center gap-1.5">
-            <Badge tone={SEVERITY_TO_TONE[severity] ?? 'warning'} size="sm">
-                {severity}
-            </Badge>
-            {isCompleted && (
-                <Badge tone="success" size="sm">
-                    Resolved
-                </Badge>
-            )}
-        </div>
-    )
-}
-
-/** Footer row for an issue card: creator/date, mark-resolved action or completion date. */
-function IssueCardFooter({ entry, getCreatorName, issue, onCompleteIssue }) {
-    return (
-        <div className="flex items-center justify-between mt-1.5 pt-1.5 flex-wrap gap-2 border-t border-border-light">
-            <div className="flex items-center gap-2.5 text-[11px] text-text-tertiary">
+        <TimelineItem
+            badge={entry.isCompleted && <Badge tone="success">Resolved</Badge>}
+            date={HistoryUtility.formatHistoryDate(issue.time_created)}
+            end={
+                <div className="flex items-center gap-2">
+                    {!entry.isCompleted && (
+                        <button type="button" onClick={() => onCompleteIssue(issue.id)} className="btn-secondary">
+                            <i className="fas fa-check text-[12px]" aria-hidden="true" />
+                            Mark resolved
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        onClick={() => onDeleteIssue(issue.id)}
+                        title="Delete issue"
+                        aria-label="Delete issue"
+                        className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent text-text-secondary transition-colors duration-150 hover:bg-bg-hover hover:text-status-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none"
+                    >
+                        <i className="fas fa-trash text-[12px]" aria-hidden="true" />
+                    </button>
+                </div>
+            }
+            label={<Badge tone={SEVERITY_TO_TONE[issue.severity] ?? 'warning'}>{issue.severity}</Badge>}
+        >
+            <div className="mt-1 text-[13px] text-text-primary">{issue.issue}</div>
+            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-text-secondary">
                 <span>
-                    <i className="fas fa-user mr-1 text-[9px]" />
+                    <i className="fas fa-user mr-2" aria-hidden="true" />
                     {getCreatorName(issue)}
                 </span>
-                <span className="tabular-nums">
-                    <i className="fas fa-calendar-plus mr-1 text-[9px]" />
-                    {HistoryUtility.formatHistoryDate(issue.time_created)}
-                </span>
+                {entry.isCompleted && (
+                    <span className="tabular-nums">
+                        <i className="fas fa-check mr-2" aria-hidden="true" />
+                        {HistoryUtility.formatHistoryDate(entry.completedDate)}
+                    </span>
+                )}
             </div>
-            {entry.isCompleted && entry.completedDate && (
-                <span className="text-[11px] font-semibold tabular-nums text-text-primary">
-                    <i className="fas fa-check mr-1 text-[9px]" />
-                    {HistoryUtility.formatHistoryDate(issue.time_completed)}
-                </span>
-            )}
-            {!entry.isCompleted && (
-                <button
-                    type="button"
-                    onClick={() => onCompleteIssue(issue.id)}
-                    title="Mark as resolved"
-                    aria-label="Mark issue as resolved"
-                    className="btn-secondary"
-                >
-                    <i className="fas fa-check text-[12px]" aria-hidden="true" />
-                    Mark resolved
-                </button>
-            )}
-        </div>
-    )
-}
-
-/** An issue row in the combined timeline, its dot coloured by severity. */
-function IssueRow({ entry, getCreatorName, isLast, onCompleteIssue, onDeleteIssue }) {
-    const issue = entry.issue
-    const severityColor = entry.isCompleted
-        ? RESOLVED_ISSUE_COLOR
-        : (SEVERITY_COLORS[issue.severity] ?? 'var(--status-shop)')
-    return (
-        <TimelineItem dotColor={severityColor} isLast={isLast}>
-            <div className="flex justify-between items-start gap-2">
-                <div className="flex-1 min-w-0">
-                    <IssueCardHeader isCompleted={entry.isCompleted} severity={issue.severity} />
-                    <div className="text-[13px] leading-snug text-text-primary">{issue.issue}</div>
-                </div>
-                <button
-                    type="button"
-                    onClick={() => onDeleteIssue(issue.id)}
-                    title="Delete issue"
-                    aria-label="Delete issue"
-                    className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent text-text-tertiary transition-colors duration-150 hover:bg-bg-tertiary hover:text-status-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none"
-                >
-                    <i className="fas fa-trash text-[12px]" aria-hidden="true" />
-                </button>
-            </div>
-            <IssueCardFooter
-                entry={entry}
-                getCreatorName={getCreatorName}
-                issue={issue}
-                onCompleteIssue={onCompleteIssue}
-            />
         </TimelineItem>
     )
 }
@@ -152,10 +93,9 @@ export default function HistoryServiceTab({
     const resolvedIssues = sortedIssues.filter((issue) => issue.time_completed)
     if (serviceData.length === 0 && issues.length === 0) {
         return (
-            <HistoryEmptyState
-                title="No service history or issues available"
-                subtitle="Service records and issues will appear here once they are logged."
-            />
+            <EmptyState icon="fa-wrench" title="No service history or issues available">
+                Service records and issues will appear here once they are logged.
+            </EmptyState>
         )
     }
     const actualServices = serviceData.filter((s) => s.serviceType === 'Service')
@@ -165,7 +105,7 @@ export default function HistoryServiceTab({
         : null
     const combinedTimeline = buildCombinedTimeline(serviceData, issues)
     return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-6">
             <StatCardGrid>
                 {lastService && (
                     <StatCard
@@ -177,26 +117,31 @@ export default function HistoryServiceTab({
                 <StatCard label="Open Issues" value={openIssues.length} />
                 <StatCard label="Resolved" value={resolvedIssues.length} />
             </StatCardGrid>
-            <TimelineSectionTitle title="Timeline" />
             <ErrorMessage message={error} onDismiss={() => setError(null)} />
-            <div className="flex flex-col gap-0">
-                {combinedTimeline.map((entry, index) => {
-                    const isLast = index >= combinedTimeline.length - 1
-                    if (entry.type === 'service') {
-                        return <ServiceRow key={`service-${index}`} entry={entry} isLast={isLast} />
-                    }
-                    return (
+            <Timeline title="Timeline">
+                {combinedTimeline.map((entry, index) =>
+                    entry.type === 'service' ? (
+                        <TimelineItem
+                            key={`service-${index}`}
+                            date={DateUtility.formatDate(entry.date)}
+                            label={
+                                <>
+                                    <i className="fas fa-wrench text-[12px] text-text-secondary" aria-hidden="true" />
+                                    {entry.serviceType}
+                                </>
+                            }
+                        />
+                    ) : (
                         <IssueRow
                             key={`issue-${entry.issue.id}`}
                             entry={entry}
                             getCreatorName={getCreatorName}
-                            isLast={isLast}
                             onCompleteIssue={onCompleteIssue}
                             onDeleteIssue={onDeleteIssue}
                         />
                     )
-                })}
-            </div>
+                )}
+            </Timeline>
         </div>
     )
 }

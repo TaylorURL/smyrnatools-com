@@ -18,7 +18,7 @@ function AppFooter({ tone = 'app' }) {
     const palette = TONES[tone] || TONES.app
     return (
         <footer
-            className={`z-20 flex w-full shrink-0 flex-col border-t ${palette.bar} [&>div]:border-t-0 [&>div]:text-xs md:[&>div]:px-6 [&_[data-tu-right]]:!opacity-100 [&_a:hover]:underline [&_a]:!opacity-100`}
+            className={`z-20 flex w-full shrink-0 flex-col border-t ${palette.bar} [&>div]:border-t-0 [&>div]:text-xs md:[&>div]:px-6 [&_[data-tu-right]]:!opacity-100 [&_a:hover]:underline [&_a]:!opacity-100 [&_a]:whitespace-pre`}
         >
             <SplitRail version={version ? `v${version}` : undefined} />
         </footer>

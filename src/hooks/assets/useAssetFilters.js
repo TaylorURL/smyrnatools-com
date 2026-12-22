@@ -54,9 +54,9 @@ export default function useAssetFilters({
         return savedFilters?.statusFilter || ''
     })
     const [viewMode, setViewMode] = useState(() => {
-        if (embedded) return 'list'
         // Phones always start on cards; the wide list needs sideways scrolling there.
         if (isPhoneViewport()) return 'grid'
+        if (embedded) return 'list'
         if (savedFilters?.viewMode != null) return savedFilters.viewMode
         if (preferences.defaultViewMode != null) return preferences.defaultViewMode
         return localStorage.getItem(config.viewModeStorageKey) || 'grid'

@@ -2,16 +2,10 @@ import React from 'react'
 
 import { DateUtility } from '../../utils/dates/DateUtility'
 import { HistoryUtility } from '../../utils/histories/HistoryUtility'
+import EmptyState from '../layout/EmptyState'
 import StatCard from '../statistics/StatCard'
 import StatCardGrid from '../statistics/StatCardGrid'
-import HistoryEmptyState from './HistoryEmptyState'
-import TimelineItem, {
-    TimelineDate,
-    TimelineDuration,
-    TimelineHeader,
-    TimelineMeta,
-    TimelineSectionTitle
-} from './TimelineItem'
+import TimelineItem, { Timeline } from './TimelineItem'
 
 /** Computes delta miles + days between this entry and the previous chronological one. */
 function computeDelta(mileageData, reversedIndex, entry) {
@@ -30,10 +24,9 @@ function computeDelta(mileageData, reversedIndex, entry) {
 export default function HistoryMileageTab({ mileageData }) {
     if (mileageData.length === 0) {
         return (
-            <HistoryEmptyState
-                title="No mileage history available"
-                subtitle="Mileage updates will be tracked here once they are recorded."
-            />
+            <EmptyState icon="fa-history" title="No mileage history available">
+                Mileage updates will be tracked here once they are recorded.
+            </EmptyState>
         )
     }
     const currentMileage = mileageData[mileageData.length - 1].mileage
@@ -41,7 +34,7 @@ export default function HistoryMileageTab({ mileageData }) {
     const avgMileage = mileageData.reduce((sum, d) => sum + d.mileage, 0) / mileageData.length
     const milestone = HistoryUtility.getMaintenanceMilestone(currentMileage)
     return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-6">
             <StatCardGrid>
                 <StatCard label="Current Mileage" value={currentMileage.toLocaleString()} sublabel={milestone.label} />
                 <StatCard
@@ -52,8 +45,7 @@ export default function HistoryMileageTab({ mileageData }) {
                 <StatCard label="Average" value={Math.round(avgMileage).toLocaleString()} sublabel="miles" />
                 <StatCard label="Updates" value={mileageData.length} sublabel="recorded" />
             </StatCardGrid>
-            <TimelineSectionTitle title="Mileage Timeline" />
-            <div className="flex flex-col gap-0">
+            <Timeline title="Mileage Timeline">
                 {mileageData
                     .slice()
                     .reverse()
@@ -61,23 +53,20 @@ export default function HistoryMileageTab({ mileageData }) {
                         const reversedIndex = mileageData.length - 1 - index
                         const { daysSince, milesDriven } = computeDelta(mileageData, reversedIndex, entry)
                         return (
-                            <TimelineItem key={index} dotClassName="bg-accent" isLast={index >= mileageData.length - 1}>
-                                <TimelineHeader
-                                    label={`${entry.mileage.toLocaleString()} miles`}
-                                    isCurrent={index === 0}
-                                />
-                                <TimelineMeta>
-                                    <TimelineDate date={DateUtility.formatDate(entry.timestamp)} />
-                                    {milesDriven > 0 && daysSince > 0 && (
-                                        <TimelineDuration
-                                            text={`+${milesDriven.toLocaleString()} miles in ${HistoryUtility.pluralizeDays(daysSince)}`}
-                                        />
-                                    )}
-                                </TimelineMeta>
-                            </TimelineItem>
+                            <TimelineItem
+                                key={index}
+                                date={DateUtility.formatDate(entry.timestamp)}
+                                end={
+                                    milesDriven > 0 &&
+                                    daysSince > 0 &&
+                                    `+${milesDriven.toLocaleString()} miles in ${HistoryUtility.pluralizeDays(daysSince)}`
+                                }
+                                isCurrent={index === 0}
+                                label={`${entry.mileage.toLocaleString()} miles`}
+                            />
                         )
                     })}
-            </div>
+            </Timeline>
         </div>
     )
 }

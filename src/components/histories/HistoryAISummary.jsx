@@ -3,6 +3,7 @@ import React from 'react'
 import { ASSET_TYPES_WITH_OPERATORS } from '../../constants/histories/HistoryConstants'
 import StatCard from '../statistics/StatCard'
 import StatCardGrid from '../statistics/StatCardGrid'
+import { TimelineSectionTitle } from './TimelineItem'
 
 /** A short centred message: a 15px line and an optional 13px line under it. */
 function SummaryNotice({ children, line, title }) {
@@ -15,10 +16,8 @@ function SummaryNotice({ children, line, title }) {
     )
 }
 
-/**
- * Right-hand analysis panel for the timeline tab — handles loading, error, empty,
- * and ready states for the AI summary, plus the typed text and aggregate stats grid.
- */
+/** The AI summary on the timeline tab: its loading, error and empty states, or the typed text and
+ *  totals. The part not typed yet is laid out but invisible, so nothing below it moves. */
 export default function HistoryAISummary({
     aiDisplayText,
     aiSummary,
@@ -38,7 +37,7 @@ export default function HistoryAISummary({
     if (aiSummaryError) {
         return (
             <SummaryNotice title="Couldn't generate the analysis" line="Try again in a moment.">
-                <button type="button" onClick={handleRegenerateAISummary} className="btn-secondary mt-3">
+                <button type="button" onClick={handleRegenerateAISummary} className="btn-secondary mt-4">
                     Try again
                 </button>
             </SummaryNotice>
@@ -49,32 +48,31 @@ export default function HistoryAISummary({
     }
     const showOperatorStats = ASSET_TYPES_WITH_OPERATORS.includes(type)
     return (
-        <div className="flex flex-col gap-3">
-            <div>
-                <div className="mb-1 text-[12px] font-medium text-text-secondary">
-                    Analysis · {history.length} entries
-                </div>
-                <div className="whitespace-pre-wrap text-[13px] leading-relaxed text-text-primary">
-                    {aiDisplayText}
-                    {!isTypingComplete && (
-                        <span className="ml-0.5 inline-block h-3 w-0.5 animate-pulse align-text-bottom bg-text-tertiary motion-reduce:animate-none" />
-                    )}
-                </div>
+        <div className="flex flex-col gap-4">
+            <TimelineSectionTitle title={`Analysis · ${history.length} entries`} />
+            <div className="relative whitespace-pre-wrap text-[13px] leading-relaxed text-text-primary">
+                {aiDisplayText}
+                {!isTypingComplete && (
+                    <>
+                        <span className="absolute ml-1 mt-1 h-3 w-0.5 animate-pulse bg-text-tertiary motion-reduce:animate-none" />
+                        <span className="invisible">{aiSummary.slice(aiDisplayText.length)}</span>
+                    </>
+                )}
             </div>
-            {isTypingComplete && (
+            <div
+                className={`flex flex-col items-start gap-4 [&>:first-child]:w-full ${isTypingComplete ? '' : 'invisible'}`}
+            >
                 <StatCardGrid columns={2}>
                     <StatCard value={history.length} label="Total changes" />
                     <StatCard value={statusData.length} label="Status changes" />
                     {showOperatorStats && <StatCard value={operatorData.length} label="Operator changes" />}
                     <StatCard value={issues.length} label="Total issues" />
                 </StatCardGrid>
-            )}
-            {isTypingComplete && (
-                <button type="button" onClick={handleRegenerateAISummary} className="btn-secondary self-start">
+                <button type="button" onClick={handleRegenerateAISummary} className="btn-secondary">
                     <i className="fas fa-sync-alt text-[12px]" aria-hidden="true" />
                     Regenerate analysis
                 </button>
-            )}
+            </div>
         </div>
     )
 }

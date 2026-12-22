@@ -25,6 +25,3 @@ export const EQUIPMENT_TYPE_OPTIONS = [
 ]
 
 export const STATUS_OPTIONS = ['Active', 'Spare', 'In Shop', 'Retired']
-
-/** Human-readable labels for 1-5 star ratings. */
-export const RATING_LABELS = [null, 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent']

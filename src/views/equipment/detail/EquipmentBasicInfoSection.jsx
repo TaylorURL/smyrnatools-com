@@ -1,5 +1,6 @@
 import React from 'react'
 
+import AssetVehicleInfoCard from '../../../components/assets/AssetVehicleInfoCard'
 import DetailViewSection from '../../../components/sections/DetailViewSection'
 import { EQUIPMENT_TYPE_OPTIONS, STATUS_OPTIONS } from '../../../constants/equipment/EquipmentTypeConstants'
 import { DETAIL_SELECT_CLS, detailFieldButtonCls } from '../../../constants/sections/DetailFormConstants'
@@ -25,10 +26,11 @@ export default function EquipmentBasicInfoSection({
 }) {
     return (
         <DetailViewSection.Section id="basic" title="Basic Information" icon="fas fa-cog">
-            <DetailViewSection.Card title="Equipment Details" icon="fas fa-info-circle">
+            <DetailViewSection.Card title="Equipment Details">
                 <div className="form-group">
-                    <label>Identifying Number</label>
+                    <label htmlFor="record-number">Identifying Number</label>
                     <input
+                        id="record-number"
                         type="text"
                         inputMode="numeric"
                         value={identifyingNumber}
@@ -38,8 +40,9 @@ export default function EquipmentBasicInfoSection({
                     />
                 </div>
                 <div className="form-group">
-                    <label>Status</label>
+                    <label htmlFor="record-status">Status</label>
                     <select
+                        id="record-status"
                         value={status}
                         onChange={(e) => setStatus(e.target.value)}
                         disabled={!canEditEquipment}
@@ -54,9 +57,11 @@ export default function EquipmentBasicInfoSection({
                     </select>
                 </div>
                 <div className="form-group">
-                    <label>Assigned Plant</label>
+                    <label id="record-plant-label">Assigned Plant</label>
                     <button
                         type="button"
+                        id="record-plant"
+                        aria-labelledby="record-plant-label record-plant"
                         className={detailFieldButtonCls(!canEditEquipment)}
                         onClick={() => canEditEquipment && setShowPlantModal(true)}
                         disabled={!canEditEquipment}
@@ -65,8 +70,9 @@ export default function EquipmentBasicInfoSection({
                     </button>
                 </div>
                 <div className="form-group">
-                    <label>Equipment Type</label>
+                    <label htmlFor="record-type">Equipment Type</label>
                     <select
+                        id="record-type"
                         value={equipmentType}
                         onChange={(e) => setEquipmentType(e.target.value)}
                         disabled={!canEditEquipment}
@@ -81,40 +87,16 @@ export default function EquipmentBasicInfoSection({
                     </select>
                 </div>
             </DetailViewSection.Card>
-            <DetailViewSection.Card title="Equipment Specifications" icon="fas fa-clipboard-list">
-                <div className="form-row-2">
-                    <div className="form-group">
-                        <label>Make</label>
-                        <input
-                            type="text"
-                            value={make}
-                            onChange={(e) => setMake(e.target.value)}
-                            className="form-control"
-                            readOnly={!canEditEquipment}
-                        />
-                    </div>
-                    <div className="form-group">
-                        <label>Model</label>
-                        <input
-                            type="text"
-                            value={model}
-                            onChange={(e) => setModel(e.target.value)}
-                            className="form-control"
-                            readOnly={!canEditEquipment}
-                        />
-                    </div>
-                </div>
-                <div className="form-group">
-                    <label>Year</label>
-                    <input
-                        type="text"
-                        value={year}
-                        onChange={(e) => setYear(e.target.value)}
-                        className="form-control"
-                        readOnly={!canEditEquipment}
-                    />
-                </div>
-            </DetailViewSection.Card>
+            <AssetVehicleInfoCard
+                canEdit={canEditEquipment}
+                make={make}
+                model={model}
+                setMake={setMake}
+                setModel={setModel}
+                setYear={setYear}
+                title="Equipment Specifications"
+                year={year}
+            />
         </DetailViewSection.Section>
     )
 }

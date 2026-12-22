@@ -1,11 +1,8 @@
-/* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { FIELD_STYLE } from '../../constants/verifications/VerificationModalConstants'
 import DateUtility from '../../utils/dates/DateUtility'
-import { Banner } from './Banner'
-import { FieldLabel } from './FieldLabel'
-import { Hint } from './Hint'
+import Notice from '../layout/Notice'
+import { RequiredHint } from './RequiredHint'
 import { Section } from './Section'
 import { SimpleField } from './SimpleField'
 import { StatusMarker } from './StatusMarker'
@@ -39,6 +36,8 @@ export function parseHoursValue(value) {
     const num = Number(raw)
     return { raw, valid: Number.isFinite(num) && num >= 0 }
 }
+
+const DATE_FIELD_CLASS = '[color-scheme:light] dark:[color-scheme:dark]'
 
 /** The details an asset needs before it can be verified. It shows only the fields this type needs,
  *  and the date fields only when missing or out of date. */
@@ -80,6 +79,7 @@ export default function VerificationChecklistSection({
         needsYear && !yearOk && 'Year',
         needsHours && !hoursOk && 'Hours'
     ].filter(Boolean)
+    const hoursInvalid = !hoursOk && Boolean(String(hours ?? '').trim())
 
     return (
         <Section
@@ -89,113 +89,94 @@ export default function VerificationChecklistSection({
             expanded={expanded}
             onToggle={onToggle}
         >
-            <div className="flex flex-col gap-3.5">
+            <div className="flex flex-col gap-4">
                 {needsVin && (
-                    <div>
-                        <FieldLabel required={!vinOk}>VIN</FieldLabel>
-                        <input
-                            type="text"
-                            placeholder="17 characters (no I, O, Q)"
-                            value={vin}
-                            onChange={(e) => setVin(e.target.value.toUpperCase().replace(/[IOQ]/g, ''))}
-                            className="w-full rounded-md px-3 py-2 text-[13px] outline-none focus-visible:outline-none font-mono tabular-nums transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-accent/30 placeholder:text-text-tertiary"
-                            style={{
-                                ...FIELD_STYLE,
-                                borderColor: vin && !vinOk ? 'var(--status-danger)' : 'var(--border-light)'
-                            }}
-                        />
-                        <Hint>17 characters. Letters I, O, and Q are not used.</Hint>
-                        {vin && !vinOk && (
-                            <div className="mt-1.5 space-y-0.5">
-                                {vinInfo.reasons.map((reason) => (
-                                    <div key={reason} className="text-[11.5px] text-text-primary">
-                                        {reason}
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
+                    <SimpleField
+                        label="VIN"
+                        required={!vinOk}
+                        invalid={Boolean(vin) && !vinOk}
+                        placeholder="17 characters (no I, O, Q)"
+                        value={vin}
+                        onChange={(e) => setVin(e.target.value.toUpperCase().replace(/[IOQ]/g, ''))}
+                        className="font-mono tabular-nums"
+                        hint="17 characters. Letters I, O, and Q are not used."
+                    >
+                        {vin &&
+                            !vinOk &&
+                            vinInfo.reasons.map((reason) => <RequiredHint key={reason}>{reason}</RequiredHint>)}
+                    </SimpleField>
                 )}
                 {needsMake && (
-                    <SimpleField label="Make" required={!makeOk} value={make} onChange={setMake} placeholder="Make" />
+                    <SimpleField
+                        label="Make"
+                        required={!makeOk}
+                        value={make}
+                        onChange={(e) => setMake(e.target.value)}
+                        placeholder="Make"
+                    />
                 )}
                 {needsModel && (
                     <SimpleField
                         label="Model"
                         required={!modelOk}
                         value={model}
-                        onChange={setModel}
+                        onChange={(e) => setModel(e.target.value)}
                         placeholder="Model"
                     />
                 )}
                 {needsYear && (
-                    <SimpleField label="Year" required={!yearOk} value={year} onChange={setYear} placeholder="Year" />
+                    <SimpleField
+                        label="Year"
+                        required={!yearOk}
+                        value={year}
+                        onChange={(e) => setYear(e.target.value)}
+                        placeholder="Year"
+                    />
                 )}
                 {needsHours && (
-                    <div>
-                        <FieldLabel required={!hoursOk}>Engine Hours</FieldLabel>
-                        <input
-                            type="number"
-                            inputMode="numeric"
-                            min="0"
-                            step="1"
-                            placeholder="Current reading"
-                            value={hours ?? ''}
-                            onChange={(e) => setHours(e.target.value)}
-                            className="w-full rounded-md px-3 py-2 text-[13px] outline-none focus-visible:outline-none font-mono tabular-nums transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-accent/30 placeholder:text-text-tertiary"
-                            style={{
-                                ...FIELD_STYLE,
-                                borderColor:
-                                    !hoursOk && String(hours ?? '').trim()
-                                        ? 'var(--status-danger)'
-                                        : 'var(--border-light)'
-                            }}
-                        />
-                        <Hint>Read the meter on the asset and confirm the current hours.</Hint>
-                        {!hoursOk && String(hours ?? '').trim() && (
-                            <div className="mt-1.5 text-[11.5px] text-text-primary">
-                                Enter a valid number (0 or greater).
-                            </div>
-                        )}
-                    </div>
+                    <SimpleField
+                        label="Engine Hours"
+                        required={!hoursOk}
+                        invalid={hoursInvalid}
+                        type="number"
+                        inputMode="numeric"
+                        min="0"
+                        step="1"
+                        placeholder="Current reading"
+                        value={hours ?? ''}
+                        onChange={(e) => setHours(e.target.value)}
+                        className="font-mono tabular-nums"
+                        hint="Read the meter on the asset and confirm the current hours."
+                    >
+                        {hoursInvalid && <RequiredHint>Enter a valid number (0 or greater).</RequiredHint>}
+                    </SimpleField>
                 )}
                 {(!lastServiceDate || serviceOverdue) && (
-                    <div>
-                        <FieldLabel>Last Service Date</FieldLabel>
-                        <input
-                            type="date"
-                            value={dateInputValue(lastServiceDate)}
-                            onChange={(e) =>
-                                setLastServiceDate(e.target.value ? DateUtility.parseLocalDate(e.target.value) : null)
-                            }
-                            className="w-full rounded-md px-3 py-2 text-[13px] outline-none focus-visible:outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-accent/30 [color-scheme:light] dark:[color-scheme:dark]"
-                            style={FIELD_STYLE}
-                        />
+                    <SimpleField
+                        label="Last Service Date"
+                        type="date"
+                        value={dateInputValue(lastServiceDate)}
+                        onChange={(e) =>
+                            setLastServiceDate(e.target.value ? DateUtility.parseLocalDate(e.target.value) : null)
+                        }
+                        className={DATE_FIELD_CLASS}
+                        hint="Service is overdue after six months. Verify by checking hours of service on the asset."
+                    >
                         {lastServiceDate && serviceOverdue && (
-                            <div className="mt-2">
-                                <Banner tone="warn" icon="fa-clock">
-                                    Service is overdue. Schedule service for this asset.
-                                </Banner>
-                            </div>
+                            <Notice icon="fa-clock">Service is overdue. Schedule service for this asset.</Notice>
                         )}
-                        <Hint>
-                            Service is overdue after six months. Verify by checking hours of service on the asset.
-                        </Hint>
-                    </div>
+                    </SimpleField>
                 )}
                 {typeof lastChipDate !== 'undefined' && !lastChipDate && (
-                    <div>
-                        <FieldLabel>Last Chip Date</FieldLabel>
-                        <input
-                            type="date"
-                            value={dateInputValue(lastChipDate)}
-                            onChange={(e) =>
-                                setLastChipDate(e.target.value ? DateUtility.parseLocalDate(e.target.value) : null)
-                            }
-                            className="w-full rounded-md px-3 py-2 text-[13px] outline-none focus-visible:outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/40"
-                            style={FIELD_STYLE}
-                        />
-                    </div>
+                    <SimpleField
+                        label="Last Chip Date"
+                        type="date"
+                        value={dateInputValue(lastChipDate)}
+                        onChange={(e) =>
+                            setLastChipDate(e.target.value ? DateUtility.parseLocalDate(e.target.value) : null)
+                        }
+                        className={DATE_FIELD_CLASS}
+                    />
                 )}
             </div>
         </Section>

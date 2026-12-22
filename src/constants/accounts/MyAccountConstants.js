@@ -1,14 +1,6 @@
 import { formatCentralDate } from '../../utils/plans/PlanUtility'
 export const AUTH_FUNCTION = '/auth-service'
 
-export const FIELD_LABEL_CLASS = 'block text-[12px] font-medium mb-1.5'
-
-export const FieldStyle = {
-    background: 'var(--bg-primary)',
-    border: '1px solid var(--border-medium)',
-    color: 'var(--text-primary)'
-}
-
 /** The brightest an accent color may be and still show on white. Brighter custom colors are
  *  darkened before saving. */
 export const MAX_BRIGHTNESS_HEX = '#D6D6D6'

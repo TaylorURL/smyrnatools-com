@@ -1,33 +1,60 @@
-/* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
 import Badge from '../../../components/badges/Badge'
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import { TIER_META } from '../../../constants/roles/RoleTierConstants'
-import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
+import { AssetStatisticsEmpty } from './AssetStatisticsEmpty'
+import { BarList, ChartNote, NAME_COLUMN, PLANT_CODE_COLUMN, PLANT_COLUMN, TablePanel } from './StatisticsPanels'
 import { TierTile } from './TierTile'
 
-/** Coverage and risk for managers: uncovered plants, plants with one manager, roles and new adds. */
-export function PersonStatisticsCoveragePage({ accentColor, stats }) {
-    const accent = accentColor || DEFAULT_ACCENT_COLOR
-    const { managerCoverage, summary } = stats
-    if (!managerCoverage) {
-        return (
-            <div className="flex items-center justify-center gap-2 py-8 text-[12px] text-text-tertiary">
-                <i className="fas fa-circle-info text-[14px]" />
-                Coverage view is only available for managers.
-            </div>
+const plantCount = (count) => `${count} plant${count === 1 ? '' : 's'}`
+
+const addedLabel = (days) => {
+    if (days === 0) return 'today'
+    return days === 1 ? 'yesterday' : `${fmtInt(days)} d ago`
+}
+
+const UNCOVERED_COLUMNS = [
+    PLANT_COLUMN,
+    {
+        label: 'Status',
+        value: () => (
+            <Badge tone="danger" size="sm" uppercase={false} weight="semibold">
+                No managers
+            </Badge>
         )
     }
+]
+const SPOF_COLUMNS = [PLANT_COLUMN, { kind: 'total', label: 'Managers', value: (row) => row.count }]
+const ADDITION_COLUMNS = [
+    {
+        ...NAME_COLUMN,
+        value: (row) => (
+            <>
+                {row.name}
+                {row.email && <div className="text-[12px] font-normal text-text-secondary">{row.email}</div>}
+            </>
+        )
+    },
+    PLANT_CODE_COLUMN,
+    { label: 'Role', value: (row) => row.role },
+    { kind: 'number', label: 'Added', value: (row) => addedLabel(row.daysSince) }
+]
+
+/** Coverage and risk for managers: uncovered plants, plants with one manager, roles and new adds. */
+export function PersonStatisticsCoveragePage({ stats }) {
+    const { managerCoverage, summary } = stats
+    if (!managerCoverage) return <AssetStatisticsEmpty message="Coverage view is only available for managers." />
 
     const { domainBreakdown, loginHealth, recentAdditions, roleTiers, spofPlants, uncoveredPlants } = managerCoverage
     const totalTiered = roleTiers.admin + roleTiers.lead + roleTiers.manager + roleTiers.viewer
     const totalManagers = summary.total
+    const hiddenDomains = domainBreakdown.length - 8
 
     return (
         <div className="flex flex-col gap-4">
-            <StatGroup columns={4}>
+            <StatGroup>
                 <Stat
                     label="Uncovered plants"
                     value={fmtInt(uncoveredPlants.length)}
@@ -46,8 +73,8 @@ export function PersonStatisticsCoveragePage({ accentColor, stats }) {
                 />
             </StatGroup>
 
-            <Panel title="Role-Tier Balance" innerClassName="p-3">
-                <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
+            <Panel title="Role-Tier Balance">
+                <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
                     {TIER_META.map((tier) => (
                         <TierTile
                             key={tier.id}
@@ -59,203 +86,48 @@ export function PersonStatisticsCoveragePage({ accentColor, stats }) {
                         />
                     ))}
                 </div>
-                <div className="mt-2 text-[11px] text-text-tertiary">
+                <ChartNote>
                     Tiers follow the same role weight that gates permissions, so the mix here matches who has what
                     access.
-                </div>
+                </ChartNote>
             </Panel>
 
-            <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
-                <Panel
-                    title="Plants With No Manager Coverage"
-                    innerClassName="p-0"
-                    right={
-                        <span className="text-[11px] text-text-tertiary">
-                            {uncoveredPlants.length > 0
-                                ? `${uncoveredPlants.length} plant${uncoveredPlants.length === 1 ? '' : 's'}`
-                                : 'Coverage complete'}
-                        </span>
-                    }
-                >
-                    {uncoveredPlants.length === 0 ? (
-                        <div className="text-[12px] py-4 text-center text-text-tertiary">
-                            Every plant in scope has at least one manager.
-                        </div>
-                    ) : (
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-[12px] border-collapse">
-                                <thead>
-                                    <tr className="text-text-tertiary">
-                                        <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                            Plant
-                                        </th>
-                                        <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                            Status
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {uncoveredPlants.map((row) => (
-                                        <tr key={row.code} className="border-t border-border-light">
-                                            <td className="px-3 py-2">
-                                                <span className="font-mono tabular-nums font-semibold text-text-primary">
-                                                    {row.code}
-                                                </span>
-                                                {row.name !== row.code && (
-                                                    <span className="ml-2 text-text-secondary">{row.name}</span>
-                                                )}
-                                            </td>
-                                            <td className="px-3 py-2">
-                                                <Badge tone="danger" size="sm" uppercase={false} weight="semibold">
-                                                    No managers
-                                                </Badge>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-                </Panel>
-                <Panel
-                    title="Single-Point-of-Failure Plants"
-                    innerClassName="p-0"
-                    right={
-                        <span className="text-[11px] text-text-tertiary">
-                            {spofPlants.length > 0
-                                ? `${spofPlants.length} plant${spofPlants.length === 1 ? '' : 's'}`
-                                : 'All have backup'}
-                        </span>
-                    }
-                >
-                    {spofPlants.length === 0 ? (
-                        <div className="text-[12px] py-4 text-center text-text-tertiary">
-                            Every covered plant has at least two managers — no SPOF risk.
-                        </div>
-                    ) : (
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-[12px] border-collapse">
-                                <thead>
-                                    <tr className="text-text-tertiary">
-                                        <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                            Plant
-                                        </th>
-                                        <th scope="col" className="text-right font-medium text-[12px] px-3 py-2">
-                                            Managers
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {spofPlants.map((row) => (
-                                        <tr key={row.code} className="border-t border-border-light">
-                                            <td className="px-3 py-2">
-                                                <span className="font-mono tabular-nums font-semibold text-text-primary">
-                                                    {row.code}
-                                                </span>
-                                                {row.name !== row.code && (
-                                                    <span className="ml-2 text-text-secondary">{row.name}</span>
-                                                )}
-                                            </td>
-                                            <td className="px-3 py-2 text-right font-mono tabular-nums font-semibold">
-                                                {row.count}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-                </Panel>
-            </div>
+            <TablePanel
+                columns={UNCOVERED_COLUMNS}
+                empty="Every plant in scope has at least one manager."
+                note={uncoveredPlants.length > 0 ? plantCount(uncoveredPlants.length) : 'Coverage complete'}
+                rows={uncoveredPlants}
+                title="Plants With No Manager Coverage"
+            />
+            <TablePanel
+                columns={SPOF_COLUMNS}
+                empty="Every covered plant has at least two managers — no SPOF risk."
+                note={spofPlants.length > 0 ? plantCount(spofPlants.length) : 'All have backup'}
+                rows={spofPlants}
+                title="Single-Point-of-Failure Plants"
+            />
 
-            <Panel
+            <TablePanel
+                columns={ADDITION_COLUMNS}
+                empty="Nobody added in the last 30 days. Roster is stable."
+                note={recentAdditions.length > 0 ? `${recentAdditions.length} new` : 'No new managers'}
+                rows={recentAdditions}
                 title="Recent Additions (Last 30 Days)"
-                innerClassName="p-0"
-                right={
-                    <span className="text-[11px] text-text-tertiary">
-                        {recentAdditions.length > 0 ? `${recentAdditions.length} new` : 'No new managers'}
-                    </span>
-                }
-            >
-                {recentAdditions.length === 0 ? (
-                    <div className="text-[12px] py-4 text-center text-text-tertiary">
-                        Nobody added in the last 30 days. Roster is stable.
-                    </div>
-                ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-[12px] border-collapse">
-                            <thead>
-                                <tr className="text-text-tertiary">
-                                    <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                        Name
-                                    </th>
-                                    <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                        Plant
-                                    </th>
-                                    <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                        Role
-                                    </th>
-                                    <th scope="col" className="text-right font-medium text-[12px] px-3 py-2">
-                                        Added
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {recentAdditions.map((row) => (
-                                    <tr key={row.id} className="border-t border-border-light">
-                                        <td className="px-3 py-2">
-                                            <div className="font-semibold text-text-primary">{row.name}</div>
-                                            {row.email && (
-                                                <div className="text-[10.5px] text-text-tertiary truncate">
-                                                    {row.email}
-                                                </div>
-                                            )}
-                                        </td>
-                                        <td className="px-2 py-2 font-mono tabular-nums text-text-secondary">
-                                            {row.plant}
-                                        </td>
-                                        <td className="px-2 py-2 text-text-secondary">{row.role}</td>
-                                        <td className="px-3 py-2 text-right font-mono tabular-nums text-text-primary">
-                                            {row.daysSince === 0
-                                                ? 'today'
-                                                : row.daysSince === 1
-                                                  ? 'yesterday'
-                                                  : `${fmtInt(row.daysSince)} d ago`}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </Panel>
+            />
 
             {domainBreakdown.length > 0 && (
-                <Panel title="Email Domain Mix" innerClassName="p-3">
-                    <div className="flex flex-col gap-1.5">
-                        {domainBreakdown.slice(0, 8).map((row) => {
-                            const max = domainBreakdown[0].count
-                            const pct = max > 0 ? (row.count / max) * 100 : 0
-                            return (
-                                <div key={row.label} className="flex items-center gap-2 text-[12px]">
-                                    <span className="flex-1 min-w-0 truncate text-text-primary">{row.label}</span>
-                                    <div className="h-4 rounded-sm overflow-hidden relative shrink-0 bg-bg-tertiary w-32">
-                                        <div className="h-full" style={{ background: accent, width: `${pct}%` }} />
-                                    </div>
-                                    <span className="font-mono tabular-nums font-semibold w-12 text-right shrink-0 text-text-primary">
-                                        {fmtInt(row.count)}
-                                    </span>
-                                    <span className="font-mono tabular-nums w-12 text-right shrink-0 text-text-tertiary">
-                                        {totalManagers > 0 ? `${Math.round((row.count / totalManagers) * 100)}%` : '—'}
-                                    </span>
-                                </div>
-                            )
-                        })}
-                    </div>
-                    {domainBreakdown.length > 8 && (
-                        <div className="mt-2 text-[11px] text-text-tertiary">
-                            {`+ ${domainBreakdown.length - 8} more domain${domainBreakdown.length - 8 === 1 ? '' : 's'}`}
-                        </div>
+                <Panel title="Email Domain Mix">
+                    <BarList
+                        max={domainBreakdown[0].count}
+                        rows={domainBreakdown.slice(0, 8).map((row) => ({
+                            count: row.count,
+                            name: row.label,
+                            note: totalManagers > 0 ? `${Math.round((row.count / totalManagers) * 100)}%` : '—',
+                            value: fmtInt(row.count)
+                        }))}
+                    />
+                    {hiddenDomains > 0 && (
+                        <ChartNote>{`+ ${hiddenDomains} more domain${hiddenDomains === 1 ? '' : 's'}`}</ChartNote>
                     )}
                 </Panel>
             )}

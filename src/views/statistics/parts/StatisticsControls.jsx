@@ -10,6 +10,7 @@ const OPTION_OFF = 'bg-transparent hover:bg-bg-hover'
 /** Plant filter for this page only, apart from the list's saved filter. Empty means all plants. */
 function PlantFilterMenu({ availablePlants, noPlantsMessage, selectedPlant, setSelectedPlant }) {
     const [open, setOpen] = useState(false)
+    const selectedLabel = selectedPlant ? `Plant · ${selectedPlant}` : 'All plants'
     const options = [{ code: '', label: 'All plants' }, ...availablePlants]
     return (
         <div className="relative">
@@ -18,10 +19,10 @@ function PlantFilterMenu({ availablePlants, noPlantsMessage, selectedPlant, setS
                 onClick={() => setOpen((s) => !s)}
                 aria-haspopup="listbox"
                 aria-expanded={open}
-                aria-label="Filter every chart and table to a single plant"
+                aria-label={`${selectedLabel}, filter every chart and table to a single plant`}
                 className="btn-secondary"
             >
-                <span>{selectedPlant ? `Plant · ${selectedPlant}` : 'All plants'}</span>
+                <span>{selectedLabel}</span>
                 <i className="fas fa-chevron-down text-[12px] text-text-tertiary" aria-hidden="true" />
             </button>
             {open && (

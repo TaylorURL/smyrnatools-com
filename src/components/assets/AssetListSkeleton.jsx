@@ -24,8 +24,8 @@ function SkeletonAssetCard() {
 }
 
 /** Loading placeholder for every list page: the same card grid, or the same table card with its
- *  heading row and 48px rows. */
-export default function AssetListSkeleton({ viewMode, columnCount = 8 }) {
+ *  heading row, with rows as tall as `rowClass` makes them. */
+export default function AssetListSkeleton({ viewMode, columnCount = 8, rowClass = 'h-12' }) {
     const isMobile = useIsMobile()
     const status = { 'aria-busy': true, 'aria-live': 'polite', role: 'status' }
     if (viewMode === 'grid') {
@@ -52,7 +52,10 @@ export default function AssetListSkeleton({ viewMode, columnCount = 8 }) {
             <span className="sr-only">Loading…</span>
             <div className="h-[33px] border-b border-border-light bg-bg-tertiary" />
             {Array.from({ length: DEFAULT_LIST_COUNT }, (_, rowIndex) => (
-                <div key={rowIndex} className="flex h-12 items-center border-b border-border-light last:border-b-0">
+                <div
+                    key={rowIndex}
+                    className={`flex ${rowClass} items-center border-b border-border-light last:border-b-0`}
+                >
                     {Array.from({ length: columnCount }, (_, index) => (
                         <div key={index} className="min-w-0 flex-1 px-3">
                             <Skeleton

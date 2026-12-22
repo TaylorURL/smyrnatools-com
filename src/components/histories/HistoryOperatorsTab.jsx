@@ -3,16 +3,10 @@ import React from 'react'
 import { DateUtility } from '../../utils/dates/DateUtility'
 import { HistoryUtility } from '../../utils/histories/HistoryUtility'
 import Badge from '../badges/Badge'
+import EmptyState from '../layout/EmptyState'
 import StatCard from '../statistics/StatCard'
 import StatCardGrid from '../statistics/StatCardGrid'
-import HistoryEmptyState from './HistoryEmptyState'
-import TimelineItem, {
-    TimelineDate,
-    TimelineDuration,
-    TimelineHeader,
-    TimelineMeta,
-    TimelineSectionTitle
-} from './TimelineItem'
+import TimelineItem, { Timeline } from './TimelineItem'
 
 const STATUS_TO_TONE = {
     Active: 'success',
@@ -114,15 +108,13 @@ function buildOperatorTimeline(operatorData, statusData, item) {
 function StatusDuringEmptyWindow({ statusPeriods }) {
     if (!statusPeriods?.length) return null
     return (
-        <div className="mt-2 pt-2 border-t border-border-light">
-            <div className="text-[10px] text-text-tertiary font-semibold mb-1">Status during period:</div>
-            <div className="flex flex-wrap gap-1">
-                {statusPeriods.map((sp, spIdx) => (
-                    <Badge key={spIdx} tone={resolveStatusTone(sp.status)} size="xs" weight="bold">
-                        {sp.status} ({HistoryUtility.pluralizeDays(sp.days)})
-                    </Badge>
-                ))}
-            </div>
+        <div className="mt-1 flex flex-wrap items-center gap-1 text-[12px] text-text-secondary">
+            <span className="mr-1">Status during period:</span>
+            {statusPeriods.map((sp, spIdx) => (
+                <Badge key={spIdx} tone={resolveStatusTone(sp.status)}>
+                    {sp.status} ({HistoryUtility.pluralizeDays(sp.days)})
+                </Badge>
+            ))}
         </div>
     )
 }
@@ -132,10 +124,9 @@ function StatusDuringEmptyWindow({ statusPeriods }) {
 export default function HistoryOperatorsTab({ item, operatorData, statusData }) {
     if (operatorData.length === 0) {
         return (
-            <HistoryEmptyState
-                title="No operator assignment history available"
-                subtitle="Operator assignments will be charted here once they are recorded."
-            />
+            <EmptyState icon="fa-history" title="No operator assignment history available">
+                Operator assignments will be charted here once they are recorded.
+            </EmptyState>
         )
     }
     const operatorCounts = HistoryUtility.countByKey(operatorData, (e) => e.operator)
@@ -149,42 +140,29 @@ export default function HistoryOperatorsTab({ item, operatorData, statusData }) 
         ) ?? 'Not Assigned'
     const consolidatedTimeline = buildOperatorTimeline(operatorData, statusData, item)
     return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-6">
             <StatCardGrid>
                 <StatCard label="Current Operator" value={currentOperator ?? 'Not Assigned'} />
                 <StatCard label="Unique Operators" value={uniqueOperators} />
                 <StatCard label="Most Frequent" value={mostFrequentOperator} />
             </StatCardGrid>
-            <TimelineSectionTitle title="Assignment Timeline" />
-            <div className="flex flex-col gap-0">
+            <Timeline title="Assignment Timeline">
                 {consolidatedTimeline
                     .slice()
                     .reverse()
                     .map((entry, index) => (
                         <TimelineItem
                             key={index}
-                            dotClassName="bg-accent"
-                            isLast={index >= consolidatedTimeline.length - 1}
+                            badge={entry.isEmpty && !entry.isCurrent && <Badge tone="warning">No Operator</Badge>}
+                            date={DateUtility.formatDate(entry.startDate)}
+                            end={HistoryUtility.pluralizeDays(entry.days)}
+                            isCurrent={entry.isCurrent}
+                            label={entry.operator}
                         >
-                            <TimelineHeader
-                                label={entry.operator}
-                                isCurrent={entry.isCurrent}
-                                badge={
-                                    entry.isEmpty && !entry.isCurrent ? (
-                                        <Badge tone="warning" size="xs" weight="bold">
-                                            No Operator
-                                        </Badge>
-                                    ) : null
-                                }
-                            />
-                            <TimelineMeta>
-                                <TimelineDate date={DateUtility.formatDate(entry.startDate)} />
-                                <TimelineDuration text={HistoryUtility.pluralizeDays(entry.days)} />
-                            </TimelineMeta>
                             {entry.isEmpty && <StatusDuringEmptyWindow statusPeriods={entry.statusPeriods} />}
                         </TimelineItem>
                     ))}
-            </div>
+            </Timeline>
         </div>
     )
 }

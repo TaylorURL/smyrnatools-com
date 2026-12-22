@@ -1,35 +1,21 @@
 import React from 'react'
 
-import Badge from '../badges/Badge'
-
-const STATUS_TO_TONE = {
-    attention: 'danger',
-    done: 'success',
-    info: 'info',
-    warn: 'warning'
+const TONE_ICON = {
+    attention: 'fa-exclamation-circle text-status-danger',
+    done: 'fa-check-circle text-status-active',
+    warn: 'fa-exclamation-triangle text-status-warning'
 }
 
-const STATUS_ICON = {
-    attention: 'circle',
-    done: 'check',
-    info: 'circle',
-    warn: 'circle'
-}
-
-/** Marker at the start of a section header: the `count` if given, otherwise the tone's icon. */
-export function StatusMarker({ tone = 'info', count }) {
-    const resolvedTone = STATUS_TO_TONE[tone] ?? 'info'
+/** A step's state, told by shape as well as colour: done, missing, worth a look, or an empty ring
+ *  for a step that never holds verifying back. The step's subtitle says the same in words. */
+export function StatusMarker({ tone }) {
     return (
-        <Badge
-            tone={resolvedTone}
-            size="sm"
-            shape="pill"
-            weight="bold"
-            icon={count == null ? STATUS_ICON[tone] : undefined}
-            className="h-5 min-w-5 justify-center"
-            aria-label={typeof count === 'number' ? `${count} item${count === 1 ? '' : 's'}` : undefined}
-        >
-            {count != null ? count : null}
-        </Badge>
+        <span className="flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden="true">
+            {tone === 'optional' ? (
+                <span className="h-4 w-4 rounded-full border-2 border-border-medium" />
+            ) : (
+                <i className={`fas ${TONE_ICON[tone]} text-[15px]`} />
+            )}
+        </span>
     )
 }

@@ -20,7 +20,7 @@ export default function DetailViewMobileNav({ activeSection, footerActions, sect
                             key={section.id}
                             onClick={() => setActiveSection(section.id)}
                             aria-current={isActive ? 'true' : undefined}
-                            className={`flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center border-0 border-r border-solid border-border-light px-2 text-[13px] transition-colors duration-150 last:border-r-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${
+                            className={`flex h-11 min-w-0 flex-auto cursor-pointer items-center justify-center border-0 border-r border-solid border-border-light px-2 text-[13px] transition-colors duration-150 last:border-r-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${
                                 isActive
                                     ? 'bg-bg-tertiary font-medium text-text-primary'
                                     : 'bg-bg-primary text-text-secondary active:bg-bg-tertiary'

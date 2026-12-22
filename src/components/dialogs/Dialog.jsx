@@ -24,9 +24,11 @@ export const DIALOG_CLOSE_BUTTON =
 export const DIALOG_CLOSE_ICON = 'fas fa-times text-[14px]'
 
 /** The dialog shell every popup uses: header, fixed `toolbar`, scrolling body, `footer`. Escape
- *  and the scrim close only the top dialog, and focus returns to the opener on close. */
+ *  and the scrim close only the top dialog, and focus returns to the opener on close.
+ *  `bodyLabel` names a body that holds only text, so the keyboard can reach and scroll it. */
 export default function Dialog({
     bodyClassName = 'px-6 py-5',
+    bodyLabel,
     bodyRef,
     children,
     description,
@@ -133,7 +135,7 @@ export default function Dialog({
                         {title && (
                             <h2
                                 id={titleId}
-                                className="m-0 truncate font-heading text-[20px] font-semibold leading-tight tracking-tight text-text-primary"
+                                className="m-0 break-words font-heading text-[20px] font-semibold leading-tight tracking-tight text-text-primary"
                             >
                                 {title}
                             </h2>
@@ -157,7 +159,13 @@ export default function Dialog({
                 {toolbar && <div className="shrink-0 border-b border-border-light px-6 pb-4">{toolbar}</div>}
                 {!toolbar && hasBody && <div className="shrink-0 border-b border-border-light" />}
                 {hasBody && (
-                    <div ref={bodyRef} className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${bodyClassName}`}>
+                    <div
+                        ref={bodyRef}
+                        role={bodyLabel ? 'region' : undefined}
+                        aria-label={bodyLabel}
+                        tabIndex={bodyLabel ? 0 : undefined}
+                        className={`min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${bodyClassName}`}
+                    >
                         {children}
                     </div>
                 )}

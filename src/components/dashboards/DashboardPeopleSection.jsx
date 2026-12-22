@@ -3,55 +3,53 @@ import React from 'react'
 
 import { Panel } from '../layout/Panel'
 
-/** Single label · count row in a two-column flat table. */
-function CountRow({ color, label, value }) {
+/** One label and its count. The total is shaded and sits at the bottom of its half, so the two
+ *  halves end level however many rows each has. */
+function CountRow({ color, isTotal, label, value }) {
     return (
-        <tr className="transition-colors duration-150 hover:bg-bg-hover">
-            <td className="px-3 py-2 text-[12.5px] border-b border-border-light text-text-primary">
-                <div className="flex items-center gap-2">
-                    {color && (
-                        <span
-                            className="w-2 h-2 rounded-sm flex-shrink-0"
-                            style={{ background: color }}
-                            aria-hidden="true"
-                        />
-                    )}
-                    <span>{label}</span>
-                </div>
-            </td>
-            <td className="px-3 py-2 text-right font-mono tabular-nums text-[12.5px] font-semibold border-b border-border-light text-text-primary">
-                {value.toLocaleString()}
-            </td>
-        </tr>
-    )
-}
-
-/** Bold totals row — sits at the bottom of each sub-table. */
-function TotalRow({ label, value }) {
-    return (
-        <tr className="bg-bg-secondary">
-            <td className="px-3 py-2 text-[12.5px] font-semibold border-t border-border-medium text-text-primary">
+        <div
+            className={`flex items-center justify-between gap-3 px-4 py-2 text-[13px] leading-5 text-text-primary ${
+                isTotal
+                    ? 'mt-auto border-t border-border-medium bg-bg-secondary font-semibold'
+                    : 'border-b border-border-light [&:nth-last-child(2)]:border-b-0'
+            }`}
+        >
+            <dt className="flex min-w-0 items-center gap-2">
+                {color && (
+                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} aria-hidden="true" />
+                )}
                 {label}
-            </td>
-            <td className="px-3 py-2 text-right font-mono tabular-nums text-[12.5px] font-semibold border-t border-border-medium text-text-primary">
-                {value.toLocaleString()}
-            </td>
-        </tr>
-    )
-}
-
-/** Section header inside a panel — used to split operators vs managers tables. */
-function SubHeader({ label, meta }) {
-    return (
-        <div className="flex items-baseline justify-between mb-1.5">
-            <span className="text-[12px] font-medium text-text-secondary">{label}</span>
-            {meta && <span className="text-[11px] text-text-tertiary">{meta}</span>}
+            </dt>
+            <dd className="m-0 tabular-nums">{value.toLocaleString()}</dd>
         </div>
     )
 }
 
-/** People panel: two tables, operators by type and managers by role, one row per category. */
-export default function DashboardPeopleSection({ accentColor: _accentColor, displayStats, isAggregate, managerStats }) {
+/** Half of the people panel: a heading with its count, a row per category, then the total. */
+function CountGroup({ emptyText, label, meta, rows, total, totalLabel }) {
+    return (
+        <div className="flex min-w-0 flex-col">
+            <div className="flex items-baseline justify-between gap-3 border-b border-border-light bg-bg-tertiary px-4 py-2 text-xs text-text-secondary">
+                <span className="font-medium">{label}</span>
+                <span className="tabular-nums">{meta}</span>
+            </div>
+            {rows.length > 0 ? (
+                <dl className="m-0 flex flex-1 flex-col">
+                    {rows.map((row) => (
+                        <CountRow key={row.label} {...row} />
+                    ))}
+                    <CountRow isTotal label={totalLabel} value={total} />
+                </dl>
+            ) : (
+                <p className="m-0 p-4 text-[13px] text-text-secondary">{emptyText}</p>
+            )}
+        </div>
+    )
+}
+
+/** People panel: operators by type and managers by role, one row per category. The halves stack
+ *  when the panel is narrow. */
+export default function DashboardPeopleSection({ displayStats, isAggregate, managerStats }) {
     const ops = displayStats.operators || {}
     const mixerOps = ops.mixerAssigned || 0
     const tractorOps = ops.tractorAssigned || 0
@@ -63,87 +61,49 @@ export default function DashboardPeopleSection({ accentColor: _accentColor, disp
 
     const managers = managerStats || { buckets: {}, total: 0 }
     const managerRows = [
-        { color: 'var(--role-manager)', count: managers.buckets.plant || 0, role: 'Plant managers' },
-        { color: 'var(--role-district)', count: managers.buckets.district || 0, role: 'District managers' },
-        { color: 'var(--role-dispatcher)', count: managers.buckets.dispatcher || 0, role: 'Dispatchers' },
-        { color: 'var(--role-safety)', count: managers.buckets.safety || 0, role: 'Safety' },
-        { color: 'var(--role-other)', count: managers.buckets.other || 0, role: 'Other' }
-    ].filter((row) => row.count > 0)
+        { color: 'var(--role-manager)', label: 'Plant managers', value: managers.buckets.plant || 0 },
+        { color: 'var(--role-district)', label: 'District managers', value: managers.buckets.district || 0 },
+        { color: 'var(--role-dispatcher)', label: 'Dispatchers', value: managers.buckets.dispatcher || 0 },
+        { color: 'var(--role-safety)', label: 'Safety', value: managers.buckets.safety || 0 },
+        { color: 'var(--role-other)', label: 'Other', value: managers.buckets.other || 0 }
+    ].filter((row) => row.value > 0)
 
     const operatorRows = [
-        !isAggregate && {
-            color: 'var(--tint-info-ink-deep)',
-            label: 'Mixer Operators',
-            value: mixerOps
-        },
-        {
-            color: 'var(--status-active)',
-            label: 'Tractor Operators',
-            value: tractorOps
-        },
-        training > 0 && {
-            color: 'var(--status-warning)',
-            label: 'Training',
-            value: training
-        },
-        lightDuty > 0 && {
-            color: 'var(--tint-purple-ink)',
-            label: 'Light Duty',
-            value: lightDuty
-        },
-        pending > 0 && {
-            color: 'var(--tint-emerald-ink)',
-            label: 'Pending Start',
-            value: pending
-        },
-        unassigned > 0 && {
-            color: 'var(--tint-warning-ink-deep)',
-            label: 'Unassigned',
-            value: unassigned
-        }
+        !isAggregate && { color: 'var(--tint-info-ink-deep)', label: 'Mixer Operators', value: mixerOps },
+        { color: 'var(--status-active)', label: 'Tractor Operators', value: tractorOps },
+        training > 0 && { color: 'var(--status-warning)', label: 'Training', value: training },
+        lightDuty > 0 && { color: 'var(--tint-purple-ink)', label: 'Light Duty', value: lightDuty },
+        pending > 0 && { color: 'var(--tint-emerald-ink)', label: 'Pending Start', value: pending },
+        unassigned > 0 && { color: 'var(--tint-warning-ink-deep)', label: 'Unassigned', value: unassigned }
     ].filter(Boolean)
 
     return (
         <Panel
             id="people"
             title="People"
-            innerClassName="p-3"
+            innerClassName="[container-type:inline-size]"
             right={
-                <span className="text-[11px] text-text-tertiary">
+                <span className="text-xs tabular-nums text-text-secondary">
                     {totalOperators} operators · {managers.total} managers
                 </span>
             }
         >
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div>
-                    <SubHeader label="Operators" meta={`${totalOperators} on roster`} />
-                    <table className="w-full border-collapse rounded overflow-hidden border border-border-light">
-                        <tbody>
-                            {operatorRows.map((row) => (
-                                <CountRow key={row.label} color={row.color} label={row.label} value={row.value} />
-                            ))}
-                            <TotalRow label="Total operators" value={totalOperators} />
-                        </tbody>
-                    </table>
-                </div>
-
-                <div>
-                    <SubHeader label="Managers" meta={`${managers.total} total`} />
-                    {managerRows.length > 0 ? (
-                        <table className="w-full border-collapse rounded overflow-hidden border border-border-light">
-                            <tbody>
-                                {managerRows.map((row) => (
-                                    <CountRow key={row.role} color={row.color} label={row.role} value={row.count} />
-                                ))}
-                                <TotalRow label="Total managers" value={managers.total} />
-                            </tbody>
-                        </table>
-                    ) : (
-                        <div className="rounded p-3 text-[12.5px] bg-bg-secondary border border-border-light text-text-secondary">
-                            No managers in scope.
-                        </div>
-                    )}
-                </div>
+            <div className="grid grid-cols-1 divide-y divide-border-light [@container(min-width:520px)]:grid-cols-2 [@container(min-width:520px)]:divide-x [@container(min-width:520px)]:divide-y-0">
+                <CountGroup
+                    label="Operators"
+                    meta={`${totalOperators} on roster`}
+                    rows={operatorRows}
+                    total={totalOperators}
+                    totalLabel="Total operators"
+                />
+                <CountGroup
+                    emptyText="No managers in scope."
+                    label="Managers"
+                    meta={`${managers.total} total`}
+                    rows={managerRows}
+                    total={managers.total}
+                    totalLabel="Total managers"
+                />
             </div>
         </Panel>
     )

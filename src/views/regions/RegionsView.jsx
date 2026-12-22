@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
 import Badge from '../../components/badges/Badge'
 import EmptyState from '../../components/layout/EmptyState'
+import PlaceCard, { PlaceCardField } from '../../components/plants/PlaceCard'
 import ListViewModeSection from '../../components/sections/ListViewModeSection'
 import { FilterSelect } from '../../components/sections/top-section/FilterSelect'
 import TopSection from '../../components/sections/TopSection'
@@ -35,27 +36,19 @@ function RegionGridCard({ region, onSelect }) {
     const code = getRegionCode(region)
     const name = getRegionName(region)
     return (
-        <button
-            type="button"
-            className="flex flex-col rounded-card border border-border-light bg-bg-primary p-0 text-left transition-colors duration-150 hover:border-border-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
-            onClick={() => onSelect(code)}
-            aria-label={`Open region ${code}${name ? ` — ${name}` : ''}`}
-        >
-            <div className="flex w-full items-start gap-3 p-4">
-                <div className="min-w-0 flex-1">
-                    <div className="truncate font-heading text-[15px] font-semibold text-text-primary">#{code}</div>
-                    <div className="truncate text-[12px] font-medium text-text-secondary">Region</div>
-                </div>
+        <PlaceCard
+            code={code}
+            label={`Open region ${code}${name ? ` — ${name}` : ''}`}
+            onSelect={onSelect}
+            subtitle="Region"
+            badge={
                 <Badge tone={meta.tone} icon={meta.icon}>
                     {type || 'N/A'}
                 </Badge>
-            </div>
-
-            <div className="w-full border-t border-border-light px-4 py-3">
-                <span className="block text-[12px] font-medium text-text-secondary">Name</span>
-                <span className="block truncate text-[13px] text-text-primary">{name || '—'}</span>
-            </div>
-        </button>
+            }
+        >
+            <PlaceCardField label="Name" value={name || '—'} wide />
+        </PlaceCard>
     )
 }
 
@@ -200,7 +193,7 @@ function RegionsView({ title = 'Regions' }) {
                 hidePlantFilter={true}
             />
             {isLoading ? (
-                <AssetListSkeleton viewMode={viewMode} columnCount={LIST_COLUMN_LABELS.length} />
+                <AssetListSkeleton viewMode={viewMode} columnCount={LIST_COLUMN_LABELS.length} rowClass="h-10" />
             ) : filteredRegions.length === 0 ? (
                 <EmptyState
                     icon="fa-map-marker-alt"

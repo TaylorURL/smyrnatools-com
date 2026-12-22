@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { PlantService } from '../../services/plants/PlantService'
 import Dialog from '../dialogs/Dialog'
+import Notice from '../layout/Notice'
 import PlantManagersEditor from './PlantManagersEditor'
 
 /** Edits one plant's managers from the plants list and saves with `updatePlantManagers`.
@@ -67,13 +68,9 @@ export default function PlantManagersQuickEditModal({ plant, onClose, onSaved })
             <div className="flex flex-col gap-4">
                 <PlantManagersEditor managerIds={managerIds} onChange={setManagerIds} disabled={isSaving} />
                 {error && (
-                    <div
-                        role="alert"
-                        aria-live="assertive"
-                        className="rounded-[4px] border border-[color:var(--notice-danger-border)] bg-[color:var(--notice-danger-bg)] px-3 py-2 text-[13px] text-[color:var(--notice-danger-strong)]"
-                    >
+                    <Notice tone="danger" role="alert" aria-live="assertive">
                         {error}
-                    </div>
+                    </Notice>
                 )}
             </div>
         </Dialog>

@@ -99,7 +99,12 @@ function OnlineUsersModal({ isOpen, onClose, anchorStyle }) {
                         <i className={DIALOG_CLOSE_ICON} aria-hidden="true" />
                     </button>
                 </div>
-                <div className="min-h-0 flex-1 overflow-y-auto">
+                <div
+                    role="region"
+                    aria-label="Online now"
+                    tabIndex={0}
+                    className="min-h-0 flex-1 overflow-y-auto focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                >
                     {isLoading && onlineUsers.length === 0 ? (
                         <div className="flex items-center justify-center gap-2 px-4 py-10 text-[13px] text-text-secondary">
                             <i className="fas fa-spinner fa-spin text-[12px]" aria-hidden="true" />

@@ -1,84 +1,68 @@
 import React from 'react'
 
-function Bar({ className = '', style }) {
-    return (
-        <div className={`rounded animate-pulse ${className}`} style={{ background: 'var(--bg-tertiary)', ...style }} />
-    )
-}
+import { StatGroup } from '../layout/Panel'
+import Skeleton from '../layout/Skeleton'
 
 /** Shown until the account profile and sessions load. It copies the real layout's shape so
  *  nothing jumps when the content swaps in. */
 export default function AccountSkeleton() {
     return (
         <div
-            className="global-dashboard-container dashboard-container global-flush-top flush-top bg-bg-secondary flex flex-col overflow-hidden absolute"
-            style={{ inset: 0 }}
+            role="status"
+            aria-busy="true"
+            aria-live="polite"
+            className="absolute inset-0 overflow-hidden bg-bg-secondary"
         >
-            <div className="shrink-0 flex items-center gap-3 px-3 sm:px-4 py-2.5 bg-bg-primary border-b border-border-light">
-                <Bar className="h-6 w-24" />
-                <Bar className="h-6 w-40 rounded-md" />
-                <div className="flex-1" />
-                <Bar className="h-8 w-24 rounded-lg" />
-                <Bar className="h-8 w-72 rounded-lg" />
+            <span className="sr-only">Loading…</span>
+            <div className="px-4 pt-4 md:px-6 md:pt-6">
+                <div className="flex h-9 items-center gap-2">
+                    <Skeleton className="mr-auto h-6 w-32 md:h-7" />
+                    <Skeleton className="h-9 w-9 md:w-28" />
+                    <Skeleton className="h-9 w-9 md:w-24" />
+                </div>
+                <div className="mt-2 flex h-9 items-center gap-6 border-b border-border-light md:mt-3">
+                    {[1, 2, 3, 4].map((tab) => (
+                        <Skeleton key={tab} className="h-4 w-16" />
+                    ))}
+                </div>
             </div>
 
-            <div className="flex-1 overflow-hidden">
-                <div className="w-full px-4 md:px-6 flex gap-8 h-full">
-                    <div className="hidden lg:flex flex-col gap-1.5 py-5 w-[200px]">
-                        <Bar className="h-3 w-16 mb-2" />
-                        {[1, 2, 3, 4, 5].map((i) => (
-                            <div key={i} className="flex items-center gap-2 px-2 py-1.5">
-                                <Bar className="h-3 w-3" />
-                                <Bar className="h-3 w-24" />
+            <div className="flex gap-6 px-4 md:px-6">
+                <div className="hidden w-[180px] shrink-0 flex-col gap-px py-4 lg:flex">
+                    <Skeleton className="mb-2 ml-2 h-4 w-20" />
+                    {[1, 2].map((row) => (
+                        <div key={row} className="flex h-9 items-center px-2">
+                            <Skeleton className="h-4 w-24" />
+                        </div>
+                    ))}
+                </div>
+
+                <div className="flex min-w-0 flex-1 flex-col gap-4 py-4">
+                    <StatGroup>
+                        {[1, 2, 3, 4, 5, 6].map((stat) => (
+                            <div
+                                key={stat}
+                                className="flex flex-col gap-1 border-b border-r border-border-light px-4 py-3"
+                            >
+                                <Skeleton className="h-4 w-16" />
+                                <Skeleton className="h-9 w-24" />
+                                <Skeleton className="h-4 w-20" />
                             </div>
                         ))}
-                    </div>
-
-                    <div className="flex-1 min-w-0 max-w-[960px] py-4 sm:py-6 flex flex-col gap-4">
-                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 rounded overflow-hidden border border-border-light">
-                            {[1, 2, 3, 4, 5, 6].map((i) => (
-                                <div
-                                    key={i}
-                                    className="px-3 py-2.5 flex flex-col gap-1.5 bg-bg-primary"
-                                    style={{ borderRight: i < 6 ? '1px solid var(--border-light)' : 'none' }}
-                                >
-                                    <Bar className="h-2.5 w-16" />
-                                    <Bar className="h-5 w-12" />
-                                    <Bar className="h-2.5 w-20" />
+                    </StatGroup>
+                    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                        {[1, 2].map((card) => (
+                            <div key={card} className="rounded-card border border-border-light bg-bg-primary">
+                                <div className="flex h-11 items-center border-b border-border-light px-4">
+                                    <Skeleton className="h-4 w-32" />
                                 </div>
-                            ))}
-                        </div>
-                        {[1, 2, 3].map((i) => (
-                            <div key={i} className="rounded-lg bg-bg-primary border border-border-light">
-                                <div className="px-5 py-4 flex items-center gap-3 border-b border-border-light">
-                                    <Bar className="h-10 w-10" />
-                                    <div className="flex-1 flex flex-col gap-1.5">
-                                        <Bar className="h-3.5 w-40" />
-                                        <Bar className="h-2.5 w-56" />
-                                    </div>
-                                </div>
-                                <div className="px-5 py-5 flex flex-col gap-3">
-                                    <Bar className="h-10 w-full" />
-                                    <Bar className="h-10 w-2/3" />
+                                <div className="flex flex-col gap-4 p-4">
+                                    {[1, 2, 3].map((row) => (
+                                        <Skeleton key={row} className="h-9 w-full" />
+                                    ))}
                                 </div>
                             </div>
                         ))}
-                    </div>
-
-                    <div className="hidden xl:block py-5 w-60">
-                        <Bar className="h-3 w-20 mb-2 ml-2" />
-                        <div className="rounded p-3 flex flex-col gap-2 bg-bg-primary border border-border-light">
-                            {[1, 2, 3, 4, 5, 6].map((i) => (
-                                <div
-                                    key={i}
-                                    className="flex flex-col gap-1.5 py-2"
-                                    style={{ borderBottom: i < 6 ? '1px dashed var(--border-light)' : 'none' }}
-                                >
-                                    <Bar className="h-2.5 w-14" />
-                                    <Bar className="h-3.5 w-24" />
-                                </div>
-                            ))}
-                        </div>
                     </div>
                 </div>
             </div>

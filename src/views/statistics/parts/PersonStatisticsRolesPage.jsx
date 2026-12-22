@@ -1,17 +1,15 @@
 import React from 'react'
 
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
-import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { CategoricalBarChart } from './CategoricalBarChart'
 
-export function PersonStatisticsRolesPage({ accentColor, kind, stats }) {
-    const accent = accentColor || DEFAULT_ACCENT_COLOR
+export function PersonStatisticsRolesPage({ kind, stats }) {
     const isOperators = kind === 'operators'
     const { roleDistribution, summary } = stats
     return (
         <div className="flex flex-col gap-4">
-            <StatGroup columns={4}>
+            <StatGroup>
                 <Stat
                     label={isOperators ? 'Positions' : 'Roles'}
                     value={fmtInt(roleDistribution.length)}
@@ -35,11 +33,11 @@ export function PersonStatisticsRolesPage({ accentColor, kind, stats }) {
                     <Stat label="Trainers" value={fmtInt(summary.trainerCount)} hint="across all positions" />
                 )}
             </StatGroup>
-            <Panel title={isOperators ? 'Position breakdown' : 'Role breakdown'} innerClassName="p-3">
+            <Panel title={isOperators ? 'Position breakdown' : 'Role breakdown'}>
                 {roleDistribution.length === 0 ? (
-                    <div className="text-[12px] py-4 text-center text-text-tertiary">Nothing assigned yet.</div>
+                    <div className="py-4 text-center text-[13px] text-text-secondary">Nothing assigned yet.</div>
                 ) : (
-                    <CategoricalBarChart accent={accent} data={roleDistribution} height={240} />
+                    <CategoricalBarChart data={roleDistribution} />
                 )}
             </Panel>
         </div>

@@ -23,12 +23,6 @@ export const ISSUE_SERVICE_MAP = {
     tractor: 'TractorService',
     trailer: 'TrailerService'
 }
-export const SEVERITY_COLORS = {
-    High: 'var(--status-danger)',
-    Low: 'var(--status-shop)',
-    Medium: 'var(--status-warning)'
-}
-export const RESOLVED_ISSUE_COLOR = 'var(--status-active)'
 /** Indexed directly by the 1-5 rating value; index 0 is unused. */
 export const RATING_LABELS = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent']
 /** Ordered high to low: the first entry a reading clears is the one it gets,
@@ -41,9 +35,6 @@ export const MILEAGE_MILESTONES = [
 ]
 export const AI_HISTORY_CACHE_KEY = 'srm_history_ai_summaries'
 export const AI_CACHE_DURATION_MS = 24 * 60 * 60 * 1000
-export const CHART_HEIGHT = 300
-export const CHART_PADDING = 40
-export const CHART_WIDTH = 1000
 export const MAX_STAR_RATING = 5
 export const DAYS_IN_MS = 1000 * 60 * 60 * 24
 /** Membership sets the tab definitions below test against, so which tabs an

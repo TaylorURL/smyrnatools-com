@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
 import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
+import EmptyState from '../../components/layout/EmptyState'
 import PageHeader from '../../components/layout/PageHeader'
 import TabFadeIn from '../../components/layout/TabFadeIn'
 import CommentModalSection from '../../components/sections/CommentModalSection'
@@ -22,7 +23,6 @@ import PersonStatisticsView from '../statistics/PersonStatisticsView'
 import OperatorAddView from './OperatorAddView'
 import OperatorDetailView from './OperatorDetailView'
 import OperatorCard from './parts/OperatorCard'
-import OperatorEmptyState from './parts/OperatorEmptyState'
 import OperatorListRow from './parts/OperatorListRow'
 
 const STATUS_FILTER_OPTIONS = [
@@ -341,10 +341,23 @@ function OperatorsView({
                             {isLoading ? (
                                 <AssetListSkeleton viewMode={shownViewMode} columnCount={LIST_COLUMN_LABELS.length} />
                             ) : filteredOperators.length === 0 ? (
-                                <OperatorEmptyState
-                                    hasActiveFilters={hasActiveFilters}
-                                    onAddOperator={() => setShowAddSheet(true)}
-                                />
+                                <EmptyState
+                                    icon="fa-users"
+                                    title="No Operators Found"
+                                    action={
+                                        <button
+                                            type="button"
+                                            className="btn-primary"
+                                            onClick={() => setShowAddSheet(true)}
+                                        >
+                                            Add Operator
+                                        </button>
+                                    }
+                                >
+                                    {hasActiveFilters
+                                        ? 'No operators match your search criteria.'
+                                        : 'There are no operators in the system yet.'}
+                                </EmptyState>
                             ) : shownViewMode === 'grid' ? (
                                 <GridViewModeSection
                                     filteredItems={filteredOperators}
@@ -369,6 +382,7 @@ function OperatorsView({
                                     items={filteredOperators}
                                     labels={LIST_COLUMN_LABELS}
                                     onSort={handleHeaderClick}
+                                    pinnedColumn={1}
                                     renderRow={(operator) => {
                                         const trainerObj = trainers.find(
                                             (t) => t.employeeId === operator.assignedTrainer

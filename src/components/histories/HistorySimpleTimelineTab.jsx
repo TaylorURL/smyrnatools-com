@@ -2,28 +2,26 @@ import React from 'react'
 
 import { DateUtility } from '../../utils/dates/DateUtility'
 import { HistoryUtility } from '../../utils/histories/HistoryUtility'
+import EmptyState from '../layout/EmptyState'
 import StatCard from '../statistics/StatCard'
 import StatCardGrid from '../statistics/StatCardGrid'
-import HistoryEmptyState from './HistoryEmptyState'
-import TimelineItem, {
-    TimelineDate,
-    TimelineDuration,
-    TimelineHeader,
-    TimelineMeta,
-    TimelineSectionTitle
-} from './TimelineItem'
+import TimelineItem, { Timeline } from './TimelineItem'
 
 /** Simple timeline used by the plant and status tabs. `statsConfig` lists the stat cards, and
  *  `valueKey` names the field shown at the top of each row. */
 export default function HistorySimpleTimelineTab({ data, emptySubtitle, emptyTitle, statsConfig, title, valueKey }) {
     if (data.length === 0) {
-        return <HistoryEmptyState title={emptyTitle} subtitle={emptySubtitle} />
+        return (
+            <EmptyState icon="fa-history" title={emptyTitle}>
+                {emptySubtitle}
+            </EmptyState>
+        )
     }
     const counts = HistoryUtility.countByKey(data, (e) => e[valueKey])
     const timeline = HistoryUtility.buildConsolidatedTimeline(data, valueKey, (e) => e[valueKey])
     const currentValue = data[data.length - 1][valueKey]
     return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-6">
             <StatCardGrid>
                 {statsConfig.map((stat, idx) => (
                     <StatCard
@@ -33,21 +31,20 @@ export default function HistorySimpleTimelineTab({ data, emptySubtitle, emptyTit
                     />
                 ))}
             </StatCardGrid>
-            <TimelineSectionTitle title={title} />
-            <div className="flex flex-col gap-0">
+            <Timeline title={title}>
                 {timeline
                     .slice()
                     .reverse()
                     .map((entry, index) => (
-                        <TimelineItem key={index} dotClassName="bg-accent" isLast={index >= timeline.length - 1}>
-                            <TimelineHeader label={entry[valueKey]} isCurrent={entry.isCurrent} />
-                            <TimelineMeta>
-                                <TimelineDate date={DateUtility.formatDate(entry.startDate)} />
-                                <TimelineDuration text={HistoryUtility.pluralizeDays(entry.days)} />
-                            </TimelineMeta>
-                        </TimelineItem>
+                        <TimelineItem
+                            key={index}
+                            date={DateUtility.formatDate(entry.startDate)}
+                            end={HistoryUtility.pluralizeDays(entry.days)}
+                            isCurrent={entry.isCurrent}
+                            label={entry[valueKey]}
+                        />
                     ))}
-            </div>
+            </Timeline>
         </div>
     )
 }

@@ -69,7 +69,6 @@ module.exports = {
                 'comment-slide-in': 'commentSlideIn 0.3s ease-out',
                 'comment-fade-in': 'fadeIn 0.2s ease',
                 'confirm-slide-in': 'confirmSlideIn 0.2s ease-out',
-                shimmer: 'shimmer 1.5s infinite',
                 'plan-overbook-glow': 'planOverbookGlow 2.4s ease-in-out infinite',
                 'plan-overbook-wobble': 'planOverbookWobble 2.4s ease-in-out infinite',
                 'filter-fade': 'filterFadeIn 0.15s ease-out',
@@ -186,10 +185,6 @@ module.exports = {
                 confirmSlideIn: {
                     '0%': { opacity: '0', transform: 'scale(0.95) translateY(10px)' },
                     '100%': { opacity: '1', transform: 'scale(1) translateY(0)' }
-                },
-                shimmer: {
-                    '0%': { backgroundPosition: '200% 0' },
-                    '100%': { backgroundPosition: '-200% 0' }
                 }
             }
         }

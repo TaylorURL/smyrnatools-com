@@ -20,8 +20,9 @@ export default function ManagerBasicInfoCard({
     return (
         <DetailViewSection.Card title="Basic Information" icon="fas fa-id-card">
             <div className="form-group">
-                <label>First Name</label>
+                <label htmlFor="manager-first-name">First Name</label>
                 <input
+                    id="manager-first-name"
                     type="text"
                     value={firstName}
                     onChange={(e) => onFirstNameChange(e.target.value)}
@@ -30,8 +31,9 @@ export default function ManagerBasicInfoCard({
                 />
             </div>
             <div className="form-group">
-                <label>Last Name</label>
+                <label htmlFor="manager-last-name">Last Name</label>
                 <input
+                    id="manager-last-name"
                     type="text"
                     value={lastName}
                     onChange={(e) => onLastNameChange(e.target.value)}
@@ -40,8 +42,9 @@ export default function ManagerBasicInfoCard({
                 />
             </div>
             <div className="form-group">
-                <label>Email</label>
+                <label htmlFor="manager-email">Email</label>
                 <input
+                    id="manager-email"
                     type="email"
                     value={email}
                     onChange={(e) => onEmailChange(e.target.value)}

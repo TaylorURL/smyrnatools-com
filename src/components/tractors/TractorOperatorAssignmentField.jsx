@@ -1,13 +1,9 @@
 import React from 'react'
 
-import {
-    DETAIL_UNASSIGN_BUTTON_CLS,
-    DETAIL_UNDO_BUTTON_CLS,
-    detailFieldButtonCls
-} from '../../constants/sections/DetailFormConstants'
 import { TractorService } from '../../services/tractors/TractorService'
+import AssetAssignmentCard from '../assets/AssetAssignmentCard'
 
-/** Plant and operator fields on the tractor page. Unassigning also sets the tractor to Spare; Undo
+/** The tractor's plant and operator card. Unassigning also sets the tractor to Spare; Undo
  *  restores both while `lastUnassignedOperatorId` is set and no new operator is picked. */
 function TractorOperatorAssignmentField({
     assignedOperator,
@@ -79,65 +75,22 @@ function TractorOperatorAssignmentField({
         }
     }
 
-    const plantDisabled = !canEditTractor
-    const operatorDisabled = !canEditTractor
-
     return (
-        <>
-            <div className="form-group">
-                <label>Assigned Plant</label>
-                <button
-                    type="button"
-                    className={detailFieldButtonCls(plantDisabled)}
-                    onClick={() => canEditTractor && setShowPlantModal(true)}
-                    disabled={plantDisabled}
-                >
-                    <span className="block truncate">{plantDisplayText}</span>
-                </button>
-            </div>
-            <div className="form-group">
-                <label>Assigned Operator</label>
-                <div className="operator-select-container">
-                    <button
-                        type="button"
-                        className={detailFieldButtonCls(operatorDisabled)}
-                        onClick={async () => {
-                            if (canEditTractor) {
-                                await fetchOperatorsForModal()
-                                setShowOperatorModal(true)
-                            }
-                        }}
-                        disabled={operatorDisabled}
-                    >
-                        <span className="block truncate">
-                            {assignedOperator ? getOperatorName(assignedOperator, operators) : 'None (Click to select)'}
-                        </span>
-                    </button>
-                    {canEditTractor &&
-                        (assignedOperator ? (
-                            <button
-                                type="button"
-                                className={DETAIL_UNASSIGN_BUTTON_CLS}
-                                aria-label="Unassign Operator"
-                                onClick={handleUnassign}
-                            >
-                                Unassign Operator
-                            </button>
-                        ) : (
-                            lastUnassignedOperatorId && (
-                                <button
-                                    type="button"
-                                    className={DETAIL_UNDO_BUTTON_CLS}
-                                    aria-label="Undo Unassign"
-                                    onClick={handleUndoUnassign}
-                                >
-                                    Undo
-                                </button>
-                            )
-                        ))}
-                </div>
-            </div>
-        </>
+        <AssetAssignmentCard
+            assigneeText={assignedOperator ? getOperatorName(assignedOperator, operators) : 'None (Click to select)'}
+            canEdit={canEditTractor}
+            canUndo={Boolean(lastUnassignedOperatorId)}
+            isAssigned={Boolean(assignedOperator)}
+            noun="Operator"
+            onOpenPicker={async () => {
+                await fetchOperatorsForModal()
+                setShowOperatorModal(true)
+            }}
+            onOpenPlantModal={() => setShowPlantModal(true)}
+            onUnassign={handleUnassign}
+            onUndo={handleUndoUnassign}
+            plantDisplayText={plantDisplayText}
+        />
     )
 }
 

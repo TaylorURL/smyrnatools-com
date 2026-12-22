@@ -21,36 +21,6 @@ const PickupTruckConfig = {
 
     addButtonLabel: 'Add Pickup',
 
-    cardConfig: {
-        getStatusColor: (item, statusColors) => statusColors[item.status] || 'var(--accent)',
-        itemNumber: (item) => item.assigned || 'Not Assigned',
-        rows: [
-            {
-                getValue: (item) => item.vin || 'Unknown',
-                getWarning: (item, duplicates) =>
-                    duplicates.duplicateVINs?.has(
-                        String(item.vin || '')
-                            .trim()
-                            .toUpperCase()
-                            .replace(/\s+/g, '')
-                    ),
-                label: 'VIN',
-                type: 'textWithWarning',
-                warningTitle: 'Duplicate VIN'
-            },
-            { getValue: (item) => item.make || 'Unknown', label: 'Make' },
-            { getValue: (item) => item.model || 'Unknown', label: 'Model' },
-            { getValue: (item) => item.year || 'Unknown', label: 'Year' },
-            {
-                getValue: (item) => (typeof item.mileage === 'number' ? item.mileage.toLocaleString() : 'Unknown'),
-                getWarning: (item) => typeof item.mileage === 'number' && item.mileage > 300000,
-                label: 'Mileage',
-                type: 'numberWithWarning',
-                warningTitle: 'High mileage'
-            }
-        ]
-    },
-
     channelName: 'pickup-trucks-realtime-changes',
 
     customSortComparators: {
@@ -134,7 +104,7 @@ const PickupTruckConfig = {
     key: 'pickup-truck',
 
     listConfig: {
-        colWidths: ['12%', '12%', '12%', '8%', '18%', '15%', '10%', '13%'],
+        colWidths: ['8%', '13%', '17%', '6%', '17%', '15%', '10%', '14%'],
         columns: [
             { key: 'assignedPlant', label: 'Plant' },
             { key: 'status', label: 'Status', type: 'status' },
@@ -173,7 +143,6 @@ const PickupTruckConfig = {
                 key: 'mileage',
                 label: 'Mileage',
                 type: 'number',
-                warningClassName: 'bg-red-50 text-text-primary rounded text-[10px] font-bold ml-2 px-2 py-1',
                 warningTitle: 'High mileage'
             },
             { key: '_actions', label: 'More', type: 'actions' }

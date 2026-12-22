@@ -1,36 +1,28 @@
 import React, { useId } from 'react'
 
 import { NOTE_EXPIRY_MONTHS } from '../../../utils/notes/StaleNoteUtility'
+import Toggle from '../../layout/Toggle'
 
 /** The "keep this one" switch on the new-note form. It resets after each post; posted notes have
- *  none. `noun` is "comment" or "issue". */
+ *  none. `noun` is "comment" or "issue". On a phone it takes its own line above the button. */
 export default function KeepPermanentSwitch({ checked, disabled = false, noun, onChange }) {
     const hintId = useId()
+    const label = `Keep this ${noun} permanently`
     return (
         <label
-            className={`flex min-w-0 flex-1 items-center gap-2.5 ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
+            className={`flex min-w-0 flex-1 items-start gap-3 max-md:basis-full ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
         >
-            <button
-                type="button"
-                role="switch"
-                aria-checked={checked}
+            <Toggle
                 aria-describedby={hintId}
+                checked={checked}
                 disabled={disabled}
-                onClick={() => onChange(!checked)}
-                className={`relative inline-flex h-[18px] w-8 shrink-0 cursor-pointer items-center rounded-full border-none p-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-secondary disabled:cursor-not-allowed motion-reduce:transition-none ${
-                    checked ? 'bg-accent' : 'bg-border-medium'
-                }`}
-            >
-                <span
-                    aria-hidden="true"
-                    className={`absolute top-0.5 h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-[left] duration-150 motion-reduce:transition-none ${
-                        checked ? 'left-4' : 'left-0.5'
-                    }`}
-                />
-            </button>
-            <span className="flex min-w-0 flex-col gap-px">
-                <span className="text-[13px] font-medium text-text-primary">Keep this {noun} permanently</span>
-                <span id={hintId} className={`text-[12px] ${checked ? 'text-accent' : 'text-text-tertiary'}`}>
+                label={label}
+                onChange={onChange}
+                size="small"
+            />
+            <span className="flex min-w-0 flex-col">
+                <span className="text-[13px] font-medium leading-[18px] text-text-primary">{label}</span>
+                <span id={hintId} className="text-[12px] text-text-secondary">
                     {checked
                         ? `On: this ${noun} is never auto-resolved`
                         : `Off: marked resolved automatically after ${NOTE_EXPIRY_MONTHS} months`}

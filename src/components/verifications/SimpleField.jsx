@@ -1,21 +1,38 @@
-/* eslint-disable react/forbid-dom-props */
-import React from 'react'
+import React, { useId } from 'react'
 
-import { FIELD_STYLE } from '../../constants/verifications/VerificationModalConstants'
-import { FieldLabel } from './FieldLabel'
+import { DIALOG_INPUT, DialogField } from '../dialogs/Dialog'
 
-export function SimpleField({ label, onChange, placeholder, required, value }) {
+/** A labelled input. `children` go between the input and its hint; the rest is passed to the input. */
+export function SimpleField({
+    children,
+    className = '',
+    hint,
+    invalid = false,
+    label,
+    required = false,
+    ...inputProps
+}) {
+    const id = useId()
     return (
-        <div>
-            <FieldLabel required={required}>{label}</FieldLabel>
+        <DialogField
+            htmlFor={id}
+            hint={hint}
+            label={
+                <>
+                    {label}
+                    {required && <span aria-hidden="true"> *</span>}
+                </>
+            }
+        >
             <input
                 type="text"
-                placeholder={placeholder}
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
-                className="w-full rounded-md px-3 py-2 text-[13px] outline-none focus-visible:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow"
-                style={FIELD_STYLE}
+                {...inputProps}
+                id={id}
+                aria-invalid={invalid}
+                aria-required={required}
+                className={`${DIALOG_INPUT} aria-[invalid=true]:border-status-danger max-md:h-11 ${className}`}
             />
-        </div>
+            {children}
+        </DialogField>
     )
 }

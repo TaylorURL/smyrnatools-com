@@ -74,7 +74,7 @@ function UserLabel({
         ? 'transition-colors duration-150 hover:text-text-primary rounded-[4px] px-1 -mx-1 hover:bg-bg-hover'
         : ''
     const baseClass = `inline-flex items-center gap-2 text-text-primary ${sizeStyles.fontSize} ${hoverClass} ${className}`
-    const initialsBaseClass = `inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white ${sizeStyles.initialsFontSize} ${sizeStyles.initialsSize}`
+    const initialsBaseClass = `inline-flex shrink-0 items-center justify-center rounded-full font-semibold ${sizeStyles.initialsFontSize} ${sizeStyles.initialsSize}`
 
     if (isLoading) {
         return (
@@ -91,7 +91,7 @@ function UserLabel({
                 {showIcon ? (
                     <i className="fas fa-exclamation-triangle text-status-danger" aria-hidden="true" />
                 ) : showInitials ? (
-                    <span className={`${initialsBaseClass} bg-status-danger`}>!</span>
+                    <span className={`${initialsBaseClass} bg-status-danger text-bg-primary`}>!</span>
                 ) : null}
                 <span className="font-medium text-text-secondary">Unknown User</span>
             </span>
@@ -102,7 +102,10 @@ function UserLabel({
             {showIcon ? (
                 <i className="fas fa-user text-text-tertiary" aria-hidden="true" />
             ) : showInitials ? (
-                <span className={initialsBaseClass} style={{ backgroundColor: accentColor }}>
+                <span
+                    className={`${initialsBaseClass} text-[color:var(--on-accent)]`}
+                    style={{ background: accentColor }}
+                >
                     {initials}
                 </span>
             ) : null}

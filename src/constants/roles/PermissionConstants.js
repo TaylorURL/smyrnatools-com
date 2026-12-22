@@ -19,19 +19,3 @@ export const NAMESPACE_ICONS = {
     trailers: 'fa-trailer',
     users: 'fa-users'
 }
-
-export const NAMESPACE_COLORS = {
-    dashboard: 'bg-blue-600',
-    equipment: 'bg-slate-600',
-    managers: 'bg-purple-600',
-    mixers: 'bg-teal-600',
-    operators: 'bg-orange-500',
-    plants: 'bg-emerald-600',
-    regions: 'bg-cyan-600',
-    reports: 'bg-indigo-600',
-    roles: 'bg-red-600',
-    system: 'bg-slate-700',
-    tractors: 'bg-amber-600',
-    trailers: 'bg-lime-600',
-    users: 'bg-violet-600'
-}

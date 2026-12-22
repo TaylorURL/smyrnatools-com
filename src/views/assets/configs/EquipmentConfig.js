@@ -5,7 +5,6 @@ import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
 import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
 import EquipmentAddView from '../../equipment/EquipmentAddView'
 import EquipmentDetailView from '../../equipment/EquipmentDetailView'
-import EquipmentCard from '../../equipment/parts/EquipmentCard'
 
 const EQUIPMENT_TYPE_OPTIONS = [
     'Front-End Loader',
@@ -35,7 +34,6 @@ const EQUIPMENT_TYPE_OPTIONS = [
 
 const EquipmentConfig = {
     AddView: EquipmentAddView,
-    CardComponent: EquipmentCard,
     DetailView: EquipmentDetailView,
     addButtonLabel: 'Add Equipment',
     addViewCallbackProp: 'onEquipmentAdded',
@@ -48,7 +46,6 @@ const EquipmentConfig = {
         }
         return obj
     },
-    cardItemPropName: 'equipment',
     channelName: 'equipment-realtime-changes',
     customSortComparators: {
         'Equipment #': (a, b) => (parseFloat(a.identifyingNumber) || 0) - (parseFloat(b.identifyingNumber) || 0),
@@ -91,7 +88,6 @@ const EquipmentConfig = {
 
     gridCardFields: [
         { getValue: (_item, ctx) => ctx.plantName || '---', label: 'Plant' },
-        { getValue: (item) => item.equipmentType || 'Unknown', label: 'Type' },
         {
             getValue: (item) => (item.lastServiceDate ? formatCentralDate(item.lastServiceDate) : 'Unknown'),
             isOverdue: (item) => AssetStatsUtility.isServiceOverdue(item.lastServiceDate),
@@ -103,18 +99,19 @@ const EquipmentConfig = {
             type: 'stars'
         },
         {
-            getValue: (item) => item.conditionRating || 0,
-            label: 'Condition',
-            type: 'stars'
-        },
-        { getValue: (item) => item.hoursMileage || 'Not Recorded', label: 'Hours/Mileage' },
-        {
             getValue: (item) =>
                 typeof item.hours === 'number' && Number.isFinite(item.hours)
                     ? item.hours.toLocaleString()
                     : 'Not Recorded',
             label: 'Hours'
-        }
+        },
+        { getValue: (item) => item.equipmentType || 'Unknown', label: 'Type' },
+        {
+            getValue: (item) => item.conditionRating || 0,
+            label: 'Condition',
+            type: 'stars'
+        },
+        { getValue: (item) => item.hoursMileage || 'Not Recorded', label: 'Hours/Mileage' }
     ],
 
     hasEmbeddedMode: true,
@@ -144,7 +141,7 @@ const EquipmentConfig = {
     key: 'equipment',
 
     listConfig: {
-        colWidths: ['9%', '13%', '9%', '13%', '8%', '9%', '9%', '8%', '10%', '12%'],
+        colWidths: ['7%', '13%', '10%', '14%', '13%', '9%', '8%', '7%', '8%', '11%'],
         columns: [
             { key: 'assignedPlant', label: 'Plant' },
             { key: 'equipmentType', label: 'Type' },

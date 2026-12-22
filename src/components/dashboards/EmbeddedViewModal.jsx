@@ -26,13 +26,7 @@ const VIEW_CONFIG = {
  * @param {Object} [props.embeddedViewProps] - Extra props for the embedded view.
  * @param {Function} props.onClose - Called by the close button, Escape or the scrim.
  */
-export default function EmbeddedViewModal({
-    embeddedView,
-    embeddedViewSearch,
-    embeddedViewProps,
-    accentColor: _accentColor,
-    onClose
-}) {
+export default function EmbeddedViewModal({ embeddedView, embeddedViewSearch, embeddedViewProps, onClose }) {
     // Dialog redoes its focus handling whenever `onClose` changes, which would pull the caret
     // out of the list's search box, so it gets one stable close instead.
     const onCloseRef = useRef(onClose)

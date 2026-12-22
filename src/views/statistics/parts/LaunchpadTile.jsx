@@ -2,7 +2,7 @@ import React from 'react'
 
 /** A tile that opens one statistics section — the same tile the asset
  *  overview uses. */
-export function LaunchpadTile({ hint, icon: _icon, label, onSelect, section, value }) {
+export function LaunchpadTile({ hint, label, onSelect, section, value }) {
     return (
         <button
             type="button"

@@ -3,13 +3,11 @@ import { TrailerService } from '../../../services/trailers/TrailerService'
 import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
 import { ValidationUtility } from '../../../utils/validations/ValidationUtility'
-import TrailerCard from '../../trailers/parts/TrailerCard'
 import TrailerAddView from '../../trailers/TrailerAddView'
 import TrailerDetailView from '../../trailers/TrailerDetailView'
 
 const TrailerConfig = {
     AddView: TrailerAddView,
-    CardComponent: TrailerCard,
     DetailView: TrailerDetailView,
     addButtonLabel: 'Add Trailer',
     addViewCallbackProp: 'onTrailerAdded',
@@ -32,7 +30,6 @@ const TrailerConfig = {
         }
         return obj
     },
-    cardItemPropName: 'trailer',
     channelName: 'trailers-realtime-changes',
     customSortComparators: {
         Tractor: (a, b, { tractors }) => {
@@ -67,7 +64,6 @@ const TrailerConfig = {
 
     gridCardFields: [
         { getValue: (_item, ctx) => ctx.plantName || '---', label: 'Plant' },
-        { getValue: (item) => item.trailerType || 'Unknown', label: 'Type' },
         {
             getValue: (item) => (item.lastServiceDate ? formatCentralDate(item.lastServiceDate) : 'Unknown'),
             isOverdue: (item) => AssetStatsUtility.isServiceOverdue(item.lastServiceDate, 90),
@@ -77,7 +73,8 @@ const TrailerConfig = {
             getValue: (item) => item.cleanlinessRating || 0,
             label: 'Cleanliness',
             type: 'stars'
-        }
+        },
+        { getValue: (item) => item.trailerType || 'Unknown', label: 'Type' }
     ],
 
     hasEmbeddedMode: true,
@@ -107,7 +104,7 @@ const TrailerConfig = {
     key: 'trailer',
 
     listConfig: {
-        colWidths: ['10%', '12%', '12%', '10%', '12%', '12%', '16%', '16%'],
+        colWidths: ['12%', '15%', '11%', '11%', '10%', '11%', '15%', '15%'],
         columns: [
             { key: 'assignedPlant', label: 'Plant', type: 'plant' },
             { key: 'status', label: 'Status', type: 'status' },

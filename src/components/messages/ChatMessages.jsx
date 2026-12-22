@@ -1,13 +1,12 @@
 import React, { useEffect, useMemo, useRef } from 'react'
 
 import { formatMessageTime, getDateLabel, resolveAttachmentView } from '../../constants/messages/NotificationsConstants'
-import Badge from '../badges/Badge'
 import UserAvatar from '../users/UserAvatar'
 import AttachmentPreview from './AttachmentPreview'
 
 /** Scrolling message list: grouped by date, back-to-back bubbles from one sender merged, and it
  *  scrolls to the bottom when a new message arrives. */
-export default function ChatMessages({ accentColor, conversation, onAttachmentClick, resolvedUserId, userNames }) {
+export default function ChatMessages({ conversation, onAttachmentClick, resolvedUserId, userNames }) {
     const scrollRef = useRef(null)
     const otherName = userNames[conversation.otherId] || ''
 
@@ -36,19 +35,11 @@ export default function ChatMessages({ accentColor, conversation, onAttachmentCl
     }, [chronological.length])
 
     return (
-        <div ref={scrollRef} className="flex-1 overflow-y-auto min-h-0 px-3 sm:px-4 py-3 bg-bg-secondary">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto min-h-0 bg-bg-secondary px-4 py-4 md:px-6">
             {dateGroups.map((group) => (
                 <React.Fragment key={group.label}>
-                    <div className="flex justify-center my-3 first:mt-0">
-                        <Badge
-                            tone="neutral"
-                            variant="custom"
-                            size="xs"
-                            weight="semibold"
-                            className="bg-bg-primary border border-border-light font-mono tabular-nums"
-                        >
-                            {group.label}
-                        </Badge>
+                    <div className="my-4 flex items-center gap-3 text-[12px] tabular-nums text-text-secondary before:h-px before:flex-1 before:bg-border-light before:content-[''] after:h-px after:flex-1 after:bg-border-light after:content-[''] first:mt-0">
+                        {group.label}
                     </div>
 
                     {group.messages.map((msg, idx) => {
@@ -67,7 +58,7 @@ export default function ChatMessages({ accentColor, conversation, onAttachmentCl
                         return (
                             <div
                                 key={msg.id}
-                                className={`flex ${sameSenderAsPrev ? 'mt-0.5' : 'mt-2.5'} ${isMine ? 'flex-row-reverse' : 'flex-row'} items-end gap-2`}
+                                className={`flex ${sameSenderAsPrev ? 'mt-1' : 'mt-3'} ${isMine ? 'flex-row-reverse' : 'flex-row'} items-end gap-2`}
                             >
                                 {!isMine && (
                                     <div className="w-6 flex-shrink-0 self-end">
@@ -83,21 +74,13 @@ export default function ChatMessages({ accentColor, conversation, onAttachmentCl
                                 )}
 
                                 <div
-                                    className="max-w-[75%] px-3 py-2 rounded"
-                                    style={{
-                                        background: isMine ? accentColor : 'var(--bg-primary)',
-                                        border: isMine ? 'none' : '1px solid var(--border-light)',
-                                        color: isMine ? 'white' : 'var(--text-primary)'
-                                    }}
+                                    className={`min-w-0 max-w-[min(85%,60ch)] rounded-card border px-3 py-2 text-[13px] ${
+                                        isMine
+                                            ? 'border-accent bg-accent text-[color:var(--on-accent)]'
+                                            : 'border-border-light bg-bg-primary text-text-primary'
+                                    }`}
                                 >
-                                    {msg.subject && (
-                                        <p
-                                            className="text-[12px] font-medium m-0 mb-1"
-                                            style={{ opacity: isMine ? 0.85 : 0.55 }}
-                                        >
-                                            {msg.subject}
-                                        </p>
-                                    )}
+                                    {msg.subject && <p className="m-0 mb-1 break-words font-medium">{msg.subject}</p>}
 
                                     {msg.attachmentType &&
                                         msg.attachmentMeta &&
@@ -106,23 +89,18 @@ export default function ChatMessages({ accentColor, conversation, onAttachmentCl
                                                 msg.attachmentType,
                                                 msg.attachmentMeta
                                             )
-                                            const previewStyle = {
-                                                background: isMine ? 'rgba(255,255,255,0.12)' : 'var(--bg-secondary)',
-                                                border: `1px solid ${isMine ? 'rgba(255,255,255,0.18)' : 'var(--border-light)'}`
-                                            }
+                                            const box =
+                                                'my-2 w-full rounded-[4px] border border-border-light bg-bg-secondary p-2 text-left'
                                             const preview = (
                                                 <AttachmentPreview
                                                     type={msg.attachmentType}
                                                     meta={msg.attachmentMeta}
-                                                    accentColor={accentColor}
-                                                    light={isMine}
                                                 />
                                             )
                                             return isViewable ? (
                                                 <button
                                                     type="button"
-                                                    className="w-full text-left border-none bg-transparent rounded p-2 mb-1.5 cursor-pointer hover:opacity-80 active:opacity-70 transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none"
-                                                    style={previewStyle}
+                                                    className={`${box} block cursor-pointer transition-colors duration-150 hover:bg-bg-hover active:bg-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none`}
                                                     onClick={() =>
                                                         onAttachmentClick?.(msg.attachmentType, msg.attachmentMeta)
                                                     }
@@ -130,25 +108,21 @@ export default function ChatMessages({ accentColor, conversation, onAttachmentCl
                                                     {preview}
                                                 </button>
                                             ) : (
-                                                <div className="rounded p-2 mb-1.5" style={previewStyle}>
-                                                    {preview}
-                                                </div>
+                                                <div className={box}>{preview}</div>
                                             )
                                         })()}
 
-                                    <p className="text-[12.5px] m-0 leading-relaxed whitespace-pre-wrap">{msg.body}</p>
+                                    <p className="m-0 whitespace-pre-wrap break-words leading-relaxed">{msg.body}</p>
 
                                     {showTimestamp && (
                                         <div
-                                            className={`flex items-center gap-1.5 mt-1 ${isMine ? 'justify-end' : ''}`}
+                                            className={`mt-1 flex items-center gap-2 text-[12px] tabular-nums ${isMine ? 'justify-end' : 'text-text-secondary'}`}
                                         >
-                                            <span className="text-[9.5px] font-mono tabular-nums opacity-55">
-                                                {formatMessageTime(msg.createdAt)}
-                                            </span>
+                                            {formatMessageTime(msg.createdAt)}
                                             {isMine && (
                                                 <i
-                                                    className={`fas ${msg.isRead ? 'fa-check-double' : 'fa-check'} text-[9px]`}
-                                                    style={{ opacity: msg.isRead ? 0.75 : 0.45 }}
+                                                    className={`fas ${msg.isRead ? 'fa-check-double' : 'fa-check'}`}
+                                                    aria-hidden="true"
                                                 />
                                             )}
                                         </div>

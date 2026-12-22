@@ -11,13 +11,7 @@ import ErrorMessage from '../shell/ErrorMessage'
 export const ADD_VIEW_ERROR_ID = 'add-view-error'
 
 /** Every form's fields: two even columns from 640, and one gap from label to control to help. */
-const FORM_FIELDS = [
-    '[&_.form-row]:grid-cols-1',
-    '[&_.form-row]:sm:grid-cols-2',
-    '[&_.grid]:sm:grid-cols-2',
-    '[&_.grid>div]:gap-2',
-    '[&_select]:py-0'
-].join(' ')
+const FORM_FIELDS = ['[&_.grid]:sm:grid-cols-2', '[&_.grid>div]:gap-2', '[&_select]:py-0'].join(' ')
 
 /** Pins the form's last row (`AddViewActions`) to the bottom as the dialog footer. Classes are
  *  written out in full so Tailwind finds them. */

@@ -34,13 +34,13 @@ export default function CockpitHeader({
                             onClick={() => onOpenMessages()}
                             aria-label={
                                 unreadMessageCount > 0
-                                    ? `Open messages — ${unreadMessageCount} unread`
+                                    ? `Open messages — ${unreadMessageCount > 9 ? '9+' : unreadMessageCount} unread`
                                     : 'Open messages'
                             }
                             className="btn-secondary relative"
                         >
                             <i className="fas fa-envelope text-[12px]" aria-hidden="true" />
-                            {!isMobile && <span>Messages</span>}
+                            {!isMobile && <span>Messages</span>}{' '}
                             <CountBubble
                                 count={unreadMessageCount}
                                 size="sm"

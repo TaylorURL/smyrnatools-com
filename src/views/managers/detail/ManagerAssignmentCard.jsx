@@ -2,7 +2,7 @@ import React from 'react'
 
 import Badge from '../../../components/badges/Badge'
 import DetailViewSection from '../../../components/sections/DetailViewSection'
-import { DETAIL_SELECT_CLS } from '../../../constants/sections/DetailFormConstants'
+import { DETAIL_SELECT_CLS, detailFieldButtonCls } from '../../../constants/sections/DetailFormConstants'
 
 /** A manager's main plant, other plants and role. Until roles load, the role menu shows only the
  *  current role. */
@@ -26,22 +26,42 @@ export default function ManagerAssignmentCard({
                 <label>Plant</label>
                 <button
                     type="button"
-                    className={`operator-select-button form-control text-left ${readOnly ? 'bg-bg-secondary opacity-80 cursor-not-allowed' : ''}`}
+                    className={detailFieldButtonCls(readOnly)}
                     onClick={() => !readOnly && onOpenPlantModal()}
                     disabled={readOnly}
                 >
-                    <span className="block overflow-hidden text-ellipsis">{plantDisplayText}</span>
+                    <span className="block truncate">{plantDisplayText}</span>
                 </button>
             </div>
             <div className="form-group">
+                <label htmlFor="manager-role">Role</label>
+                <select
+                    id="manager-role"
+                    value={roleName}
+                    onChange={(e) => onRoleNameChange(e.target.value)}
+                    className={DETAIL_SELECT_CLS}
+                    disabled={readOnly || !availableRoles.length || !roleName}
+                >
+                    {!availableRoles.length || !roleName ? (
+                        <option value={roleName}>{roleName || 'Loading...'}</option>
+                    ) : (
+                        availableRoles.map((role) => (
+                            <option key={role.id} value={role.name}>
+                                {role.name}
+                            </option>
+                        ))
+                    )}
+                </select>
+            </div>
+            <div className="form-group col-span-full">
                 <label>Additional Plants</label>
                 <button
                     type="button"
-                    className={`operator-select-button form-control text-left ${readOnly ? 'bg-bg-secondary opacity-80 cursor-not-allowed' : ''}`}
+                    className={detailFieldButtonCls(readOnly)}
                     onClick={() => !readOnly && onOpenAdditionalPlantsModal()}
                     disabled={readOnly}
                 >
-                    <span className="block overflow-hidden text-ellipsis">
+                    <span className="block truncate">
                         {additionalPlants.length
                             ? additionalPlants
                                   .map((code) => {
@@ -73,25 +93,6 @@ export default function ManagerAssignmentCard({
                         })}
                     </div>
                 )}
-            </div>
-            <div className="form-group">
-                <label>Role</label>
-                <select
-                    value={roleName}
-                    onChange={(e) => onRoleNameChange(e.target.value)}
-                    className={DETAIL_SELECT_CLS}
-                    disabled={readOnly || !availableRoles.length || !roleName}
-                >
-                    {!availableRoles.length || !roleName ? (
-                        <option value={roleName}>{roleName || 'Loading...'}</option>
-                    ) : (
-                        availableRoles.map((role) => (
-                            <option key={role.id} value={role.name}>
-                                {role.name}
-                            </option>
-                        ))
-                    )}
-                </select>
             </div>
         </DetailViewSection.Card>
     )

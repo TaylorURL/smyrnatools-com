@@ -4,6 +4,9 @@ import { usePreferences } from '../../hooks/preferences/usePreferences'
 import MessageService from '../../services/messages/MessageService'
 import UserUtility from '../../utils/users/UserUtility'
 import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../dialogs/Dialog'
+import DialogListRow from '../dialogs/DialogListRow'
+import EmptyState from '../layout/EmptyState'
+import Notice from '../layout/Notice'
 import UserAvatar from '../users/UserAvatar'
 
 /** Role and plant under a recipient's name. */
@@ -27,6 +30,7 @@ export default function ComposeModal({ onClose, onSend }) {
     const [dropdownOpen, setDropdownOpen] = useState(false)
     const [loadingRecipients, setLoadingRecipients] = useState(true)
     const dropdownRef = useRef(null)
+    const listId = useId()
     const toId = useId()
     const subjectId = useId()
     const bodyId = useId()
@@ -73,6 +77,7 @@ export default function ComposeModal({ onClose, onSend }) {
                   .includes(recipientSearch.toLowerCase())
           )
         : recipients
+    const hasOptions = !loadingRecipients && filteredRecipients.length > 0
 
     const handleSend = async () => {
         if (!selectedRecipient || !body.trim() || sending) return
@@ -114,18 +119,18 @@ export default function ComposeModal({ onClose, onSend }) {
             }
         >
             {sent ? (
-                <div className="flex min-h-[120px] flex-col items-center justify-center gap-1 text-center">
-                    <p className="m-0 text-[15px] font-medium text-text-primary">
-                        Sent to {selectedRecipient?.firstName} {selectedRecipient?.lastName}
-                    </p>
-                    <p className="m-0 text-[13px] text-text-secondary">They will receive it in their messages.</p>
-                </div>
+                <EmptyState
+                    icon="fa-paper-plane"
+                    title={`Sent to ${selectedRecipient?.firstName} ${selectedRecipient?.lastName}`}
+                >
+                    They will receive it in their messages.
+                </EmptyState>
             ) : (
                 <div className="flex flex-col gap-4">
                     <DialogField label="To" htmlFor={toId}>
                         <div ref={dropdownRef} className="relative">
                             {selectedRecipient ? (
-                                <div className="flex min-h-[36px] items-center gap-2.5 rounded-[4px] border border-border-medium bg-bg-primary py-1 pl-2 pr-1">
+                                <div className="flex h-9 items-center gap-3 rounded-[4px] border border-border-medium bg-bg-primary pl-2">
                                     <UserAvatar
                                         userId={selectedRecipient.id}
                                         initials={UserUtility.getInitials(
@@ -144,7 +149,7 @@ export default function ComposeModal({ onClose, onSend }) {
                                     <button
                                         type="button"
                                         onClick={() => setSelectedRecipient(null)}
-                                        className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent text-text-secondary transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none"
+                                        className="-mr-px flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent text-text-secondary transition-colors duration-150 hover:text-text-primary active:bg-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none"
                                         aria-label="Clear recipient"
                                     >
                                         <i className="fas fa-times text-[12px]" aria-hidden="true" />
@@ -155,11 +160,12 @@ export default function ComposeModal({ onClose, onSend }) {
                                     <div className="relative">
                                         <i
                                             aria-hidden="true"
-                                            className="fas fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-text-tertiary"
+                                            className="fas fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[12px] text-text-tertiary"
                                         />
                                         <input
                                             id={toId}
                                             type="search"
+                                            role="combobox"
                                             value={recipientSearch}
                                             onChange={(e) => {
                                                 setRecipientSearch(e.target.value)
@@ -175,6 +181,7 @@ export default function ComposeModal({ onClose, onSend }) {
                                             }}
                                             placeholder="Search by name, role or plant"
                                             aria-label="Search recipients"
+                                            aria-controls={dropdownOpen ? listId : undefined}
                                             aria-expanded={dropdownOpen}
                                             aria-haspopup="listbox"
                                             data-autofocus
@@ -183,8 +190,10 @@ export default function ComposeModal({ onClose, onSend }) {
                                     </div>
                                     {dropdownOpen && (
                                         <div
-                                            role="listbox"
-                                            className="absolute left-0 right-0 z-raised mt-1 max-h-60 overflow-y-auto rounded-card border border-border-light bg-bg-primary shadow-modal"
+                                            id={listId}
+                                            role={hasOptions ? 'listbox' : undefined}
+                                            aria-label={hasOptions ? 'Recipients' : undefined}
+                                            className="absolute left-0 right-0 z-raised mt-1 max-h-60 overflow-y-auto [&>button:last-child]:border-b-0 rounded-card border border-border-light bg-bg-primary shadow-modal"
                                         >
                                             {loadingRecipients ? (
                                                 <div className="px-3 py-3 text-center text-[13px] text-text-secondary">
@@ -196,34 +205,27 @@ export default function ComposeModal({ onClose, onSend }) {
                                                 </div>
                                             ) : (
                                                 filteredRecipients.map((r) => (
-                                                    <button
-                                                        type="button"
+                                                    <DialogListRow
                                                         key={r.id}
+                                                        dense
                                                         role="option"
-                                                        aria-selected={false}
                                                         onClick={() => {
                                                             setSelectedRecipient(r)
                                                             setDropdownOpen(false)
                                                             setRecipientSearch('')
                                                         }}
-                                                        className="flex w-full cursor-pointer items-center gap-2.5 border-b border-border-light bg-transparent px-3 py-2 text-left text-text-primary transition-colors duration-150 last:border-b-0 hover:bg-bg-hover focus-visible:bg-bg-hover focus-visible:outline-none motion-reduce:transition-none"
-                                                    >
-                                                        <UserAvatar
-                                                            userId={r.id}
-                                                            initials={UserUtility.getInitials(
-                                                                `${r.firstName} ${r.lastName}`
-                                                            )}
-                                                            size="sm"
-                                                        />
-                                                        <span className="min-w-0 flex-1">
-                                                            <span className="block truncate text-[13px] font-medium">
-                                                                {r.firstName} {r.lastName}
-                                                            </span>
-                                                            <span className="block truncate text-[12px] text-text-secondary">
-                                                                {recipientMeta(r)}
-                                                            </span>
-                                                        </span>
-                                                    </button>
+                                                        leading={
+                                                            <UserAvatar
+                                                                userId={r.id}
+                                                                initials={UserUtility.getInitials(
+                                                                    `${r.firstName} ${r.lastName}`
+                                                                )}
+                                                                size="sm"
+                                                            />
+                                                        }
+                                                        title={`${r.firstName} ${r.lastName}`}
+                                                        detail={recipientMeta(r)}
+                                                    />
                                                 ))
                                             )}
                                         </div>
@@ -256,12 +258,9 @@ export default function ComposeModal({ onClose, onSend }) {
                     </DialogField>
 
                     {error && (
-                        <div
-                            role="alert"
-                            className="rounded-[4px] border border-[color:var(--notice-danger-border)] bg-[color:var(--notice-danger-bg)] px-3 py-2 text-[13px] text-[color:var(--notice-danger-strong)]"
-                        >
+                        <Notice tone="danger" role="alert">
                             {error}
-                        </div>
+                        </Notice>
                     )}
                 </div>
             )}

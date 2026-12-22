@@ -1,25 +1,69 @@
 import React from 'react'
 
-import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
+import { Stat, StatGroup } from '../../../components/layout/Panel'
 import { fmtInt, fmtScorePct } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import {
     daysUntilLabel,
     formatEventDate,
     formatPendingDate
 } from '../../../utils/statistics/PersonStatisticsFormatUtility'
+import { AssetStatisticsEmpty } from './AssetStatisticsEmpty'
 import { PersonStatisticsHiringRosterPanels } from './PersonStatisticsHiringRosterPanels'
+import { NAME_COLUMN, PLANT_CODE_COLUMN, POSITION_COLUMN, TablePanel } from './StatisticsPanels'
+
+const PENDING_COLUMNS = [
+    NAME_COLUMN,
+    PLANT_CODE_COLUMN,
+    POSITION_COLUMN,
+    {
+        label: 'Start Date',
+        value: (row) => <span className="block min-w-12">{formatPendingDate(row.pendingStartDate)}</span>
+    },
+    { kind: 'total', label: 'Countdown', value: (row) => daysUntilLabel(row.daysUntilStart) }
+]
+const TRAINING_COLUMNS = [
+    NAME_COLUMN,
+    PLANT_CODE_COLUMN,
+    {
+        label: 'Trainer',
+        value: (row) => (
+            <span className="block min-w-20 [overflow-wrap:anywhere]">
+                {row.assignedTrainerName || <span className="italic">No trainer</span>}
+            </span>
+        )
+    },
+    {
+        kind: 'total',
+        label: 'Days In',
+        value: (row) => (row.daysInTraining == null ? '—' : `${fmtInt(row.daysInTraining)} d`)
+    }
+]
+const TRAINER_COLUMNS = [
+    { ...NAME_COLUMN, label: 'Trainer' },
+    PLANT_CODE_COLUMN,
+    POSITION_COLUMN,
+    { kind: 'total', label: 'Mentees', value: (row) => fmtInt(row.mentees) }
+]
+const HIRED_COLUMNS = [
+    NAME_COLUMN,
+    PLANT_CODE_COLUMN,
+    POSITION_COLUMN,
+    { label: 'Status', value: (row) => row.status },
+    { kind: 'number', label: 'Hired', value: (row) => formatEventDate(row.eventDate) }
+]
+const TERMINATED_COLUMNS = [
+    NAME_COLUMN,
+    PLANT_CODE_COLUMN,
+    POSITION_COLUMN,
+    { kind: 'total', label: 'Effective', value: (row) => formatEventDate(row.eventDate) }
+]
 
 /** Hiring and training for operators: Pending Start, Training, trainers, recent hires, No Hire,
  *  and plants with no trainer. */
 export function PersonStatisticsHiringTrainingPage({ stats }) {
     const { hiringTraining, summary } = stats
     if (!hiringTraining) {
-        return (
-            <div className="flex items-center justify-center gap-2 py-8 text-[12px] text-text-tertiary">
-                <i className="fas fa-circle-info text-[14px]" />
-                Hiring &amp; training data only applies to operators.
-            </div>
-        )
+        return <AssetStatisticsEmpty message="Hiring & training data only applies to operators." />
     }
 
     const {
@@ -44,7 +88,7 @@ export function PersonStatisticsHiringTrainingPage({ stats }) {
         <div className="flex flex-col gap-4">
             {/* Counts for the chosen dates, by createdAt (hires) or statusChangedAt (other
                 changes). Retention uses those hires' current status. */}
-            <StatGroup columns={5}>
+            <StatGroup>
                 <Stat label="Hired" value={fmtInt(counts.hired)} hint={periodHint} />
                 <Stat label="Started training" value={fmtInt(counts.startedTraining)} hint={periodHint} />
                 <Stat label="Activated" value={fmtInt(counts.activated)} hint={periodHint} />
@@ -66,7 +110,7 @@ export function PersonStatisticsHiringTrainingPage({ stats }) {
 
             {/* Live pipeline snapshot — independent of the selected period
                 so dispatch always sees who's currently in the funnel. */}
-            <StatGroup columns={4}>
+            <StatGroup>
                 <Stat
                     label="Pending starts"
                     value={fmtInt(pendingStarts.length)}
@@ -87,267 +131,46 @@ export function PersonStatisticsHiringTrainingPage({ stats }) {
                 <Stat label="Recent hires" value={fmtInt(recentHires.length)} hint="active, hired within 90 d" />
             </StatGroup>
 
-            <Panel
+            <TablePanel
+                columns={PENDING_COLUMNS}
+                empty="No pending starts in scope. Pipeline is clear."
+                note={`${pendingStarts.length} in queue`}
+                rows={pendingStarts}
                 title="Pending Starts"
-                innerClassName="p-0"
-                right={<span className="text-[11px] text-text-tertiary">{`${pendingStarts.length} in queue`}</span>}
-            >
-                {pendingStarts.length === 0 ? (
-                    <div className="text-[12px] py-4 text-center text-text-tertiary">
-                        No pending starts in scope. Pipeline is clear.
-                    </div>
-                ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-[12px] border-collapse">
-                            <thead>
-                                <tr className="text-text-tertiary">
-                                    <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                        Name
-                                    </th>
-                                    <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                        Plant
-                                    </th>
-                                    <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                        Position
-                                    </th>
-                                    <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                        Start Date
-                                    </th>
-                                    <th scope="col" className="text-right font-medium text-[12px] px-3 py-2">
-                                        Countdown
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {pendingStarts.map((row) => (
-                                    <tr key={row.id} className="border-t border-border-light">
-                                        <td className="px-3 py-2 font-semibold text-text-primary">{row.name}</td>
-                                        <td className="px-2 py-2 font-mono tabular-nums text-text-secondary">
-                                            {row.plant}
-                                        </td>
-                                        <td className="px-2 py-2 text-text-secondary">{row.position}</td>
-                                        <td className="px-2 py-2 text-text-secondary">
-                                            {formatPendingDate(row.pendingStartDate)}
-                                        </td>
-                                        <td className="px-3 py-2 text-right font-mono tabular-nums font-semibold">
-                                            {daysUntilLabel(row.daysUntilStart)}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </Panel>
+            />
 
-            <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
-                <Panel
-                    title="Currently in Training"
-                    innerClassName="p-0"
-                    right={<span className="text-[11px] text-text-tertiary">{`${inTraining.length} active`}</span>}
-                >
-                    {inTraining.length === 0 ? (
-                        <div className="text-[12px] py-4 text-center text-text-tertiary">
-                            Nobody is in training right now.
-                        </div>
-                    ) : (
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-[12px] border-collapse">
-                                <thead>
-                                    <tr className="text-text-tertiary">
-                                        <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                            Name
-                                        </th>
-                                        <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                            Plant
-                                        </th>
-                                        <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                            Trainer
-                                        </th>
-                                        <th scope="col" className="text-right font-medium text-[12px] px-3 py-2">
-                                            Days In
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {inTraining.map((row) => (
-                                        <tr key={row.id} className="border-t border-border-light">
-                                            <td className="px-3 py-2 font-semibold text-text-primary">{row.name}</td>
-                                            <td className="px-2 py-2 font-mono tabular-nums text-text-secondary">
-                                                {row.plant}
-                                            </td>
-                                            <td className="px-2 py-2 text-text-secondary">
-                                                {row.assignedTrainerName ? (
-                                                    row.assignedTrainerName
-                                                ) : (
-                                                    <span className="italic text-text-tertiary">No trainer</span>
-                                                )}
-                                            </td>
-                                            <td className="px-3 py-2 text-right font-mono tabular-nums font-semibold">
-                                                {row.daysInTraining == null ? '—' : `${fmtInt(row.daysInTraining)} d`}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-                </Panel>
-                <Panel
-                    title="Trainer Roster"
-                    innerClassName="p-0"
-                    right={<span className="text-[11px] text-text-tertiary">{`${trainers.length} trainers`}</span>}
-                >
-                    {trainers.length === 0 ? (
-                        <div className="text-[12px] py-4 text-center text-text-tertiary">
-                            No trainers flagged on the roster.
-                        </div>
-                    ) : (
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-[12px] border-collapse">
-                                <thead>
-                                    <tr className="text-text-tertiary">
-                                        <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                            Trainer
-                                        </th>
-                                        <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                            Plant
-                                        </th>
-                                        <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                            Position
-                                        </th>
-                                        <th scope="col" className="text-right font-medium text-[12px] px-3 py-2">
-                                            Mentees
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {trainers.map((row) => (
-                                        <tr key={row.id} className="border-t border-border-light">
-                                            <td className="px-3 py-2 font-semibold text-text-primary">{row.name}</td>
-                                            <td className="px-2 py-2 font-mono tabular-nums text-text-secondary">
-                                                {row.plant}
-                                            </td>
-                                            <td className="px-2 py-2 text-text-secondary">{row.position}</td>
-                                            <td className="px-3 py-2 text-right font-mono tabular-nums font-semibold">
-                                                {fmtInt(row.mentees)}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-                </Panel>
-            </div>
+            <TablePanel
+                columns={TRAINING_COLUMNS}
+                empty="Nobody is in training right now."
+                note={`${inTraining.length} active`}
+                rows={inTraining}
+                title="Currently in Training"
+            />
+            <TablePanel
+                columns={TRAINER_COLUMNS}
+                empty="No trainers flagged on the roster."
+                note={`${trainers.length} trainers`}
+                rows={trainers}
+                title="Trainer Roster"
+            />
 
             {periodActive && (
-                <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
-                    <Panel
+                <>
+                    <TablePanel
+                        columns={HIRED_COLUMNS}
+                        empty="No hires inside the selected window."
+                        note={`${hiresInPeriod.length} new`}
+                        rows={hiresInPeriod}
                         title="Hires in Period"
-                        innerClassName="p-0"
-                        right={<span className="text-[11px] text-text-tertiary">{`${hiresInPeriod.length} new`}</span>}
-                    >
-                        {hiresInPeriod.length === 0 ? (
-                            <div className="text-[12px] py-4 text-center text-text-tertiary">
-                                No hires inside the selected window.
-                            </div>
-                        ) : (
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-[12px] border-collapse">
-                                    <thead>
-                                        <tr className="text-text-tertiary">
-                                            <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                                Name
-                                            </th>
-                                            <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                                Plant
-                                            </th>
-                                            <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                                Position
-                                            </th>
-                                            <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                                Status
-                                            </th>
-                                            <th scope="col" className="text-right font-medium text-[12px] px-3 py-2">
-                                                Hired
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {hiresInPeriod.map((row) => (
-                                            <tr key={row.id} className="border-t border-border-light">
-                                                <td className="px-3 py-2 font-semibold text-text-primary">
-                                                    {row.name}
-                                                </td>
-                                                <td className="px-2 py-2 font-mono tabular-nums text-text-secondary">
-                                                    {row.plant}
-                                                </td>
-                                                <td className="px-2 py-2 text-text-secondary">{row.position}</td>
-                                                <td className="px-2 py-2 text-text-secondary">{row.status}</td>
-                                                <td className="px-3 py-2 text-right font-mono tabular-nums text-text-primary">
-                                                    {formatEventDate(row.eventDate)}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        )}
-                    </Panel>
-                    <Panel
+                    />
+                    <TablePanel
+                        columns={TERMINATED_COLUMNS}
+                        empty="No terminations inside the selected window."
+                        note={`${terminatedInPeriod.length} ended`}
+                        rows={terminatedInPeriod}
                         title="Terminations in Period"
-                        innerClassName="p-0"
-                        right={
-                            <span className="text-[11px] text-text-tertiary">
-                                {`${terminatedInPeriod.length} ended`}
-                            </span>
-                        }
-                    >
-                        {terminatedInPeriod.length === 0 ? (
-                            <div className="text-[12px] py-4 text-center text-text-tertiary">
-                                No terminations inside the selected window.
-                            </div>
-                        ) : (
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-[12px] border-collapse">
-                                    <thead>
-                                        <tr className="text-text-tertiary">
-                                            <th scope="col" className="text-left font-medium text-[12px] px-3 py-2">
-                                                Name
-                                            </th>
-                                            <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                                Plant
-                                            </th>
-                                            <th scope="col" className="text-left font-medium text-[12px] px-2 py-2">
-                                                Position
-                                            </th>
-                                            <th scope="col" className="text-right font-medium text-[12px] px-3 py-2">
-                                                Effective
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {terminatedInPeriod.map((row) => (
-                                            <tr key={row.id} className="border-t border-border-light">
-                                                <td className="px-3 py-2 font-semibold text-text-primary">
-                                                    {row.name}
-                                                </td>
-                                                <td className="px-2 py-2 font-mono tabular-nums text-text-secondary">
-                                                    {row.plant}
-                                                </td>
-                                                <td className="px-2 py-2 text-text-secondary">{row.position}</td>
-                                                <td className="px-3 py-2 text-right font-mono tabular-nums font-semibold">
-                                                    {formatEventDate(row.eventDate)}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        )}
-                    </Panel>
-                </div>
+                    />
+                </>
             )}
 
             <PersonStatisticsHiringRosterPanels
@@ -357,7 +180,7 @@ export function PersonStatisticsHiringTrainingPage({ stats }) {
             />
 
             {summary.total > 0 && pendingStarts.length === 0 && inTraining.length === 0 && (
-                <div className="flex items-center justify-center gap-2 py-2 text-[12px] text-text-secondary">
+                <div className="flex items-center justify-center gap-2 py-2 text-[13px] text-text-secondary">
                     <i className="fas fa-circle-check text-[14px]" />
                     Hiring pipeline is empty — every operator is either training or already in production.
                 </div>

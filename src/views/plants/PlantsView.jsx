@@ -2,8 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react'
 
 import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
 import Badge from '../../components/badges/Badge'
+import EmptyState from '../../components/layout/EmptyState'
+import PlaceCard, { PlaceCardField } from '../../components/plants/PlaceCard'
 import PlantManagersQuickEditModal from '../../components/plants/PlantManagersQuickEditModal'
-import PlantsEmptyState from '../../components/plants/PlantsEmptyState'
 import ListViewModeSection from '../../components/sections/ListViewModeSection'
 import { FilterSelect } from '../../components/sections/top-section/FilterSelect'
 import TopSection from '../../components/sections/TopSection'
@@ -61,47 +62,51 @@ function ColocationMark({ plant }) {
     )
 }
 
-function PlantGridCard({ plant, region, plantType, managerCount, onSelect, onManageManagers }) {
+/** Opens the managers dialog from a card or a table row, without opening the plant behind it. */
+function ManagersButton({ className = '', onManage, plant }) {
+    const countLabel = formatManagerCount(getPlantManagerIds(plant).length)
+    return (
+        <button
+            type="button"
+            onClick={(event) => {
+                event.stopPropagation()
+                onManage(plant)
+            }}
+            className={`btn-secondary ${className}`}
+            title="Attach or remove managers for this plant"
+            aria-label={`${countLabel}, manage plant managers`}
+        >
+            <i className="fas fa-user-tie text-[12px] text-text-tertiary" aria-hidden="true" />
+            <span>{countLabel}</span>
+            <i className="fas fa-pen text-[10px] text-text-tertiary" aria-hidden="true" />
+        </button>
+    )
+}
+
+function PlantGridCard({ plant, region, plantType, onSelect, onManageManagers }) {
     const meta = PLANT_TYPE_META[plantType] || DEFAULT_TYPE_META
     const code = getPlantCode(plant)
     const name = getPlantName(plant)
     const aliasCodes = getPlantAliasCodes(plant)
     return (
-        <button
-            type="button"
-            className="flex flex-col overflow-hidden rounded-card border border-border-light bg-bg-primary p-0 text-left transition-colors duration-150 hover:border-border-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
-            onClick={() => onSelect(code)}
-            aria-label={`Open plant ${code}${name ? ` — ${name}` : ''}`}
-        >
-            <div className="flex w-full items-start gap-3 p-4">
-                <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                        <span className="truncate font-heading text-[15px] font-semibold text-text-primary">
-                            #{code}
-                        </span>
-                        <ColocationMark plant={plant} />
-                    </div>
-                    <div className="truncate text-[13px] text-text-secondary">{name || '—'}</div>
-                </div>
+        <PlaceCard
+            code={code}
+            label={`Open plant ${code}${name ? ` — ${name}` : ''}`}
+            mark={<ColocationMark plant={plant} />}
+            onSelect={onSelect}
+            subtitle={name || '—'}
+            badge={
                 <Badge tone={meta.tone} icon={meta.icon}>
                     {plantType}
                 </Badge>
-            </div>
-
-            <div className="grid w-full grid-cols-2 gap-4 border-t border-border-light px-4 py-3">
-                <div className="flex min-w-0 flex-col">
-                    <span className="text-[12px] font-medium text-text-secondary">Region</span>
-                    <span className="truncate text-[13px] text-text-primary">{region?.regionName || 'N/A'}</span>
-                </div>
-                <div className="flex min-w-0 flex-col">
-                    <span className="text-[12px] font-medium text-text-secondary">Region Code</span>
-                    <span className="truncate text-[13px] text-text-primary">{region?.regionCode || '—'}</span>
-                </div>
-            </div>
-
+            }
+            footer={<ManagersButton className="w-full justify-center" plant={plant} onManage={onManageManagers} />}
+        >
+            <PlaceCardField label="Region" value={region?.regionName || 'N/A'} />
+            <PlaceCardField label="Region Code" value={region?.regionCode || '—'} />
             {aliasCodes.length > 0 && (
-                <div className="flex w-full flex-wrap items-center gap-1 border-t border-border-light px-4 py-2">
-                    <span className="text-[12px] font-medium text-text-secondary">Shares site with</span>
+                <div className="col-span-2 flex flex-wrap items-center gap-1">
+                    <span className="mr-1 text-xs font-medium text-text-secondary">Shares site with</span>
                     {aliasCodes.map((alias) => (
                         <Badge key={alias} tone="accent">
                             {alias}
@@ -109,36 +114,7 @@ function PlantGridCard({ plant, region, plantType, managerCount, onSelect, onMan
                     ))}
                 </div>
             )}
-
-            <div
-                className="mt-auto flex w-full border-t border-border-light"
-                onClick={(event) => event.stopPropagation()}
-                role="presentation"
-            >
-                <span
-                    role="button"
-                    tabIndex={0}
-                    onClick={(event) => {
-                        event.stopPropagation()
-                        onManageManagers(plant)
-                    }}
-                    onKeyDown={(event) => {
-                        if (event.key === 'Enter' || event.key === ' ') {
-                            event.preventDefault()
-                            event.stopPropagation()
-                            onManageManagers(plant)
-                        }
-                    }}
-                    className="flex flex-1 cursor-pointer items-center justify-center gap-2 py-2 text-[12px] font-medium text-text-secondary transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
-                    title="Attach or remove managers for this plant"
-                    aria-label="Manage plant managers"
-                >
-                    <i className="fas fa-user-tie" aria-hidden="true" />
-                    {formatManagerCount(managerCount)}
-                    <i className="fas fa-pen text-[10px] text-text-tertiary" aria-hidden="true" />
-                </span>
-            </div>
-        </button>
+        </PlaceCard>
     )
 }
 
@@ -296,20 +272,7 @@ function PlantsView({ title = 'Plants' }) {
                     </Badge>
                 </td>
                 <td>
-                    <button
-                        type="button"
-                        onClick={(event) => {
-                            event.stopPropagation()
-                            setManagersEditPlant(plant)
-                        }}
-                        className="btn-secondary"
-                        title="Attach or remove managers for this plant"
-                        aria-label="Manage plant managers"
-                    >
-                        <i className="fas fa-user-tie text-[12px] text-text-tertiary" aria-hidden="true" />
-                        <span>{formatManagerCount(getPlantManagerIds(plant).length)}</span>
-                        <i className="fas fa-pen text-[10px] text-text-tertiary" aria-hidden="true" />
-                    </button>
+                    <ManagersButton plant={plant} onManage={setManagersEditPlant} />
                 </td>
             </tr>
         )
@@ -347,9 +310,17 @@ function PlantsView({ title = 'Plants' }) {
             {isLoading ? (
                 <AssetListSkeleton viewMode={viewMode} columnCount={LIST_COLUMN_LABELS.length} />
             ) : !filteredPlants.length ? (
-                <div className="px-4 pb-6 md:px-6">
-                    <PlantsEmptyState hasSearch={!!searchText} onAddClick={() => setShowAddSheet(true)} />
-                </div>
+                <EmptyState
+                    icon="fa-industry"
+                    title="No Plants Found"
+                    action={
+                        <button type="button" className="btn-primary" onClick={() => setShowAddSheet(true)}>
+                            Add Plant
+                        </button>
+                    }
+                >
+                    {searchText ? 'No plants match your search criteria.' : 'There are no plants in the system yet.'}
+                </EmptyState>
             ) : viewMode === 'grid' ? (
                 <div className={CARD_GRID}>
                     {filteredPlants.map((plant) => {
@@ -361,7 +332,6 @@ function PlantsView({ title = 'Plants' }) {
                                 plant={plant}
                                 region={region}
                                 plantType={getPlantType(region)}
-                                managerCount={getPlantManagerIds(plant).length}
                                 onSelect={handleSelectPlant}
                                 onManageManagers={setManagersEditPlant}
                             />

@@ -1,11 +1,11 @@
 import React, { useMemo } from 'react'
 
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
-import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import { AssetWatchlistTable } from './AssetWatchlistTable'
 import { CategoricalBarChart } from './CategoricalBarChart'
+import { ChartNote, ListPanel } from './StatisticsPanels'
 
 const SERVICE_BUCKETS = [
     { label: '0–30d', max: 30 },
@@ -49,8 +49,7 @@ const formatServiceDate = (iso) => {
 
 /** Service Health: past-due count, days since service, and the most overdue first. An asset with
  *  no `lastServiceDate` shows only under "No service on record". */
-export function AssetStatisticsServicePage({ accentColor, onSelectAsset, stats }) {
-    const accent = accentColor || DEFAULT_ACCENT_COLOR
+export function AssetStatisticsServicePage({ onSelectAsset, stats }) {
     const { overdueServiceList, scopedItems, summary } = stats
     const operationalItems = useMemo(
         () => scopedItems.filter((item) => !['Retired', 'Terminated'].includes(item.status)),
@@ -62,7 +61,7 @@ export function AssetStatisticsServicePage({ accentColor, onSelectAsset, stats }
 
     return (
         <div className="flex flex-col gap-4">
-            <StatGroup columns={summary.hasChip ? 5 : 4}>
+            <StatGroup>
                 <Stat
                     label="Past-due service"
                     value={fmtInt(summary.overdueService)}
@@ -91,34 +90,28 @@ export function AssetStatisticsServicePage({ accentColor, onSelectAsset, stats }
                 )}
             </StatGroup>
 
-            <Panel title="Days Since Last Service" innerClassName="p-3">
-                <CategoricalBarChart accent={accent} data={serviceBuckets} height={220} />
-                <div className="mt-2 text-[11px] text-text-tertiary">
+            <Panel title="Days Since Last Service">
+                <CategoricalBarChart data={serviceBuckets} />
+                <ChartNote>
                     Past-due threshold is <span className="font-semibold">180 days</span> for every asset type.
-                </div>
+                </ChartNote>
             </Panel>
 
-            <Panel
-                title="Longest Overdue"
-                innerClassName="p-0"
-                right={<span className="text-[11px] text-text-tertiary">{`Showing ${overdueServiceList.length}`}</span>}
-            >
+            <ListPanel title="Longest Overdue" note={`Showing ${overdueServiceList.length}`}>
                 <AssetWatchlistTable
                     headerLabel="Last serviced"
                     onSelect={onSelectAsset}
                     rows={overdueServiceList}
                     valueAccessor={(row) => row.daysSinceService}
-                    valueFormatter={(value, row) => {
-                        const base =
-                            value == null
-                                ? formatServiceDate(row.lastServiceDate)
-                                : `${formatServiceDate(row.lastServiceDate)} · ${fmtInt(value)}d ago`
-                        return Number.isFinite(row.hours) && row.hours > 0
-                            ? `${base} · ${fmtInt(Math.round(row.hours))}h`
-                            : base
-                    }}
+                    valueFormatter={(value, row) =>
+                        [
+                            formatServiceDate(row.lastServiceDate),
+                            value != null && `${fmtInt(value)}d ago`,
+                            Number.isFinite(row.hours) && row.hours > 0 && `${fmtInt(Math.round(row.hours))}h`
+                        ].filter(Boolean)
+                    }
                 />
-            </Panel>
+            </ListPanel>
         </div>
     )
 }

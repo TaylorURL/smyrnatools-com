@@ -23,7 +23,7 @@ function PlantPickerField({
                     type="button"
                     id={htmlFor}
                     onClick={openPicker}
-                    aria-label={accessibleLabel}
+                    aria-label={`${accessibleLabel}: ${plantDisplayText}`}
                     aria-haspopup="dialog"
                     aria-expanded={!!isPlantModalOpen}
                     className={`${DIALOG_INPUT} flex cursor-pointer items-center justify-between gap-2 text-left max-md:text-base motion-reduce:transition-none`}

@@ -6,12 +6,9 @@ import { ValidationUtility } from '../../../utils/validations/ValidationUtility'
 import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
 import MixerAddView from '../../mixers/MixerAddView'
 import MixerDetailView from '../../mixers/MixerDetailView'
-import MixerCard from '../../mixers/parts/MixerCard'
 
 const MixerConfig = {
     AddView: MixerAddView,
-
-    CardComponent: MixerCard,
 
     DetailView: MixerDetailView,
 
@@ -30,8 +27,6 @@ const MixerConfig = {
         }
         return obj
     },
-
-    cardItemPropName: 'mixer',
 
     channelName: 'mixers-realtime-changes',
 
@@ -122,11 +117,6 @@ const MixerConfig = {
             label: 'Last Service'
         },
         {
-            getValue: (item) => (item.lastChipDate ? formatCentralDate(item.lastChipDate) : 'Unknown'),
-            isOverdue: (item) => AssetStatsUtility.isServiceOverdue(item.lastChipDate, 90),
-            label: 'Last Chip'
-        },
-        {
             getValue: (item) => item.cleanlinessRating || 0,
             getWarning: (item) =>
                 item.cleanlinessRating && item.cleanlinessRating < 3 && item.status !== 'Retired' ? 'Dirty' : null,
@@ -139,6 +129,11 @@ const MixerConfig = {
                     ? item.hours.toLocaleString()
                     : 'Not Recorded',
             label: 'Hours'
+        },
+        {
+            getValue: (item) => (item.lastChipDate ? formatCentralDate(item.lastChipDate) : 'Unknown'),
+            isOverdue: (item) => AssetStatsUtility.isServiceOverdue(item.lastChipDate, 90),
+            label: 'Last Chip'
         }
     ],
 
@@ -169,7 +164,7 @@ const MixerConfig = {
     key: 'mixer',
 
     listConfig: {
-        colWidths: ['9%', '11%', '11%', '15%', '11%', '8%', '14%', '11%', '10%'],
+        colWidths: ['10%', '9%', '13%', '20%', '10%', '7%', '13%', '8%', '10%'],
         columns: [
             { key: 'assignedPlant', label: 'Plant', type: 'plant' },
             { copyTitle: 'Copy truck number', key: 'truckNumber', label: 'Truck #', type: 'truckNumber' },
