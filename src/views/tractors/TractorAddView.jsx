@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react'
 
-import AssetFormGroup from '../../components/assets/AssetFormGroup'
 import { DialogField } from '../../components/dialogs/Dialog'
 import PlantPickerField from '../../components/plants/PlantPickerField'
 import AddViewSection, { AddViewActions } from '../../components/sections/AddViewSection'
+import FormGroup from '../../components/sections/FormGroup'
 import usePlantPicker from '../../hooks/plants/usePlantPicker'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { Tractor } from '../../models/tractors/Tractor'
@@ -77,7 +77,7 @@ function TractorAddView({ plants, onClose, onTractorAdded }) {
     return (
         <AddViewSection title="Add tractor" onClose={onClose} error={error}>
             <form onSubmit={handleSubmit} autoComplete="off">
-                <AssetFormGroup title="Basic Information">
+                <FormGroup title="Basic Information">
                     <DialogField label="Truck Number*" htmlFor="truckNumber">
                         <input
                             id="truckNumber"
@@ -101,8 +101,8 @@ function TractorAddView({ plants, onClose, onTractorAdded }) {
                             step="any"
                         />
                     </DialogField>
-                </AssetFormGroup>
-                <AssetFormGroup title="Assignment & Status">
+                </FormGroup>
+                <FormGroup title="Assignment & Status">
                     <PlantPickerField {...picker} />
                     <DialogField label="Status" htmlFor="status">
                         <select id="status" value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -112,8 +112,8 @@ function TractorAddView({ plants, onClose, onTractorAdded }) {
                             <option value="Retired">Retired</option>
                         </select>
                     </DialogField>
-                </AssetFormGroup>
-                <AssetFormGroup title="Equipment Details">
+                </FormGroup>
+                <FormGroup title="Equipment Details">
                     <DialogField label="Freight*" htmlFor="freight">
                         <select id="freight" value={freight} onChange={(e) => setFreight(e.target.value)} required>
                             <option value="">Select Freight</option>
@@ -132,7 +132,7 @@ function TractorAddView({ plants, onClose, onTractorAdded }) {
                             <option value="Yes">Yes</option>
                         </select>
                     </DialogField>
-                </AssetFormGroup>
+                </FormGroup>
                 <AddViewActions isSaving={isSaving} label="Add tractor" onCancel={onClose} />
             </form>
         </AddViewSection>

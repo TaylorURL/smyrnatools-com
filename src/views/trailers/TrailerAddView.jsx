@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react'
 
-import AssetFormGroup from '../../components/assets/AssetFormGroup'
 import { DialogField } from '../../components/dialogs/Dialog'
 import PlantPickerField from '../../components/plants/PlantPickerField'
 import AddViewSection, { AddViewActions } from '../../components/sections/AddViewSection'
+import FormGroup from '../../components/sections/FormGroup'
 import usePlantPicker from '../../hooks/plants/usePlantPicker'
 import Trailer from '../../models/trailers/Trailer'
 import { getSessionUserId } from '../../services/auth/SessionService'
@@ -58,7 +58,7 @@ function TrailerAddView({ plants, onClose, onTrailerAdded }) {
     return (
         <AddViewSection title="Add trailer" onClose={onClose} error={error}>
             <form onSubmit={handleSubmit} autoComplete="off">
-                <AssetFormGroup title="Basic Information">
+                <FormGroup title="Basic Information">
                     <DialogField label="Trailer Number*" htmlFor="trailerNumber">
                         <input
                             id="trailerNumber"
@@ -71,8 +71,8 @@ function TrailerAddView({ plants, onClose, onTrailerAdded }) {
                             autoFocus
                         />
                     </DialogField>
-                </AssetFormGroup>
-                <AssetFormGroup title="Assignment & Type">
+                </FormGroup>
+                <FormGroup title="Assignment & Type">
                     <PlantPickerField {...picker} />
                     <DialogField label="Trailer Type" htmlFor="trailerType">
                         <select id="trailerType" value={trailerType} onChange={(e) => setTrailerType(e.target.value)}>
@@ -80,8 +80,8 @@ function TrailerAddView({ plants, onClose, onTrailerAdded }) {
                             <option value="End Dump">End Dump</option>
                         </select>
                     </DialogField>
-                </AssetFormGroup>
-                <AssetFormGroup title="Condition">
+                </FormGroup>
+                <FormGroup title="Condition">
                     <DialogField label="Cleanliness Rating" htmlFor="cleanlinessRating">
                         <select
                             id="cleanlinessRating"
@@ -95,7 +95,7 @@ function TrailerAddView({ plants, onClose, onTrailerAdded }) {
                             ))}
                         </select>
                     </DialogField>
-                </AssetFormGroup>
+                </FormGroup>
                 <AddViewActions isSaving={isSaving} label="Add trailer" onCancel={onClose} />
             </form>
         </AddViewSection>

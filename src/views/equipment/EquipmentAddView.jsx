@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
 
-import AssetFormGroup from '../../components/assets/AssetFormGroup'
 import { DialogField } from '../../components/dialogs/Dialog'
 import PlantPickerField from '../../components/plants/PlantPickerField'
 import AddViewSection, { AddViewActions } from '../../components/sections/AddViewSection'
+import FormGroup from '../../components/sections/FormGroup'
 import usePlantPicker from '../../hooks/plants/usePlantPicker'
 import { getSessionUserId } from '../../services/auth/SessionService'
 import { EquipmentService } from '../../services/equipment/EquipmentService'
@@ -92,7 +92,7 @@ function EquipmentAddView({ plants, onClose, onEquipmentAdded }) {
     return (
         <AddViewSection title="Add equipment" onClose={onClose} error={error}>
             <form onSubmit={handleSubmit} autoComplete="off">
-                <AssetFormGroup title="Basic Information">
+                <FormGroup title="Basic Information">
                     <DialogField label="Identifying Number*" htmlFor="identifyingNumber">
                         <input
                             id="identifyingNumber"
@@ -116,8 +116,8 @@ function EquipmentAddView({ plants, onClose, onEquipmentAdded }) {
                             step="any"
                         />
                     </DialogField>
-                </AssetFormGroup>
-                <AssetFormGroup title="Assignment & Classification">
+                </FormGroup>
+                <FormGroup title="Assignment & Classification">
                     <PlantPickerField {...picker} />
                     <DialogField label="Equipment Type*" htmlFor="equipmentType">
                         <select
@@ -142,7 +142,7 @@ function EquipmentAddView({ plants, onClose, onEquipmentAdded }) {
                             <option value="Retired">Retired</option>
                         </select>
                     </DialogField>
-                </AssetFormGroup>
+                </FormGroup>
                 <AddViewActions isSaving={isSaving} label="Add equipment" onCancel={onClose} />
             </form>
         </AddViewSection>
