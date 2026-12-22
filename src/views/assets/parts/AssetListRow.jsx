@@ -12,9 +12,7 @@ const ICON_BUTTON_CLASS =
     'relative -my-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border-none bg-transparent text-[12px] text-text-tertiary cursor-pointer transition-colors duration-150 hover:bg-bg-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
 const COPY_BUTTON_CLASS = `${ICON_BUTTON_CLASS} -mx-1`
 
-/** Long text wraps, and a long plant name ends in an ellipsis. The limits keep the number, plant,
- *  operator and status columns inside a 1024px window. */
-const PLANT_TEXT_CLASS = 'block max-w-[120px] truncate 2xl:max-w-60'
+/** Long text wraps, so a column can shrink to its longest word. */
 const TEXT_CLASS = 'block max-w-40 break-words 2xl:max-w-60'
 
 /** A button's name with its count as the bubble draws it. */
@@ -191,10 +189,10 @@ export default function AssetListRow({
                     {showNAForRetired ? (
                         <span className="text-text-secondary">N/A</span>
                     ) : (
-                        <div className="flex items-center">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <StarRating value={rating} tone="warning" size="xs" />
                             {col.dirtyWarning && rating > 0 && rating < 3 && (
-                                <Badge tone="danger" variant="soft" size="xs" className="ml-2">
+                                <Badge tone="danger" variant="soft" size="xs">
                                     Dirty
                                 </Badge>
                             )}
@@ -399,7 +397,7 @@ export default function AssetListRow({
             const plantName = plant?.name || item[col.key || 'assignedPlant']
             return (
                 <td key={col.key || 'plant'} className={cellClass}>
-                    <span className={PLANT_TEXT_CLASS} title={plantName || undefined}>
+                    <span className={TEXT_CLASS} title={plantName || undefined}>
                         {plantName || '---'}
                     </span>
                 </td>

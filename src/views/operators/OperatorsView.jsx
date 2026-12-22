@@ -382,6 +382,7 @@ function OperatorsView({
                                     items={filteredOperators}
                                     labels={LIST_COLUMN_LABELS}
                                     onSort={handleHeaderClick}
+                                    pinnedColumn={1}
                                     renderRow={(operator) => {
                                         const trainerObj = trainers.find(
                                             (t) => t.employeeId === operator.assignedTrainer

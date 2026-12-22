@@ -70,6 +70,7 @@ export default function AssetMainContent({
                 items={itemsToRender}
                 labels={config.listConfig.headerLabels}
                 onSort={filters.handleHeaderClick}
+                pinnedColumn={config.listConfig.columns.findIndex(({ key }) => key === config.primaryField)}
                 renderRow={(item) => renderRow(item, rowHandlers)}
                 sortDirection={filters.sortDirection}
                 sortKey={filters.sortKey}
