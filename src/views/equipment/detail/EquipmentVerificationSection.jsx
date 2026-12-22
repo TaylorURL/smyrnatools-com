@@ -12,9 +12,9 @@ import { formatCentralDateTime } from '../../../utils/plans/PlanUtility'
  *   the weekly verification has lapsed.
  */
 function getVerificationColor(equipment) {
-    if (!equipment.updatedLast) return 'var(--error)'
+    if (!equipment.updatedLast) return 'var(--danger)'
     if (Equipment.ensureInstance(equipment).isVerified()) return 'var(--success)'
-    return new Date(equipment.updatedAt) > new Date(equipment.updatedLast) ? 'var(--error)' : 'var(--warning)'
+    return new Date(equipment.updatedAt) > new Date(equipment.updatedLast) ? 'var(--danger)' : 'var(--warning)'
 }
 
 /**
@@ -44,8 +44,8 @@ export default function EquipmentVerificationSection({
     updatedByEmail
 }) {
     const verificationColor = getVerificationColor(equipment)
-    const verifiedByColor = equipment.updatedBy ? 'inherit' : 'var(--error)'
-    const verifiedByIconColor = equipment.updatedBy ? 'var(--success)' : 'var(--error)'
+    const verifiedByColor = equipment.updatedBy ? 'inherit' : 'var(--danger)'
+    const verifiedByIconColor = equipment.updatedBy ? 'var(--success)' : 'var(--danger)'
     const verificationValueColor = Equipment.ensureInstance(equipment).isVerified() ? 'inherit' : verificationColor
 
     return (

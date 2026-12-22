@@ -6,6 +6,7 @@ import {
     MIXER_STATUS_OPTIONS
 } from '../../constants/mixers/MixerDetailConstants'
 import { DETAIL_SELECT_CLS } from '../../constants/sections/DetailFormConstants'
+import AssetNotice from '../assets/AssetNotice'
 import DetailViewSection from '../sections/DetailViewSection'
 
 /** Truck number, status, and shop status when In Shop. Changing status is async because leaving
@@ -21,13 +22,13 @@ export default function MixerTruckDetailsCard({
     truckNumber
 }) {
     const shopStatusNote = MIXER_SHOP_STATUS_NOTES[shopStatus] || MIXER_SHOP_STATUS_NOTES.in_shop
-    const readOnlySelectClasses = !canEditMixer ? 'opacity-80 cursor-not-allowed' : ''
 
     return (
-        <DetailViewSection.Card title="Truck Details" icon="fas fa-info-circle">
+        <DetailViewSection.Card title="Truck Details">
             <div className="form-group">
-                <label>Truck Number</label>
+                <label htmlFor="record-number">Truck Number</label>
                 <input
+                    id="record-number"
                     type="text"
                     value={truckNumber}
                     onChange={(e) => onTruckNumberChange(e.target.value)}
@@ -36,8 +37,9 @@ export default function MixerTruckDetailsCard({
                 />
             </div>
             <div className="form-group">
-                <label>Status</label>
+                <label htmlFor="record-status">Status</label>
                 <select
+                    id="record-status"
                     value={status}
                     onChange={(e) => {
                         const newStatus = e.target.value
@@ -60,27 +62,22 @@ export default function MixerTruckDetailsCard({
                     ))}
                 </select>
                 {isCleanlinessBlocking && (
-                    <div className="flex items-start gap-2 mt-2 px-3 py-2 rounded-md border border-[color:var(--tint-warning-line)] bg-[color:var(--notice-warning-bg)] text-[color:var(--notice-warning-strong)] text-[0.8125rem] leading-snug">
-                        <i
-                            className="fas fa-exclamation-triangle mt-0.5 text-[color:var(--notice-warning-icon)]"
-                            aria-hidden="true"
-                        />
-                        <span>Cleanliness must be 3+ stars to set Active status</span>
-                    </div>
+                    <AssetNotice className="mt-2">Cleanliness must be 3+ stars to set Active status</AssetNotice>
                 )}
             </div>
             {status === 'Spare' && (
-                <div className="spare-status-note">
+                <AssetNotice>
                     If this truck is not runnable, it needs to be set as &quot;In Shop&quot; with the appropriate shop
                     status selected
-                </div>
+                </AssetNotice>
             )}
             {status === 'In Shop' && (
-                <div className="down-in-yard-container">
-                    <div className="form-group mb-2">
-                        <label>Shop Status</label>
+                <>
+                    <div className="form-group">
+                        <label htmlFor="record-shop-status">Shop Status</label>
                         <select
-                            className={`${DETAIL_SELECT_CLS} ${readOnlySelectClasses}`}
+                            id="record-shop-status"
+                            className={DETAIL_SELECT_CLS}
                             value={shopStatus || 'in_shop'}
                             onChange={(e) => canEditMixer && setShopStatus(e.target.value)}
                             disabled={!canEditMixer}
@@ -92,8 +89,8 @@ export default function MixerTruckDetailsCard({
                             ))}
                         </select>
                     </div>
-                    <div className="down-in-yard-note text-text-secondary text-xs mt-1">{shopStatusNote}</div>
-                </div>
+                    <AssetNotice tone="info">{shopStatusNote}</AssetNotice>
+                </>
             )}
         </DetailViewSection.Card>
     )

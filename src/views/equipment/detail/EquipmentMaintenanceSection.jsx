@@ -1,26 +1,9 @@
 import React from 'react'
 
-import StarRating from '../../../components/ratings/StarRating'
+import AssetRatingField from '../../../components/assets/AssetRatingField'
+import AssetServiceInfoCard from '../../../components/assets/AssetServiceInfoCard'
 import DetailViewSection from '../../../components/sections/DetailViewSection'
 import { RATING_LABELS } from '../../../constants/equipment/EquipmentTypeConstants'
-import DateUtility from '../../../utils/dates/DateUtility'
-import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
-
-/** Shared cleanliness + condition picker. Renders the centralized StarRating
- *  plus an optional textual label readout. */
-function StarRatingInput({ canEditEquipment, label, onChange, value }) {
-    return (
-        <div className="form-group">
-            <label>{label}</label>
-            <div className="flex flex-col gap-2">
-                <StarRating value={value} onChange={canEditEquipment ? onChange : undefined} size="lg" tone="warning" />
-                {value > 0 && (
-                    <span className="text-[13px] font-semibold text-text-primary">{RATING_LABELS[value]}</span>
-                )}
-            </div>
-        </div>
-    )
-}
 
 const formatDate = (date) => {
     if (!date) return ''
@@ -46,61 +29,39 @@ export default function EquipmentMaintenanceSection({
 }) {
     return (
         <DetailViewSection.Section id="maintenance" title="Maintenance" icon="fas fa-wrench">
-            <DetailViewSection.Card title="Service Information" icon="fas fa-calendar-alt">
+            <AssetServiceInfoCard
+                canEdit={canEditEquipment}
+                hours={hours}
+                lastServiceDate={lastServiceDate}
+                serviceDateValue={formatDate(lastServiceDate)}
+                setHours={setHours}
+                setLastServiceDate={setLastServiceDate}
+            >
                 <div className="form-group">
-                    <label>Last Service Date</label>
+                    <label htmlFor="record-mileage">Mileage</label>
                     <input
-                        type="date"
-                        value={lastServiceDate ? formatDate(lastServiceDate) : ''}
-                        onChange={(e) =>
-                            setLastServiceDate(e.target.value ? DateUtility.parseLocalDate(e.target.value) : null)
-                        }
-                        className="form-control [color-scheme:light] dark:[color-scheme:dark]"
-                        readOnly={!canEditEquipment}
-                    />
-                    {lastServiceDate && AssetStatsUtility.isServiceOverdue(lastServiceDate) && (
-                        <div className="warning-text">Service overdue</div>
-                    )}
-                    <div className="text-text-secondary text-[11px] leading-snug mt-1">
-                        Service will show as overdue if it has been more than 6 months since last serviced. Service is
-                        determined by hours on the asset - check hours of service.
-                    </div>
-                </div>
-                <div className="form-group">
-                    <label>Mileage</label>
-                    <input
+                        id="record-mileage"
                         type="number"
                         value={hoursMileage}
                         onChange={(e) => setHoursMileage(e.target.value)}
-                        className="form-control"
+                        className="form-control tabular-nums"
                         readOnly={!canEditEquipment}
                         min="0"
                     />
                 </div>
-                <div className="form-group">
-                    <label>Hours</label>
-                    <input
-                        type="number"
-                        value={hours}
-                        onChange={(e) => setHours(e.target.value)}
-                        className="form-control"
-                        readOnly={!canEditEquipment}
-                        min="0"
-                        step="any"
-                        placeholder="Enter hours"
-                    />
-                </div>
-            </DetailViewSection.Card>
-            <DetailViewSection.Card title="Ratings" icon="fas fa-star">
-                <StarRatingInput
-                    canEditEquipment={canEditEquipment}
+            </AssetServiceInfoCard>
+            <DetailViewSection.Card title="Ratings">
+                <AssetRatingField
+                    canEdit={canEditEquipment}
                     label="Cleanliness Rating"
+                    labels={RATING_LABELS}
                     onChange={setCleanlinessRating}
                     value={cleanlinessRating}
                 />
-                <StarRatingInput
-                    canEditEquipment={canEditEquipment}
+                <AssetRatingField
+                    canEdit={canEditEquipment}
                     label="Condition Rating"
+                    labels={RATING_LABELS}
                     onChange={setConditionRating}
                     value={conditionRating}
                 />
