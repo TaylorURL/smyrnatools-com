@@ -1,7 +1,10 @@
-/* eslint-disable react/forbid-dom-props */
 import React, { useMemo, useState } from 'react'
 
 import Badge from '../badges/Badge'
+import { DIALOG_INPUT } from '../dialogs/Dialog'
+import DialogListRow from '../dialogs/DialogListRow'
+import DialogSearchField from '../dialogs/DialogSearchField'
+import { PlantChip, PlantRowCode, PlantRowGrid, PlantRowsEmpty } from './PlantCodeList'
 
 /** Cleans a typed alias code: trimmed, uppercased, letters, digits, dashes and underscores only
  *  (like "14008B"). Empty input is rejected. */
@@ -73,120 +76,89 @@ export default function PlantColocationEditor({ candidates = [], disabled = fals
     }
 
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-2">
-                <div className="text-[12px] font-medium text-text-tertiary">Currently Co-Located With</div>
+                <div className="text-xs font-medium text-text-secondary">Currently Co-Located With</div>
                 {selectedRows.length === 0 ? (
-                    <div className="rounded-card border border-dashed border-border-light bg-bg-secondary px-4 py-3 text-[12px] text-text-tertiary">
+                    <p className="m-0 max-w-prose text-[13px] text-text-secondary">
                         This plant stands alone. Add a sibling or custom code below to mark it as the same physical
                         location as another plant.
-                    </div>
+                    </p>
                 ) : (
                     <div className="flex flex-wrap gap-2">
                         {selectedRows.map((row) => (
-                            <span
+                            <PlantChip
                                 key={row.plantCode}
-                                className="inline-flex items-center gap-2 rounded-full border border-border-light bg-bg-primary pl-3 pr-1.5 py-1 text-[12.5px]"
+                                code={row.plantCode}
+                                name={row.plantName}
+                                disabled={disabled}
+                                onRemove={() => remove(row.plantCode)}
+                                removeLabel={`Remove ${row.plantCode} from co-location`}
                                 title={
                                     row.isCustom
                                         ? `${row.plantCode} — custom code (no plant row, treated as same physical location)`
                                         : `${row.plantCode}${row.plantName ? ` — ${row.plantName}` : ''}`
                                 }
                             >
-                                <span className="font-mono tabular-nums font-semibold text-text-primary">
-                                    {row.plantCode}
-                                </span>
-                                {row.isCustom ? (
-                                    <Badge tone="neutral" size="sm" weight="bold">
-                                        Custom
-                                    </Badge>
-                                ) : (
-                                    row.plantName && <span className="text-text-secondary">{row.plantName}</span>
-                                )}
-                                <button
-                                    type="button"
-                                    className="flex h-6 w-6 items-center justify-center rounded-full text-text-tertiary hover:bg-bg-hover hover:text-text-primary transition-[colors,transform] duration-150 ease-out motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50"
-                                    onClick={() => remove(row.plantCode)}
-                                    disabled={disabled}
-                                    aria-label={`Remove ${row.plantCode} from co-location`}
-                                    title="Remove from co-location"
-                                >
-                                    <i className="fas fa-times text-[11px]" aria-hidden="true" />
-                                </button>
-                            </span>
+                                {row.isCustom && <Badge>Custom</Badge>}
+                            </PlantChip>
                         ))}
                     </div>
                 )}
             </div>
 
             <div className="flex flex-col gap-2">
-                <div className="text-[12px] font-medium text-text-tertiary">Add a Sibling Plant</div>
-                <div className="relative">
-                    <i
-                        aria-hidden="true"
-                        className="fas fa-magnifying-glass pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[11px] text-text-tertiary"
-                    />
-                    <input
-                        type="search"
-                        className="w-full rounded-card border border-border-light bg-bg-secondary pl-9 pr-9 py-2.5 text-sm text-text-primary outline-none focus-visible:outline-none transition-colors placeholder:text-text-tertiary hover:border-border-medium focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 disabled:opacity-60 [&::-webkit-search-cancel-button]:hidden"
-                        placeholder="Filter plants by code or name…"
-                        value={filterText}
-                        onChange={(e) => setFilterText(e.target.value)}
-                        disabled={disabled}
-                        aria-label="Filter sibling plant candidates"
-                    />
-                    {filterText && !disabled && (
-                        <button
-                            type="button"
-                            aria-label="Clear filter"
-                            onClick={() => setFilterText('')}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-bg-hover hover:text-text-primary"
-                        >
-                            <i className="fas fa-times text-[10px]" />
-                        </button>
-                    )}
-                </div>
-                <div className="rounded-card border border-border-light bg-bg-secondary max-h-64 overflow-y-auto">
-                    {addableCandidates.length === 0 ? (
-                        <div className="px-4 py-6 text-center text-[12px] text-text-tertiary">
-                            {candidates.length === selectedRows.filter((r) => !r.isCustom).length
-                                ? 'Every other plant is already selected.'
-                                : 'No plants match the filter.'}
-                        </div>
-                    ) : (
-                        addableCandidates.map((candidate, idx) => (
-                            <button
-                                type="button"
+                <div className="text-xs font-medium text-text-secondary">Add a Sibling Plant</div>
+                <DialogSearchField
+                    type="search"
+                    className="w-full sm:w-80"
+                    clearLabel="Clear filter"
+                    disabled={disabled}
+                    label="Filter sibling plant candidates"
+                    placeholder="Filter plants by code or name…"
+                    value={filterText}
+                    onChange={setFilterText}
+                />
+                {addableCandidates.length === 0 ? (
+                    <PlantRowsEmpty>
+                        {candidates.length === selectedRows.filter((r) => !r.isCustom).length
+                            ? 'Every other plant is already selected.'
+                            : 'No plants match the filter.'}
+                    </PlantRowsEmpty>
+                ) : (
+                    <PlantRowGrid>
+                        {addableCandidates.map((candidate) => (
+                            <DialogListRow
                                 key={candidate.plantCode}
                                 disabled={disabled}
                                 onClick={() => add(candidate.plantCode)}
-                                className="flex w-full items-center gap-3 border-none bg-transparent px-4 py-2.5 text-left cursor-pointer hover:bg-bg-hover transition-[colors,transform] duration-150 ease-out motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60"
-                                style={{ borderTop: idx === 0 ? 'none' : '1px solid var(--border-light)' }}
-                            >
-                                <i className="fas fa-plus text-[11px] text-text-tertiary" aria-hidden="true" />
-                                <span className="font-mono tabular-nums font-semibold text-text-primary w-12 shrink-0">
-                                    {candidate.plantCode}
-                                </span>
-                                <span className="truncate text-[13px] text-text-secondary">
-                                    {candidate.plantName || 'Unnamed plant'}
-                                </span>
-                            </button>
-                        ))
-                    )}
-                </div>
+                                leading={
+                                    <>
+                                        <i className="fas fa-plus text-[12px] text-text-tertiary" aria-hidden="true" />
+                                        <PlantRowCode code={candidate.plantCode} />
+                                    </>
+                                }
+                                title={candidate.plantName || 'Unnamed plant'}
+                            />
+                        ))}
+                    </PlantRowGrid>
+                )}
             </div>
 
             <div className="flex flex-col gap-2">
-                <div className="text-[12px] font-medium text-text-tertiary">Add a Custom Code</div>
-                <div className="text-[11.5px] text-text-secondary">
+                <label htmlFor="custom-colocation-code" className="text-xs font-medium text-text-secondary">
+                    Add a Custom Code
+                </label>
+                <p className="m-0 max-w-prose text-[13px] text-text-secondary">
                     For dispatch codes that share this site but aren&apos;t set up as their own plant in Tools (e.g.
                     Baytown&apos;s <span className="font-mono tabular-nums">404</span>, Conroe&apos;s{' '}
                     <span className="font-mono tabular-nums">409</span>).
-                </div>
-                <div className="flex flex-col sm:flex-row gap-2">
+                </p>
+                <div className="flex gap-2">
                     <input
+                        id="custom-colocation-code"
                         type="text"
-                        className="flex-1 rounded-card border border-border-light bg-bg-secondary px-4 py-2.5 text-sm font-mono tabular-nums text-text-primary outline-none focus-visible:outline-none transition-colors placeholder:text-text-tertiary hover:border-border-medium focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30 disabled:opacity-60"
+                        className={`${DIALOG_INPUT} min-w-0 flex-1 font-mono tabular-nums sm:max-w-80`}
                         placeholder="e.g. 404"
                         value={customCodeInput}
                         onChange={(e) => {
@@ -203,15 +175,19 @@ export default function PlantColocationEditor({ candidates = [], disabled = fals
                     />
                     <button
                         type="button"
-                        className="rounded-card border border-border-light bg-bg-primary px-5 py-2.5 text-sm font-semibold text-text-primary transition-[colors,transform] duration-150 ease-out motion-reduce:transition-none hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+                        className="btn-secondary"
                         onClick={handleAddCustom}
                         disabled={disabled || !customCodeInput.trim()}
                     >
-                        <i className="fas fa-plus mr-2 text-[11px]" aria-hidden="true" />
+                        <i className="fas fa-plus text-[12px]" aria-hidden="true" />
                         Add Code
                     </button>
                 </div>
-                {customCodeError && <div className="text-[11.5px] text-text-primary">{customCodeError}</div>}
+                {customCodeError && (
+                    <div role="alert" className="text-xs text-status-danger">
+                        {customCodeError}
+                    </div>
+                )}
             </div>
         </div>
     )

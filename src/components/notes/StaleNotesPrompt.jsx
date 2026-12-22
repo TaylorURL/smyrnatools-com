@@ -6,6 +6,7 @@ import { noteAgeInDays, STALE_NOTE_DAYS, staleNotesHeading } from '../../utils/n
 import Badge from '../badges/Badge'
 import ConfirmDialog from '../dialogs/ConfirmDialog'
 import Dialog from '../dialogs/Dialog'
+import EmptyState from '../layout/EmptyState'
 import TabButton from '../layout/TabButton'
 import ErrorMessage from '../shell/ErrorMessage'
 
@@ -34,7 +35,7 @@ function StaleNoteRow({ busy, note, onKeep, onRemove }) {
                     )}
                     <span className="text-[13px] font-medium text-text-primary">{asset}</span>
                     {note.plantCode && (
-                        <span className="text-[12px] tabular-nums text-text-tertiary">Plant {note.plantCode}</span>
+                        <span className="text-[12px] tabular-nums text-text-secondary">Plant {note.plantCode}</span>
                     )}
                 </div>
                 <p className="m-0 mt-1 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-text-primary">
@@ -117,7 +118,7 @@ export default function StaleNotesPrompt({ notes, onChanged, onDismiss, onKeep, 
             <div
                 role="status"
                 aria-live="polite"
-                className="fixed inset-x-4 bottom-4 z-panel rounded-card border border-border-light bg-bg-primary shadow-modal animate-fade-slide-in motion-reduce:animate-none sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[340px]"
+                className="fixed inset-x-4 bottom-4 z-panel rounded-card border border-border-light bg-bg-primary shadow-modal animate-fade-slide-in motion-reduce:animate-none sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[340px]"
             >
                 <div className="flex items-start gap-3 p-4">
                     <i className="fas fa-clock-rotate-left mt-1 text-[13px] text-status-warning" aria-hidden="true" />
@@ -154,7 +155,7 @@ export default function StaleNotesPrompt({ notes, onChanged, onDismiss, onKeep, 
     }
 
     const toolbar = (
-        <div className="-mb-[17px] flex gap-5 overflow-x-auto pb-px">
+        <div className="-mb-[17px] flex gap-6 overflow-x-auto pb-px">
             {[
                 { count: comments.length, id: 'comments', label: 'Comments' },
                 { count: issues.length, id: 'issues', label: 'Issues' }
@@ -164,7 +165,7 @@ export default function StaleNotesPrompt({ notes, onChanged, onDismiss, onKeep, 
                     label={
                         <>
                             {t.label}
-                            <span className="ml-1.5 font-normal tabular-nums text-text-tertiary">{t.count}</span>
+                            <span className="ml-2 font-normal tabular-nums">{t.count}</span>
                         </>
                     }
                     isActive={activeTab === t.id}
@@ -212,14 +213,9 @@ export default function StaleNotesPrompt({ notes, onChanged, onDismiss, onKeep, 
                     </div>
                 )}
                 {shown.length === 0 ? (
-                    <div className="flex flex-col items-center gap-1 px-6 py-10 text-center">
-                        <p className="m-0 text-[15px] font-medium text-text-primary">
-                            {activeTab === 'comments' ? 'No old comments left' : 'No old issues left'}
-                        </p>
-                        <p className="m-0 text-[13px] text-text-secondary">
-                            {notes.length ? 'The other tab still has some to look at.' : "You're all caught up."}
-                        </p>
-                    </div>
+                    <EmptyState title={activeTab === 'comments' ? 'No old comments left' : 'No old issues left'}>
+                        {notes.length ? 'The other tab still has some to look at.' : "You're all caught up."}
+                    </EmptyState>
                 ) : (
                     <ul className="m-0 list-none p-0">
                         {shown.map((note) => (

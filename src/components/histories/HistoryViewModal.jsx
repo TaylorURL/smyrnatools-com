@@ -30,6 +30,7 @@ export default function HistoryViewModal({
             size="xl"
             tall
             eyebrow="Change history"
+            bodyLabel="Change history"
             title={itemName}
             toolbar={
                 // Pulled down 17px (toolbar padding plus 1px) so the active tab's bar sits on the

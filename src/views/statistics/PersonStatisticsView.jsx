@@ -1,8 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
-import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
 import TabFadeIn from '../../components/layout/TabFadeIn'
-import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import usePersonStatistics from '../../hooks/statistics/usePersonStatistics'
 import { usePersonStatisticsSections } from '../../hooks/statistics/usePersonStatisticsSections'
@@ -21,12 +19,12 @@ import { PersonStatisticsRolesPage } from './parts/PersonStatisticsRolesPage'
 import { PersonStatisticsStatusPage } from './parts/PersonStatisticsStatusPage'
 import { StatisticsControls } from './parts/StatisticsControls'
 import { StatisticsSectionTabs, StatisticsSidebar } from './parts/StatisticsSidebar'
+import { StatisticsSkeleton } from './parts/StatisticsSkeleton'
 
 /** Statistics for operators or managers, laid out like the asset statistics. It loads its own data,
  *  separate from the list. */
 function PersonStatisticsView({ kind }) {
     const { preferences } = usePreferences()
-    const accentColor = preferences.accentColor || DEFAULT_ACCENT_COLOR
     const [activeSection, setActiveSection] = useState('overview')
     const [selectedPlant, setSelectedPlant] = useState('')
     const periodState = useStatisticsPeriod('month')
@@ -101,15 +99,9 @@ function PersonStatisticsView({ kind }) {
         })
     }, [safeActiveSection])
 
-    if (isLoading && items.length === 0) {
-        return (
-            <div className="flex-1 min-h-0 overflow-y-auto pt-5 animate-fade-in-fast">
-                <AssetListSkeleton viewMode="list" />
-            </div>
-        )
-    }
+    if (isLoading && items.length === 0) return <StatisticsSkeleton />
 
-    const commonProps = { accentColor, kind, stats }
+    const commonProps = { kind, stats }
     const renderActiveSection = () => {
         switch (safeActiveSection) {
             case 'status':
@@ -134,7 +126,7 @@ function PersonStatisticsView({ kind }) {
 
     return (
         <div className="flex-1 animate-fade-in-fast">
-            <div className="flex flex-col gap-5 px-4 py-5 md:px-6">
+            <div className="flex flex-col gap-4 px-4 pb-6 pt-4 md:px-6">
                 <StatisticsControls
                     anchor={periodState.anchor}
                     availablePlantCodes={stats.availablePlantCodes}
@@ -169,7 +161,7 @@ function PersonStatisticsView({ kind }) {
                     <TabFadeIn animationKey={safeActiveSection} className="flex-1 min-w-0 flex flex-col gap-4">
                         {sectionMeta && (
                             <div className="flex flex-col gap-1">
-                                <h2 className="m-0 font-heading text-[20px] font-semibold leading-tight text-text-primary">
+                                <h2 className="m-0 font-heading text-[15px] md:text-[20px] font-semibold leading-tight text-text-primary">
                                     {sectionMeta.label}
                                 </h2>
                                 <span className="text-[13px] text-text-secondary">{sectionMeta.description}</span>

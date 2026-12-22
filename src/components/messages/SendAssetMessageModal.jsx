@@ -6,6 +6,7 @@ import { UserService } from '../../services/users/UserService'
 import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../dialogs/Dialog'
 import DialogListRow from '../dialogs/DialogListRow'
 import DialogSearchField from '../dialogs/DialogSearchField'
+import EmptyState from '../layout/EmptyState'
 import Skeleton, { SkeletonStack } from '../layout/Skeleton'
 import ErrorMessage from '../shell/ErrorMessage'
 
@@ -114,6 +115,12 @@ export default function SendAssetMessageModal({ item, itemNumber, itemType, onCl
 
     const disabled = !selectedManager || sending
 
+    const recipientLabel = selectedManager
+        ? [`${selectedManager.firstName} ${selectedManager.lastName}`, recipientMeta(selectedManager)]
+              .filter(Boolean)
+              .join(' · ')
+        : 'Select a recipient'
+
     const footer = sent ? (
         <button type="button" onClick={handleClose} className="btn-primary">
             Done
@@ -141,12 +148,9 @@ export default function SendAssetMessageModal({ item, itemNumber, itemType, onCl
             footer={footer}
         >
             {sent ? (
-                <div className="flex flex-col items-center gap-1 py-6 text-center">
-                    <p className="m-0 text-[15px] font-medium text-text-primary">Message sent</p>
-                    <p className="m-0 text-[13px] text-text-secondary">
-                        Sent to {selectedManager?.firstName} {selectedManager?.lastName}.
-                    </p>
-                </div>
+                <EmptyState icon="fa-paper-plane" title="Message sent">
+                    Sent to {selectedManager?.firstName} {selectedManager?.lastName}.
+                </EmptyState>
             ) : (
                 <div className="flex flex-col gap-4">
                     <DialogField label="Send to" htmlFor={recipientId}>
@@ -162,7 +166,9 @@ export default function SendAssetMessageModal({ item, itemNumber, itemType, onCl
                                     onClick={() => setDropdownOpen((prev) => !prev)}
                                     aria-haspopup="listbox"
                                     aria-expanded={dropdownOpen}
-                                    aria-label="Select recipient"
+                                    aria-label={
+                                        selectedManager ? `Select recipient: ${recipientLabel}` : recipientLabel
+                                    }
                                     className={`${DIALOG_INPUT} flex cursor-pointer items-center gap-2 text-left`}
                                 >
                                     {selectedManager ? (
@@ -181,7 +187,7 @@ export default function SendAssetMessageModal({ item, itemNumber, itemType, onCl
                                         <span className="flex-1 text-text-tertiary">Select a recipient</span>
                                     )}
                                     <i
-                                        className={`fas fa-chevron-down text-[10px] text-text-secondary transition-transform duration-150 motion-reduce:transition-none ${
+                                        className={`fas fa-chevron-down text-[12px] text-text-secondary transition-transform duration-150 motion-reduce:transition-none ${
                                             dropdownOpen ? 'rotate-180' : ''
                                         }`}
                                         aria-hidden="true"
@@ -189,7 +195,7 @@ export default function SendAssetMessageModal({ item, itemNumber, itemType, onCl
                                 </button>
 
                                 {dropdownOpen && (
-                                    <div className="mt-1 overflow-hidden rounded-[4px] border border-border-medium bg-bg-primary">
+                                    <div className="mt-1 overflow-hidden rounded-card border border-border-light bg-bg-primary">
                                         <div className="border-b border-border-light p-2">
                                             <DialogSearchField
                                                 inputRef={searchRef}
@@ -203,8 +209,8 @@ export default function SendAssetMessageModal({ item, itemNumber, itemType, onCl
 
                                         {/* The box draws its own bottom edge, so the last row drops its rule. */}
                                         <div
-                                            role="listbox"
-                                            aria-label="Recipients"
+                                            role={filteredManagers.length > 0 ? 'listbox' : undefined}
+                                            aria-label={filteredManagers.length > 0 ? 'Recipients' : undefined}
                                             className="max-h-[220px] overflow-y-auto [&>button:last-child]:border-b-0"
                                         >
                                             {filteredManagers.length === 0 ? (

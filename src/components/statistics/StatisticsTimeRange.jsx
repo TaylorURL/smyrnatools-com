@@ -40,17 +40,17 @@ function PeriodNavigator({ anchor, customEnd, customStart, period, range, setAnc
     }
     const periodLabel = formatPeriodLabel(period, range)
     return (
-        <div className="inline-flex h-9 items-center rounded-[4px] border border-border-medium bg-bg-primary">
+        <div className="relative inline-flex h-9 items-center divide-x divide-border-medium overflow-hidden rounded-[4px] bg-bg-primary after:pointer-events-none after:absolute after:inset-0 after:rounded-[4px] after:border after:border-border-medium after:content-['']">
             <button
                 type="button"
                 onClick={() => setAnchor(shiftAnchor(anchor, period, -1))}
                 aria-label="Previous period"
                 title="Previous period"
-                className="h-full w-9 border-0 bg-transparent cursor-pointer text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
+                className="relative h-full w-9 border-y-0 bg-transparent cursor-pointer text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors duration-150 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
             >
                 <i className="fas fa-chevron-left text-[12px]" aria-hidden="true" />
             </button>
-            <span className="min-w-[120px] px-1 text-center text-[13px] font-medium text-text-primary tabular-nums">
+            <span className="flex h-full min-w-[120px] items-center justify-center px-1 text-[13px] font-medium text-text-primary tabular-nums">
                 {periodLabel}
             </span>
             <button
@@ -58,14 +58,14 @@ function PeriodNavigator({ anchor, customEnd, customStart, period, range, setAnc
                 onClick={() => setAnchor(shiftAnchor(anchor, period, 1))}
                 aria-label="Next period"
                 title="Next period"
-                className="h-full w-9 border-0 bg-transparent cursor-pointer text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
+                className="relative h-full w-9 border-y-0 bg-transparent cursor-pointer text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors duration-150 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
             >
                 <i className="fas fa-chevron-right text-[12px]" aria-hidden="true" />
             </button>
             <button
                 type="button"
                 onClick={() => setAnchor(getTodayDate())}
-                className="h-full border-0 border-l border-solid border-border-light bg-transparent cursor-pointer px-3 text-[13px] text-text-primary transition-colors duration-150 hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
+                className="relative h-full border-y-0 bg-transparent cursor-pointer px-3 text-[13px] text-text-primary transition-colors duration-150 hover:bg-bg-hover focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
             >
                 Today
             </button>
@@ -87,10 +87,10 @@ export function StatisticsTimeRange({
     setPeriod
 }) {
     return (
-        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
-            {/* Seven periods are wider than a phone, so the row scrolls. */}
-            <div className="max-w-full overflow-x-auto [scrollbar-width:none]">
-                <div className="w-max">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 max-md:w-full">
+            {/* On a phone the seven periods share the width, and scroll where even that is too little. */}
+            <div className="max-w-full overflow-x-auto [scrollbar-width:none] max-md:w-full">
+                <div className="w-max max-md:min-w-full max-md:[&>div]:w-full max-md:[&_button]:flex-auto max-md:[&_button]:px-1">
                     <Switcher
                         ariaLabel="Statistics time period"
                         onChange={setPeriod}

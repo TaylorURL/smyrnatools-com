@@ -4,13 +4,11 @@ import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
 import { ValidationUtility } from '../../../utils/validations/ValidationUtility'
 import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
-import TractorCard from '../../tractors/parts/TractorCard'
 import TractorAddView from '../../tractors/TractorAddView'
 import TractorDetailView from '../../tractors/TractorDetailView'
 
 const TractorConfig = {
     AddView: TractorAddView,
-    CardComponent: TractorCard,
     DetailView: TractorDetailView,
     addButtonLabel: 'Add Tractor',
     addViewCallbackProp: 'onTractorAdded',
@@ -23,7 +21,6 @@ const TractorConfig = {
         }
         return obj
     },
-    cardItemPropName: 'tractor',
     channelName: 'tractors-realtime-changes',
     customSortComparators: {
         Operator: (a, b, { operators }) => {
@@ -73,7 +70,6 @@ const TractorConfig = {
             isOverdue: (item) => AssetStatsUtility.isServiceOverdue(item.lastServiceDate),
             label: 'Last Service'
         },
-        { getValue: (item) => (item.hasBlower ? 'Yes' : 'No'), label: 'Has Blower' },
         {
             getValue: (item) => item.cleanlinessRating || 0,
             label: 'Cleanliness',
@@ -85,7 +81,8 @@ const TractorConfig = {
                     ? item.hours.toLocaleString()
                     : 'Not Recorded',
             label: 'Hours'
-        }
+        },
+        { getValue: (item) => (item.hasBlower ? 'Yes' : 'No'), label: 'Has Blower' }
     ],
 
     hasEmbeddedMode: true,
@@ -115,7 +112,7 @@ const TractorConfig = {
     key: 'tractor',
 
     listConfig: {
-        colWidths: ['9%', '11%', '11%', '15%', '11%', '8%', '14%', '11%', '10%'],
+        colWidths: ['10%', '9%', '13%', '20%', '10%', '7%', '13%', '8%', '10%'],
         columns: [
             { key: 'assignedPlant', label: 'Plant', type: 'plant' },
             { copyTitle: 'Copy truck number', key: 'truckNumber', label: 'Truck #', type: 'truckNumber' },

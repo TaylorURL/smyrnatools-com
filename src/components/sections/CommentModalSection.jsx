@@ -1,52 +1,19 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
-import { NOTE_ACTION_CLS, NOTE_COMPOSER_TEXTAREA } from '../../constants/notes/NotePopupStyleConstants'
 import { UserService } from '../../services/users/UserService'
 import { isAutoResolvedNote, isResolvedComment } from '../../utils/notes/StaleNoteUtility'
-import { formatCentralDate } from '../../utils/plans/PlanUtility'
 import ConfirmDialog from '../dialogs/ConfirmDialog'
 import Dialog, { DIALOG_TEXTAREA } from '../dialogs/Dialog'
+import EmptyState from '../layout/EmptyState'
 import Skeleton, { SkeletonStack } from '../layout/Skeleton'
-import TabButton from '../layout/TabButton'
 import ErrorMessage from '../shell/ErrorMessage'
 import UserAvatar from '../users/UserAvatar'
 import DockedPanel from './DockedPanel'
 import KeepPermanentSwitch from './notes/KeepPermanentSwitch'
-import NoteCountChip from './notes/NoteCountChip'
-import NotePopupEyebrow from './notes/NotePopupEyebrow'
-import NoteStatusChip from './notes/NoteStatusChip'
-import ResolvedNoteLine from './notes/ResolvedNoteLine'
-
-function CommentRowSkeleton() {
-    return (
-        <div className="flex items-start gap-3 border-b border-border-light px-6 py-3.5">
-            <Skeleton className="h-8 w-8 shrink-0" rounded="rounded-full" />
-            <div className="min-w-0 flex-1">
-                <div className="mb-2 flex items-center gap-2">
-                    <Skeleton className="h-3.5 w-28" />
-                    <Skeleton className="h-3 w-14" />
-                </div>
-                <Skeleton className="mb-1.5 h-3 w-full" />
-                <Skeleton className="h-3 w-3/5" />
-            </div>
-        </div>
-    )
-}
-
-const formatDate = (dateString) => {
-    if (!dateString) return ''
-    const date = new Date(dateString)
-    const now = new Date()
-    const diff = now - date
-    const mins = Math.floor(diff / 60000)
-    const hours = Math.floor(diff / 3600000)
-    const days = Math.floor(diff / 86400000)
-    if (mins < 1) return 'Just now'
-    if (mins < 60) return `${mins}m ago`
-    if (hours < 24) return `${hours}h ago`
-    if (days < 7) return `${days}d ago`
-    return formatCentralDate(date)
-}
+import NoteAction from './notes/NoteAction'
+import NoteRow from './notes/NoteRow'
+import NoteRowSkeleton from './notes/NoteRowSkeleton'
+import NoteTabs from './notes/NoteTabs'
 
 /**
  * @param {Object}   props
@@ -170,81 +137,65 @@ function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, d
 
     const isSubmitDisabled = isSubmitting || !newComment.trim()
     const isPanel = displayMode === 'panel'
-    const eyebrow = <NotePopupEyebrow itemType={itemType} itemLabel={itemNumber || itemId} />
+    const eyebrow = [itemType, itemNumber || itemId].filter(Boolean).join(' ')
     const noun = String(itemType || 'item').toLowerCase()
 
     // Newest first with the composer below. "Keep" is chosen only when posting and can't be
     // changed afterward.
-    const body = isLoading ? (
-        <SkeletonStack count={3} gapClassName="gap-0">
-            {() => <CommentRowSkeleton />}
-        </SkeletonStack>
-    ) : displayComments.length === 0 ? (
-        <div className="flex flex-col items-center gap-1 px-6 py-10 text-center">
-            <p className="m-0 text-[15px] font-medium text-text-primary">
-                {activeTab === 'active' ? 'No comments yet' : 'No resolved comments'}
-            </p>
-            <p className="m-0 text-[13px] text-text-secondary">
-                {activeTab === 'active'
-                    ? 'Be the first to add one below.'
-                    : 'Comments marked resolved, including ones that timed out, show up here.'}
-            </p>
-        </div>
-    ) : (
-        <ul className="m-0 list-none p-0">
-            {displayComments.map((comment) => {
-                const createdAt = comment.createdAt || comment.created_at
-                const isResolved = isResolvedComment(comment)
-                return (
-                    <li
-                        key={comment.id}
-                        className="flex items-start gap-3 border-b border-border-light px-6 py-3.5 transition-colors duration-150 last:border-b-0 hover:bg-bg-hover motion-reduce:transition-none"
-                    >
-                        <UserAvatar name={getAuthorName(comment)} userId={comment.author} size={32} />
-                        <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                <span className="text-[13px] font-semibold text-text-primary">
-                                    {getAuthorName(comment)}
-                                </span>
-                                <span className="text-[12px] tabular-nums text-text-secondary">
-                                    {formatDate(createdAt)}
-                                </span>
-                                <NoteStatusChip
-                                    createdAt={createdAt}
-                                    permanent={comment.permanent}
-                                    resolved={isResolved}
-                                />
-                            </div>
-                            <p className="m-0 mt-1 whitespace-pre-wrap break-words text-[13px] leading-5 text-text-primary">
-                                {comment.text}
-                            </p>
-                            {isResolved && (
-                                <div className="mt-1.5">
-                                    <ResolvedNoteLine
-                                        autoResolved={isAutoResolvedNote(comment)}
-                                        when={formatDate(comment.resolvedAt || comment.resolved_at)}
-                                    />
-                                </div>
-                            )}
-                        </div>
-                        <button
-                            type="button"
-                            onClick={() => handleDeleteComment(comment.id)}
-                            aria-label="Delete comment"
-                            className={`${NOTE_ACTION_CLS} text-text-secondary hover:text-status-danger`}
-                        >
-                            Delete
-                        </button>
-                    </li>
-                )
-            })}
-        </ul>
+    const body = (
+        <>
+            {error && activeTab !== 'active' && (
+                <div className="px-6 pt-4">
+                    <ErrorMessage message={error} onDismiss={() => setError(null)} />
+                </div>
+            )}
+
+            {isLoading ? (
+                <SkeletonStack count={3} gapClassName="gap-0">
+                    {() => <NoteRowSkeleton lead={<Skeleton className="h-8 w-8 shrink-0" rounded="rounded-full" />} />}
+                </SkeletonStack>
+            ) : displayComments.length === 0 ? (
+                <EmptyState
+                    icon="fa-comments"
+                    title={activeTab === 'active' ? 'No comments yet' : 'No resolved comments'}
+                >
+                    {activeTab === 'active'
+                        ? 'Be the first to add one below.'
+                        : 'Comments marked resolved, including ones that timed out, show up here.'}
+                </EmptyState>
+            ) : (
+                <ul className="m-0 list-none p-0">
+                    {displayComments.map((comment) => (
+                        <NoteRow
+                            key={comment.id}
+                            lead={<UserAvatar name={getAuthorName(comment)} userId={comment.author} size={32} />}
+                            author={getAuthorName(comment)}
+                            createdAt={comment.createdAt || comment.created_at}
+                            text={comment.text}
+                            permanent={comment.permanent}
+                            resolved={isResolvedComment(comment)}
+                            autoResolved={isAutoResolvedNote(comment)}
+                            resolvedAt={comment.resolvedAt || comment.resolved_at}
+                            actions={
+                                <NoteAction
+                                    label="Delete comment"
+                                    onClick={() => handleDeleteComment(comment.id)}
+                                    tone="danger"
+                                >
+                                    Delete
+                                </NoteAction>
+                            }
+                        />
+                    ))}
+                </ul>
+            )}
+        </>
     )
 
     const composer =
         activeTab === 'active' ? (
-            <form onSubmit={handleAddComment} className="flex w-full flex-col gap-2.5" aria-label="New comment">
-                <span className="text-[12px] font-semibold text-text-secondary">New comment</span>
+            <form onSubmit={handleAddComment} className="flex w-full flex-col gap-2" aria-label="New comment">
+                <span className="text-[12px] font-medium text-text-secondary">New comment</span>
                 <ErrorMessage message={error} onDismiss={() => setError(null)} />
                 <textarea
                     value={newComment}
@@ -253,9 +204,9 @@ function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, d
                     aria-label="Write a comment"
                     disabled={isSubmitting}
                     rows="3"
-                    className={`${DIALOG_TEXTAREA} ${NOTE_COMPOSER_TEXTAREA}`}
+                    className={`${DIALOG_TEXTAREA} !min-h-[72px]`}
                 />
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-3">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                     <KeepPermanentSwitch
                         checked={permanent}
                         disabled={isSubmitting}
@@ -282,50 +233,31 @@ function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, d
     )
 
     const title = (
-        <span className="inline-flex items-center gap-2">
-            Comments
-            {!isLoading && <NoteCountChip count={activeComments.length} />}
-        </span>
+        <>
+            Comments{' '}
+            {!isLoading && (
+                <span className="ml-2 font-sans text-[13px] font-normal tabular-nums tracking-normal text-text-secondary">
+                    {activeComments.length}
+                </span>
+            )}
+        </>
     )
-
-    // Active and Resolved are two views of the list, laid on the toolbar's
-    // bottom rule the same way the issues popup lays Open and Resolved.
     const toolbar = (
-        <div className="-mb-[17px] flex gap-5 overflow-x-auto pb-px">
-            {[
+        <NoteTabs
+            activeTab={activeTab}
+            isLoading={isLoading}
+            onChange={setActiveTab}
+            tabs={[
                 { count: activeComments.length, id: 'active', label: 'Active' },
                 { count: resolvedComments.length, id: 'resolved', label: 'Resolved' }
-            ].map((tab) => (
-                <TabButton
-                    key={tab.id}
-                    label={
-                        <>
-                            {tab.label}
-                            {!isLoading && (
-                                <span className="ml-1.5">
-                                    <NoteCountChip count={tab.count} />
-                                </span>
-                            )}
-                        </>
-                    }
-                    isActive={activeTab === tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                />
-            ))}
-        </div>
+            ]}
+        />
     )
 
     if (isPanel) {
         return (
             <>
-                <DockedPanel
-                    onClose={onClose}
-                    eyebrow={eyebrow}
-                    title={title}
-                    toolbar={toolbar}
-                    footer={composer}
-                    bodyClassName="p-0"
-                >
+                <DockedPanel onClose={onClose} eyebrow={eyebrow} title={title} toolbar={toolbar} footer={composer}>
                     {body}
                 </DockedPanel>
                 {confirmDialog}

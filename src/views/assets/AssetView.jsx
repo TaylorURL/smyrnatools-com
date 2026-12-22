@@ -10,7 +10,6 @@ import useAssetFilters, { isPhoneViewport } from '../../hooks/assets/useAssetFil
 import useAssetVerification from '../../hooks/assets/useAssetVerification'
 import useIsWideViewport from '../../hooks/devices/useIsWideViewport'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
-import { useAccentColor } from '../../hooks/themes/useAccentColor'
 import { exportAssetDataSheet } from '../../services/exports/AssetDataExportService'
 import { exportAssetIssuesSheet } from '../../services/exports/AssetIssuesExportService'
 import { PlantService } from '../../services/plants/PlantService'
@@ -36,7 +35,6 @@ function AssetView({
 }) {
     const prefsContext = usePreferences()
     const { preferences } = prefsContext
-    const accentColor = useAccentColor()
     const pageTitle = title || config.pluralLabel
     const modalsRef = useRef(null)
 
@@ -355,7 +353,6 @@ function AssetView({
                     />
                     {embeddedModal && (
                         <EmbeddedViewModal
-                            accentColor={accentColor}
                             embeddedView={embeddedModal.view}
                             embeddedViewProps={embeddedModal.props}
                             onClose={() => setEmbeddedModal(null)}

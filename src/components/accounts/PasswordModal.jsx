@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useId, useRef } from 'react'
+import React, { useId } from 'react'
 
 import Dialog, { DIALOG_INPUT, DialogField } from '../dialogs/Dialog'
+import Notice from '../layout/Notice'
 
 /** Collects the current, new and confirmed password and hands them to `onSubmit`. The parent
  *  validates them; this modal only shows the fields. */
@@ -21,26 +22,18 @@ export default function PasswordModal({
     const newId = useId()
     const confirmId = useId()
 
-    // Every keystroke brings a new `onClose`, and Dialog redoes its focus handling when that
-    // changes, so it gets one stable close that calls the latest prop.
-    const onCloseRef = useRef(onClose)
-    useEffect(() => {
-        onCloseRef.current = onClose
-    })
-    const handleClose = useCallback(() => onCloseRef.current?.(), [])
-
     const canSubmit =
         !loading && currentPassword && newPassword && newPassword === confirmPassword && newPassword.length >= 8
     return (
         <Dialog
             open
-            onClose={handleClose}
+            onClose={onClose}
             size="sm"
             title="Change password"
             description="You'll be signed out and asked to sign in again with the new password."
             footer={
                 <>
-                    <button type="button" onClick={handleClose} className="btn-secondary">
+                    <button type="button" onClick={onClose} className="btn-secondary">
                         Cancel
                     </button>
                     <button type="submit" form={formId} disabled={!canSubmit} className="btn-primary">
@@ -52,13 +45,9 @@ export default function PasswordModal({
         >
             <form id={formId} onSubmit={onSubmit} className="flex flex-col gap-4">
                 {passwordError && (
-                    <div
-                        role="alert"
-                        aria-live="assertive"
-                        className="rounded-[4px] border border-[color:var(--notice-danger-border)] bg-[color:var(--notice-danger-bg)] px-3 py-2 text-[13px] text-[color:var(--notice-danger-strong)]"
-                    >
+                    <Notice tone="danger" role="alert" aria-live="assertive">
                         {passwordError}
-                    </div>
+                    </Notice>
                 )}
                 <DialogField label="Current password" htmlFor={currentId}>
                     <input

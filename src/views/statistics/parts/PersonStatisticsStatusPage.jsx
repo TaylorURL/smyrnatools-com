@@ -1,17 +1,16 @@
 import React from 'react'
 
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
-import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { CategoricalBarChart } from './CategoricalBarChart'
+import { PanelRow } from './StatisticsPanels'
 import { StatusPieChart } from './StatusPieChart'
 
-export function PersonStatisticsStatusPage({ accentColor, stats }) {
-    const accent = accentColor || DEFAULT_ACCENT_COLOR
+export function PersonStatisticsStatusPage({ stats }) {
     const { statusDistribution, summary } = stats
     return (
         <div className="flex flex-col gap-4">
-            <StatGroup columns={4}>
+            <StatGroup>
                 <Stat label="Active" value={fmtInt(summary.activeCount)} hint="on the roster today" />
                 <Stat label="Inactive" value={fmtInt(summary.retiredCount)} hint="terminated / no-hire" />
                 <Stat label="Trainers" value={fmtInt(summary.trainerCount)} hint="flagged as trainer" />
@@ -21,16 +20,14 @@ export function PersonStatisticsStatusPage({ accentColor, stats }) {
                     hint="plant + name + phone gaps"
                 />
             </StatGroup>
-            <Panel title="Roster Status Mix" innerClassName="p-3">
-                {statusDistribution.length === 0 ? (
-                    <div className="text-[12px] py-6 text-center text-text-tertiary">No status data in scope.</div>
-                ) : (
+            <PanelRow>
+                <Panel title="Roster Status Mix">
                     <StatusPieChart data={statusDistribution} />
-                )}
-            </Panel>
-            <Panel title="By Status" innerClassName="p-3">
-                <CategoricalBarChart accent={accent} data={statusDistribution} height={220} />
-            </Panel>
+                </Panel>
+                <Panel title="By Status">
+                    <CategoricalBarChart data={statusDistribution} />
+                </Panel>
+            </PanelRow>
         </div>
     )
 }

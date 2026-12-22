@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { DialogField } from '../../components/dialogs/Dialog'
 import PlantPickerField from '../../components/plants/PlantPickerField'
 import AddViewSection, { AddViewActions } from '../../components/sections/AddViewSection'
+import FormGroup from '../../components/sections/FormGroup'
 import usePlantPicker from '../../hooks/plants/usePlantPicker'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { Mixer } from '../../models/mixers/Mixer'
@@ -73,54 +74,42 @@ function MixerAddView({ plants, onClose, onMixerAdded }) {
     return (
         <AddViewSection title="Add mixer" onClose={onClose} error={error}>
             <form onSubmit={handleSubmit} autoComplete="off">
-                <div className="space-y-4">
-                    <div className="border-b border-border-light pb-2 font-heading text-[15px] font-semibold tracking-tight text-text-primary [&>i]:hidden">
-                        <i className="fas fa-truck"></i>
-                        <span> Basic Information</span>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <DialogField label="Truck Number*" htmlFor="truckNumber">
-                            <input
-                                id="truckNumber"
-                                type="text"
-                                inputMode="numeric"
-                                value={truckNumber}
-                                onChange={(e) => setTruckNumber(e.target.value)}
-                                placeholder="Enter truck number"
-                                required
-                                autoFocus
-                            />
-                        </DialogField>
-                        <DialogField label="Hours" htmlFor="hours">
-                            <input
-                                id="hours"
-                                type="number"
-                                value={hours}
-                                onChange={(e) => setHours(e.target.value)}
-                                placeholder="Enter hours"
-                                min="0"
-                                step="any"
-                            />
-                        </DialogField>
-                    </div>
-                </div>
-                <div className="space-y-4">
-                    <div className="border-b border-border-light pb-2 font-heading text-[15px] font-semibold tracking-tight text-text-primary [&>i]:hidden">
-                        <i className="fas fa-building"></i>
-                        <span> Assignment & Status</span>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <PlantPickerField {...picker} />
-                        <DialogField label="Status" htmlFor="status">
-                            <select id="status" value={status} onChange={(e) => setStatus(e.target.value)}>
-                                <option value="">Select Status</option>
-                                <option value="Spare">Spare</option>
-                                <option value="In Shop">In Shop</option>
-                                <option value="Retired">Retired</option>
-                            </select>
-                        </DialogField>
-                    </div>
-                </div>
+                <FormGroup title="Basic Information">
+                    <DialogField label="Truck Number*" htmlFor="truckNumber">
+                        <input
+                            id="truckNumber"
+                            type="text"
+                            inputMode="numeric"
+                            value={truckNumber}
+                            onChange={(e) => setTruckNumber(e.target.value)}
+                            placeholder="Enter truck number"
+                            required
+                            autoFocus
+                        />
+                    </DialogField>
+                    <DialogField label="Hours" htmlFor="hours">
+                        <input
+                            id="hours"
+                            type="number"
+                            value={hours}
+                            onChange={(e) => setHours(e.target.value)}
+                            placeholder="Enter hours"
+                            min="0"
+                            step="any"
+                        />
+                    </DialogField>
+                </FormGroup>
+                <FormGroup title="Assignment & Status">
+                    <PlantPickerField {...picker} />
+                    <DialogField label="Status" htmlFor="status">
+                        <select id="status" value={status} onChange={(e) => setStatus(e.target.value)}>
+                            <option value="">Select Status</option>
+                            <option value="Spare">Spare</option>
+                            <option value="In Shop">In Shop</option>
+                            <option value="Retired">Retired</option>
+                        </select>
+                    </DialogField>
+                </FormGroup>
                 <AddViewActions isSaving={isSaving} label="Add mixer" onCancel={onClose} />
             </form>
         </AddViewSection>

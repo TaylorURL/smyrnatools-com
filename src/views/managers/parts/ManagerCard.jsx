@@ -1,12 +1,12 @@
 import React from 'react'
 
 import Badge from '../../../components/badges/Badge'
+import CardField from '../../../components/sections/CardField'
 import CardSection from '../../../components/sections/CardSection'
 import { formatCentralCalendarDate } from '../../../utils/plans/PlanUtility'
 import { getRoleColor } from '../../../utils/roles/RoleColorUtility'
 
 function ManagerCard({ manager, plantName, onSelect }) {
-    const roleColor = getRoleColor(manager)
     return (
         <CardSection
             item={manager}
@@ -14,31 +14,22 @@ function ManagerCard({ manager, plantName, onSelect }) {
             itemNumber={`${manager.firstName} ${manager.lastName}`}
             onSelect={onSelect ? () => onSelect(manager) : undefined}
         >
-            <div className="flex justify-between items-center py-1">
-                <div className="text-sm text-text-secondary">Email</div>
-                <div className="text-sm font-medium">{manager.email || 'Not Assigned'}</div>
-            </div>
-            <div className="flex justify-between items-center py-1">
-                <div className="text-sm text-text-secondary">Plant</div>
-                <div className="text-sm font-medium">{plantName || 'None'}</div>
-            </div>
-            <div className="flex justify-between items-center py-1">
-                <div className="text-sm text-text-secondary">Role</div>
-                <div className="text-sm font-medium">
+            <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3">
+                <CardField label="Plant">{plantName || 'None'}</CardField>
+                <CardField label="Role" wide="phone">
                     <Badge
                         variant="custom"
-                        bg={roleColor}
-                        size="md"
-                        weight="semibold"
+                        bg={getRoleColor(manager)}
+                        className="!h-auto min-h-[20px] max-w-full !justify-start !whitespace-normal !text-left !leading-tight"
                         title={`Role: ${manager.roleName}, Weight: ${manager.roleWeight || 0}`}
                     >
                         {manager.roleName || 'Unknown'}
                     </Badge>
-                </div>
-            </div>
-            <div className="flex justify-between items-center py-1">
-                <div className="text-sm text-text-secondary">Last Login</div>
-                <div className="text-sm font-medium">
+                </CardField>
+                <CardField label="Email" wide>
+                    {manager.email || 'Not Assigned'}
+                </CardField>
+                <CardField label="Last Login">
                     {manager.lastLoginAt
                         ? formatCentralCalendarDate(manager.lastLoginAt, {
                               day: 'numeric',
@@ -46,8 +37,8 @@ function ManagerCard({ manager, plantName, onSelect }) {
                               year: 'numeric'
                           })
                         : 'Never'}
-                </div>
-            </div>
+                </CardField>
+            </dl>
         </CardSection>
     )
 }

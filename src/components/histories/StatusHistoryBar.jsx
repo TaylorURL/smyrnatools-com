@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 
 import { getStatusColor } from '../../constants/statuses/StatusPaletteConstants'
 import { Database } from '../../services/database/DatabaseService'
+import Skeleton from '../layout/Skeleton'
 
 /**
  * @param {Object} props
@@ -161,25 +162,17 @@ const StatusHistoryBar = memo(function StatusHistoryBar({ itemId, itemType, curr
         >
             <div className="flex h-1 w-full gap-px overflow-hidden rounded-full bg-bg-hover">
                 {loading ? (
-                    <div
-                        className="h-full w-full animate-shimmer motion-reduce:animate-none"
-                        style={{
-                            background:
-                                'linear-gradient(90deg, var(--bg-hover) 0%, var(--bg-secondary) 50%, var(--bg-hover) 100%)',
-                            backgroundSize: '200% 100%'
-                        }}
-                    />
+                    <Skeleton className="h-full w-full" rounded="rounded-full" />
                 ) : statusPercentages && statusPercentages.length > 0 ? (
                     statusPercentages.map((item, index) => (
                         <div
                             key={index}
-                            className="h-full origin-left motion-reduce:transition-none"
+                            className="h-full origin-left transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none"
                             style={{
                                 background: getStatusColor(item.status),
                                 minWidth: item.percentage > 0 ? '2px' : '0',
                                 opacity: animateIn ? 0.8 : 0,
                                 transform: animateIn ? 'scaleX(1)' : 'scaleX(0)',
-                                transition: 'transform 300ms ease-out, opacity 300ms ease-out',
                                 transitionDelay: `${index * 100}ms`,
                                 width: `${item.percentage}%`
                             }}

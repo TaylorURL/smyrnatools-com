@@ -21,9 +21,6 @@ export const MIXER_STATUS_OPTIONS = [
     { label: 'Retired', value: 'Retired' }
 ]
 
-// Indexed directly by the 1-5 rating value; index 0 is unused.
-export const MIXER_CLEANLINESS_LABELS = [null, 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent']
-
 export const MIXER_CLEANLINESS_MIN_FOR_ACTIVE = 3
 
 export const MIXER_CHIP_OVERDUE_DAYS = 90

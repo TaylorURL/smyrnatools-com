@@ -1,7 +1,7 @@
-/* eslint-disable react/forbid-dom-props */
 import React, { useState } from 'react'
 
-import { FIELD_STYLE, formatVerificationDate } from '../../constants/verifications/VerificationModalConstants'
+import { formatVerificationDate } from '../../constants/verifications/VerificationModalConstants'
+import { DIALOG_TEXTAREA } from '../dialogs/Dialog'
 import Skeleton, { SkeletonStack } from '../layout/Skeleton'
 import { IconButton } from './IconButton'
 import { Section } from './Section'
@@ -9,44 +9,34 @@ import { StatusMarker } from './StatusMarker'
 
 function CommentSkeleton() {
     return (
-        <div className="rounded-md p-3" style={FIELD_STYLE}>
-            <div className="mb-2 flex items-center justify-between">
-                <Skeleton className="h-3 w-24" />
-                <Skeleton className="h-6 w-6" rounded="rounded-md" />
+        <div className="flex items-start gap-2 border-b border-border-light pb-3 last:border-b-0">
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-2/5" />
             </div>
-            <Skeleton className="h-3 w-full mb-1.5" />
-            <Skeleton className="h-3 w-3/5" />
+            <Skeleton className="h-9 w-9 max-md:h-11 max-md:w-11" />
         </div>
     )
 }
 
 function CommentCard({ comment, onDelete, userNames }) {
     return (
-        <div className="rounded-md p-3" style={FIELD_STYLE}>
-            <div className="mb-1.5 flex items-center justify-between gap-2">
-                <span className="text-[11px] font-mono tabular-nums text-text-tertiary">
-                    {formatVerificationDate(comment.createdAt)}
-                </span>
-                <IconButton
-                    icon="fa-trash"
-                    bg="rgba(220, 38, 38, 0.1)"
-                    fg="var(--notice-danger-soft)"
-                    onClick={() => onDelete(comment.id)}
-                    title="Delete comment"
-                />
-            </div>
-            <div className="text-[12.5px] leading-relaxed text-text-primary">{comment.text}</div>
-            {comment.author && userNames[comment.author] && (
-                <div className="mt-2 flex items-center gap-1 text-[11px] text-text-secondary">
-                    <i className="fas fa-user text-[9px]" />
-                    {userNames[comment.author]}
+        <li className="flex items-start gap-2 border-b border-border-light pb-3">
+            <div className="min-w-0 flex-1">
+                <p className="m-0 whitespace-pre-wrap break-words text-[13px] leading-5 text-text-primary">
+                    {comment.text}
+                </p>
+                <div className="mt-1 flex flex-wrap gap-x-2 text-xs text-text-secondary">
+                    {comment.author && userNames[comment.author] && <span>{userNames[comment.author]}</span>}
+                    <span className="tabular-nums">{formatVerificationDate(comment.createdAt)}</span>
                 </div>
-            )}
-        </div>
+            </div>
+            <IconButton icon="fa-trash" tone="danger" onClick={() => onDelete(comment.id)} title="Delete comment" />
+        </li>
     )
 }
 
-function AddCommentComposer({ accentColor, onAddComment }) {
+function AddCommentComposer({ onAddComment }) {
     const [isOpen, setIsOpen] = useState(false)
     const [text, setText] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
@@ -74,42 +64,38 @@ function AddCommentComposer({ accentColor, onAddComment }) {
             <button
                 type="button"
                 onClick={() => setIsOpen(true)}
-                className="flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-border-light bg-transparent px-3 py-2 text-[12px] font-medium text-text-secondary transition-[colors,transform] duration-150 ease-out motion-reduce:transition-none hover:bg-bg-tertiary"
+                className="btn-secondary w-full justify-center max-md:h-11"
             >
-                <i className="fas fa-plus text-[10px]" />
+                <i className="fas fa-plus text-[12px]" aria-hidden="true" />
                 Add a comment
             </button>
         )
     }
 
     return (
-        <div className="rounded-md p-3" style={FIELD_STYLE}>
+        <div className="flex flex-col gap-3">
             <textarea
                 rows={3}
                 placeholder="Write a comment..."
                 aria-label="Write a comment"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                className="w-full resize-none rounded-md px-3 py-2 text-[13px] outline-none focus-visible:outline-none bg-bg-primary border border-border-light text-text-primary placeholder:text-text-tertiary transition-colors duration-150 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30"
+                className={DIALOG_TEXTAREA}
                 autoFocus
             />
-            <div className="mt-2 flex justify-end gap-1.5">
-                <button
-                    type="button"
-                    onClick={reset}
-                    className="rounded-md px-2.5 py-1.5 text-[11.5px] font-medium text-text-secondary transition-[colors,transform] duration-150 ease-out motion-reduce:transition-none hover:bg-bg-tertiary"
-                >
+            <div className="flex justify-end gap-2">
+                <button type="button" onClick={reset} className="btn-secondary max-md:h-11">
                     Cancel
                 </button>
                 <button
                     type="button"
                     onClick={handleSubmit}
                     disabled={!text.trim() || isSubmitting}
-                    className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[11.5px] font-semibold text-white transition-[filter] hover:brightness-105 disabled:opacity-50 disabled:cursor-not-allowed"
-                    style={{ background: accentColor }}
+                    className="btn-secondary max-md:h-11"
                 >
                     <i
-                        className={`fas ${isSubmitting ? 'fa-spinner animate-dv-spin' : 'fa-paper-plane'} text-[10px]`}
+                        className={`fas ${isSubmitting ? 'fa-spinner fa-spin' : 'fa-paper-plane'} text-[12px]`}
+                        aria-hidden="true"
                     />
                     {isSubmitting ? 'Posting' : 'Post comment'}
                 </button>
@@ -118,20 +104,14 @@ function AddCommentComposer({ accentColor, onAddComment }) {
     )
 }
 
-function commentsStatus(comments) {
-    if (comments.length === 0) return <StatusMarker tone="info" />
-    return <StatusMarker count={comments.length} />
-}
-
 function commentsSubtitle(comments) {
     if (comments.length === 0) return 'No prior comments'
     return `${comments.length} prior ${comments.length === 1 ? 'comment' : 'comments'}`
 }
 
 /** The asset's comments, with a composer if the viewer may add one. Comments never block
- *  verifying, so the marker only counts. */
+ *  verifying, so the step is always optional. */
 export default function VerificationCommentsSection({
-    accentColor,
     canAddComment,
     comments,
     expanded,
@@ -145,30 +125,31 @@ export default function VerificationCommentsSection({
         <Section
             title="Comments"
             subtitle={commentsSubtitle(comments)}
-            status={commentsStatus(comments)}
+            status={<StatusMarker tone="optional" />}
             expanded={expanded}
             onToggle={onToggle}
         >
             {isLoadingComments ? (
-                <SkeletonStack count={2}>{() => <CommentSkeleton />}</SkeletonStack>
+                <SkeletonStack count={2} gapClassName="gap-3">
+                    {() => <CommentSkeleton />}
+                </SkeletonStack>
             ) : (
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-3">
                     {comments.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center py-4 text-text-tertiary">
-                            <i className="fas fa-comment-slash text-[20px] mb-1.5" />
-                            <span className="text-[12.5px]">No comments yet</span>
-                        </div>
+                        <p className="m-0 text-center text-[13px] text-text-secondary">No comments yet</p>
                     ) : (
-                        comments.map((comment) => (
-                            <CommentCard
-                                key={comment.id}
-                                comment={comment}
-                                onDelete={onDeleteComment}
-                                userNames={userNames}
-                            />
-                        ))
+                        <ul className="m-0 flex list-none flex-col gap-3 p-0">
+                            {comments.map((comment) => (
+                                <CommentCard
+                                    key={comment.id}
+                                    comment={comment}
+                                    onDelete={onDeleteComment}
+                                    userNames={userNames}
+                                />
+                            ))}
+                        </ul>
                     )}
-                    {canAddComment && <AddCommentComposer accentColor={accentColor} onAddComment={onAddComment} />}
+                    {canAddComment && <AddCommentComposer onAddComment={onAddComment} />}
                 </div>
             )}
         </Section>

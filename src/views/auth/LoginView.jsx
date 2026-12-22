@@ -63,7 +63,7 @@ function LoginView() {
                     onClick={handleBrandClick}
                     aria-expanded={isRevealed}
                     aria-controls="portal-landing"
-                    aria-label={isRevealed ? 'Hide sign-in portal' : 'Reveal sign-in portal'}
+                    aria-label={`Smyrna Portal Operations, fleet and concrete, ${isRevealed ? 'hide' : 'reveal'} sign-in portal`}
                     className={`group flex min-w-0 cursor-pointer items-center gap-3 rounded-[4px] border-none bg-transparent p-0 text-left transition-opacity duration-150 ease-out hover:opacity-90 active:opacity-80 motion-reduce:transition-none ${MEDIA_FOCUS_CLS}`}
                 >
                     <img
@@ -78,7 +78,7 @@ function LoginView() {
                     <span className="flex min-w-0 flex-col leading-tight">
                         <span className="font-heading text-[15px] font-bold tracking-tight text-white">
                             Smyrna Portal
-                        </span>
+                        </span>{' '}
                         <span className="hidden text-[12px] text-white/70 sm:inline">
                             Operations, fleet and concrete
                         </span>

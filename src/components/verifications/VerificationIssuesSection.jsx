@@ -1,78 +1,59 @@
-/* eslint-disable react/forbid-dom-props */
 import React, { useState } from 'react'
 
-import {
-    FIELD_STYLE,
-    formatVerificationDate,
-    getSeverityPalette,
-    PILL_BASE
-} from '../../constants/verifications/VerificationModalConstants'
+import { SEVERITY_TO_TONE } from '../../constants/issues/IssueModalConstants'
+import { formatVerificationDate } from '../../constants/verifications/VerificationModalConstants'
+import Badge from '../badges/Badge'
+import { DIALOG_TEXTAREA } from '../dialogs/Dialog'
+import Notice from '../layout/Notice'
 import Skeleton, { SkeletonStack } from '../layout/Skeleton'
-import { Banner } from './Banner'
+import Switcher from '../layout/Switcher'
 import { IconButton } from './IconButton'
 import { Section } from './Section'
 import { StatusMarker } from './StatusMarker'
 
 function IssueSkeleton() {
     return (
-        <div className="rounded-md p-3" style={FIELD_STYLE}>
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-                <Skeleton className="h-4 w-14" />
-                <Skeleton className="h-3 w-24" />
-                <Skeleton className="h-3 w-20" />
-                <div className="ml-auto flex gap-1">
-                    <Skeleton className="h-7 w-7" />
-                    <Skeleton className="h-7 w-7" />
-                </div>
+        <div className="flex items-start gap-2 border-b border-border-light pb-3 last:border-b-0">
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-5 w-3/5" />
             </div>
-            <Skeleton className="h-3 w-full mb-1.5" />
-            <Skeleton className="h-3 w-4/5" />
+            <Skeleton className="h-9 w-9 max-md:h-11 max-md:w-11" />
         </div>
     )
 }
 
-const SEVERITIES = ['Low', 'Medium', 'High']
+const SEVERITY_OPTIONS = ['Low', 'Medium', 'High'].map((severity) => ({ label: severity, value: severity }))
 
 function IssueCard({ canDelete, issue, onComplete, onDelete, userNames }) {
-    const palette = getSeverityPalette(issue.severity)
     return (
-        <div className="rounded-md p-3" style={FIELD_STYLE}>
-            <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                <span className={PILL_BASE} style={{ background: palette.bg, color: palette.fg }}>
-                    {issue.severity}
-                </span>
-                <span className="flex items-center gap-1 text-[11.5px] text-text-secondary">
-                    <i className="fas fa-user text-[9px]" />
-                    {userNames[issue.created_by] || 'Unknown'}
-                </span>
-                <span className="text-[11px] font-mono tabular-nums text-text-tertiary">
-                    {formatVerificationDate(issue.time_created)}
-                </span>
-                <div className="ml-auto flex gap-1">
-                    <IconButton
-                        icon="fa-check"
-                        bg="rgba(22, 163, 74, 0.12)"
-                        fg="var(--tint-success-ink-deep)"
-                        onClick={() => onComplete(issue.id)}
-                        title="Mark as resolved"
-                    />
-                    {canDelete && (
-                        <IconButton
-                            icon="fa-trash"
-                            bg="rgba(220, 38, 38, 0.1)"
-                            fg="var(--notice-danger-soft)"
-                            onClick={() => onDelete(issue.id)}
-                            title="Delete issue"
-                        />
-                    )}
+        <li className="flex items-start gap-2 border-b border-border-light pb-3">
+            <div className="min-w-0 flex-1">
+                <p className="m-0 whitespace-pre-wrap break-words text-[13px] leading-5 text-text-primary">
+                    {issue.issue}
+                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-secondary">
+                    <Badge tone={SEVERITY_TO_TONE[issue.severity]}>{issue.severity}</Badge>
+                    <span>{userNames[issue.created_by] || 'Unknown'}</span>
+                    <span className="tabular-nums">{formatVerificationDate(issue.time_created)}</span>
                 </div>
             </div>
-            <div className="text-[12.5px] leading-relaxed text-text-primary">{issue.issue}</div>
-        </div>
+            <div className="flex shrink-0 gap-1">
+                <IconButton
+                    icon="fa-check"
+                    tone="success"
+                    onClick={() => onComplete(issue.id)}
+                    title="Mark as resolved"
+                />
+                {canDelete && (
+                    <IconButton icon="fa-trash" tone="danger" onClick={() => onDelete(issue.id)} title="Delete issue" />
+                )}
+            </div>
+        </li>
     )
 }
 
-function AddIssueComposer({ accentColor, onAddIssue }) {
+function AddIssueComposer({ onAddIssue }) {
     const [isOpen, setIsOpen] = useState(false)
     const [text, setText] = useState('')
     const [severity, setSeverity] = useState('Medium')
@@ -102,63 +83,43 @@ function AddIssueComposer({ accentColor, onAddIssue }) {
             <button
                 type="button"
                 onClick={() => setIsOpen(true)}
-                className="flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-border-light bg-transparent px-3 py-2 text-[12px] font-medium text-text-secondary transition-[colors,transform] duration-150 ease-out motion-reduce:transition-none hover:bg-bg-tertiary"
+                className="btn-secondary w-full justify-center max-md:h-11"
             >
-                <i className="fas fa-plus text-[10px]" />
+                <i className="fas fa-plus text-[12px]" aria-hidden="true" />
                 Add an issue
             </button>
         )
     }
 
     return (
-        <div className="rounded-md p-3" style={FIELD_STYLE}>
+        <div className="flex flex-col gap-3">
             <textarea
                 rows={3}
                 placeholder="What's the issue?"
                 aria-label="Describe the issue"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                className="w-full resize-none rounded-md px-3 py-2 text-[13px] outline-none focus-visible:outline-none bg-bg-primary border border-border-light text-text-primary placeholder:text-text-tertiary transition-colors duration-150 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30"
+                className={DIALOG_TEXTAREA}
                 autoFocus
             />
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex gap-1">
-                    {SEVERITIES.map((sev) => {
-                        const palette = getSeverityPalette(sev)
-                        const active = severity === sev
-                        return (
-                            <button
-                                type="button"
-                                key={sev}
-                                onClick={() => setSeverity(sev)}
-                                className="rounded px-2 py-1 text-[12px] font-medium transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none active:opacity-70"
-                                style={{
-                                    background: active ? palette.bg : 'var(--bg-tertiary)',
-                                    color: active ? palette.fg : 'var(--text-secondary)',
-                                    opacity: active ? 1 : 0.7
-                                }}
-                            >
-                                {sev}
-                            </button>
-                        )
-                    })}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex max-md:[&>div]:h-11">
+                    <Switcher ariaLabel="Severity" options={SEVERITY_OPTIONS} value={severity} onChange={setSeverity} />
                 </div>
-                <div className="flex gap-1.5">
-                    <button
-                        type="button"
-                        onClick={reset}
-                        className="rounded-md px-2.5 py-1.5 text-[11.5px] font-medium text-text-secondary transition-[colors,transform] duration-150 ease-out motion-reduce:transition-none hover:bg-bg-tertiary"
-                    >
+                <div className="ml-auto flex gap-2">
+                    <button type="button" onClick={reset} className="btn-secondary max-md:h-11">
                         Cancel
                     </button>
                     <button
                         type="button"
                         onClick={handleSubmit}
                         disabled={!text.trim() || isSubmitting}
-                        className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[11.5px] font-semibold text-white transition-[filter] hover:brightness-105 disabled:opacity-50 disabled:cursor-not-allowed"
-                        style={{ background: accentColor }}
+                        className="btn-secondary max-md:h-11"
                     >
-                        <i className={`fas ${isSubmitting ? 'fa-spinner animate-dv-spin' : 'fa-plus'} text-[10px]`} />
+                        <i
+                            className={`fas ${isSubmitting ? 'fa-spinner fa-spin' : 'fa-plus'} text-[12px]`}
+                            aria-hidden="true"
+                        />
                         {isSubmitting ? 'Adding' : 'Add issue'}
                     </button>
                 </div>
@@ -173,20 +134,21 @@ function buildSubtitle({ hasHighSeverityIssues, openIssues }) {
     return hasHighSeverityIssues ? `${base} · includes high severity` : base
 }
 
-function issuesStatus({ hasHighSeverityIssues, openIssues }) {
+function issuesStatus({ hasHighSeverityIssues, isIssueRequired, openIssues }) {
+    if (isIssueRequired) return <StatusMarker tone="attention" />
     if (openIssues.length === 0) return <StatusMarker tone="done" />
     if (hasHighSeverityIssues) return <StatusMarker tone="warn" />
-    return <StatusMarker count={openIssues.length} />
+    return <StatusMarker tone="optional" />
 }
 
 /** Open issues, with a composer if the viewer may add one. High severity only warns; a truck can
- *  be verified with open issues. */
+ *  be verified with open issues. `isIssueRequired` marks the step missing: a mixer in the shop needs one. */
 export default function VerificationIssuesSection({
-    accentColor,
     canAddIssue,
     canDelete,
     expanded,
     hasHighSeverityIssues,
+    isIssueRequired,
     isLoadingIssues,
     onAddIssue,
     onCompleteIssue,
@@ -199,37 +161,38 @@ export default function VerificationIssuesSection({
         <Section
             title="Maintenance Issues"
             subtitle={buildSubtitle({ hasHighSeverityIssues, openIssues })}
-            status={issuesStatus({ hasHighSeverityIssues, openIssues })}
+            status={issuesStatus({ hasHighSeverityIssues, isIssueRequired, openIssues })}
             expanded={expanded}
             onToggle={onToggle}
         >
             {isLoadingIssues ? (
-                <SkeletonStack count={2}>{() => <IssueSkeleton />}</SkeletonStack>
+                <SkeletonStack count={2} gapClassName="gap-3">
+                    {() => <IssueSkeleton />}
+                </SkeletonStack>
             ) : (
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-3">
                     {hasHighSeverityIssues && (
-                        <Banner tone="danger" icon="fa-exclamation-triangle">
+                        <Notice tone="danger">
                             High-severity issues are open. Consider resolving them before verifying.
-                        </Banner>
+                        </Notice>
                     )}
                     {openIssues.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center py-4 text-text-tertiary">
-                            <i className="fas fa-check-circle text-[20px] mb-1.5 text-text-primary" />
-                            <span className="text-[12.5px]">No open maintenance issues</span>
-                        </div>
+                        <p className="m-0 text-center text-[13px] text-text-secondary">No open maintenance issues</p>
                     ) : (
-                        openIssues.map((issue) => (
-                            <IssueCard
-                                key={issue.id}
-                                canDelete={canDelete}
-                                issue={issue}
-                                onComplete={onCompleteIssue}
-                                onDelete={onDeleteIssue}
-                                userNames={userNames}
-                            />
-                        ))
+                        <ul className="m-0 flex list-none flex-col gap-3 p-0">
+                            {openIssues.map((issue) => (
+                                <IssueCard
+                                    key={issue.id}
+                                    canDelete={canDelete}
+                                    issue={issue}
+                                    onComplete={onCompleteIssue}
+                                    onDelete={onDeleteIssue}
+                                    userNames={userNames}
+                                />
+                            ))}
+                        </ul>
                     )}
-                    {canAddIssue && <AddIssueComposer accentColor={accentColor} onAddIssue={onAddIssue} />}
+                    {canAddIssue && <AddIssueComposer onAddIssue={onAddIssue} />}
                 </div>
             )}
         </Section>

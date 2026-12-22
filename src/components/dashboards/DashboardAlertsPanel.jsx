@@ -45,29 +45,31 @@ function AlertRow({ id, index, message, metric, onClick, severity = 'info', stag
             type={interactive ? 'button' : undefined}
             style={animationStyle}
             className={[
-                'group flex items-center gap-3 w-full px-4 py-2.5 text-left bg-transparent border-0 border-b border-solid border-border-light last:border-b-0',
+                'group flex min-h-11 w-full items-center gap-3 px-4 py-2 text-left bg-transparent border-0 border-b border-solid border-border-light last:border-b-0',
                 'transition-colors duration-150 ease-out',
                 interactive ? 'cursor-pointer hover:bg-bg-hover' : '',
                 interactive
                     ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent'
                     : '',
-                shouldAnimate ? 'animate-dv-fade-in motion-reduce:animate-none' : ''
+                shouldAnimate ? 'animate-fade-in motion-reduce:animate-none' : ''
             ]
                 .filter(Boolean)
                 .join(' ')}
         >
-            <i className={`${config.icon} text-[12px] w-3.5 shrink-0 ${config.iconColor}`} aria-label={config.label} />
-            {id && (
-                <span className="font-mono text-[12px] font-medium shrink-0 min-w-[56px] text-text-primary">{id}</span>
-            )}
-            <span className="text-[13px] flex-1 min-w-0 truncate text-text-secondary">{message}</span>
+            <i
+                className={`${config.icon} w-4 shrink-0 text-center text-[13px] ${config.iconColor}`}
+                role="img"
+                aria-label={config.label}
+            />
+            {id && <span className="min-w-14 shrink-0 font-mono text-[13px] font-medium text-text-primary">{id}</span>}
+            <span className="text-[13px] min-w-0 flex-1 text-text-secondary">{message}</span>
             {metric != null && (
                 <span className="text-[13px] tabular-nums font-semibold shrink-0 text-text-primary">{metric}</span>
             )}
             {interactive && (
                 <i
                     aria-hidden="true"
-                    className="fas fa-chevron-right text-[10px] shrink-0 text-text-tertiary transition-colors duration-150 ease-out group-hover:text-text-secondary"
+                    className="fas fa-chevron-right text-[12px] shrink-0 text-text-tertiary transition-colors duration-150 ease-out group-hover:text-text-secondary"
                 />
             )}
         </Wrapper>
@@ -235,12 +237,12 @@ export default function DashboardAlertsPanel({
                         type="button"
                         onClick={() => setExpanded((prev) => !prev)}
                         aria-expanded={expanded}
-                        className="flex w-full items-center gap-1.5 border-0 bg-transparent px-4 py-2.5 text-left text-[13px] font-medium cursor-pointer text-text-secondary transition-colors duration-150 ease-out hover:text-text-primary hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+                        className="flex min-h-11 w-full items-center gap-2 border-0 bg-transparent px-4 py-2 text-left text-[13px] font-medium cursor-pointer text-text-secondary transition-colors duration-150 ease-out hover:text-text-primary hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
                     >
                         <span>{expanded ? 'Show less' : `View ${hiddenCount} more`}</span>
                         <i
                             aria-hidden="true"
-                            className={`fas fa-chevron-down text-[9px] transition-transform duration-200 ease-out motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`}
+                            className={`fas fa-chevron-down text-[12px] transition-transform duration-200 ease-out motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`}
                         />
                     </button>
                 )}

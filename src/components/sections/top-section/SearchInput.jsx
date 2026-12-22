@@ -7,7 +7,7 @@ export const SearchInput = ({ value, onChange, onClear, placeholder, className =
         <i className="fas fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[12px] text-text-tertiary" />
         <input
             type="search"
-            className={`${CONTROL} w-full pl-8 pr-9 placeholder:text-text-tertiary [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none [&::-webkit-search-results-button]:appearance-none [&::-webkit-search-results-decoration]:appearance-none`}
+            className={`${CONTROL} w-full text-ellipsis pl-8 pr-9 placeholder:text-text-tertiary [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none [&::-webkit-search-results-button]:appearance-none [&::-webkit-search-results-decoration]:appearance-none`}
             placeholder={placeholder}
             value={value || ''}
             onChange={(e) => onChange?.(e.target.value)}

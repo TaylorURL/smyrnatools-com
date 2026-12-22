@@ -1,44 +1,13 @@
-import React, { createContext, useCallback, useContext, useEffect, useId, useRef } from 'react'
+import React, { createContext, useContext, useId } from 'react'
 
 import Dialog, { DIALOG_INPUT, DialogField } from '../dialogs/Dialog'
-
-/** Older callers sized the panel with a Tailwind max width; map those onto
- *  the dialog's sizes. */
-const SIZE_FOR_MAX_WIDTH = {
-    'max-w-2xl': 'lg',
-    'max-w-3xl': 'lg',
-    'max-w-4xl': 'xl',
-    'max-w-lg': 'md',
-    'max-w-md': 'md',
-    'max-w-sm': 'sm',
-    'max-w-xl': 'lg'
-}
 
 /** Lets a `RoleFormField` label point at the `RoleTextInput` inside it. */
 const FieldIdContext = createContext(undefined)
 
 /** Frame for the role admin popups, built from `RoleModalBody` and `RoleModalFooter`. The footer
  *  moves into the dialog's footer bar so it stays put while the body scrolls. */
-function RoleModal({
-    bodyClassName,
-    children,
-    eyebrow,
-    isOpen,
-    maxWidth = 'max-w-md',
-    onClose,
-    size,
-    subtitle,
-    title,
-    toolbar
-}) {
-    // Callers pass an inline close; keep the dialog's `onClose` identity
-    // stable so a re-render doesn't re-run its focus handling.
-    const onCloseRef = useRef(onClose)
-    useEffect(() => {
-        onCloseRef.current = onClose
-    })
-    const handleClose = useCallback(() => onCloseRef.current?.(), [])
-
+function RoleModal({ bodyClassName, children, eyebrow, isOpen, onClose, size, title, toolbar }) {
     const parts = React.Children.toArray(children)
     const footer = parts.filter((child) => child?.type === RoleModalFooter)
     const body = parts.filter((child) => child?.type !== RoleModalFooter)
@@ -46,11 +15,10 @@ function RoleModal({
     return (
         <Dialog
             open={Boolean(isOpen)}
-            onClose={handleClose}
-            size={size || SIZE_FOR_MAX_WIDTH[maxWidth] || 'md'}
+            onClose={onClose}
+            size={size}
             eyebrow={eyebrow}
             title={title}
-            description={subtitle}
             toolbar={toolbar}
             bodyClassName={bodyClassName}
             footer={footer.length > 0 ? footer : undefined}

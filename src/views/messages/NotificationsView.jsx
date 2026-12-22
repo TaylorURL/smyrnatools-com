@@ -13,13 +13,11 @@ import { resolveAttachmentView } from '../../constants/messages/NotificationsCon
 import { useIsMobile } from '../../hooks/devices/useIsMobile'
 import { useConfirm } from '../../hooks/dialogs/useConfirm'
 import { useSharedMessages } from '../../hooks/messages/useSharedMessages'
-import { useAccentColor } from '../../hooks/themes/useAccentColor'
 import { UserService } from '../../services/users/UserService'
 
 /** The inbox: conversations on the left, the open thread on the right (one at a time on phones).
  *  The parts live in `src/components/messages/`. */
 function NotificationsView({ initialConversationId = null }) {
-    const accentColor = useAccentColor()
     const confirm = useConfirm()
     const isMobile = useIsMobile()
     const [composing, setComposing] = useState(false)
@@ -128,8 +126,8 @@ function NotificationsView({ initialConversationId = null }) {
         if (activeConversationId === otherId) setActiveConversationId(null)
     }
 
-    /** Sidebar / context-pane visibility. The right rail is hidden on smaller
-     *  viewports so the thread + sidebar can claim the full width. */
+    /** A phone shows the list or the thread, never both. The right rail also hides itself in CSS
+     *  where the three don't fit. */
     const showSidebar = !isMobile || !activeConversation
     const showThreadPane = !isMobile || !!activeConversation
     const showContextRail = !isMobile && !!activeConversation
@@ -140,7 +138,6 @@ function NotificationsView({ initialConversationId = null }) {
     return (
         <div className="absolute inset-0 flex flex-col bg-bg-secondary">
             <MessagesPageHeader
-                accentColor={accentColor}
                 conversationCount={conversations.length}
                 unreadCount={unreadCount}
                 onMarkAllRead={markAllMsgRead}
@@ -150,7 +147,6 @@ function NotificationsView({ initialConversationId = null }) {
             <div className="flex-1 flex min-h-0">
                 {showSidebar && (
                     <ConversationSidebar
-                        accentColor={accentColor}
                         activeConversationId={activeConversationId}
                         activeFilter={activeFilter}
                         conversations={filteredConversations}
@@ -171,7 +167,6 @@ function NotificationsView({ initialConversationId = null }) {
                         {activeConversation ? (
                             <>
                                 <ChatHeader
-                                    accentColor={accentColor}
                                     conversation={activeConversation}
                                     isMobile={isMobile}
                                     isMuted={activeIsMuted}
@@ -183,14 +178,12 @@ function NotificationsView({ initialConversationId = null }) {
                                     userNames={userNames}
                                 />
                                 <ChatMessages
-                                    accentColor={accentColor}
                                     conversation={activeConversation}
                                     onAttachmentClick={openAttachment}
                                     resolvedUserId={resolvedUserId}
                                     userNames={userNames}
                                 />
                                 <ReplyBar
-                                    accentColor={accentColor}
                                     otherName={userNames[activeConversation.otherId] || 'Unknown'}
                                     onSend={async (body) => {
                                         await sendMessage(activeConversation.otherId, '', body)
@@ -198,14 +191,13 @@ function NotificationsView({ initialConversationId = null }) {
                                 />
                             </>
                         ) : (
-                            <EmptyThreadPane onCompose={() => setComposing(true)} accentColor={accentColor} />
+                            <EmptyThreadPane onCompose={() => setComposing(true)} />
                         )}
                     </div>
                 )}
 
                 {showContextRail && activeConversation && (
                     <ConversationContextRail
-                        accentColor={accentColor}
                         conversation={activeConversation}
                         displayName={userNames[activeConversation.otherId] || 'Loading…'}
                         isMuted={activeIsMuted}
@@ -219,15 +211,12 @@ function NotificationsView({ initialConversationId = null }) {
                 )}
             </div>
 
-            {composing && (
-                <ComposeModal accentColor={accentColor} onSend={sendMessage} onClose={() => setComposing(false)} />
-            )}
+            {composing && <ComposeModal onSend={sendMessage} onClose={() => setComposing(false)} />}
 
             {embeddedView && (
                 <EmbeddedViewModal
                     embeddedView={embeddedView}
                     embeddedViewSearch={embeddedViewSearch}
-                    accentColor={accentColor}
                     onClose={() => {
                         setEmbeddedView(null)
                         setEmbeddedViewSearch('')

@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { DialogField } from '../../components/dialogs/Dialog'
 import PlantPickerField from '../../components/plants/PlantPickerField'
 import AddViewSection, { AddViewActions } from '../../components/sections/AddViewSection'
+import FormGroup from '../../components/sections/FormGroup'
 import usePlantPicker from '../../hooks/plants/usePlantPicker'
 import Trailer from '../../models/trailers/Trailer'
 import { getSessionUserId } from '../../services/auth/SessionService'
@@ -57,66 +58,44 @@ function TrailerAddView({ plants, onClose, onTrailerAdded }) {
     return (
         <AddViewSection title="Add trailer" onClose={onClose} error={error}>
             <form onSubmit={handleSubmit} autoComplete="off">
-                <div className="space-y-4">
-                    <div className="border-b border-border-light pb-2 font-heading text-[15px] font-semibold tracking-tight text-text-primary [&>i]:hidden">
-                        <i className="fas fa-trailer"></i>
-                        <span>Basic Information</span>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <DialogField label="Trailer Number*" htmlFor="trailerNumber">
-                            <input
-                                id="trailerNumber"
-                                type="text"
-                                inputMode="numeric"
-                                value={trailerNumber}
-                                onChange={(e) => setTrailerNumber(e.target.value)}
-                                placeholder="Enter trailer number"
-                                required
-                                autoFocus
-                            />
-                        </DialogField>
-                    </div>
-                </div>
-                <div className="space-y-4">
-                    <div className="border-b border-border-light pb-2 font-heading text-[15px] font-semibold tracking-tight text-text-primary [&>i]:hidden">
-                        <i className="fas fa-building"></i>
-                        <span>Assignment & Type</span>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <PlantPickerField {...picker} />
-                        <DialogField label="Trailer Type" htmlFor="trailerType">
-                            <select
-                                id="trailerType"
-                                value={trailerType}
-                                onChange={(e) => setTrailerType(e.target.value)}
-                            >
-                                <option value="Cement">Cement</option>
-                                <option value="End Dump">End Dump</option>
-                            </select>
-                        </DialogField>
-                    </div>
-                </div>
-                <div className="space-y-4">
-                    <div className="border-b border-border-light pb-2 font-heading text-[15px] font-semibold tracking-tight text-text-primary [&>i]:hidden">
-                        <i className="fas fa-star"></i>
-                        <span>Condition</span>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <DialogField label="Cleanliness Rating" htmlFor="cleanlinessRating">
-                            <select
-                                id="cleanlinessRating"
-                                value={cleanlinessRating}
-                                onChange={(e) => setCleanlinessRating(Number(e.target.value))}
-                            >
-                                {[1, 2, 3, 4, 5].map((rating) => (
-                                    <option key={rating} value={rating}>
-                                        {rating} Star{rating > 1 ? 's' : ''}
-                                    </option>
-                                ))}
-                            </select>
-                        </DialogField>
-                    </div>
-                </div>
+                <FormGroup title="Basic Information">
+                    <DialogField label="Trailer Number*" htmlFor="trailerNumber">
+                        <input
+                            id="trailerNumber"
+                            type="text"
+                            inputMode="numeric"
+                            value={trailerNumber}
+                            onChange={(e) => setTrailerNumber(e.target.value)}
+                            placeholder="Enter trailer number"
+                            required
+                            autoFocus
+                        />
+                    </DialogField>
+                </FormGroup>
+                <FormGroup title="Assignment & Type">
+                    <PlantPickerField {...picker} />
+                    <DialogField label="Trailer Type" htmlFor="trailerType">
+                        <select id="trailerType" value={trailerType} onChange={(e) => setTrailerType(e.target.value)}>
+                            <option value="Cement">Cement</option>
+                            <option value="End Dump">End Dump</option>
+                        </select>
+                    </DialogField>
+                </FormGroup>
+                <FormGroup title="Condition">
+                    <DialogField label="Cleanliness Rating" htmlFor="cleanlinessRating">
+                        <select
+                            id="cleanlinessRating"
+                            value={cleanlinessRating}
+                            onChange={(e) => setCleanlinessRating(Number(e.target.value))}
+                        >
+                            {[1, 2, 3, 4, 5].map((rating) => (
+                                <option key={rating} value={rating}>
+                                    {rating} Star{rating > 1 ? 's' : ''}
+                                </option>
+                            ))}
+                        </select>
+                    </DialogField>
+                </FormGroup>
                 <AddViewActions isSaving={isSaving} label="Add trailer" onCancel={onClose} />
             </form>
         </AddViewSection>

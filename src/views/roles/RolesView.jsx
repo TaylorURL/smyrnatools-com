@@ -2,10 +2,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
 import Badge from '../../components/badges/Badge'
 import EmptyState from '../../components/layout/EmptyState'
+import Notice from '../../components/layout/Notice'
 import TopSection from '../../components/sections/TopSection'
 import { useRolePermissionHandlers } from '../../hooks/roles/useRolePermissionHandlers'
 import { useRolesData } from '../../hooks/roles/useRolesData'
-import { useAccentColor } from '../../hooks/themes/useAccentColor'
 import BulkAddModal from './parts/BulkAddModal'
 import CreateRoleModal from './parts/CreateRoleModal'
 import EditWeightModal from './parts/EditWeightModal'
@@ -30,7 +30,6 @@ function RolesView() {
         updateRolePermissions,
         updateRoleWeight
     } = useRolesData()
-    const accentColor = useAccentColor()
     const [searchQuery, setSearchQuery] = useState('')
     const [showCreateModal, setShowCreateModal] = useState(false)
     const [showBulkAddModal, setShowBulkAddModal] = useState(false)
@@ -109,7 +108,7 @@ function RolesView() {
     if (isLoading && roles.length === 0) return <RolesLoadingSkeleton />
 
     return (
-        <div className="min-h-screen supports-[height:1dvh]:min-h-[100dvh] bg-bg-secondary pb-16">
+        <div className="min-h-screen supports-[height:1dvh]:min-h-[100dvh] bg-bg-secondary pb-6">
             <TopSection
                 title="Roles & Permissions"
                 badge={badge}
@@ -131,10 +130,7 @@ function RolesView() {
                             <Badge
                                 tone="success"
                                 size="lg"
-                                shape="pill"
-                                weight="semibold"
                                 icon="shield-halved"
-                                uppercase={false}
                                 title="You have IT administrator access"
                             >
                                 IT Access
@@ -146,48 +142,38 @@ function RolesView() {
 
             <div className="px-4 md:px-6">
                 {message && (
-                    <div
-                        role="status"
-                        aria-live="polite"
-                        className="mb-4 flex items-center gap-2 rounded-card border border-status-active/30 bg-status-active/10 p-3 text-sm text-text-primary animate-fade-slide-in motion-reduce:animate-none"
-                    >
-                        <i className="fas fa-check-circle shrink-0 text-status-active" aria-hidden="true" />
+                    <Notice tone="success" role="status" aria-live="polite" className="mb-4">
                         {message}
-                    </div>
+                    </Notice>
                 )}
                 {error && (
-                    <div
-                        role="alert"
-                        aria-live="assertive"
-                        className="mb-4 flex items-center gap-2 rounded-card border border-status-danger/30 bg-status-danger/10 p-3 text-sm text-text-primary animate-fade-slide-in motion-reduce:animate-none"
-                    >
-                        <i className="fas fa-exclamation-circle shrink-0 text-status-danger" aria-hidden="true" />
+                    <Notice tone="danger" role="alert" aria-live="assertive" className="mb-4">
                         {error}
-                    </div>
+                    </Notice>
                 )}
 
-                <div className="space-y-3">
-                    {sortedRoles.map((role) => (
-                        <RoleCard
-                            key={role.id}
-                            role={role}
-                            isExpanded={expandedRoleId === role.id}
-                            onToggle={() => setExpandedRoleId(expandedRoleId === role.id ? null : role.id)}
-                            hasITAccess={hasITAccess}
-                            accentColor={accentColor}
-                            onRemovePermission={handleRemovePermission}
-                            onAddPermission={handleAddPermission}
-                            onPastePermissions={handlePastePermissions}
-                            onEditWeight={setEditingWeightRole}
-                            savingPerms={savingPerms}
-                        />
-                    ))}
-                    {sortedRoles.length === 0 && (
-                        <EmptyState icon="fa-shield-alt" title="No Roles Found">
-                            {searchQuery ? 'No roles match your search.' : 'There are no roles in the system yet.'}
-                        </EmptyState>
-                    )}
-                </div>
+                {sortedRoles.length > 0 ? (
+                    <div className="divide-y divide-border-light overflow-hidden rounded-card border border-border-light bg-bg-primary">
+                        {sortedRoles.map((role) => (
+                            <RoleCard
+                                key={role.id}
+                                role={role}
+                                isExpanded={expandedRoleId === role.id}
+                                onToggle={() => setExpandedRoleId(expandedRoleId === role.id ? null : role.id)}
+                                hasITAccess={hasITAccess}
+                                onRemovePermission={handleRemovePermission}
+                                onAddPermission={handleAddPermission}
+                                onPastePermissions={handlePastePermissions}
+                                onEditWeight={setEditingWeightRole}
+                                savingPerms={savingPerms}
+                            />
+                        ))}
+                    </div>
+                ) : (
+                    <EmptyState icon="fa-shield-alt" title="No Roles Found">
+                        {searchQuery ? 'No roles match your search.' : 'There are no roles in the system yet.'}
+                    </EmptyState>
+                )}
             </div>
 
             <CreateRoleModal
@@ -204,7 +190,6 @@ function RolesView() {
                 isOpen={showBulkAddModal}
                 onClose={() => setShowBulkAddModal(false)}
                 roles={roles}
-                accentColor={accentColor}
                 onBulkAdd={handleBulkAdd}
             />
         </div>

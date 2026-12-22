@@ -36,7 +36,7 @@ export default function DashboardHeader({
                             type="button"
                             onClick={onPlantFilterClick}
                             className="btn-secondary"
-                            aria-label="Filter dashboard by plant"
+                            aria-label="Plants, filter dashboard by plant"
                         >
                             <i className="fas fa-sliders text-[12px]" aria-hidden="true" />
                             {!isMobile && <span>Plants</span>}

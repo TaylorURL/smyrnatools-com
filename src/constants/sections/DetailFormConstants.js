@@ -13,12 +13,3 @@ export const DETAIL_FIELD_BUTTON_DISABLED_CLS = 'bg-bg-secondary opacity-80 curs
 export function detailFieldButtonCls(disabled) {
     return disabled ? `${DETAIL_FIELD_BUTTON_CLS} ${DETAIL_FIELD_BUTTON_DISABLED_CLS}` : DETAIL_FIELD_BUTTON_CLS
 }
-
-/** The red Unassign button beside an assignment picker. */
-export const DETAIL_UNASSIGN_BUTTON_CLS =
-    'unassign-operator-button focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
-
-/** The green Undo button shown where Unassign was until something new is assigned. It has its own
- *  class so Unassign's red hover doesn't apply. */
-export const DETAIL_UNDO_BUTTON_CLS =
-    'assign-operator-button focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'

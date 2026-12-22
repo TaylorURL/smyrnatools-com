@@ -6,7 +6,7 @@ const COLOR_BY_TIER = {
     executive: 'var(--status-warning)',
     field: 'var(--status-active)',
     inactive: 'var(--text-tertiary)',
-    manager: 'var(--accent)',
+    manager: 'var(--accent-mark)',
     specialist: 'var(--status-shop)'
 }
 

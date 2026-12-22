@@ -1,12 +1,13 @@
 import React, { useState } from 'react'
 
+import EmptyState from '../../../components/layout/EmptyState'
 import RoleModal, { RoleFormField, RoleModalFooter, RoleTextInput } from '../../../components/roles/RoleModal'
 
 const LINK_BUTTON =
-    'cursor-pointer border-none bg-transparent p-0 text-[12px] font-medium text-text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent'
+    'cursor-pointer rounded-[4px] border-none bg-transparent p-0 text-[12px] font-medium text-text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
 
 /** Adds one permission to many roles at once. Roles that already have it are greyed out. */
-const BulkAddModal = ({ isOpen, onClose, roles, onBulkAdd, accentColor: _accentColor }) => {
+const BulkAddModal = ({ isOpen, onClose, roles, onBulkAdd }) => {
     const [permission, setPermission] = useState('')
     const [selectedRoleIds, setSelectedRoleIds] = useState(new Set())
     const [saving, setSaving] = useState(false)
@@ -82,10 +83,7 @@ const BulkAddModal = ({ isOpen, onClose, roles, onBulkAdd, accentColor: _accentC
             }
         >
             {sortedRoles.length === 0 ? (
-                <div className="flex min-h-[160px] flex-col items-center justify-center gap-1 px-6 text-center">
-                    <p className="m-0 text-[15px] font-medium text-text-primary">No roles yet</p>
-                    <p className="m-0 text-[13px] text-text-secondary">Create a role first, then add permissions.</p>
-                </div>
+                <EmptyState title="No roles yet">Create a role first, then add permissions.</EmptyState>
             ) : (
                 <div role="group" aria-label="Roles">
                     {sortedRoles.map((role) => {
@@ -94,7 +92,7 @@ const BulkAddModal = ({ isOpen, onClose, roles, onBulkAdd, accentColor: _accentC
                         return (
                             <label
                                 key={role.id}
-                                className={`flex items-center gap-3 border-b border-border-light px-6 py-2.5 text-[13px] transition-colors duration-150 ${
+                                className={`flex items-center gap-3 min-h-10 border-b border-border-light px-6 py-2 text-[13px] transition-colors duration-150 ${
                                     alreadyHasIt
                                         ? 'cursor-not-allowed opacity-50'
                                         : isSelected

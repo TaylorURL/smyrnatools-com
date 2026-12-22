@@ -1,5 +1,5 @@
 import DetailViewSection from '../../../components/sections/DetailViewSection'
-import { DETAIL_SELECT_CLS } from '../../../constants/sections/DetailFormConstants'
+import { DETAIL_SELECT_CLS, detailFieldButtonCls } from '../../../constants/sections/DetailFormConstants'
 
 /** An operator's status, plant and position. Pending Start and Training need the training
  *  permission; going Active clears the trainer. Start date shows only for Pending Start. */
@@ -20,8 +20,9 @@ function OperatorAssignmentSection({
         <DetailViewSection.Section id="assignment" title="Assignment" icon="fas fa-building">
             <DetailViewSection.Card title="Assignment Information" icon="fas fa-map-marker-alt">
                 <div className="form-group">
-                    <label>Status</label>
+                    <label htmlFor="operator-status">Status</label>
                     <select
+                        id="operator-status"
                         value={status}
                         onChange={(e) => {
                             const value = e.target.value
@@ -41,8 +42,9 @@ function OperatorAssignmentSection({
                 </div>
                 {status === 'Pending Start' && (
                     <div className="form-group">
-                        <label>Pending Start Date</label>
+                        <label htmlFor="operator-pending-start">Pending Start Date</label>
                         <input
+                            id="operator-pending-start"
                             type="date"
                             value={pendingStartDate || ''}
                             onChange={(e) => setPendingStartDate(e.target.value)}
@@ -55,16 +57,17 @@ function OperatorAssignmentSection({
                     <label>Assigned Plant</label>
                     <button
                         type="button"
-                        className={`operator-select-button form-control text-left ${!canEditOperator ? 'bg-bg-secondary opacity-80 cursor-not-allowed' : ''}`}
+                        className={detailFieldButtonCls(!canEditOperator)}
                         onClick={() => setShowPlantModal(true)}
                         disabled={!canEditOperator}
                     >
-                        <span className="block overflow-hidden text-ellipsis">{plantDisplayText}</span>
+                        <span className="block truncate">{plantDisplayText}</span>
                     </button>
                 </div>
                 <div className="form-group">
-                    <label>Position</label>
+                    <label htmlFor="operator-position">Position</label>
                     <select
+                        id="operator-position"
                         value={position}
                         onChange={(e) => setPosition(e.target.value)}
                         className={DETAIL_SELECT_CLS}
