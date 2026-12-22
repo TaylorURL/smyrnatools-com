@@ -2,12 +2,12 @@ import React from 'react'
 
 import { RATING_LABELS } from '../../constants/histories/HistoryConstants'
 import { DateUtility } from '../../utils/dates/DateUtility'
+import EmptyState from '../layout/EmptyState'
 import StarRating from '../ratings/StarRating'
 import StatCard from '../statistics/StatCard'
 import StatCardGrid from '../statistics/StatCardGrid'
 import UserLabel from '../users/UserLabel'
-import HistoryEmptyState from './HistoryEmptyState'
-import TimelineItem, { TimelineDate, TimelineHeader, TimelineMeta, TimelineSectionTitle } from './TimelineItem'
+import TimelineItem, { Timeline } from './TimelineItem'
 
 /**
  * Operator ratings tab: shows current/average/highest stats plus a reverse-
@@ -16,17 +16,16 @@ import TimelineItem, { TimelineDate, TimelineHeader, TimelineMeta, TimelineSecti
 export default function HistoryRatingsTab({ ratingsData }) {
     if (ratingsData.length === 0) {
         return (
-            <HistoryEmptyState
-                title="No rating history available"
-                subtitle="Rating changes will be charted here once they are recorded."
-            />
+            <EmptyState icon="fa-star" title="No rating history available">
+                Rating changes will be charted here once they are recorded.
+            </EmptyState>
         )
     }
     const avgRating = ratingsData.reduce((sum, d) => sum + d.rating, 0) / ratingsData.length
     const currentRating = ratingsData[ratingsData.length - 1].rating
     const highestRating = Math.max(...ratingsData.map((d) => d.rating))
     return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-6">
             <StatCardGrid>
                 <StatCard
                     label="Current Rating"
@@ -43,29 +42,26 @@ export default function HistoryRatingsTab({ ratingsData }) {
                 />
                 <StatCard label="Total Changes" value={ratingsData.length} />
             </StatCardGrid>
-            <TimelineSectionTitle title="Rating Timeline" />
-            <div className="flex flex-col gap-0">
+            <Timeline title="Rating Timeline">
                 {ratingsData
                     .slice()
                     .reverse()
                     .map((entry, index) => (
-                        <TimelineItem key={index} dotClassName="bg-accent" isLast={index >= ratingsData.length - 1}>
-                            <TimelineHeader
-                                label={
-                                    <span className="inline-flex items-center gap-2">
-                                        <StarRating value={entry.rating} size="xs" tone="warning" />
-                                        <span>{RATING_LABELS[entry.rating]}</span>
-                                    </span>
-                                }
-                                isCurrent={index === 0}
-                            />
-                            <TimelineMeta>
-                                <TimelineDate date={DateUtility.formatDate(entry.timestamp)} />
-                                <UserLabel userId={entry.changedBy} showIcon />
-                            </TimelineMeta>
+                        <TimelineItem
+                            key={index}
+                            date={DateUtility.formatDate(entry.timestamp)}
+                            isCurrent={index === 0}
+                            label={
+                                <>
+                                    <StarRating value={entry.rating} size="xs" tone="warning" />
+                                    {RATING_LABELS[entry.rating]}
+                                </>
+                            }
+                        >
+                            <UserLabel userId={entry.changedBy} size="small" className="mt-1" showIcon />
                         </TimelineItem>
                     ))}
-            </div>
+            </Timeline>
         </div>
     )
 }

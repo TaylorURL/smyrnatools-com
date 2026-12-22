@@ -6,13 +6,7 @@ import { HistoryUtility } from '../../utils/histories/HistoryUtility'
 import StatCard from '../statistics/StatCard'
 import StatCardGrid from '../statistics/StatCardGrid'
 import UserLabel from '../users/UserLabel'
-import TimelineItem, {
-    TimelineDate,
-    TimelineDuration,
-    TimelineHeader,
-    TimelineMeta,
-    TimelineSectionTitle
-} from './TimelineItem'
+import TimelineItem, { Timeline, TimelineSectionTitle } from './TimelineItem'
 
 /** Computes the status distribution (days and percentages) for the overview chart. */
 function computeStatusDistribution(allStatusPeriodsData, currentStatus, totalDaysSinceCreation) {
@@ -42,9 +36,9 @@ function computeStatusDistribution(allStatusPeriodsData, currentStatus, totalDay
 /** Horizontal stacked bar and legend showing how status time was distributed. */
 function StatusDistributionBar({ statusPercentages }) {
     return (
-        <div className="rounded-card border border-border-light bg-bg-primary p-3">
-            <div className="text-[12px] font-medium mb-2 text-text-secondary">Asset Status Distribution</div>
-            <div className="flex h-2 rounded-full overflow-hidden mb-2 bg-bg-tertiary">
+        <div className="flex flex-col gap-3 rounded-card border border-border-light bg-bg-primary p-4">
+            <TimelineSectionTitle title="Asset Status Distribution" />
+            <div className="flex h-3 divide-x-2 divide-bg-primary overflow-hidden rounded-[3px] bg-bg-tertiary">
                 {statusPercentages.map(
                     (sp, idx) =>
                         parseFloat(sp.percentage) > 0 && (
@@ -61,13 +55,13 @@ function StatusDistributionBar({ statusPercentages }) {
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px]">
                 {statusPercentages.map((sp, idx) => (
-                    <span key={idx} className="inline-flex items-center gap-1.5">
+                    <span key={idx} className="inline-flex items-center gap-2">
                         <span
-                            className="inline-block rounded-sm shrink-0 h-2 w-2"
+                            className="h-2 w-2 shrink-0 rounded-full"
                             style={{ background: HistoryUtility.getStatusColor(sp.status) }}
                         />
                         <span className="font-medium text-text-primary">{sp.status}</span>
-                        <span className="tabular-nums text-text-tertiary">
+                        <span className="tabular-nums text-text-secondary">
                             {sp.days}d · {sp.percentage}%
                         </span>
                     </span>
@@ -94,7 +88,7 @@ export default function HistoryOverviewTab({ allStatusPeriodsData, history, item
         totalDaysSinceCreation
     )
     return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-6">
             <StatusDistributionBar statusPercentages={statusPercentages} />
             <StatCardGrid>
                 <StatCard label="Current Status" value={currentStatus} />
@@ -102,18 +96,16 @@ export default function HistoryOverviewTab({ allStatusPeriodsData, history, item
                 <StatCard label="Total Shop Days" value={totalShopDays} />
                 <StatCard label="Days Since Creation" value={totalDaysSinceCreation} />
             </StatCardGrid>
-            <TimelineSectionTitle title="Status Timeline" />
-            <div className="flex flex-col gap-0">
+            <Timeline title="Status Timeline">
                 {allStatusPeriodsData.length === 0 ? (
-                    <TimelineItem dotColor={HistoryUtility.getStatusColor(currentStatus)} isLast>
-                        <TimelineHeader label={currentStatus} isCurrent />
-                        <TimelineMeta>
-                            <TimelineDate date="Since Creation" />
-                            <TimelineDuration text={HistoryUtility.pluralizeDays(statusDaysMap[currentStatus])} />
-                        </TimelineMeta>
-                        <TimelineMeta>
-                            <span className="text-xs text-text-secondary italic">No status changes recorded</span>
-                        </TimelineMeta>
+                    <TimelineItem
+                        date="Since Creation"
+                        dotColor={HistoryUtility.getStatusColor(currentStatus)}
+                        end={HistoryUtility.pluralizeDays(statusDaysMap[currentStatus])}
+                        isCurrent
+                        label={currentStatus}
+                    >
+                        <div className="mt-1 text-[12px] text-text-secondary">No status changes recorded</div>
                     </TimelineItem>
                 ) : (
                     allStatusPeriodsData
@@ -122,34 +114,28 @@ export default function HistoryOverviewTab({ allStatusPeriodsData, history, item
                         .map((period, index) => (
                             <TimelineItem
                                 key={index}
+                                date={`${DateUtility.formatDate(period.startTimestamp)} - ${
+                                    period.endTimestamp ? DateUtility.formatDate(period.endTimestamp) : 'Present'
+                                }`}
                                 dotColor={HistoryUtility.getStatusColor(period.status)}
-                                isLast={index >= allStatusPeriodsData.length - 1}
+                                end={HistoryUtility.pluralizeDays(period.days)}
+                                isCurrent={period.isCurrent}
+                                label={period.status}
                             >
-                                <TimelineHeader label={period.status} isCurrent={period.isCurrent} />
-                                <TimelineMeta>
-                                    <TimelineDate
-                                        date={`${DateUtility.formatDate(period.startTimestamp)}${
-                                            period.endTimestamp
-                                                ? ` - ${DateUtility.formatDate(period.endTimestamp)}`
-                                                : ' - Present'
-                                        }`}
-                                    />
-                                    <TimelineDuration text={HistoryUtility.pluralizeDays(period.days)} />
-                                </TimelineMeta>
-                                <div className="flex items-center gap-3 flex-wrap mt-1">
-                                    <span className="text-xs text-text-secondary">
-                                        Started by: <UserLabel userId={period.changedBy} showIcon={false} />
+                                <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-text-secondary">
+                                    <span>
+                                        Started by: <UserLabel userId={period.changedBy} size="small" />
                                     </span>
                                     {period.endChangedBy && (
-                                        <span className="text-xs text-text-secondary">
-                                            Ended by: <UserLabel userId={period.endChangedBy} showIcon={false} />
+                                        <span>
+                                            Ended by: <UserLabel userId={period.endChangedBy} size="small" />
                                         </span>
                                     )}
                                 </div>
                             </TimelineItem>
                         ))
                 )}
-            </div>
+            </Timeline>
         </div>
     )
 }
