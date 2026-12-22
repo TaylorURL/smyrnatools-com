@@ -4,15 +4,13 @@ import ConfirmDialog from '../../components/dialogs/ConfirmDialog'
 import Toggle from '../../components/layout/Toggle'
 import PlantPickerField from '../../components/plants/PlantPickerField'
 import AddViewSection, { AddViewActions } from '../../components/sections/AddViewSection'
+import FormGroup from '../../components/sections/FormGroup'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { getSessionUserId } from '../../services/auth/SessionService'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
 import ValidationUtility from '../../utils/validations/ValidationUtility'
-
-const SECTION_TITLE_CLS =
-    'm-0 border-b border-border-light pb-2 font-heading text-[15px] font-semibold text-text-primary'
 
 /** Form to add an operator. A name already on the roster asks for confirmation before saving. */
 function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, allowedPlantCodes }) {
@@ -170,129 +168,119 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
         <>
             <AddViewSection title="Add operator" onClose={onClose} error={error}>
                 <form onSubmit={handleSubmit}>
-                    <div className="space-y-4">
-                        <h3 className={SECTION_TITLE_CLS}>Basic Information</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="flex flex-col gap-2">
-                                <label htmlFor="name">Name*</label>
-                                <input
-                                    id="name"
-                                    type="text"
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    placeholder="Enter full name"
-                                    required
-                                />
-                            </div>
-                            <div className="flex flex-col gap-2">
-                                <label htmlFor="phone">Phone</label>
-                                <input
-                                    id="phone"
-                                    type="tel"
-                                    value={phone}
-                                    onChange={(e) => setPhone(e.target.value)}
-                                    placeholder="(555) 555-5555"
-                                />
-                            </div>
-                        </div>
-                    </div>
-                    <div className="space-y-4">
-                        <h3 className={SECTION_TITLE_CLS}>Assignment & Status</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <PlantPickerField
-                                closePicker={() => setIsPlantModalOpen(false)}
-                                isPlantModalOpen={isPlantModalOpen}
-                                openPicker={() => setIsPlantModalOpen(true)}
-                                plantDisplayText={plantDisplayText}
-                                plants={filteredPlants}
-                                selectPlant={(code) => {
-                                    setAssignedPlant(code)
-                                    setIsPlantModalOpen(false)
-                                }}
-                            />
-                            <div className="flex flex-col gap-2">
-                                <label htmlFor="status">Status</label>
-                                <select id="status" value={status} onChange={(e) => setStatus(e.target.value)}>
-                                    <option value="Active">Active</option>
-                                    <option value="Light Duty">Light Duty</option>
-                                    <option value="Terminated">Terminated</option>
-                                    {hasTrainingPermission && <option value="Pending Start">Pending Start</option>}
-                                    {hasTrainingPermission && <option value="Training">Training</option>}
-                                    <option value="No Hire">No Hire</option>
-                                </select>
-                            </div>
-                            {status === 'Pending Start' && (
-                                <div className="flex flex-col gap-2">
-                                    <label htmlFor="pendingStartDate">Pending Start Date</label>
-                                    <input
-                                        id="pendingStartDate"
-                                        type="date"
-                                        value={pendingStartDate}
-                                        onChange={(e) => setPendingStartDate(e.target.value)}
-                                        className="[color-scheme:light] dark:[color-scheme:dark]"
-                                    />
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                    <div className="space-y-4">
-                        <h3 className={SECTION_TITLE_CLS}>Position & Training</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="flex flex-col gap-2">
-                                <label htmlFor="position">Position</label>
-                                <select id="position" value={position} onChange={(e) => setPosition(e.target.value)}>
-                                    <option value="">Select Position</option>
-                                    <option value="Mixer Operator">Mixer Operator</option>
-                                    <option value="Tractor Operator">Tractor Operator</option>
-                                </select>
-                            </div>
-                            {hasTrainingPermission && (
-                                <div className="flex flex-col gap-2">
-                                    <label htmlFor="isTrainer">Trainer Status</label>
-                                    <select
-                                        id="isTrainer"
-                                        value={isTrainer ? 'true' : 'false'}
-                                        onChange={(e) => {
-                                            const isTrainerValue = e.target.value === 'true'
-                                            setIsTrainer(isTrainerValue)
-                                            if (isTrainerValue) {
-                                                setAssignedTrainer('0')
-                                            }
-                                        }}
-                                    >
-                                        <option value="false">Not a Trainer</option>
-                                        <option value="true">Trainer</option>
-                                    </select>
-                                </div>
-                            )}
-                            {hasTrainingPermission && (status === 'Training' || status === 'Pending Start') && (
-                                <div className="flex flex-col gap-2">
-                                    <label htmlFor="assignedTrainer">Assigned Trainer</label>
-                                    <select
-                                        id="assignedTrainer"
-                                        value={assignedTrainer}
-                                        onChange={(e) => setAssignedTrainer(e.target.value)}
-                                        disabled={isTrainer}
-                                    >
-                                        <option value="0">None</option>
-                                        {operators
-                                            .filter((operator) => operator.isTrainer)
-                                            .map((trainer) => (
-                                                <option key={trainer.employeeId} value={trainer.employeeId}>
-                                                    {trainer.name}
-                                                </option>
-                                            ))}
-                                    </select>
-                                    {operators.filter((op) => op.isTrainer).length === 0 && (
-                                        <span className="text-[12px] text-text-secondary">No trainers available</span>
-                                    )}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                    <div className="space-y-4">
-                        <h3 className={SECTION_TITLE_CLS}>CDL Restrictions</h3>
+                    <FormGroup title="Basic Information">
                         <div className="flex flex-col gap-2">
+                            <label htmlFor="name">Name*</label>
+                            <input
+                                id="name"
+                                type="text"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                placeholder="Enter full name"
+                                required
+                            />
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <label htmlFor="phone">Phone</label>
+                            <input
+                                id="phone"
+                                type="tel"
+                                value={phone}
+                                onChange={(e) => setPhone(e.target.value)}
+                                placeholder="(555) 555-5555"
+                            />
+                        </div>
+                    </FormGroup>
+                    <FormGroup title="Assignment & Status">
+                        <PlantPickerField
+                            closePicker={() => setIsPlantModalOpen(false)}
+                            isPlantModalOpen={isPlantModalOpen}
+                            openPicker={() => setIsPlantModalOpen(true)}
+                            plantDisplayText={plantDisplayText}
+                            plants={filteredPlants}
+                            selectPlant={(code) => {
+                                setAssignedPlant(code)
+                                setIsPlantModalOpen(false)
+                            }}
+                        />
+                        <div className="flex flex-col gap-2">
+                            <label htmlFor="status">Status</label>
+                            <select id="status" value={status} onChange={(e) => setStatus(e.target.value)}>
+                                <option value="Active">Active</option>
+                                <option value="Light Duty">Light Duty</option>
+                                <option value="Terminated">Terminated</option>
+                                {hasTrainingPermission && <option value="Pending Start">Pending Start</option>}
+                                {hasTrainingPermission && <option value="Training">Training</option>}
+                                <option value="No Hire">No Hire</option>
+                            </select>
+                        </div>
+                        {status === 'Pending Start' && (
+                            <div className="flex flex-col gap-2">
+                                <label htmlFor="pendingStartDate">Pending Start Date</label>
+                                <input
+                                    id="pendingStartDate"
+                                    type="date"
+                                    value={pendingStartDate}
+                                    onChange={(e) => setPendingStartDate(e.target.value)}
+                                    className="[color-scheme:light] dark:[color-scheme:dark]"
+                                />
+                            </div>
+                        )}
+                    </FormGroup>
+                    <FormGroup title="Position & Training">
+                        <div className="flex flex-col gap-2">
+                            <label htmlFor="position">Position</label>
+                            <select id="position" value={position} onChange={(e) => setPosition(e.target.value)}>
+                                <option value="">Select Position</option>
+                                <option value="Mixer Operator">Mixer Operator</option>
+                                <option value="Tractor Operator">Tractor Operator</option>
+                            </select>
+                        </div>
+                        {hasTrainingPermission && (
+                            <div className="flex flex-col gap-2">
+                                <label htmlFor="isTrainer">Trainer Status</label>
+                                <select
+                                    id="isTrainer"
+                                    value={isTrainer ? 'true' : 'false'}
+                                    onChange={(e) => {
+                                        const isTrainerValue = e.target.value === 'true'
+                                        setIsTrainer(isTrainerValue)
+                                        if (isTrainerValue) {
+                                            setAssignedTrainer('0')
+                                        }
+                                    }}
+                                >
+                                    <option value="false">Not a Trainer</option>
+                                    <option value="true">Trainer</option>
+                                </select>
+                            </div>
+                        )}
+                        {hasTrainingPermission && (status === 'Training' || status === 'Pending Start') && (
+                            <div className="flex flex-col gap-2">
+                                <label htmlFor="assignedTrainer">Assigned Trainer</label>
+                                <select
+                                    id="assignedTrainer"
+                                    value={assignedTrainer}
+                                    onChange={(e) => setAssignedTrainer(e.target.value)}
+                                    disabled={isTrainer}
+                                >
+                                    <option value="0">None</option>
+                                    {operators
+                                        .filter((operator) => operator.isTrainer)
+                                        .map((trainer) => (
+                                            <option key={trainer.employeeId} value={trainer.employeeId}>
+                                                {trainer.name}
+                                            </option>
+                                        ))}
+                                </select>
+                                {operators.filter((op) => op.isTrainer).length === 0 && (
+                                    <span className="text-[12px] text-text-secondary">No trainers available</span>
+                                )}
+                            </div>
+                        )}
+                    </FormGroup>
+                    <FormGroup title="CDL Restrictions">
+                        <div className="flex flex-col gap-2 sm:col-span-2">
                             <label className="flex cursor-pointer items-center gap-3">
                                 <Toggle
                                     aria-describedby="automaticRestrictionHelp"
@@ -306,7 +294,7 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
                                 Enable if the operator has a CDL restriction for automatic transmission only
                             </span>
                         </div>
-                    </div>
+                    </FormGroup>
                     <AddViewActions isSaving={isSaving} label="Add operator" onCancel={onClose} />
                 </form>
             </AddViewSection>

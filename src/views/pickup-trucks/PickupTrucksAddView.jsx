@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
 
-import AssetFormGroup from '../../components/assets/AssetFormGroup'
 import { DialogField } from '../../components/dialogs/Dialog'
 import PlantPickerField from '../../components/plants/PlantPickerField'
 import AddViewSection, { AddViewActions } from '../../components/sections/AddViewSection'
+import FormGroup from '../../components/sections/FormGroup'
 import usePlantPicker from '../../hooks/plants/usePlantPicker'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { getSessionUserId } from '../../services/auth/SessionService'
@@ -64,7 +64,7 @@ function PickupTrucksAddView({ onClose, onAdded }) {
     return (
         <AddViewSection title="Add pickup truck" onClose={onClose} error={error}>
             <form onSubmit={handleSubmit} autoComplete="off">
-                <AssetFormGroup title="Basic Information">
+                <FormGroup title="Basic Information">
                     <DialogField label="VIN" htmlFor="vin" hint="Letters I, O, and Q are not used.">
                         <input
                             id="vin"
@@ -102,8 +102,8 @@ function PickupTrucksAddView({ onClose, onAdded }) {
                             placeholder="Enter model"
                         />
                     </DialogField>
-                </AssetFormGroup>
-                <AssetFormGroup title="Assignment & Status">
+                </FormGroup>
+                <FormGroup title="Assignment & Status">
                     <PlantPickerField {...picker} />
                     <DialogField label="Status" htmlFor="status">
                         <select id="status" value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -115,8 +115,8 @@ function PickupTrucksAddView({ onClose, onAdded }) {
                             <option value="Sold">Sold</option>
                         </select>
                     </DialogField>
-                </AssetFormGroup>
-                <AssetFormGroup title="Usage Details">
+                </FormGroup>
+                <FormGroup title="Usage Details">
                     <DialogField label="Assigned" htmlFor="assigned">
                         <input
                             id="assigned"
@@ -146,7 +146,7 @@ function PickupTrucksAddView({ onClose, onAdded }) {
                             />
                         </DialogField>
                     </div>
-                </AssetFormGroup>
+                </FormGroup>
                 <AddViewActions isSaving={isSaving} label="Add pickup truck" onCancel={onClose} />
             </form>
         </AddViewSection>

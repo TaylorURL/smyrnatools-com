@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react'
 
-import AssetFormGroup from '../../components/assets/AssetFormGroup'
 import { DialogField } from '../../components/dialogs/Dialog'
 import PlantPickerField from '../../components/plants/PlantPickerField'
 import AddViewSection, { AddViewActions } from '../../components/sections/AddViewSection'
+import FormGroup from '../../components/sections/FormGroup'
 import usePlantPicker from '../../hooks/plants/usePlantPicker'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { Mixer } from '../../models/mixers/Mixer'
@@ -74,7 +74,7 @@ function MixerAddView({ plants, onClose, onMixerAdded }) {
     return (
         <AddViewSection title="Add mixer" onClose={onClose} error={error}>
             <form onSubmit={handleSubmit} autoComplete="off">
-                <AssetFormGroup title="Basic Information">
+                <FormGroup title="Basic Information">
                     <DialogField label="Truck Number*" htmlFor="truckNumber">
                         <input
                             id="truckNumber"
@@ -98,8 +98,8 @@ function MixerAddView({ plants, onClose, onMixerAdded }) {
                             step="any"
                         />
                     </DialogField>
-                </AssetFormGroup>
-                <AssetFormGroup title="Assignment & Status">
+                </FormGroup>
+                <FormGroup title="Assignment & Status">
                     <PlantPickerField {...picker} />
                     <DialogField label="Status" htmlFor="status">
                         <select id="status" value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -109,7 +109,7 @@ function MixerAddView({ plants, onClose, onMixerAdded }) {
                             <option value="Retired">Retired</option>
                         </select>
                     </DialogField>
-                </AssetFormGroup>
+                </FormGroup>
                 <AddViewActions isSaving={isSaving} label="Add mixer" onCancel={onClose} />
             </form>
         </AddViewSection>

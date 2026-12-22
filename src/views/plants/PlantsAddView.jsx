@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 
 import AddViewSection, { ADD_VIEW_ERROR_ID, AddViewActions } from '../../components/sections/AddViewSection'
+import FormGroup from '../../components/sections/FormGroup'
 import { PlantService } from '../../services/plants/PlantService'
 
 /** Slide-in form for creating a new plant record with a unique plant code and name. */
@@ -60,38 +61,33 @@ function PlantsAddView({ onClose, onPlantAdded }) {
     return (
         <AddViewSection title="Add plant" onClose={onClose} error={error}>
             <form onSubmit={handleSubmit} autoComplete="off">
-                <div className="flex flex-col gap-4">
-                    <div className="border-b border-border-light pb-2 font-heading text-[15px] font-semibold text-text-primary">
-                        Plant Information
+                <FormGroup title="Plant Information">
+                    <div className="flex flex-col gap-2">
+                        <label htmlFor="plantCode">Plant Code*</label>
+                        <input
+                            id="plantCode"
+                            type="text"
+                            {...invalidProps('plantCode')}
+                            value={plantCode}
+                            onChange={(e) => setPlantCode(e.target.value)}
+                            placeholder="Enter plant code"
+                            required
+                            autoFocus
+                        />
                     </div>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div className="flex flex-col gap-2">
-                            <label htmlFor="plantCode">Plant Code*</label>
-                            <input
-                                id="plantCode"
-                                type="text"
-                                {...invalidProps('plantCode')}
-                                value={plantCode}
-                                onChange={(e) => setPlantCode(e.target.value)}
-                                placeholder="Enter plant code"
-                                required
-                                autoFocus
-                            />
-                        </div>
-                        <div className="flex flex-col gap-2">
-                            <label htmlFor="plantName">Plant Name*</label>
-                            <input
-                                id="plantName"
-                                type="text"
-                                {...invalidProps('plantName')}
-                                value={plantName}
-                                onChange={(e) => setPlantName(e.target.value)}
-                                placeholder="Enter plant name"
-                                required
-                            />
-                        </div>
+                    <div className="flex flex-col gap-2">
+                        <label htmlFor="plantName">Plant Name*</label>
+                        <input
+                            id="plantName"
+                            type="text"
+                            {...invalidProps('plantName')}
+                            value={plantName}
+                            onChange={(e) => setPlantName(e.target.value)}
+                            placeholder="Enter plant name"
+                            required
+                        />
                     </div>
-                </div>
+                </FormGroup>
                 <AddViewActions isSaving={isSaving} label="Add plant" onCancel={onClose} />
             </form>
         </AddViewSection>

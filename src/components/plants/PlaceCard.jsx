@@ -18,7 +18,7 @@ export default function PlaceCard({ badge, children, code, footer, label, mark, 
                         <span className="truncate">#{code}</span>
                         {mark}
                     </button>
-                    <div className="truncate text-[13px] text-text-secondary">{subtitle}</div>
+                    <div className="min-w-0 break-words text-[13px] text-text-secondary">{subtitle}</div>
                 </div>
                 {badge}
             </div>
@@ -33,7 +33,7 @@ export function PlaceCardField({ label, value, wide = false }) {
     return (
         <div className={`flex min-w-0 flex-col ${wide ? 'col-span-2' : ''}`}>
             <span className="text-xs font-medium text-text-secondary">{label}</span>
-            <span className="truncate text-[13px] text-text-primary">{value}</span>
+            <span className="min-w-0 break-words text-[13px] text-text-primary">{value}</span>
         </div>
     )
 }

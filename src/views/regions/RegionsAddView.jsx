@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 
 import AddViewSection, { AddViewActions } from '../../components/sections/AddViewSection'
+import FormGroup from '../../components/sections/FormGroup'
 import { PlantService } from '../../services/plants/PlantService'
 
 /**
@@ -54,52 +55,47 @@ function RegionsAddView({ onClose, onRegionAdded }) {
     return (
         <AddViewSection title="Add region" onClose={onClose} error={error}>
             <form onSubmit={handleSubmit} autoComplete="off">
-                <div className="flex flex-col gap-4">
-                    <div className="border-b border-border-light pb-2 font-heading text-[15px] font-semibold text-text-primary">
-                        Region Information
+                <FormGroup title="Region Information">
+                    <div className="flex flex-col gap-2">
+                        <label htmlFor="regionCode">Region Code*</label>
+                        <input
+                            id="regionCode"
+                            type="text"
+                            value={regionCode}
+                            onChange={(e) => setRegionCode(e.target.value)}
+                            placeholder="Enter region code"
+                            required
+                            autoFocus
+                        />
                     </div>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div className="flex flex-col gap-2">
-                            <label htmlFor="regionCode">Region Code*</label>
-                            <input
-                                id="regionCode"
-                                type="text"
-                                value={regionCode}
-                                onChange={(e) => setRegionCode(e.target.value)}
-                                placeholder="Enter region code"
-                                required
-                                autoFocus
-                            />
-                        </div>
-                        <div className="flex flex-col gap-2">
-                            <label htmlFor="regionName">Region Name*</label>
-                            <input
-                                id="regionName"
-                                type="text"
-                                value={regionName}
-                                onChange={(e) => setRegionName(e.target.value)}
-                                placeholder="Enter region name"
-                                required
-                            />
-                        </div>
-                        <div className="flex flex-col gap-2">
-                            <label htmlFor="regionType">Type*</label>
-                            <select
-                                id="regionType"
-                                value={regionType}
-                                onChange={(e) => setRegionType(e.target.value)}
-                                required
-                            >
-                                <option value="" disabled>
-                                    Select Type
-                                </option>
-                                <option value="Concrete">Concrete</option>
-                                <option value="Aggregate">Aggregate</option>
-                                <option value="Office">Office</option>
-                            </select>
-                        </div>
+                    <div className="flex flex-col gap-2">
+                        <label htmlFor="regionName">Region Name*</label>
+                        <input
+                            id="regionName"
+                            type="text"
+                            value={regionName}
+                            onChange={(e) => setRegionName(e.target.value)}
+                            placeholder="Enter region name"
+                            required
+                        />
                     </div>
-                </div>
+                    <div className="flex flex-col gap-2">
+                        <label htmlFor="regionType">Type*</label>
+                        <select
+                            id="regionType"
+                            value={regionType}
+                            onChange={(e) => setRegionType(e.target.value)}
+                            required
+                        >
+                            <option value="" disabled>
+                                Select Type
+                            </option>
+                            <option value="Concrete">Concrete</option>
+                            <option value="Aggregate">Aggregate</option>
+                            <option value="Office">Office</option>
+                        </select>
+                    </div>
+                </FormGroup>
                 <AddViewActions isSaving={isSaving} label="Add region" onCancel={onClose} />
             </form>
         </AddViewSection>
