@@ -5,6 +5,8 @@ import MessageService from '../../services/messages/MessageService'
 import UserUtility from '../../utils/users/UserUtility'
 import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../dialogs/Dialog'
 import DialogListRow from '../dialogs/DialogListRow'
+import EmptyState from '../layout/EmptyState'
+import Notice from '../layout/Notice'
 import UserAvatar from '../users/UserAvatar'
 
 /** Role and plant under a recipient's name. */
@@ -117,12 +119,12 @@ export default function ComposeModal({ onClose, onSend }) {
             }
         >
             {sent ? (
-                <div className="flex min-h-[120px] flex-col items-center justify-center gap-1 text-center">
-                    <p className="m-0 text-[15px] font-medium text-text-primary">
-                        Sent to {selectedRecipient?.firstName} {selectedRecipient?.lastName}
-                    </p>
-                    <p className="m-0 text-[13px] text-text-secondary">They will receive it in their messages.</p>
-                </div>
+                <EmptyState
+                    icon="fa-paper-plane"
+                    title={`Sent to ${selectedRecipient?.firstName} ${selectedRecipient?.lastName}`}
+                >
+                    They will receive it in their messages.
+                </EmptyState>
             ) : (
                 <div className="flex flex-col gap-4">
                     <DialogField label="To" htmlFor={toId}>
@@ -255,12 +257,9 @@ export default function ComposeModal({ onClose, onSend }) {
                     </DialogField>
 
                     {error && (
-                        <div
-                            role="alert"
-                            className="rounded-[4px] border border-[color:var(--notice-danger-border)] bg-[color:var(--notice-danger-bg)] px-3 py-2 text-[13px] text-[color:var(--notice-danger-strong)]"
-                        >
+                        <Notice tone="danger" role="alert">
                             {error}
-                        </div>
+                        </Notice>
                     )}
                 </div>
             )}

@@ -1,7 +1,7 @@
 import React from 'react'
 
 import DateUtility from '../../utils/dates/DateUtility'
-import { Banner } from './Banner'
+import Notice from '../layout/Notice'
 import { RequiredHint } from './RequiredHint'
 import { Section } from './Section'
 import { SimpleField } from './SimpleField'
@@ -163,7 +163,7 @@ export default function VerificationChecklistSection({
                         hint="Service is overdue after six months. Verify by checking hours of service on the asset."
                     >
                         {lastServiceDate && serviceOverdue && (
-                            <Banner icon="fa-clock">Service is overdue. Schedule service for this asset.</Banner>
+                            <Notice icon="fa-clock">Service is overdue. Schedule service for this asset.</Notice>
                         )}
                     </SimpleField>
                 )}

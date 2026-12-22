@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
-import { AssetDetailFooterActions, AssetDetailHeaderActions } from '../../components/assets/AssetDetailActions'
+import AssetDetailHeaderActions from '../../components/assets/AssetDetailHeaderActions'
 import AssetVehicleInfoCard from '../../components/assets/AssetVehicleInfoCard'
 import PlantDropdownModal from '../../components/plants/PlantDropdownModal'
 import CommentModalSection from '../../components/sections/CommentModalSection'
+import RecordFooterActions from '../../components/sections/detail-view/RecordFooterActions'
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import HistoryViewSection from '../../components/sections/HistoryViewSection'
 import IssueModalSection from '../../components/sections/IssueModalSection'
@@ -354,7 +355,8 @@ function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {
                 }
                 footerActions={
                     canEditPickup && (
-                        <AssetDetailFooterActions
+                        <RecordFooterActions
+                            canSave
                             canDelete={canDeletePickup}
                             isSaving={isSaving}
                             onDelete={() => setShowDeleteConfirmation(true)}

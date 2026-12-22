@@ -6,7 +6,7 @@ import {
     MIXER_STATUS_OPTIONS
 } from '../../constants/mixers/MixerDetailConstants'
 import { DETAIL_SELECT_CLS } from '../../constants/sections/DetailFormConstants'
-import AssetNotice from '../assets/AssetNotice'
+import Notice from '../layout/Notice'
 import DetailViewSection from '../sections/DetailViewSection'
 
 /** Truck number, status, and shop status when In Shop. Changing status is async because leaving
@@ -62,14 +62,14 @@ export default function MixerTruckDetailsCard({
                     ))}
                 </select>
                 {isCleanlinessBlocking && (
-                    <AssetNotice className="mt-2">Cleanliness must be 3+ stars to set Active status</AssetNotice>
+                    <Notice className="mt-2">Cleanliness must be 3+ stars to set Active status</Notice>
                 )}
             </div>
             {status === 'Spare' && (
-                <AssetNotice>
+                <Notice>
                     If this truck is not runnable, it needs to be set as &quot;In Shop&quot; with the appropriate shop
                     status selected
-                </AssetNotice>
+                </Notice>
             )}
             {status === 'In Shop' && (
                 <>
@@ -89,7 +89,7 @@ export default function MixerTruckDetailsCard({
                             ))}
                         </select>
                     </div>
-                    <AssetNotice tone="info">{shopStatusNote}</AssetNotice>
+                    <Notice tone="info">{shopStatusNote}</Notice>
                 </>
             )}
         </DetailViewSection.Card>

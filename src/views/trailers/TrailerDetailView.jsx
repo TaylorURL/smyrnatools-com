@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react'
 
 import AssetAssignmentCard from '../../components/assets/AssetAssignmentCard'
-import { AssetDetailFooterActions, AssetDetailHeaderActions } from '../../components/assets/AssetDetailActions'
+import AssetDetailHeaderActions from '../../components/assets/AssetDetailHeaderActions'
 import AssetRatingField from '../../components/assets/AssetRatingField'
+import RecordFooterActions from '../../components/sections/detail-view/RecordFooterActions'
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { useBeforeUnloadGuard } from '../../hooks/trailers/useBeforeUnloadGuard'
@@ -373,7 +374,8 @@ function TrailerDetailView({ trailer: initialTrailer, trailerId, onClose }) {
                 }
                 footerActions={
                     canEditTrailer && (
-                        <AssetDetailFooterActions
+                        <RecordFooterActions
+                            canSave
                             canDelete={canDeleteTrailer}
                             isSaving={isSaving}
                             onDelete={() => setShowDeleteConfirmation(true)}

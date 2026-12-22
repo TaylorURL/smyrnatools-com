@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 
+import RecordFooterActions from '../../components/sections/detail-view/RecordFooterActions'
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import { useAuth } from '../../hooks/auth/useAuth'
 import { useManagerFilteredPlants } from '../../hooks/managers/useManagerFilteredPlants'
@@ -15,7 +16,6 @@ import APIUtility from '../../utils/network/APIUtility'
 import { PASSWORD_REQUIREMENT, ValidationUtility } from '../../utils/validations/ValidationUtility'
 import ManagerAssignmentCard from './detail/ManagerAssignmentCard'
 import ManagerBasicInfoCard from './detail/ManagerBasicInfoCard'
-import ManagerDetailFooterActions from './detail/ManagerDetailFooterActions'
 import ManagerDetailModals from './detail/ManagerDetailModals'
 import ManagerReadOnlyBanner from './detail/ManagerReadOnlyBanner'
 import ManagerSecuritySection from './detail/ManagerSecuritySection'
@@ -290,13 +290,12 @@ function ManagerDetailView({ managerId, onClose }) {
             notFoundMessage="Manager Not Found"
             notFoundDescription="Could not find the requested manager. They may have been deleted."
             footerActions={
-                <ManagerDetailFooterActions
-                    isReadOnly={isReadOnly}
-                    canEditManager={canEditManager}
-                    canDeleteManager={canDeleteManager}
+                <RecordFooterActions
+                    canDelete={canDeleteManager}
+                    canSave={!isReadOnly && canEditManager}
                     isSaving={isSaving}
+                    onDelete={() => setShowDeleteConfirmation(true)}
                     onSave={handleSave}
-                    onRequestDelete={() => setShowDeleteConfirmation(true)}
                 />
             }
             showDeleteConfirmation={showDeleteConfirmation}

@@ -3,6 +3,7 @@ import React from 'react'
 import Badge from '../../../components/badges/Badge'
 import CountBubble from '../../../components/badges/CountBubble'
 import StarRating from '../../../components/ratings/StarRating'
+import CardField from '../../../components/sections/CardField'
 import { getStatusTone } from '../../../constants/statuses/StatusPaletteConstants'
 
 const BUTTON_CLASS =
@@ -139,9 +140,8 @@ function AssetGridCard({
                     const warning = field.isOverdue?.(item) ? 'Overdue' : field.getWarning?.(item)
                     const isMonospace = field.type === 'monospace'
                     return (
-                        <div key={field.label} className={`min-w-0 ${isMonospace ? 'col-span-2' : ''}`}>
-                            <dt className="text-xs font-medium text-text-secondary">{field.label}</dt>
-                            <dd className="m-0 flex min-h-5 flex-wrap items-center gap-x-2 text-[13px] text-text-primary">
+                        <CardField key={field.label} label={field.label} wide={isMonospace}>
+                            <span className="flex min-h-5 flex-wrap items-center gap-x-2">
                                 {field.type === 'stars' ? (
                                     <StarRating value={value || 0} tone="warning" size="sm" />
                                 ) : (
@@ -152,8 +152,8 @@ function AssetGridCard({
                                     </span>
                                 )}
                                 {warning && <span className="text-[12px] text-status-danger">{warning}</span>}
-                            </dd>
-                        </div>
+                            </span>
+                        </CardField>
                     )
                 })}
             </dl>

@@ -1,6 +1,7 @@
 import React, { useId } from 'react'
 
 import Dialog, { DIALOG_INPUT, DialogField } from '../dialogs/Dialog'
+import Notice from '../layout/Notice'
 
 /** Collects the current, new and confirmed password and hands them to `onSubmit`. The parent
  *  validates them; this modal only shows the fields. */
@@ -44,13 +45,9 @@ export default function PasswordModal({
         >
             <form id={formId} onSubmit={onSubmit} className="flex flex-col gap-4">
                 {passwordError && (
-                    <div
-                        role="alert"
-                        aria-live="assertive"
-                        className="rounded-[4px] border border-[color:var(--notice-danger-border)] bg-[color:var(--notice-danger-bg)] px-3 py-2 text-[13px] text-[color:var(--notice-danger-strong)]"
-                    >
+                    <Notice tone="danger" role="alert" aria-live="assertive">
                         {passwordError}
-                    </div>
+                    </Notice>
                 )}
                 <DialogField label="Current password" htmlFor={currentId}>
                     <input

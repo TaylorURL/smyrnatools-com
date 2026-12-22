@@ -8,6 +8,7 @@ import DashboardPodcastPanel from '../../components/dashboards/DashboardPodcastP
 import { LeadSkeleton, PeopleSkeleton } from '../../components/dashboards/DashboardSkeleton'
 import EmbeddedViewModal from '../../components/dashboards/EmbeddedViewModal'
 import FleetOverviewSection from '../../components/dashboards/FleetOverviewSection'
+import Notice from '../../components/layout/Notice'
 import StaleNotesPrompt from '../../components/notes/StaleNotesPrompt'
 import PlantDropdownModal from '../../components/plants/PlantDropdownModal'
 import { useAnimatedStats } from '../../hooks/dashboards/useAnimatedStats'
@@ -262,15 +263,21 @@ export default function DashboardView() {
                         openIssues={openIssues}
                     />
                     {error && (
-                        <div
+                        <Notice
+                            tone="danger"
                             role="alert"
-                            className="flex items-center justify-between gap-4 rounded-card border border-status-danger/30 bg-status-danger/5 px-4 py-3 text-text-primary animate-fade-in-fast motion-reduce:animate-none"
+                            action={
+                                <button
+                                    type="button"
+                                    onClick={() => setRefreshKey((v) => v + 1)}
+                                    className="btn-secondary"
+                                >
+                                    Retry
+                                </button>
+                            }
                         >
-                            <span className="text-[13px] font-medium">{error}</span>
-                            <button type="button" onClick={() => setRefreshKey((v) => v + 1)} className="btn-secondary">
-                                Retry
-                            </button>
-                        </div>
+                            {error}
+                        </Notice>
                     )}
                     <div
                         className="grid grid-cols-1 gap-4 md:grid-cols-2 [@container(min-width:960px)]:grid-cols-[minmax(0,3fr)_minmax(280px,1fr)]"

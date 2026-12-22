@@ -6,6 +6,7 @@ import { UserService } from '../../services/users/UserService'
 import Dialog, { DIALOG_INPUT, DIALOG_TEXTAREA, DialogField } from '../dialogs/Dialog'
 import DialogListRow from '../dialogs/DialogListRow'
 import DialogSearchField from '../dialogs/DialogSearchField'
+import EmptyState from '../layout/EmptyState'
 import Skeleton, { SkeletonStack } from '../layout/Skeleton'
 import ErrorMessage from '../shell/ErrorMessage'
 
@@ -141,12 +142,9 @@ export default function SendAssetMessageModal({ item, itemNumber, itemType, onCl
             footer={footer}
         >
             {sent ? (
-                <div className="flex flex-col items-center gap-1 py-6 text-center">
-                    <p className="m-0 text-[15px] font-medium text-text-primary">Message sent</p>
-                    <p className="m-0 text-[13px] text-text-secondary">
-                        Sent to {selectedManager?.firstName} {selectedManager?.lastName}.
-                    </p>
-                </div>
+                <EmptyState icon="fa-paper-plane" title="Message sent">
+                    Sent to {selectedManager?.firstName} {selectedManager?.lastName}.
+                </EmptyState>
             ) : (
                 <div className="flex flex-col gap-4">
                     <DialogField label="Send to" htmlFor={recipientId}>

@@ -10,6 +10,7 @@ import AccountPreferencesTab from '../../components/accounts/tabs/AccountPrefere
 import AccountProfileTab from '../../components/accounts/tabs/AccountProfileTab'
 import AccountSecurityTab from '../../components/accounts/tabs/AccountSecurityTab'
 import { DIALOG_CLOSE_BUTTON, DIALOG_CLOSE_ICON } from '../../components/dialogs/Dialog'
+import Notice from '../../components/layout/Notice'
 import { ACCOUNT_TABS, AUTH_FUNCTION, TAB_SECTIONS } from '../../constants/accounts/MyAccountConstants'
 import { useMyAccountLoad } from '../../hooks/accounts/useMyAccountLoad'
 import { useAuth } from '../../hooks/auth/useAuth'
@@ -240,35 +241,25 @@ function MyAccountView({ onSelectView, userId }) {
             <div className="flex gap-6 px-4 md:px-6">
                 <AccountSideNav activeId={activeSection} onJump={jumpTo} sections={sectionsForTab} />
 
-                <div className="flex min-w-0 flex-1 flex-col gap-4 pb-8 pt-4">
+                <div className="flex min-w-0 flex-1 flex-col gap-4 pb-6 pt-4">
                     {message && (
-                        <div
+                        <Notice
+                            tone={messageIsError ? 'danger' : 'success'}
                             role={messageIsError ? 'alert' : 'status'}
                             aria-live={messageIsError ? 'assertive' : 'polite'}
-                            className={`flex items-center gap-3 rounded-card border py-1 pl-4 pr-1 text-text-primary animate-fade-slide-in motion-reduce:animate-none ${
-                                messageIsError
-                                    ? 'border-status-danger/35 bg-status-danger/10'
-                                    : 'border-status-active/35 bg-status-active/10'
-                            }`}
+                            action={
+                                <button
+                                    type="button"
+                                    onClick={() => setMessage('')}
+                                    className={DIALOG_CLOSE_BUTTON}
+                                    aria-label="Dismiss"
+                                >
+                                    <i className={DIALOG_CLOSE_ICON} aria-hidden="true" />
+                                </button>
+                            }
                         >
-                            <i
-                                className={`fas text-[14px] ${
-                                    messageIsError
-                                        ? 'fa-exclamation-circle text-status-danger'
-                                        : 'fa-check-circle text-status-active'
-                                }`}
-                                aria-hidden="true"
-                            />
-                            <span className="flex-1 text-[13px] font-medium">{message}</span>
-                            <button
-                                type="button"
-                                onClick={() => setMessage('')}
-                                className={DIALOG_CLOSE_BUTTON}
-                                aria-label="Dismiss"
-                            >
-                                <i className={DIALOG_CLOSE_ICON} aria-hidden="true" />
-                            </button>
-                        </div>
+                            {message}
+                        </Notice>
                     )}
 
                     <AccountStatStrip
