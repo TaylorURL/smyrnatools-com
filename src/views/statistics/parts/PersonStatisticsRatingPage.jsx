@@ -15,7 +15,16 @@ const LOW_RATED_COLUMNS = [
     {
         kind: 'total',
         label: 'Rating',
-        value: (row) => <StarRating value={row.rating} size="sm" tone="warning" showValue valueFormat="decimal" />
+        value: (row) => (
+            <StarRating
+                value={row.rating}
+                size="sm"
+                tone="warning"
+                showValue
+                valueFormat="decimal"
+                className="max-md:w-[84px] max-md:flex-wrap max-md:justify-end max-md:gap-y-1"
+            />
+        )
     }
 ]
 
