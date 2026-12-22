@@ -3,7 +3,9 @@ import { useEffect } from 'react'
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 
-const MIN_TEXT_CONTRAST = 4.5
+/** Below this contrast for white, `--on-accent-dark` reads better on the same colour; at it, the two
+ *  are equal. Work it out again if that colour changes. */
+const WHITE_DARK_CROSSOVER = 4.24
 
 /** WCAG contrast of white text on a 6-digit hex colour. */
 const getWhiteContrast = (hex) => {
@@ -15,14 +17,14 @@ const getWhiteContrast = (hex) => {
 }
 
 /** Applies the user's accent color as a CSS custom property on the document root, and turns the
- *  text drawn on it dark when white would be too faint to read. */
+ *  text drawn on it dark when that reads better than white. */
 export function useAccentColor() {
     const { preferences } = usePreferences()
     const accentColor = preferences.accentColor || DEFAULT_ACCENT_COLOR
     useEffect(() => {
         const { style } = document.documentElement
         style.setProperty('--accent', accentColor)
-        if (getWhiteContrast(accentColor) < MIN_TEXT_CONTRAST) {
+        if (getWhiteContrast(accentColor) < WHITE_DARK_CROSSOVER) {
             style.setProperty('--on-accent', 'var(--on-accent-dark)')
         } else {
             style.removeProperty('--on-accent')
