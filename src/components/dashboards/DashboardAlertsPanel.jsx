@@ -58,6 +58,7 @@ function AlertRow({ id, index, message, metric, onClick, severity = 'info', stag
         >
             <i
                 className={`${config.icon} w-4 shrink-0 text-center text-[13px] ${config.iconColor}`}
+                role="img"
                 aria-label={config.label}
             />
             {id && <span className="min-w-14 shrink-0 font-mono text-[13px] font-medium text-text-primary">{id}</span>}
