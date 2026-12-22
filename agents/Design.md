@@ -7,19 +7,8 @@ Read this before any visual change, so every view (fleet, people, plants, admin)
 
 ## Motion
 
-Pick the speed by the size of what moves:
-
-- `duration-150`: tiny state changes such as hovers, focus rings and colour flips.
-- `duration-200`: small elements such as buttons, badges, pills and dropdowns.
-- `duration-300`: panels, modals, page-level fades and list reveals.
-
-Pick the curve by the kind of motion:
-
-- `ease-out`: anything entering or leaving; the default for state.
-- `ease-in-out`: loops and reversible state, such as theme toggles and tab switches.
-
-Use only these two curves. A control that overshoots its resting place reads as a toy in a console someone works a shift in front of.
-
+- Speed goes by the size of what moves: `duration-150` for hovers, focus rings and colour flips, `duration-200` for buttons, badges and dropdowns, `duration-300` for panels, modals, page fades and list reveals.
+- Curve: `ease-out` for anything entering or leaving, and by default; `ease-in-out` for loops and reversible state, such as theme toggles and tab switches. Use only these two: a control that overshoots its resting place reads as a toy in a console someone works a shift in front of.
 - Prefer the named animations in `tailwind.config.js` (`animate-fade-in`, `animate-fade-in-fast`, `animate-fade-slide-in`, `animate-slide-up`, `animate-pop-in`, `animate-msg-in`) over ad-hoc `transition` rules.
 - Never write `@keyframes` in a CSS file; they live in `tailwind.config.js`.
 - Pair every continuous loop (`animate-pulse-slow`, `animate-fuse-shimmer`) with `motion-reduce:animate-none`.
@@ -41,22 +30,18 @@ The product is flat. A surface stands apart from the one behind it by a hairline
 - `shadow-raised`: sticky chrome that scrolls over content.
 - `shadow-modal`: modals, popovers, dropdown menus, drawers, toasts.
 - `shadow-glow` is the halo on a live status dot, not a level.
-
-Every shadow resolves to a `--shadow-*` variable in `index.css`; never write one out where it is used.
-
+- Every shadow resolves to a `--shadow-*` variable in `index.css`; never write one out where it is used.
 - Cards never lift on hover. A clickable row answers with `hover:bg-bg-hover`, a card with `hover:border-border-medium`, and nothing moves.
 - Use `border border-border-light` for a card's edge and `border-border-medium` for controls (inputs, selects, secondary buttons).
 
 ## Radius
 
-Corners only keep edges from looking sharp.
+Corners only keep edges from looking sharp. Pick by what the element is.
 
 - `rounded-full`: avatars, status dots, count bubbles.
 - `rounded-[4px]`: inputs, selects, buttons; badges use `rounded-[3px]`.
 - `rounded-card` (6 px): cards, table cards, dropdown menus, popovers.
 - `rounded-modal` (8 px): modals, dialogs, sheets.
-
-Pick by what the element is: a button in a card is `rounded-[4px]`, the card `rounded-card`.
 
 ## Focus, hover, active
 
@@ -79,7 +64,6 @@ Stay on Tailwind's whole 4 px steps, never `gap-1.5` or `p-2.5`.
 
 - Card body and the grid between cards: `p-4`, `gap-4`.
 - Form row: `py-2` or `py-3`, gap `gap-2`.
-- Dense list row: `py-2 px-3`, gap `gap-2`.
 - Modal body: `p-6`, gap `gap-4` or `gap-6`.
 
 ## Typography
@@ -91,11 +75,9 @@ Sizes are 12, 13, 14, 15, 20, 26 and 28 px, nothing between.
 - Page heading: `font-heading text-[20px] md:text-[28px] font-semibold leading-tight text-text-primary`.
 - Detail record title: `font-heading text-[20px] md:text-[26px] font-semibold leading-tight`.
 - Card title: `font-heading text-[15px] font-semibold text-text-primary`.
-- Body: `text-sm text-text-primary`; tables use `text-[13px]`.
-- Secondary or helper text: `text-sm text-text-secondary`.
+- Body: `text-sm text-text-primary`; helper text: `text-sm text-text-secondary`.
 - Large metric: `font-heading text-[28px] font-semibold tabular-nums`.
 - Label: `text-xs font-medium text-text-secondary`.
-
 - Never set labels, column headings, tabs or buttons in widely spaced capitals. Titles are in Title Case with whole words: column headings, tabs, buttons, menu rows, stat labels and short status labels ("Average Stay", "On a Job Site Over 1 Hour", "On Schedule"). Sentences, help text and messages are in sentence case.
 - Put `tabular-nums` on every numeric column.
 
