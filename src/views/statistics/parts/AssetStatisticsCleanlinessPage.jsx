@@ -2,7 +2,6 @@ import React from 'react'
 
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import StarRating from '../../../components/ratings/StarRating'
-import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtFloat, fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { starLabel } from '../../../utils/statistics/PersonStatisticsUtility'
 import { AssetWatchlistTable } from './AssetWatchlistTable'
@@ -15,8 +14,7 @@ function StarStrip({ rating }) {
 
 /** Cleanliness: ratings 1 to 5, per plant, and the dirty list. Shown only if an asset has a rating;
  *  "not yet rated" gets its own tile. */
-export function AssetStatisticsCleanlinessPage({ accentColor, onSelectAsset, stats }) {
-    const accent = accentColor || DEFAULT_ACCENT_COLOR
+export function AssetStatisticsCleanlinessPage({ onSelectAsset, stats }) {
     const { cleanlinessByPlant, cleanlinessDistribution, dirtyAssets, summary } = stats
 
     const distribution = cleanlinessDistribution.map((row) => ({
@@ -28,7 +26,7 @@ export function AssetStatisticsCleanlinessPage({ accentColor, onSelectAsset, sta
 
     return (
         <div className="flex flex-col gap-4">
-            <StatGroup columns={4}>
+            <StatGroup>
                 <Stat
                     label="Avg rating"
                     value={summary.cleanlinessAvg != null ? `${fmtFloat(summary.cleanlinessAvg)} Stars` : '—'}
@@ -49,11 +47,11 @@ export function AssetStatisticsCleanlinessPage({ accentColor, onSelectAsset, sta
 
             <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
                 <Panel title="Cleanliness Distribution" innerClassName="p-3">
-                    <CategoricalBarChart accent={accent} data={distribution} height={220} />
+                    <CategoricalBarChart data={distribution} height={220} />
                     <div className="mt-2 text-[11px] text-text-tertiary">Below 3 Stars counts as dirty.</div>
                 </Panel>
                 <Panel title="Average Rating by Plant" innerClassName="p-3">
-                    <CleanlinessPlantList accent={accent} rows={cleanlinessByPlant} />
+                    <CleanlinessPlantList rows={cleanlinessByPlant} />
                 </Panel>
             </div>
 

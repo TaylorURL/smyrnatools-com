@@ -1,20 +1,18 @@
 import React from 'react'
 
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
-import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { CategoricalBarChart } from './CategoricalBarChart'
 
 /** People per plant. Operators add a Trainers column; managers show those with no plant. Shares
  *  count only active people. */
-export function PersonStatisticsPlantsPage({ accentColor, kind, stats }) {
-    const accent = accentColor || DEFAULT_ACCENT_COLOR
+export function PersonStatisticsPlantsPage({ kind, stats }) {
     const isOperators = kind === 'operators'
     const { perPlant, summary } = stats
     const topPlants = perPlant.slice(0, 12).map((row) => ({ count: row.active, label: row.code }))
     return (
         <div className="flex flex-col gap-4">
-            <StatGroup columns={4}>
+            <StatGroup>
                 <Stat label="Plants in scope" value={fmtInt(perPlant.length)} hint="have at least one person" />
                 <Stat
                     label="Most populated"
@@ -37,7 +35,7 @@ export function PersonStatisticsPlantsPage({ accentColor, kind, stats }) {
                 )}
             </StatGroup>
             <Panel title="Top Plants by Active Roster" innerClassName="p-3">
-                <CategoricalBarChart accent={accent} data={topPlants} height={240} />
+                <CategoricalBarChart data={topPlants} height={240} />
             </Panel>
             <Panel
                 title="Per-Plant Scorecard"

@@ -1,7 +1,6 @@
 import React from 'react'
 
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
-import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { AssetWatchlistTable } from './AssetWatchlistTable'
 import { CategoricalBarChart } from './CategoricalBarChart'
@@ -9,13 +8,12 @@ import { StatusPieChart } from './StatusPieChart'
 
 /** Fleet Status: status mix (In Shop split by sub-status), time in status, and the longest held.
  *  Retired assets count only in the Retired tile. */
-export function AssetStatisticsFleetStatusPage({ accentColor, onSelectAsset, stats }) {
-    const accent = accentColor || DEFAULT_ACCENT_COLOR
+export function AssetStatisticsFleetStatusPage({ onSelectAsset, stats }) {
     const { longestInStatus, statusDistribution, summary, tenureBuckets } = stats
 
     return (
         <div className="flex flex-col gap-4">
-            <StatGroup columns={4}>
+            <StatGroup>
                 <Stat label="Active" value={fmtInt(summary.activeCount)} hint="ready to roll" />
                 <Stat label="Spare" value={fmtInt(summary.spareCount)} hint="parked + available" />
                 <Stat label="In Shop" value={fmtInt(summary.shopCount)} hint="not in production" />
@@ -27,7 +25,7 @@ export function AssetStatisticsFleetStatusPage({ accentColor, onSelectAsset, sta
                     <StatusPieChart data={statusDistribution} />
                 </Panel>
                 <Panel title="Days in Current Status" innerClassName="p-3">
-                    <CategoricalBarChart accent={accent} data={tenureBuckets} />
+                    <CategoricalBarChart data={tenureBuckets} />
                     <div className="mt-2 text-[11px] text-text-tertiary">
                         Tenure measured from <span className="font-semibold">statusChangedAt</span> (falls back to
                         createdAt). Useful for spotting shop tails or spares that have been parked too long.

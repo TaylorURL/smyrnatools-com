@@ -67,7 +67,7 @@ export function AssetStatisticsShopPerformancePage({ accentColor, onSelectAsset,
     if (totalInShop === 0) {
         return (
             <div className="flex flex-col gap-4">
-                <StatGroup columns={4}>
+                <StatGroup>
                     <Stat label="In shop" value="0" hint="shop is empty" />
                     <Stat label="Shop rate" value="0%" hint="of operational fleet" />
                     <Stat label="Avg days in shop" value="—" hint="no shop entries" />
@@ -85,7 +85,7 @@ export function AssetStatisticsShopPerformancePage({ accentColor, onSelectAsset,
 
     return (
         <div className="flex flex-col gap-4">
-            <StatGroup columns={4}>
+            <StatGroup>
                 <Stat label="In shop" value={fmtInt(totalInShop)} hint={`${fmtPct(shopRate * 100)} of fleet`} />
                 <Stat
                     label="Avg days in shop"
@@ -144,7 +144,7 @@ export function AssetStatisticsShopPerformancePage({ accentColor, onSelectAsset,
 
             <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
                 <Panel title="Days Currently in Shop" innerClassName="p-3">
-                    <CategoricalBarChart accent={accent} data={tenureDistribution} height={220} />
+                    <CategoricalBarChart data={tenureDistribution} height={220} />
                     <div className="mt-2 text-[11px] text-text-tertiary">
                         Histogram of how long each asset has been in its current shop sub-status. Tail past 30 days is
                         where shop intervention pays off the most.

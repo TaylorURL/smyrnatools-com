@@ -60,7 +60,7 @@ export function AssetStatisticsHoursPage({ accentColor, onSelectAsset, stats }) 
     if (hoursRecorded === 0) {
         return (
             <div className="flex flex-col gap-4">
-                <StatGroup columns={4}>
+                <StatGroup>
                     <Stat label="Hours recorded" value="0" hint="no hours data yet" />
                     <Stat label="Avg hours" value="—" hint="—" />
                     <Stat label="Median hours" value="—" hint="—" />
@@ -78,7 +78,7 @@ export function AssetStatisticsHoursPage({ accentColor, onSelectAsset, stats }) 
 
     return (
         <div className="flex flex-col gap-4">
-            <StatGroup columns={4}>
+            <StatGroup>
                 <Stat
                     label="Fleet hours"
                     value={fmtInt(Math.round(hoursTotal))}
@@ -99,7 +99,7 @@ export function AssetStatisticsHoursPage({ accentColor, onSelectAsset, stats }) 
 
             <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
                 <Panel title="Hours Distribution" innerClassName="p-3">
-                    <CategoricalBarChart accent={accent} data={hoursDistribution} height={220} />
+                    <CategoricalBarChart data={hoursDistribution} height={220} />
                     <div className="mt-2 text-[11px] text-text-tertiary">
                         Buckets are narrow at the front, where new arrivals and stale telemetry sit, and wider at the
                         tail, where replacement candidates sit.

@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react'
 
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
-import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import { AssetWatchlistTable } from './AssetWatchlistTable'
@@ -49,8 +48,7 @@ const formatServiceDate = (iso) => {
 
 /** Service Health: past-due count, days since service, and the most overdue first. An asset with
  *  no `lastServiceDate` shows only under "No service on record". */
-export function AssetStatisticsServicePage({ accentColor, onSelectAsset, stats }) {
-    const accent = accentColor || DEFAULT_ACCENT_COLOR
+export function AssetStatisticsServicePage({ onSelectAsset, stats }) {
     const { overdueServiceList, scopedItems, summary } = stats
     const operationalItems = useMemo(
         () => scopedItems.filter((item) => !['Retired', 'Terminated'].includes(item.status)),
@@ -62,7 +60,7 @@ export function AssetStatisticsServicePage({ accentColor, onSelectAsset, stats }
 
     return (
         <div className="flex flex-col gap-4">
-            <StatGroup columns={summary.hasChip ? 5 : 4}>
+            <StatGroup>
                 <Stat
                     label="Past-due service"
                     value={fmtInt(summary.overdueService)}
@@ -92,7 +90,7 @@ export function AssetStatisticsServicePage({ accentColor, onSelectAsset, stats }
             </StatGroup>
 
             <Panel title="Days Since Last Service" innerClassName="p-3">
-                <CategoricalBarChart accent={accent} data={serviceBuckets} height={220} />
+                <CategoricalBarChart data={serviceBuckets} height={220} />
                 <div className="mt-2 text-[11px] text-text-tertiary">
                     Past-due threshold is <span className="font-semibold">180 days</span> for every asset type.
                 </div>

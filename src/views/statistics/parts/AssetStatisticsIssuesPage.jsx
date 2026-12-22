@@ -16,7 +16,7 @@ export function AssetStatisticsIssuesPage({ onSelectAsset, stats }) {
 
     return (
         <div className="flex flex-col gap-4">
-            <StatGroup columns={4}>
+            <StatGroup>
                 <Stat label="Open issues" value={fmtInt(summary.openIssues)} hint="across all in-scope assets" />
                 <Stat
                     label="Assets affected"

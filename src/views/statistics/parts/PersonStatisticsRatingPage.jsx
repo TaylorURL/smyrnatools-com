@@ -2,17 +2,15 @@ import React from 'react'
 
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
 import StarRating from '../../../components/ratings/StarRating'
-import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { starLabel } from '../../../utils/statistics/PersonStatisticsUtility'
 import { CategoricalBarChart } from './CategoricalBarChart'
 
-export function PersonStatisticsRatingPage({ accentColor, stats }) {
-    const accent = accentColor || DEFAULT_ACCENT_COLOR
+export function PersonStatisticsRatingPage({ stats }) {
     const { lowestRatedOperators, ratingDistribution, summary } = stats
     return (
         <div className="flex flex-col gap-4">
-            <StatGroup columns={4}>
+            <StatGroup>
                 <Stat
                     label="Avg rating"
                     value={
@@ -60,7 +58,7 @@ export function PersonStatisticsRatingPage({ accentColor, stats }) {
                 />
             </StatGroup>
             <Panel title="Rating Distribution" innerClassName="p-3">
-                <CategoricalBarChart accent={accent} data={ratingDistribution} height={240} />
+                <CategoricalBarChart data={ratingDistribution} height={240} />
             </Panel>
             <Panel
                 title="Operators That Need Attention"

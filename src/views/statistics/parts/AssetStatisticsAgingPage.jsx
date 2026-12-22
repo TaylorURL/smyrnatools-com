@@ -1,15 +1,13 @@
 import React, { useMemo } from 'react'
 
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
-import { DEFAULT_ACCENT_COLOR } from '../../../constants/themes/ThemeConstants'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { AssetWatchlistTable } from './AssetWatchlistTable'
 import { CategoricalBarChart } from './CategoricalBarChart'
 
 /** Fleet Aging: assets by model year and the oldest ones still working. Assets with no year count
  *  as "Unknown" and aren't in the oldest list. */
-export function AssetStatisticsAgingPage({ accentColor, onSelectAsset, stats }) {
-    const accent = accentColor || DEFAULT_ACCENT_COLOR
+export function AssetStatisticsAgingPage({ onSelectAsset, stats }) {
     const { ageDistribution, oldestAssets, summary } = stats
     const currentYear = new Date().getFullYear()
 
@@ -27,7 +25,7 @@ export function AssetStatisticsAgingPage({ accentColor, onSelectAsset, stats }) 
 
     return (
         <div className="flex flex-col gap-4">
-            <StatGroup columns={4}>
+            <StatGroup>
                 <Stat
                     label="Avg model year"
                     value={summary.avgFleetYear || '—'}
@@ -43,7 +41,7 @@ export function AssetStatisticsAgingPage({ accentColor, onSelectAsset, stats }) 
             </StatGroup>
 
             <Panel title="Model Year Distribution" innerClassName="p-3">
-                <CategoricalBarChart accent={accent} data={histogram} height={240} />
+                <CategoricalBarChart data={histogram} height={240} />
                 <div className="mt-2 text-[11px] text-text-tertiary">
                     Buckets reflect age vs. {currentYear}. Assets without a recorded year roll into the
                     &quot;Unknown&quot; bucket.

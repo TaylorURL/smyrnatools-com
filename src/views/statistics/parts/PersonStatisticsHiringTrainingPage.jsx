@@ -44,7 +44,7 @@ export function PersonStatisticsHiringTrainingPage({ stats }) {
         <div className="flex flex-col gap-4">
             {/* Counts for the chosen dates, by createdAt (hires) or statusChangedAt (other
                 changes). Retention uses those hires' current status. */}
-            <StatGroup columns={5}>
+            <StatGroup>
                 <Stat label="Hired" value={fmtInt(counts.hired)} hint={periodHint} />
                 <Stat label="Started training" value={fmtInt(counts.startedTraining)} hint={periodHint} />
                 <Stat label="Activated" value={fmtInt(counts.activated)} hint={periodHint} />
@@ -66,7 +66,7 @@ export function PersonStatisticsHiringTrainingPage({ stats }) {
 
             {/* Live pipeline snapshot — independent of the selected period
                 so dispatch always sees who's currently in the funnel. */}
-            <StatGroup columns={4}>
+            <StatGroup>
                 <Stat
                     label="Pending starts"
                     value={fmtInt(pendingStarts.length)}

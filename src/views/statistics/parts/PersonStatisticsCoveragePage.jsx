@@ -27,7 +27,7 @@ export function PersonStatisticsCoveragePage({ accentColor, stats }) {
 
     return (
         <div className="flex flex-col gap-4">
-            <StatGroup columns={4}>
+            <StatGroup>
                 <Stat
                     label="Uncovered plants"
                     value={fmtInt(uncoveredPlants.length)}

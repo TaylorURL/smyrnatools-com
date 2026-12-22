@@ -32,7 +32,7 @@ export function AssetStatisticsOperatorsPage({ onSelectAsset, stats }) {
 
     return (
         <div className="flex flex-col gap-4">
-            <StatGroup columns={4}>
+            <StatGroup>
                 <Stat
                     label="Coverage"
                     value={fmtPct(coverageRate)}

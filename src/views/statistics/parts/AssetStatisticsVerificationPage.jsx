@@ -81,7 +81,7 @@ export function AssetStatisticsVerificationPage({ config, onSelectAsset, stats }
 
     return (
         <div className="flex flex-col gap-4">
-            <StatGroup columns={4}>
+            <StatGroup>
                 <Stat
                     label="Verified"
                     value={fmtPct(verifiedRatePct)}
