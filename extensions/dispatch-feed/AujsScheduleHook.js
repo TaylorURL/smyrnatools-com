@@ -37,7 +37,8 @@
         })
     }
 
-    /** One of the Load Scheduler's lists for today: `{ rows }`, or the `status` and `detail` of why not. */
+    /** One of the Load Scheduler's lists for today: `{ rows }`, or the `status` and `detail` of why not.
+     *  AUJS sends a list with nothing on it as a count of 0 and no data. */
     async function readReport(name) {
         const res = await get(
             `reports/${name}?shipDate=${localDate(new Date())}&plantIds=${PLANT_IDS}&systemTypeId=1`,
@@ -47,7 +48,7 @@
             return { detail: `AUJS answered ${res.status}`, status: 'signed_out' }
         if (!res.ok) return { detail: `AUJS answered ${res.status}`, status: 'error' }
         const json = await res.json()
-        const rows = Array.isArray(json) ? json : json?.data
+        const rows = Array.isArray(json) ? json : json?.count === 0 ? (json.data ?? []) : json?.data
         return Array.isArray(rows) ? { rows } : { detail: `AUJS returned no ${name}`, status: 'error' }
     }
 

@@ -105,13 +105,45 @@ export function isOnYardClock(truck, now) {
     return !!truck.timer_started_at && truck.engine_on && hasSignal(truck, now)
 }
 
-/** Where a truck is in its plant's rotation right now: `loading` running in the yard, `road` running
- *  between the yard and a job, `site` on a job site. Null for a truck that is shut off or parked in
- *  a yard, at a shop, or not heard from, so a driver who swaps trucks counts once. */
-export function rotationStage(truck, now) {
+/** A ticket may be written this long before its truck rolls in and still be for the load it came for. */
+const TICKET_LEAD_MS = 15 * 60 * 1000
+
+/** A truck's number without its prefix, or the leading 9 some West Texas units carry (VUL95478 is 5478). */
+function truckNumber(name) {
+    const digits = String(name || '').replace(/\D/g, '')
+    return digits.length === 5 && digits.startsWith('9') ? digits.slice(1) : digits
+}
+
+/** When each truck last got an AUJS ticket, in milliseconds by truck number. Null when AUJS is not
+ *  sending or its tickets came without their trucks. */
+export function lastTickets(feed, now) {
+    if (aujsState(feed, now) !== 'live') return null
+    const tickets = new Map()
+    for (const { trucks } of Object.values(feed.aujs_plants || {})) {
+        for (const [name, iso] of Object.entries(trucks || {})) {
+            const number = truckNumber(name)
+            const at = new Date(iso).getTime()
+            if (!(tickets.get(number) >= at)) tickets.set(number, at)
+        }
+    }
+    return tickets.size ? tickets : null
+}
+
+/** `loading` once a yard truck has a ticket for this stay, `idle` until then. A ticket from an earlier
+ *  load does not count. `yard` when the tickets are not known. */
+function yardStage(truck, tickets) {
+    if (!tickets || !truck.yard_since) return 'yard'
+    const since = new Date(truck.yard_since).getTime() - TICKET_LEAD_MS
+    return tickets.get(truckNumber(truck.truck_name)) >= since ? 'loading' : 'idle'
+}
+
+/** Where a truck is in its plant's rotation right now: `idle`, `loading` or `yard` running in the yard,
+ *  `road` running between the yard and a job, `site` on a job site. Null for a truck that is shut off
+ *  or parked in a yard, at a shop, or not heard from, so a driver who swaps trucks counts once. */
+export function rotationStage(truck, tickets, now) {
     if (!isSameDispatchDay(truck.updated_at, now) || !hasSignal(truck, now)) return null
     if (String(truck.place_name || '').startsWith('SHOP_')) return null
-    if (truck.in_yard) return truck.engine_on ? 'loading' : null
+    if (truck.in_yard) return truck.engine_on ? yardStage(truck, tickets) : null
     if (truck.site_since) return isEngineOff(truck, now) ? null : 'site'
     return truck.engine_on ? 'road' : null
 }

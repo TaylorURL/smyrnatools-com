@@ -1,14 +1,21 @@
 import React from 'react'
 
 /** No-break spaces keep each count and its words on one line. */
-const STAGE_LABELS = { loading: 'Loading', road: 'On\u00a0Road', site: 'On\u00a0Site' }
+const STAGES = [
+    ['idle', 'Idle'],
+    ['loading', 'Loading'],
+    ['yard', 'In\u00a0Yard'],
+    ['road', 'On\u00a0Road'],
+    ['site', 'On\u00a0Site']
+]
+const STAGE_LABELS = Object.fromEntries(STAGES)
 
 /** How many trucks a plant has working its jobs right now, split by where they are. */
 export default function DispatchRotationCell({ rotation }) {
     if (!rotation?.trucks.length) return <span className="text-[13px] text-text-secondary">None</span>
-    const parts = ['loading', 'road', 'site']
-        .filter((stage) => rotation[stage])
-        .map((stage) => `${rotation[stage]}\u00a0${STAGE_LABELS[stage]}`)
+    const parts = STAGES.filter(([stage]) => rotation[stage]).map(
+        ([stage, label]) => `${rotation[stage]}\u00a0${label}`
+    )
     return (
         <div
             className="leading-tight"
