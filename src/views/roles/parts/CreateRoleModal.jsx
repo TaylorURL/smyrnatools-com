@@ -15,7 +15,7 @@ const CreateRoleModal = ({ isOpen, onClose, onCreate }) => {
     const [weight, setWeight] = useState(DEFAULT_WEIGHT)
     if (!isOpen) return null
     return (
-        <RoleModal isOpen={isOpen} onClose={onClose} title="Create role">
+        <RoleModal isOpen={isOpen} onClose={onClose} title="Create Role">
             <RoleModalBody>
                 <RoleFormField label="Role name">
                     <RoleTextInput value={name} onChange={setName} placeholder="e.g. Plant Manager" autoFocus />
@@ -33,7 +33,7 @@ const CreateRoleModal = ({ isOpen, onClose, onCreate }) => {
                     setWeight(DEFAULT_WEIGHT)
                     onClose()
                 }}
-                submitText="Create role"
+                submitText="Create Role"
                 disabled={!name.trim()}
             />
         </RoleModal>

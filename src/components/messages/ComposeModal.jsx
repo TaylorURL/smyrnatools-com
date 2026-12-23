@@ -99,7 +99,7 @@ export default function ComposeModal({ onClose, onSend }) {
             open
             onClose={handleClose}
             size="md"
-            title={sent ? 'Message sent' : 'New message'}
+            title={sent ? 'Message sent' : 'New Message'}
             footer={
                 sent ? (
                     <button type="button" onClick={handleClose} className="btn-primary">

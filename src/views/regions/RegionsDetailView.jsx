@@ -311,7 +311,7 @@ function RegionsDetailView({ region, onClose, onDelete, onUpdate }) {
                                 </span>
                             </div>
                             {filteredPlants.length ? (
-                                <PlantRowGrid role="listbox" aria-label="All plants" aria-multiselectable="true">
+                                <PlantRowGrid role="listbox" aria-label="All Plants" aria-multiselectable="true">
                                     {filteredPlants.map((p) => {
                                         const isSelected = plantCodes.includes(p.plant_code)
                                         return (

@@ -157,7 +157,7 @@ function TutorialPopup({ tutorialId, onDismiss }) {
                 </p>
                 <div className="mt-4 flex justify-end">
                     <button type="button" onClick={onDismiss} className="btn-primary">
-                        Got it
+                        Got It
                     </button>
                 </div>
             </div>

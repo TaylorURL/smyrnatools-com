@@ -93,7 +93,7 @@ describe('StaleNotesPrompt', () => {
 
     it('stops asking for this visit on Not now', () => {
         const { onChanged, onDismiss } = setup()
-        fireEvent.click(screen.getByRole('button', { name: 'Not now' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Not Now' }))
         expect(onDismiss).toHaveBeenCalledTimes(1)
         expect(onChanged).not.toHaveBeenCalled()
         expect(screen.queryByRole('status')).not.toBeInTheDocument()
@@ -124,9 +124,9 @@ describe('StaleNotesPrompt', () => {
     it('asks before removing everything on a tab', async () => {
         const { onRemove } = setup()
         fireEvent.click(screen.getByRole('button', { name: 'Review' }))
-        fireEvent.click(screen.getByRole('button', { name: 'Remove all 2' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Remove All 2' }))
         expect(screen.getByText('Remove all 2 old comments?')).toBeInTheDocument()
-        fireEvent.click(screen.getByRole('button', { name: 'Remove all' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Remove All' }))
         await waitFor(() => expect(onRemove).toHaveBeenCalledTimes(2))
         expect(await screen.findByText('No old comments left')).toBeInTheDocument()
     })

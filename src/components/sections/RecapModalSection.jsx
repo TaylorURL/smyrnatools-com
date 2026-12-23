@@ -72,7 +72,7 @@ function RecapModalSection({ plantCode, plantName, mixers, operators = [], isAll
             onClose={onClose}
             size="xl"
             tall
-            eyebrow={isAllPlants ? 'All plants' : [`Plant ${plantCode}`, plantName].filter(Boolean).join(' · ')}
+            eyebrow={isAllPlants ? 'All Plants' : [`Plant ${plantCode}`, plantName].filter(Boolean).join(' · ')}
             title="Recap"
             bodyLabel="Recap"
             bodyClassName="p-0"

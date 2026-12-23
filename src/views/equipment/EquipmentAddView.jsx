@@ -90,7 +90,7 @@ function EquipmentAddView({ plants, onClose, onEquipmentAdded }) {
     }
 
     return (
-        <AddViewSection title="Add equipment" onClose={onClose} error={error}>
+        <AddViewSection title="Add Equipment" onClose={onClose} error={error}>
             <form onSubmit={handleSubmit} autoComplete="off">
                 <FormGroup title="Basic Information">
                     <DialogField label="Identifying Number*" htmlFor="identifyingNumber">
@@ -143,7 +143,7 @@ function EquipmentAddView({ plants, onClose, onEquipmentAdded }) {
                         </select>
                     </DialogField>
                 </FormGroup>
-                <AddViewActions isSaving={isSaving} label="Add equipment" onCancel={onClose} />
+                <AddViewActions isSaving={isSaving} label="Add Equipment" onCancel={onClose} />
             </form>
         </AddViewSection>
     )

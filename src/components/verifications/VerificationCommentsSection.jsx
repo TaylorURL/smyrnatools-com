@@ -97,7 +97,7 @@ function AddCommentComposer({ onAddComment }) {
                         className={`fas ${isSubmitting ? 'fa-spinner fa-spin' : 'fa-paper-plane'} text-[12px]`}
                         aria-hidden="true"
                     />
-                    {isSubmitting ? 'Posting' : 'Post comment'}
+                    {isSubmitting ? 'Posting' : 'Post Comment'}
                 </button>
             </div>
         </div>

@@ -60,7 +60,7 @@ export default function PlantManagersQuickEditModal({ plant, onClose, onSaved })
                     </button>
                     <button type="button" onClick={handleSave} disabled={isSaving} className="btn-primary">
                         {isSaving && <i className="fas fa-spinner fa-spin text-[12px]" aria-hidden="true" />}
-                        {isSaving ? 'Saving…' : 'Save managers'}
+                        {isSaving ? 'Saving…' : 'Save Managers'}
                     </button>
                 </>
             }

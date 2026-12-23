@@ -38,7 +38,7 @@ export default function PasswordModal({
                     </button>
                     <button type="submit" form={formId} disabled={!canSubmit} className="btn-primary">
                         {loading && <i className="fas fa-spinner fa-spin text-[12px]" aria-hidden="true" />}
-                        {loading ? 'Updating…' : 'Update password'}
+                        {loading ? 'Updating…' : 'Update Password'}
                     </button>
                 </>
             }

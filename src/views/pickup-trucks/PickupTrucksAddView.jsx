@@ -62,7 +62,7 @@ function PickupTrucksAddView({ onClose, onAdded }) {
     }
 
     return (
-        <AddViewSection title="Add pickup truck" onClose={onClose} error={error}>
+        <AddViewSection title="Add Pickup Truck" onClose={onClose} error={error}>
             <form onSubmit={handleSubmit} autoComplete="off">
                 <FormGroup title="Basic Information">
                     <DialogField label="VIN" htmlFor="vin" hint="Letters I, O, and Q are not used.">
@@ -147,7 +147,7 @@ function PickupTrucksAddView({ onClose, onAdded }) {
                         </DialogField>
                     </div>
                 </FormGroup>
-                <AddViewActions isSaving={isSaving} label="Add pickup truck" onCancel={onClose} />
+                <AddViewActions isSaving={isSaving} label="Add Pickup Truck" onCancel={onClose} />
             </form>
         </AddViewSection>
     )

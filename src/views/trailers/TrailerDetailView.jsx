@@ -400,7 +400,7 @@ function TrailerDetailView({ trailer: initialTrailer, trailerId, onClose }) {
                     />
                     <AssetAssignmentCard
                         assigneeText={
-                            assignedTractor ? getTractorName(assignedTractor, tractors) : 'None (Click to select)'
+                            assignedTractor ? getTractorName(assignedTractor, tractors) : 'None (Click to Select)'
                         }
                         canEdit={canEditTrailer}
                         canUndo={Boolean(lastUnassignedTractorId)}

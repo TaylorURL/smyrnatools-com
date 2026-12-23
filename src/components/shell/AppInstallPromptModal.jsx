@@ -216,14 +216,14 @@ function AppInstallPromptModal() {
                         onClick={handleRemindLater}
                         className="btn-secondary flex-1 justify-center sm:flex-none"
                     >
-                        Remind me later
+                        Remind Me Later
                     </button>
                     <button
                         type="button"
                         onClick={handleInstalled}
                         className="btn-primary flex-1 justify-center sm:flex-none"
                     >
-                        {isDesktop ? 'Got it' : 'I installed it'}
+                        {isDesktop ? 'Got It' : 'I Installed It'}
                     </button>
                 </>
             }

@@ -91,7 +91,7 @@ function SendIssueMessageModal({ issue, itemNumber, itemType, creatorName, onClo
         ? [`${selectedManager.firstName} ${selectedManager.lastName}`, recipientMeta(selectedManager)]
               .filter(Boolean)
               .join(' · ')
-        : 'Select a recipient'
+        : 'Select a Recipient'
 
     const footer = sent ? (
         <button type="button" onClick={onClose} className="btn-primary">
@@ -163,7 +163,7 @@ function SendIssueMessageModal({ issue, itemNumber, itemType, creatorName, onClo
                                             )}
                                         </span>
                                     ) : (
-                                        <span className="flex-1 text-text-tertiary">Select a recipient</span>
+                                        <span className="flex-1 text-text-tertiary">Select a Recipient</span>
                                     )}
                                     <i
                                         className={`fas fa-chevron-down text-[12px] text-text-secondary transition-transform duration-150 motion-reduce:transition-none ${

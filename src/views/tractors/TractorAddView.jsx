@@ -75,7 +75,7 @@ function TractorAddView({ plants, onClose, onTractorAdded }) {
     }
 
     return (
-        <AddViewSection title="Add tractor" onClose={onClose} error={error}>
+        <AddViewSection title="Add Tractor" onClose={onClose} error={error}>
             <form onSubmit={handleSubmit} autoComplete="off">
                 <FormGroup title="Basic Information">
                     <DialogField label="Truck Number*" htmlFor="truckNumber">
@@ -133,7 +133,7 @@ function TractorAddView({ plants, onClose, onTractorAdded }) {
                         </select>
                     </DialogField>
                 </FormGroup>
-                <AddViewActions isSaving={isSaving} label="Add tractor" onCancel={onClose} />
+                <AddViewActions isSaving={isSaving} label="Add Tractor" onCancel={onClose} />
             </form>
         </AddViewSection>
     )

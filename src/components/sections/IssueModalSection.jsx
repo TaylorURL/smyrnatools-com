@@ -229,7 +229,7 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
                                     )}
                                     {canDelete && (
                                         <NoteAction
-                                            label="Delete issue"
+                                            label="Delete Issue"
                                             onClick={() => handleDeleteIssue(issue.id)}
                                             tone="danger"
                                         >
@@ -275,7 +275,7 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
                         onChange={setPermanent}
                     />
                     <button type="submit" disabled={isSubmitDisabled} className="btn-primary ml-auto">
-                        {isSubmitting ? 'Reporting' : 'Report issue'}
+                        {isSubmitting ? 'Reporting' : 'Report Issue'}
                     </button>
                 </div>
             </form>

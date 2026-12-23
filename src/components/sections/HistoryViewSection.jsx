@@ -161,7 +161,7 @@ function HistoryViewSection({ item, onClose, type }) {
                     title={error}
                     action={
                         <button type="button" className="btn-secondary" onClick={fetchHistory}>
-                            Try again
+                            Try Again
                         </button>
                     }
                 />

@@ -6,7 +6,7 @@ import DialogSearchField from '../../dialogs/DialogSearchField'
 import Switcher from '../../layout/Switcher'
 import { FilterSelect } from '../top-section/FilterSelect'
 
-const PERIOD_LABELS = { all: 'All time', day: '24 hours', month: '30 days', week: '7 days' }
+const PERIOD_LABELS = { all: 'All Time', day: '24 Hours', month: '30 Days', week: '7 Days' }
 const TYPE_LABELS = { all: 'Everything', mixers: 'Mixers', operators: 'Operators', terminated: 'Terminated' }
 
 /** A signed net change. `positive` says which way is good (more operators is green, more trucks
@@ -92,7 +92,7 @@ function RecapFiltersToolbar({
                     {assetCount === 1 ? '' : 's'}
                     {hasActiveFilters && (
                         <button type="button" onClick={onClearFilters} className="btn-secondary">
-                            Clear filters
+                            Clear Filters
                         </button>
                     )}
                 </span>
