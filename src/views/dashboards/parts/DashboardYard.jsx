@@ -32,7 +32,7 @@ function Total({ label, note, value }) {
             </span>
             <span className="text-[13px] text-text-secondary">
                 {label}
-                {note && <span className="font-medium text-[color:var(--tint-warning-ink-deep)]">, {note}</span>}
+                {note && <span className="font-medium text-[color:var(--notice-warning-strong)]">, {note}</span>}
             </span>
         </span>
     )
