@@ -144,7 +144,7 @@ function VerificationCardSection({
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex min-w-0 items-center gap-3">
                     <i
-                        className={`fas ${isVerified ? 'fa-check' : 'fa-hourglass-half'} w-5 text-center text-[20px] text-accent`}
+                        className={`fas ${isVerified ? 'fa-check' : 'fa-hourglass-half'} w-5 text-center text-[20px] text-text-secondary`}
                         aria-hidden="true"
                     ></i>
                     <div className="min-w-0">
@@ -172,7 +172,7 @@ function VerificationCardSection({
                         {/* An item may bring its own colours (a red calendar when lapsed);
                             otherwise the icon uses the accent. */}
                         <i
-                            className={`${item.icon} w-5 pt-1 text-center text-sm text-accent`}
+                            className={`${item.icon} w-5 pt-1 text-center text-sm text-text-secondary`}
                             style={item.iconStyle}
                         ></i>
                         <div className="min-w-0 flex-1">
@@ -208,7 +208,7 @@ function VerificationCardSection({
             )}
             {noticeText && (
                 <div className="flex items-start gap-2 border-t border-border-light pt-4">
-                    <i className="fas fa-info-circle pt-1 text-xs text-accent"></i>
+                    <i className="fas fa-info-circle pt-1 text-xs text-text-secondary"></i>
                     <p className="text-text-secondary text-xs leading-relaxed m-0">{noticeText}</p>
                 </div>
             )}

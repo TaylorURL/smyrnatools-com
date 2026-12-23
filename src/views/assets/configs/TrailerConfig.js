@@ -38,7 +38,7 @@ const TrailerConfig = {
             return (tractorA?.truckNumber || '').localeCompare(tractorB?.truckNumber || '')
         },
         'Trailer #': (a, b) => (parseFloat(a.trailerNumber) || 0) - (parseFloat(b.trailerNumber) || 0),
-        VIN: (a, b) => ValidationUtility.compareVINs(a.vinNumber, b.vinNumber)
+        VIN: (a, b) => ValidationUtility.compareVINs(a.vin, b.vin)
     },
     defaultSortFields: { numberField: 'trailerNumber', statusField: 'status' },
 
@@ -188,7 +188,7 @@ const TrailerConfig = {
         Tractor: null,
         'Trailer #': 'trailerNumber',
         Type: 'trailerType',
-        VIN: 'vinNumber'
+        VIN: 'vin'
     },
 
     // The status dropdown for trailers actually filters on trailerType for
