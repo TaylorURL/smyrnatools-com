@@ -254,7 +254,8 @@ const MixerConfig = {
             label: 'Service Overdue',
             matches: (item) => item.status !== 'Retired' && AssetStatsUtility.isServiceOverdue(item.lastServiceDate)
         },
-        { id: 'has-issues', label: 'Has Issues', matches: (item) => Number(item.openIssuesCount || 0) > 0 }
+        { id: 'has-issues', label: 'Has Issues', matches: (item) => Number(item.openIssuesCount || 0) > 0 },
+        { id: 'retired', label: 'Retired', matches: (item) => item.status === 'Retired' }
     ],
 
     realtimeFieldMap: {
