@@ -13,7 +13,7 @@ function Fact({ children, className = '', label }) {
     return (
         <div className={`min-w-0 md:border-l md:border-white/20 md:pl-4 ${className}`}>
             <dt className="text-[12px] text-white/80">{label}</dt>
-            <dd className="m-0 flex min-h-9 min-w-0 items-center gap-2 text-[15px] font-semibold text-white">
+            <dd className="m-0 flex min-h-9 min-w-0 items-center gap-x-2 max-md:flex-wrap text-[15px] font-semibold text-white">
                 {children}
             </dd>
         </div>
@@ -35,8 +35,8 @@ export default function MixerSummaryBand({
     const status = getMixerStatus(mixer)
     const days = getStatusDays(mixer)
     return (
-        <dl className="m-0 grid min-w-0 flex-1 basis-full grid-cols-2 gap-x-4 gap-y-2 md:grid-cols-3 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto_auto] xl:basis-0">
-            <Fact label="Status">
+        <dl className="m-0 grid min-w-0 flex-1 basis-full grid-cols-2 gap-x-4 gap-y-2 md:grid-cols-3 xl:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto_auto] min-[1400px]:basis-0">
+            <Fact label="Status" className="max-md:col-span-2">
                 <Badge tone={getStatusTone(status)}>{status || 'Not Set'}</Badge>
                 {days && (
                     <span className="whitespace-nowrap tabular-nums">
@@ -44,11 +44,11 @@ export default function MixerSummaryBand({
                     </span>
                 )}
             </Fact>
-            <Fact label="Plant">
-                <span className="truncate">{plantText}</span>
+            <Fact label="Plant" className="max-md:col-span-2">
+                <span className="min-w-0 break-words leading-tight">{plantText}</span>
             </Fact>
             <Fact label="Driver">
-                <span className="truncate">{driverName || 'No Driver'}</span>
+                <span className="min-w-0 break-words leading-tight">{driverName || 'No Driver'}</span>
             </Fact>
             <Fact label="Open Issues">
                 <button
@@ -60,7 +60,7 @@ export default function MixerSummaryBand({
                     {openIssues > 0 ? `${openIssues} Open` : 'None'}
                 </button>
             </Fact>
-            <Fact label="Verified" className="max-lg:col-span-2">
+            <Fact label="Verified" className="max-xl:col-span-2">
                 <i
                     className={`fas text-[14px] ${isVerified ? 'fa-circle-check' : 'fa-circle-exclamation'}`}
                     aria-hidden="true"
