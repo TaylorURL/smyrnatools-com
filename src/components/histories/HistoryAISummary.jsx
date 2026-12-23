@@ -70,7 +70,7 @@ export default function HistoryAISummary({
                 </StatCardGrid>
                 <button type="button" onClick={handleRegenerateAISummary} className="btn-secondary">
                     <i className="fas fa-sync-alt text-[12px]" aria-hidden="true" />
-                    Regenerate analysis
+                    Regenerate Analysis
                 </button>
             </div>
         </div>

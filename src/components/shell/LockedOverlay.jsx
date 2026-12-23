@@ -46,7 +46,7 @@ function LockedOverlay({ reason }) {
                         Sign Out
                     </button>
                     <button type="button" className="btn-primary" onClick={() => window.location.reload()}>
-                        Refresh page
+                        Refresh Page
                     </button>
                 </>
             }

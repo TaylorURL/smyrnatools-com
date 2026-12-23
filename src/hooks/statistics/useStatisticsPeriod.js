@@ -4,7 +4,7 @@ import { buildRange, PLAN_STATS_PERIODS } from '../../utils/plans/PlanStatistics
 import { getTodayDate } from '../../utils/plans/PlanUtility'
 
 /** Periods for the asset and people statistics: `PLAN_STATS_PERIODS` plus `allTime`. */
-export const STATISTICS_PERIODS = [{ id: 'allTime', label: 'All-time', span: null }, ...PLAN_STATS_PERIODS]
+export const STATISTICS_PERIODS = [{ id: 'allTime', label: 'All Time', span: null }, ...PLAN_STATS_PERIODS]
 
 /** The chosen period for a statistics page. `range.current` has ISO start and end dates from
  *  `buildRange`, or nulls for `allTime`. */

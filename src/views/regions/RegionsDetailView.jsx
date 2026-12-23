@@ -41,7 +41,7 @@ function DistrictBox({ name, onAdd, onRemove, otherCodes, plantCodes, plantNameO
                             if (e.target.value) onAdd(e.target.value)
                         }}
                     >
-                        <option value="">Add plant to {name}...</option>
+                        <option value="">Add Plant to {name}...</option>
                         {otherCodes.map((code) => (
                             <option key={code} value={code}>
                                 ({code}) {plantNameOf(code) || ''}

@@ -132,7 +132,7 @@ export default function StaleNotesPrompt({ notes, onChanged, onDismiss, onKeep, 
                         </p>
                         <div className="mt-3 flex justify-end gap-2">
                             <button type="button" className="btn-secondary" onClick={close}>
-                                Not now
+                                Not Now
                             </button>
                             <button
                                 type="button"

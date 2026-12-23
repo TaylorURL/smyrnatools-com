@@ -129,8 +129,8 @@ export default function AccountPreferencesTab({
                     <Switcher
                         ariaLabel="Navigation"
                         options={[
-                            { icon: 'fa-table-columns', label: 'Full sidebar', value: 'top_bar_basic' },
-                            { icon: 'fa-grip-lines-vertical', label: 'Compact sidebar', value: 'two_level_tabs' }
+                            { icon: 'fa-table-columns', label: 'Full Sidebar', value: 'top_bar_basic' },
+                            { icon: 'fa-grip-lines-vertical', label: 'Compact Sidebar', value: 'two_level_tabs' }
                         ]}
                         value={preferences.navStyle || 'top_bar_basic'}
                         onChange={(style) => updatePreferences('navStyle', style)}
@@ -154,7 +154,7 @@ export default function AccountPreferencesTab({
                         </div>
                         <button type="button" onClick={onResetTutorials} className="btn-secondary">
                             <i className="fas fa-redo text-[12px]" aria-hidden="true" />
-                            Reset tutorials
+                            Reset Tutorials
                         </button>
                     </AccountCard>
                 )}

@@ -61,7 +61,7 @@ export default function DetailViewTransferModal({
                         onChange={(e) => setTargetRegion(e.target.value)}
                         disabled={transferring}
                     >
-                        <option value="">Select a region</option>
+                        <option value="">Select a Region</option>
                         {/* Office regions have no plants and Aggregate regions don't use
                             mixers, so neither is offered. */}
                         {regions
@@ -88,7 +88,7 @@ export default function DetailViewTransferModal({
                             onChange={(e) => setTargetPlant(e.target.value)}
                             disabled={transferring || !plants.length}
                         >
-                            <option value="">Select a plant</option>
+                            <option value="">Select a Plant</option>
                             {plants.map((p) => (
                                 <option key={p.plantCode || p.plant_code} value={p.plantCode || p.plant_code}>
                                     {p.plantName || p.plant_name}

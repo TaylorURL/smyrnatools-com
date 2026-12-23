@@ -86,7 +86,7 @@ function AddIssueComposer({ onAddIssue }) {
                 className="btn-secondary w-full justify-center max-md:h-11"
             >
                 <i className="fas fa-plus text-[12px]" aria-hidden="true" />
-                Add an issue
+                Add an Issue
             </button>
         )
     }

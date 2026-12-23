@@ -195,7 +195,7 @@ function PlantDropdownModal({
                             onClose()
                         }}
                     >
-                        All plants
+                        All Plants
                     </PickerRow>
                 )}
                 {showMyPlants && !allowMultiple && (
@@ -206,7 +206,7 @@ function PlantDropdownModal({
                             onClose()
                         }}
                     >
-                        My plants
+                        My Plants
                     </PickerRow>
                 )}
 
@@ -313,7 +313,7 @@ function PlantDropdownModal({
                                 }}
                                 count={userDistrict.plantCodes.length}
                             >
-                                My district
+                                My District
                             </PickerRow>
                         )}
                         {districtGroups.map((district) => (

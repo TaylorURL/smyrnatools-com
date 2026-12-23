@@ -93,7 +93,7 @@ describe('StaleNotesPrompt', () => {
 
     it('stops asking for this visit on Not now', () => {
         const { onChanged, onDismiss } = setup()
-        fireEvent.click(screen.getByRole('button', { name: 'Not now' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Not Now' }))
         expect(onDismiss).toHaveBeenCalledTimes(1)
         expect(onChanged).not.toHaveBeenCalled()
         expect(screen.queryByRole('status')).not.toBeInTheDocument()
