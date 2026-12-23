@@ -2,8 +2,6 @@
 export const YARD_LIMIT_MS = 20 * 60 * 1000
 /** A feed that has not posted for this long reads as stopped. */
 export const FEED_STALE_MS = 90 * 1000
-/** An engine reads as off only once every reading for this long has said off. */
-export const ENGINE_OFF_MS = 15 * 60 * 1000
 /** From this long in the yard a clock reads as close to its limit. */
 const WARNING_MS = 15 * 60 * 1000
 
@@ -147,19 +145,12 @@ export function rotationStage(truck, tickets, now) {
     return truck.engine_on ? 'road' : null
 }
 
-/** True once a truck's engine has read off without a break for 15 minutes. */
-export function isEngineOff(truck, now) {
-    if (truck.engine_on || !truck.engine_off_since) return false
-    return now - new Date(truck.engine_off_since).getTime() >= ENGINE_OFF_MS
-}
-
-/** The one rule for whether a truck counts anywhere on the Dispatch page: heard from today and by
- *  Samsara in the last 10 minutes, engine not off for 15 minutes or more, and not at a plant's shop.
- *  Every group and count reads from this; a truck that fails it shows only as parked. */
+/** Whether a truck counts anywhere on the Dispatch page: the feed's own answer (`active`: heard from
+ *  by Samsara in the last 10 minutes, engine not off for 15 minutes or more, not at a plant's shop),
+ *  while that answer is from today and Samsara is still hearing from the truck. Every group and count
+ *  reads from this; a truck that fails it shows only as parked. */
 export function isTruckActive(truck, now) {
-    if (!truck || !isSameDispatchDay(truck.updated_at, now) || !hasSignal(truck, now)) return false
-    if (isEngineOff(truck, now)) return false
-    return !String(truck.place_name || '').startsWith('SHOP_')
+    return !!truck?.active && isSameDispatchDay(truck.updated_at, now) && hasSignal(truck, now)
 }
 
 /** The AUJS load schedule counts as current while its last push is this recent. */
