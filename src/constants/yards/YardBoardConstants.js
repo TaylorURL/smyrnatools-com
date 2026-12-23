@@ -74,3 +74,7 @@ export const YARD_FLEETS = {
     },
     trailers: { issues: true, label: 'Trailers', numberKey: 'identifyingNumber', running: 'Active', service: true }
 }
+
+/** The fleet types a region has, in order. Aggregate regions run no mixers. */
+export const fleetKeysFor = (isAggregate) =>
+    ['mixers', 'tractors', 'trailers', 'equipment', 'pickups'].filter((key) => !(isAggregate && key === 'mixers'))

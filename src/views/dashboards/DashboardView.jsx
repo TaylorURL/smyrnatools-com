@@ -8,6 +8,7 @@ import EmbeddedViewModal from '../../components/dashboards/EmbeddedViewModal'
 import Notice from '../../components/layout/Notice'
 import StaleNotesPrompt from '../../components/notes/StaleNotesPrompt'
 import PlantDropdownModal from '../../components/plants/PlantDropdownModal'
+import { fleetKeysFor } from '../../constants/yards/YardBoardConstants'
 import { useDashboardAssets } from '../../hooks/dashboards/useDashboardAssets'
 import { useDashboardInit } from '../../hooks/dashboards/useDashboardInit'
 import { useDashboardManagers } from '../../hooks/dashboards/useDashboardManagers'
@@ -22,12 +23,13 @@ import { usePlantNotifications } from '../../hooks/plants/usePlantNotifications'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { PlantService } from '../../services/plants/PlantService'
 import YardBoardUtility from '../../utils/yards/YardBoardUtility'
+import DashboardFleetPanel from './parts/DashboardFleetPanel'
 import DashboardNewOperators from './parts/DashboardNewOperators'
 import DashboardYard from './parts/DashboardYard'
 import DashboardYardSkeleton from './parts/DashboardYardSkeleton'
 
-/** The dashboard: the yard board with every truck at its plant, then new operators, alerts, people
- *  and the podcast. A truck's record opens over the page, which keeps its place underneath. */
+/** The dashboard: the yard board with every truck at its plant, then the fleet's counts, new
+ *  operators, alerts, people and the podcast. A truck's record opens over the page, which keeps its place underneath. */
 export default function DashboardView() {
     const { preferences } = usePreferences()
     const isMobile = useIsMobile()
@@ -319,16 +321,19 @@ export default function DashboardView() {
                         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 xl:grid-cols-3">
                             {!showSkeleton && (
                                 <>
-                                    <div className="min-w-0 self-stretch lg:relative">
-                                        <DashboardNewOperators
-                                            onOpen={(name) => {
-                                                setEmbeddedView('operators')
-                                                setEmbeddedViewSearch(name)
-                                                setEmbeddedViewProps(null)
-                                            }}
-                                            pending={plantNotifications.pendingOperators}
-                                            training={plantNotifications.trainingOperators}
-                                        />
+                                    <div className="flex min-w-0 flex-col gap-4 self-stretch">
+                                        <DashboardFleetPanel fleetKeys={fleetKeysFor(isAggregate)} stats={stats} />
+                                        <div className="min-w-0 lg:relative lg:min-h-[320px] lg:flex-1">
+                                            <DashboardNewOperators
+                                                onOpen={(name) => {
+                                                    setEmbeddedView('operators')
+                                                    setEmbeddedViewSearch(name)
+                                                    setEmbeddedViewProps(null)
+                                                }}
+                                                pending={plantNotifications.pendingOperators}
+                                                training={plantNotifications.trainingOperators}
+                                            />
+                                        </div>
                                     </div>
                                     <div className="flex min-w-0 flex-col gap-4">
                                         <DashboardAlertsPanel

@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useRef, useState } from 'react'
 
 import Switcher from '../../../components/layout/Switcher'
 import YardFleet from '../../../components/yards/YardFleet'
-import { YARD_FLEETS } from '../../../constants/yards/YardBoardConstants'
+import { fleetKeysFor, YARD_FLEETS } from '../../../constants/yards/YardBoardConstants'
 import useAssetVerification from '../../../hooks/assets/useAssetVerification'
 import YardBoardUtility from '../../../utils/yards/YardBoardUtility'
 import EquipmentConfig from '../../assets/configs/EquipmentConfig'
@@ -20,7 +20,6 @@ const SOURCES = {
     tractors: { config: TractorConfig, idField: 'tractor_id' },
     trailers: { config: TrailerConfig, idField: 'trailer_id' }
 }
-const FLEET_ORDER = ['mixers', 'tractors', 'trailers', 'equipment', 'pickups']
 const NO_ITEMS = []
 const NO_RESULT = { filtered: NO_ITEMS }
 
@@ -112,7 +111,7 @@ export default function DashboardYard({
                     <Switcher
                         ariaLabel="Fleet Type"
                         onChange={setFleetKey}
-                        options={FLEET_ORDER.filter((key) => !(isAggregate && key === 'mixers')).map((key) => ({
+                        options={fleetKeysFor(isAggregate).map((key) => ({
                             label: `${YARD_FLEETS[key].label} ${stats[key]?.total ?? 0}`,
                             value: key
                         }))}
