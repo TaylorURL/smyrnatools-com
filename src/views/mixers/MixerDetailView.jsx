@@ -7,6 +7,7 @@ import AssetVehicleInfoCard from '../../components/assets/AssetVehicleInfoCard'
 import Notice from '../../components/layout/Notice'
 import MixerDetailModals from '../../components/mixers/MixerDetailModals'
 import MixerServiceInfoCard from '../../components/mixers/MixerServiceInfoCard'
+import MixerSummaryBand from '../../components/mixers/MixerSummaryBand'
 import MixerTruckDetailsCard from '../../components/mixers/MixerTruckDetailsCard'
 import RecordFooterActions from '../../components/sections/detail-view/RecordFooterActions'
 import DetailViewSection from '../../components/sections/DetailViewSection'
@@ -95,10 +96,29 @@ function MixerDetailView({ mixerId, onClose }) {
         )
     }
 
+    const isVerified = Mixer.ensureInstance(data.mixer).isVerified()
+    const driver = data.operators.find((operator) => operator.employeeId === data.mixer.assignedOperator)
+
     return (
         <DetailViewSection
             title={`Truck #${data.mixer.truckNumber || 'Not Assigned'}`}
             onClose={actions.handleBackClick}
+            summary={
+                <MixerSummaryBand
+                    canVerify={canEditMixer && data.mixer.status !== 'Retired'}
+                    driverName={driver?.name}
+                    isVerified={isVerified}
+                    mixer={data.mixer}
+                    onOpenIssues={() => modals.setShowIssues(true)}
+                    onVerify={actions.handleVerifyMixer}
+                    openIssues={data.issues.filter((issue) => !issue.time_completed && !issue.timeCompleted).length}
+                    plantText={
+                        data.mixer.assignedPlant
+                            ? buildPlantDisplayText(data.plants, data.mixer.assignedPlant)
+                            : 'No Plant'
+                    }
+                />
+            }
             isSaving={actions.isSaving}
             message={modals.message}
             itemAssignedPlant={data.mixer?.assignedPlant}
@@ -143,7 +163,10 @@ function MixerDetailView({ mixerId, onClose }) {
                     missingFields={modals.missingFields}
                     onCloseComments={() => modals.setShowComments(false)}
                     onCloseHistory={() => modals.setShowHistory(false)}
-                    onCloseIssues={() => modals.setShowIssues(false)}
+                    onCloseIssues={() => {
+                        modals.setShowIssues(false)
+                        data.refreshNotes()
+                    }}
                     onCloseMissingFieldsModal={() => modals.setShowMissingFieldsModal(false)}
                     onClosePlantModal={() => modals.setShowPlantModal(false)}
                     onCloseOperatorModal={() => modals.setShowOperatorModal(false)}
@@ -228,15 +251,14 @@ function MixerDetailView({ mixerId, onClose }) {
             <DetailViewSection.Section id="verification" title="Verification" icon="fas fa-clipboard-check">
                 <DetailViewSection.Card>
                     <VerificationCardSection
-                        isVerified={Mixer.ensureInstance(data.mixer).isVerified()}
+                        isVerified={isVerified}
                         verificationLabel={
                             !data.mixer.updatedLast || !data.mixer.updatedBy
                                 ? 'Needs Verification'
                                 : 'Verification Outdated'
                         }
                         verificationItems={verificationItems}
-                        onVerify={actions.handleVerifyMixer}
-                        canEdit={canEditMixer}
+                        verificationDisabled
                         lastVerifiedDate={data.mixer.updatedLast}
                         lastChangedDate={data.mixer.updatedAt}
                         assetId={mixerId}

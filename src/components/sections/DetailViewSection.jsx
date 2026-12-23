@@ -13,13 +13,33 @@ import DetailViewMobileNav from './detail-view/DetailViewMobileNav'
 import DetailViewNotFound from './detail-view/DetailViewNotFound'
 import DetailViewTransferModal from './detail-view/DetailViewTransferModal'
 
-/** One tab of cards, two across from 1024. An odd last card takes the whole row unless `keepHalfWidth`
+const sectionElementId = (id) => `record-section-${id}`
+
+/** One tab of cards, or one part of the page when the record shows all its sections at once. A tab is two across from 1024: an odd last card takes the whole row unless `keepHalfWidth`
  *  is set, which keeps it half width to match other asset types (trailer Cleanliness). */
 export function Section({ id, title, icon, children, keepHalfWidth = false }) {
-    const { activeSection, registerSection } = useContext(DetailViewContext)
+    const { activeSection, isOnePage, registerSection } = useContext(DetailViewContext)
     useEffect(() => {
         registerSection({ icon, id, title })
     }, [id, title, icon, registerSection])
+    if (isOnePage) {
+        return (
+            <section
+                id={sectionElementId(id)}
+                aria-labelledby={`${sectionElementId(id)}-title`}
+                tabIndex={-1}
+                className="flex min-w-0 scroll-mt-4 flex-col gap-3 outline-none"
+            >
+                <h2
+                    id={`${sectionElementId(id)}-title`}
+                    className="m-0 font-heading text-[15px] font-semibold text-text-primary"
+                >
+                    {title}
+                </h2>
+                {children}
+            </section>
+        )
+    }
     if (activeSection !== id) return null
 
     return (
@@ -62,10 +82,12 @@ function BusyNote({ className, children }) {
 }
 
 /** Full-screen page for editing one asset, person, plant or region: header, tabs, plant edit
- *  limits, transfer, delete, loading overlays, and the phone's bottom bar. */
+ *  limits, transfer, delete, loading overlays, and the phone's bottom bar. With `summary` every section
+ *  shows on one page under it, the first in a column of its own, and the tabs become links to them. */
 function DetailViewSection({
     title,
     subtitle,
+    summary = null,
     icon,
     onClose,
     onBack,
@@ -111,6 +133,16 @@ function DetailViewSection({
             setActiveSection(sections[0].id)
         }
     }, [sections, activeSection])
+    const isOnePage = Boolean(summary)
+    const selectSection = (id) => {
+        if (!isOnePage) {
+            setActiveSection(id)
+            return
+        }
+        const section = document.getElementById(sectionElementId(id))
+        section?.scrollIntoView({ block: 'start' })
+        section?.focus({ preventScroll: true })
+    }
     if (notFound) {
         return (
             <DetailViewNotFound
@@ -123,7 +155,7 @@ function DetailViewSection({
         )
     }
     return (
-        <DetailViewContext.Provider value={{ activeSection, registerSection, sections, setActiveSection }}>
+        <DetailViewContext.Provider value={{ activeSection, isOnePage, registerSection, sections, setActiveSection }}>
             <div
                 className={`${className} fixed bottom-0 right-0 left-[var(--rail-width,0px)] top-[var(--topbar-height,0px)] z-shell flex flex-col bg-bg-secondary`}
                 style={{ '--dv-accent': accent }}
@@ -157,7 +189,8 @@ function DetailViewSection({
                     }
                     tabs={!isLoading && sections.length > 1 ? sections : null}
                     activeSection={activeSection}
-                    setActiveSection={setActiveSection}
+                    isOnePage={isOnePage}
+                    setActiveSection={selectSection}
                 />
                 <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
                     {isLoading ? (
@@ -165,13 +198,22 @@ function DetailViewSection({
                     ) : (
                         <>
                             <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-bg-secondary px-4 py-4 md:px-6 md:py-6">
-                                <div className="w-full animate-dv-fade-in">{children}</div>
+                                <div className="w-full animate-dv-fade-in motion-reduce:animate-none">
+                                    {summary}
+                                    {isOnePage ? (
+                                        <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:[&>:first-child]:row-span-2">
+                                            {children}
+                                        </div>
+                                    ) : (
+                                        children
+                                    )}
+                                </div>
                             </main>
                             <DetailViewMobileNav
-                                activeSection={activeSection}
+                                activeSection={isOnePage ? null : activeSection}
                                 footerActions={footerActions}
                                 sections={sections}
-                                setActiveSection={setActiveSection}
+                                setActiveSection={selectSection}
                             />
                         </>
                     )}

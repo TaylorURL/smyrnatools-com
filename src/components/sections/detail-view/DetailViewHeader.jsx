@@ -3,6 +3,7 @@ import React from 'react'
 import TabButton from '../../layout/TabButton'
 
 /** Detail page header: back link, large name, tools and Save on the right, and tabs along the bottom.
+ *  With `isOnePage` the tabs are links to the sections below.
  *  On phones the tools show only their icons, and Save and the tabs move to DetailViewMobileNav. */
 export default function DetailViewHeader({
     headerActions,
@@ -14,6 +15,7 @@ export default function DetailViewHeader({
     title,
     tabs,
     activeSection,
+    isOnePage = false,
     setActiveSection
 }) {
     return (
@@ -46,7 +48,21 @@ export default function DetailViewHeader({
                         )}
                     </div>
                 </div>
-                {tabs && (
+                {tabs && isOnePage && (
+                    <nav className="-ml-2 hidden items-center gap-1 pb-2 md:flex" aria-label="Sections">
+                        {tabs.map((section) => (
+                            <button
+                                key={section.id}
+                                type="button"
+                                onClick={() => setActiveSection(section.id)}
+                                className="h-9 cursor-pointer rounded-[4px] border-none bg-transparent px-2 text-[13px] text-text-secondary transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                            >
+                                {section.title}
+                            </button>
+                        ))}
+                    </nav>
+                )}
+                {tabs && !isOnePage && (
                     <div className="hidden items-center gap-6 md:flex" role="tablist" aria-label="Sections">
                         {tabs.map((section) => (
                             <TabButton

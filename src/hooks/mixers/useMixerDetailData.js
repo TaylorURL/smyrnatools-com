@@ -23,6 +23,7 @@ export default function useMixerDetailData(mixerId) {
     const [currentRegion, setCurrentRegion] = useState(null)
     const [comments, setComments] = useState([])
     const [issues, setIssues] = useState([])
+    const [notesVersion, setNotesVersion] = useState(0)
     const [initialMixer, setInitialMixer] = useState(null)
 
     useEffect(() => {
@@ -166,7 +167,7 @@ export default function useMixerDetailData(mixerId) {
         return () => {
             cancelled = true
         }
-    }, [mixerId])
+    }, [mixerId, notesVersion])
 
     useEffect(() => {
         let cancelled = false
@@ -207,6 +208,7 @@ export default function useMixerDetailData(mixerId) {
         mixers,
         operators,
         plants,
+        refreshNotes: () => setNotesVersion((version) => version + 1),
         setMixer,
         setOperators,
         setUpdatedByEmail,
