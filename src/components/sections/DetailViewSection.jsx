@@ -125,7 +125,7 @@ function DetailViewSection({
     return (
         <DetailViewContext.Provider value={{ activeSection, registerSection, sections, setActiveSection }}>
             <div
-                className={`${className} fixed bottom-0 right-0 left-[var(--rail-width,0px)] top-[var(--topbar-height,0px)] z-shell flex flex-col bg-bg-secondary`}
+                className={`${className} fixed bottom-[var(--bottombar-height,0px)] right-0 left-[var(--rail-width,0px)] top-[var(--topbar-height,0px)] z-shell flex flex-col bg-bg-secondary`}
                 style={{ '--dv-accent': accent }}
             >
                 {isSaving && <BusyNote className="absolute inset-0 z-nav bg-bg-primary/95">Saving changes...</BusyNote>}

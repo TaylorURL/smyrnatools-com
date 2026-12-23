@@ -8,13 +8,11 @@ import {
     TOOLS_ITEMS
 } from '../../constants/navigation/NavigationConstants'
 import { useIsMobile } from '../../hooks/devices/useIsMobile'
-import { useIsTablet } from '../../hooks/devices/useIsTablet'
 import { useSharedMessages } from '../../hooks/messages/useSharedMessages'
 import { useOnlineUsersCount } from '../../hooks/navigation/useOnlineUsersCount'
 import { usePermittedRegions } from '../../hooks/navigation/usePermittedRegions'
 import { useVisibleMenuItems } from '../../hooks/navigation/useVisibleMenuItems'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
-import { useAccentColor } from '../../hooks/themes/useAccentColor'
 import NotificationsModal from '../messages/NotificationsModal'
 import OnlineUsersModal from '../presence/OnlineUsersModal'
 import NavigationMobile from './NavigationMobile'
@@ -31,8 +29,8 @@ const computeUserInitials = (userName) => {
         .slice(0, 2)
 }
 
-/** App navigation: a left rail on desktop and tablet (icons only on tablets or with "Compact",
- *  stored as `two_level_tabs`), and on phones a top bar whose menu opens the rail as a drawer. */
+/** App navigation: a top bar and a strip of page icons on desktop and tablet, which also opens under
+ *  the pointer unless the user chose `two_level_tabs`; on phones a top bar and a bottom bar. */
 export default function Navigation({
     selectedView,
     onSelectView,
@@ -52,8 +50,6 @@ export default function Navigation({
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
     const isMobile = useIsMobile()
-    const isTablet = useIsTablet()
-    const accentColor = useAccentColor()
 
     const regionType = preferences.selectedRegion?.type
     const regionCode = preferences.selectedRegion?.code
@@ -109,26 +105,25 @@ export default function Navigation({
         window.dispatchEvent(new CustomEvent('region-changed', { detail: newRegion }))
     }
 
-    // The rail's popovers open to its right, level with the button's bottom
-    // edge, so they never cover the rail itself. They are 24rem wide and stay
-    // 8px inside the window, also when it is made smaller while one is open.
-    const anchorBeside = (el) => {
+    // The bar's popovers open under their button. They are 24rem wide and stay 8px inside the
+    // window, also when it is made smaller while one is open.
+    const anchorBelow = (el) => {
         const rect = el.getBoundingClientRect()
-        const bottom = Math.max(8, window.innerHeight - rect.bottom)
+        const top = rect.bottom + 8
         return {
-            bottom,
-            left: `max(8px, min(${rect.right + 8}px, 100vw - 24rem - 8px))`,
-            maxHeight: `min(76vh, 100vh - ${bottom + 8}px)`
+            left: `max(8px, min(${rect.right}px - 24rem, 100vw - 24rem - 8px))`,
+            maxHeight: `min(76vh, 100vh - ${top + 8}px)`,
+            top
         }
     }
 
     const handleShowNotifications = (e) => {
-        setNotificationsAnchor(anchorBeside(e.currentTarget))
+        setNotificationsAnchor(anchorBelow(e.currentTarget))
         setShowNotifications(true)
     }
 
     const handleShowOnlineUsers = (e) => {
-        setOnlineUsersAnchor(anchorBeside(e.currentTarget))
+        setOnlineUsersAnchor(anchorBelow(e.currentTarget))
         setShowOnlineUsers(true)
     }
 
@@ -163,8 +158,7 @@ export default function Navigation({
         </>
     )
 
-    const railProps = {
-        accentColor,
+    const navProps = {
         combinedCount,
         groupFlags,
         onMenuClick: handleMenuClick,
@@ -182,7 +176,7 @@ export default function Navigation({
     if (isMobile) {
         return (
             <>
-                <NavigationMobile {...railProps} mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen}>
+                <NavigationMobile {...navProps} mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen}>
                     {children}
                 </NavigationMobile>
                 {modals}
@@ -193,15 +187,8 @@ export default function Navigation({
     return (
         <>
             <NavigationSidebar
-                {...railProps}
-                compact={isTablet || isCompactPreference}
-                // Tablets always get the icon rail, so the toggle shows only elsewhere. It writes
-                // the same setting as Preferences > Navigation.
-                onToggleCompact={
-                    isTablet
-                        ? undefined
-                        : () => updatePreferences('navStyle', isCompactPreference ? 'top_bar_basic' : 'two_level_tabs')
-                }
+                {...navProps}
+                openOnHover={!isCompactPreference}
                 footer={footer}
                 onShowNotifications={handleShowNotifications}
                 onShowOnlineUsers={handleShowOnlineUsers}

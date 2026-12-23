@@ -124,13 +124,13 @@ export default function AccountPreferencesTab({
                 <AccountCard
                     id="navigation"
                     title="Navigation"
-                    description="Show the sidebar with labels, or as a narrow strip of icons"
+                    description="Open the page menu by pointing at its icons, or only with the menu button"
                 >
                     <Switcher
                         ariaLabel="Navigation"
                         options={[
-                            { icon: 'fa-table-columns', label: 'Full sidebar', value: 'top_bar_basic' },
-                            { icon: 'fa-grip-lines-vertical', label: 'Compact sidebar', value: 'two_level_tabs' }
+                            { icon: 'fa-arrow-pointer', label: 'Open on Hover', value: 'top_bar_basic' },
+                            { icon: 'fa-bars', label: 'Menu Button Only', value: 'two_level_tabs' }
                         ]}
                         value={preferences.navStyle || 'top_bar_basic'}
                         onChange={(style) => updatePreferences('navStyle', style)}

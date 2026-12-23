@@ -5,7 +5,7 @@ import EmptyState from '../../layout/EmptyState'
 export default function DetailViewNotFound({ className, notFoundDescription, notFoundMessage, onBack, onClose }) {
     return (
         <div
-            className={`${className} fixed bottom-0 right-0 left-[var(--rail-width,0px)] top-[var(--topbar-height,0px)] z-shell flex flex-col items-center justify-center bg-bg-secondary`}
+            className={`${className} fixed bottom-[var(--bottombar-height,0px)] right-0 left-[var(--rail-width,0px)] top-[var(--topbar-height,0px)] z-shell flex flex-col items-center justify-center bg-bg-secondary`}
         >
             <EmptyState
                 icon="fa-search"

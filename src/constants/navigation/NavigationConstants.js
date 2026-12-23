@@ -100,5 +100,10 @@ export const MATERIAL_LOGISTICS_ITEMS = [
     'Logistics Suppliers',
     'Logistics Settings'
 ]
+/** Pages the phone's bottom bar may hold, in order; it shows the first few the user can open. */
+export const PHONE_BAR_ITEMS = ['Dashboard', 'Dispatch', 'Mixers', 'Tractors', 'Managers', 'Plants', 'Operators']
+/** Focus ring on the navy top bar, where the accent ring would not show. */
+export const BAR_FOCUS =
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/[0.8]'
 /** Navigation item IDs grouped under the "Admin" category (two-level mode). */
 export const ADMIN_ITEMS = ['Plants', 'Regions', 'Roles']

@@ -14,6 +14,7 @@ module.exports = {
     theme: {
         extend: {
             colors: {
+                'brand-navy': themeColor('brand-navy'),
                 accent: themeColor('accent'),
                 'accent-hover': themeColor('accent-hover'),
                 'accent-dark': themeColor('accent-dark'),

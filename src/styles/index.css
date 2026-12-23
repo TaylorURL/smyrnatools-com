@@ -158,6 +158,7 @@
     --font-heading: 'IBM Plex Sans Condensed', 'IBM Plex Sans', 'Plex Fallback', system-ui, sans-serif;
     --font-body: 'IBM Plex Sans', 'Plex Fallback', system-ui, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    --brand-navy: #222d65;
     --bg-primary: #ffffff;
     --bg-secondary: #f4f4f1;
     --bg-tertiary: #ebeae5;

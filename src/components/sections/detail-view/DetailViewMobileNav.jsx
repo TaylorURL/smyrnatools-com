@@ -5,7 +5,7 @@ import React from 'react'
 export default function DetailViewMobileNav({ activeSection, footerActions, sections, setActiveSection }) {
     return (
         <nav
-            className="flex shrink-0 flex-col gap-2 border-t border-border-light bg-bg-primary px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pt-3 md:hidden"
+            className="flex shrink-0 flex-col gap-2 border-t border-border-light bg-bg-primary px-4 py-3 md:hidden"
             aria-label="Sections"
         >
             {footerActions && (
