@@ -307,6 +307,8 @@ export default function useMixerDetailActions({
     /** Saves what was changed and says so. False when it could not be saved. */
     const saveBeforeLeaving = useCallback(async () => {
         if (!hasUnsavedChanges) return true
+        // Clears the last truck's toast, which would cover the reason this one stays.
+        showToast('')
         if (!(await handleSave({ silent: true }))) return false
         showToast(`Truck ${editState.truckNumber} Saved`)
         return true
