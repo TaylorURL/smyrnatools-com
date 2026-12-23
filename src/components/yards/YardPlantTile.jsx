@@ -9,7 +9,7 @@ export default function YardPlantTile({ fleet, isPartial, large, mark, onOpenPla
     const drivers = isPartial ? '' : YardBoardUtility.describeDrivers(plant.spareDrivers)
     const heading = (
         <>
-            <span className="font-mono text-[13px] font-semibold text-text-primary">{plant.code || '—'}</span>
+            <span className="font-mono text-[13px] font-semibold text-text-primary">{plant.code || '—'}</span>{' '}
             <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-text-primary">
                 {plant.name || 'No Plant'}
             </span>

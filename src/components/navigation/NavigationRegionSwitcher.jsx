@@ -56,7 +56,7 @@ export default function NavigationRegionSwitcher({ regionCode, permittedRegions,
             >
                 <span className="min-w-0 truncate text-sm font-medium">
                     {current ? regionNameOf(current) : 'Loading…'}
-                </span>
+                </span>{' '}
                 {current && (
                     <span className="shrink-0 font-mono text-xs text-white/[0.72] max-md:hidden">
                         {regionCodeOf(current)}

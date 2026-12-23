@@ -63,14 +63,14 @@ export default function NavigationTopBar({
                     className={`${BAR_BUTTON} ${onMessages ? 'bg-white/[0.14]' : 'bg-transparent hover:bg-white/[0.08]'}`}
                 >
                     <i className="fas fa-envelope" aria-hidden="true" />
-                    <span className="max-lg:hidden">Messages</span>
+                    <span className="max-lg:hidden">Messages</span>{' '}
                     <CountBubble count={combinedCount} ring="ring-transparent" />
                 </button>
             )}
             {onShowOnlineUsers && (
                 <button
                     type="button"
-                    aria-label={`Online Now, ${onlineUsersCount}`}
+                    aria-label={`${onlineUsersCount} Online Now`}
                     title="Online Now"
                     onClick={onShowOnlineUsers}
                     className={`${BAR_BUTTON} bg-transparent hover:bg-white/[0.08]`}
@@ -86,14 +86,14 @@ export default function NavigationTopBar({
                 type="button"
                 onClick={() => onMenuClick('MyAccount')}
                 data-tutorial-target="account-nav"
-                aria-label={`My Account, ${[userName, userInitials].filter(Boolean).join(', ')}`}
+                aria-label={`${[userInitials, userName].filter(Boolean).join(' ')}, My Account`}
                 title={userName || 'My Account'}
                 aria-current={onAccount ? 'page' : undefined}
                 className={`${BAR_BUTTON} max-md:px-2 ${onAccount ? 'bg-white/[0.14]' : 'bg-transparent hover:bg-white/[0.08]'}`}
             >
                 <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/[0.18] font-mono text-xs font-medium">
                     {userInitials}
-                </span>
+                </span>{' '}
                 <span className="max-w-40 truncate max-lg:hidden">{userName || 'My Account'}</span>
             </button>
         </header>

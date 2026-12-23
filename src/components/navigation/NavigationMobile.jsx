@@ -24,7 +24,7 @@ function BarButton({ count = 0, icon, isActive, label, ...rest }) {
             <span className="relative">
                 <i className={`fas ${icon} text-base`} aria-hidden="true" />
                 <CountBubble count={count} size="sm" className="absolute -right-3 -top-1" />
-            </span>
+            </span>{' '}
             <span className="max-w-full truncate">{label}</span>
         </button>
     )
@@ -106,7 +106,7 @@ export default function NavigationMobile({ children, mobileMenuOpen, setMobileMe
                     isActive={!mobileMenuOpen && selectedView === 'Notifications'}
                     label="Messages"
                     aria-current={selectedView === 'Notifications' ? 'page' : undefined}
-                    aria-label={combinedCount > 0 ? `Messages ${combinedCount} unread` : 'Messages'}
+                    aria-label={combinedCount > 0 ? `${combinedCount} Messages unread` : 'Messages'}
                     onClick={() => onMenuClick('Notifications')}
                 />
                 <BarButton

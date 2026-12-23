@@ -96,7 +96,7 @@ function YardTag({ large, lit, onSelect, selected, tag }) {
                 </>
             ) : (
                 <>
-                    {number}
+                    {number}{' '}
                     {inShop && (
                         <span
                             className={`min-w-0 flex-1 truncate text-xs ${muted ? 'text-text-tertiary' : 'text-text-secondary'}`}
@@ -104,7 +104,7 @@ function YardTag({ large, lit, onSelect, selected, tag }) {
                             {tag.statusLabel}
                         </span>
                     )}
-                    <YardMarks muted={muted} tag={tag} />
+                    <YardMarks muted={muted} tag={tag} />{' '}
                     {days && (
                         <span
                             className={`shrink-0 text-xs font-medium tabular-nums ${muted ? 'text-text-tertiary' : 'text-text-primary'}`}
