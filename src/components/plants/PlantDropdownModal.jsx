@@ -228,7 +228,7 @@ function PlantDropdownModal({
                                                     [region.code]: !prev[region.code]
                                                 }))
                                             }
-                                            aria-label={isExpanded ? 'Collapse region' : 'Expand region'}
+                                            aria-label={isExpanded ? 'Collapse Region' : 'Expand Region'}
                                             aria-expanded={isExpanded}
                                             className="ml-3 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-0 bg-transparent text-text-tertiary transition-colors duration-150 hover:text-text-primary active:bg-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none"
                                         >

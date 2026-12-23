@@ -53,7 +53,7 @@ function OperatorSelectModal({
             emptyAction={
                 <a href="/operators/add" className="btn-primary no-underline" target="_blank" rel="noopener noreferrer">
                     <i className="fas fa-plus text-[12px]" aria-hidden="true" />
-                    Add operator
+                    Add Operator
                 </a>
             }
             emptyIcon="fa-user"

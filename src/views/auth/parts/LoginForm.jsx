@@ -229,14 +229,14 @@ function LoginForm() {
 
     return (
         <LoginPanel
-            title={isSignUp ? 'Create account' : 'Sign in to Smyrna Tools'}
+            title={isSignUp ? 'Create Account' : 'Sign in to Smyrna Tools'}
             description={
                 isSignUp
                     ? 'Fill in your details to request access to Smyrna Tools.'
                     : 'Enter your credentials to continue.'
             }
             switchPrompt={isSignUp ? 'Already have an account?' : "Don't have an account?"}
-            switchLabel={isSignUp ? 'Sign in' : 'Sign up'}
+            switchLabel={isSignUp ? 'Sign In' : 'Sign Up'}
             onSwitch={toggleSignUp}
         >
             <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
@@ -310,7 +310,7 @@ function LoginForm() {
                         <button
                             type="button"
                             onClick={togglePassword}
-                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                            aria-label={showPassword ? 'Hide Password' : 'Show Password'}
                             aria-pressed={showPassword}
                             className={`absolute right-0 top-0 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent text-sm text-white/60 transition-colors duration-150 ease-out hover:text-white active:text-white/80 motion-reduce:transition-none ${MEDIA_FOCUS_CLS}`}
                         >
@@ -356,7 +356,7 @@ function LoginForm() {
                     busy={isSubmitting || loading}
                     busyLabel="Processing…"
                     icon={isSignUp ? 'fa-user-plus' : 'fa-arrow-right-to-bracket'}
-                    label={isSignUp ? 'Create account' : 'Sign in'}
+                    label={isSignUp ? 'Create Account' : 'Sign In'}
                 />
             </form>
         </LoginPanel>

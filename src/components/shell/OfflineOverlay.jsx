@@ -24,7 +24,7 @@ function OfflineOverlay({ onRetry }) {
                         className={`fas fa-redo text-[12px] ${isRetrying ? 'animate-spin motion-reduce:animate-none' : ''}`}
                         aria-hidden="true"
                     />
-                    {isRetrying ? 'Checking connection…' : 'Retry connection'}
+                    {isRetrying ? 'Checking Connection…' : 'Retry Connection'}
                 </button>
             }
         >

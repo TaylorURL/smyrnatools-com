@@ -124,9 +124,9 @@ describe('StaleNotesPrompt', () => {
     it('asks before removing everything on a tab', async () => {
         const { onRemove } = setup()
         fireEvent.click(screen.getByRole('button', { name: 'Review' }))
-        fireEvent.click(screen.getByRole('button', { name: 'Remove all 2' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Remove All 2' }))
         expect(screen.getByText('Remove all 2 old comments?')).toBeInTheDocument()
-        fireEvent.click(screen.getByRole('button', { name: 'Remove all' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Remove All' }))
         await waitFor(() => expect(onRemove).toHaveBeenCalledTimes(2))
         expect(await screen.findByText('No old comments left')).toBeInTheDocument()
     })

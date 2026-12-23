@@ -67,7 +67,7 @@ export default function AccountProfileTab({
                     </div>
                     <button type="submit" disabled={loading} className="btn-primary">
                         <i className="fas fa-save text-[12px]" aria-hidden="true" />
-                        Save changes
+                        Save Changes
                     </button>
                 </form>
             </section>

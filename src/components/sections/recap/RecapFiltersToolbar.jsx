@@ -92,7 +92,7 @@ function RecapFiltersToolbar({
                     {assetCount === 1 ? '' : 's'}
                     {hasActiveFilters && (
                         <button type="button" onClick={onClearFilters} className="btn-secondary">
-                            Clear filters
+                            Clear Filters
                         </button>
                     )}
                 </span>

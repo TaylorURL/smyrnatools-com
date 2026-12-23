@@ -172,7 +172,7 @@ function LoginView() {
                                     Smyrna Tools
                                 </span>
                                 <span className="inline-flex items-center gap-2 text-[13px] text-white/90 transition-colors duration-200 ease-out group-hover:text-white animate-fade-in motion-reduce:transition-none motion-reduce:animate-none">
-                                    Sign in
+                                    Sign In
                                     <i className="fas fa-arrow-right text-[10px]" aria-hidden="true" />
                                 </span>
                             </span>

@@ -38,7 +38,7 @@ export default function HistoryAISummary({
         return (
             <SummaryNotice title="Couldn't generate the analysis" line="Try again in a moment.">
                 <button type="button" onClick={handleRegenerateAISummary} className="btn-secondary mt-4">
-                    Try again
+                    Try Again
                 </button>
             </SummaryNotice>
         )

@@ -46,7 +46,7 @@ function IssueCard({ canDelete, issue, onComplete, onDelete, userNames }) {
                     title="Mark as resolved"
                 />
                 {canDelete && (
-                    <IconButton icon="fa-trash" tone="danger" onClick={() => onDelete(issue.id)} title="Delete issue" />
+                    <IconButton icon="fa-trash" tone="danger" onClick={() => onDelete(issue.id)} title="Delete Issue" />
                 )}
             </div>
         </li>
@@ -120,7 +120,7 @@ function AddIssueComposer({ onAddIssue }) {
                             className={`fas ${isSubmitting ? 'fa-spinner fa-spin' : 'fa-plus'} text-[12px]`}
                             aria-hidden="true"
                         />
-                        {isSubmitting ? 'Adding' : 'Add issue'}
+                        {isSubmitting ? 'Adding' : 'Add Issue'}
                     </button>
                 </div>
             </div>

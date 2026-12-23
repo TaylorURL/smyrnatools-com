@@ -166,7 +166,7 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
     }
     return (
         <>
-            <AddViewSection title="Add operator" onClose={onClose} error={error}>
+            <AddViewSection title="Add Operator" onClose={onClose} error={error}>
                 <form onSubmit={handleSubmit}>
                     <FormGroup title="Basic Information">
                         <div className="flex flex-col gap-2">
@@ -295,7 +295,7 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
                             </span>
                         </div>
                     </FormGroup>
-                    <AddViewActions isSaving={isSaving} label="Add operator" onCancel={onClose} />
+                    <AddViewActions isSaving={isSaving} label="Add Operator" onCancel={onClose} />
                 </form>
             </AddViewSection>
             <ConfirmDialog

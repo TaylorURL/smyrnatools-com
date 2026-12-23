@@ -31,7 +31,7 @@ function CommentCard({ comment, onDelete, userNames }) {
                     <span className="tabular-nums">{formatVerificationDate(comment.createdAt)}</span>
                 </div>
             </div>
-            <IconButton icon="fa-trash" tone="danger" onClick={() => onDelete(comment.id)} title="Delete comment" />
+            <IconButton icon="fa-trash" tone="danger" onClick={() => onDelete(comment.id)} title="Delete Comment" />
         </li>
     )
 }
@@ -97,7 +97,7 @@ function AddCommentComposer({ onAddComment }) {
                         className={`fas ${isSubmitting ? 'fa-spinner fa-spin' : 'fa-paper-plane'} text-[12px]`}
                         aria-hidden="true"
                     />
-                    {isSubmitting ? 'Posting' : 'Post comment'}
+                    {isSubmitting ? 'Posting' : 'Post Comment'}
                 </button>
             </div>
         </div>

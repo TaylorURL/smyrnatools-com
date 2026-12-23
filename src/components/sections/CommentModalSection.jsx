@@ -178,7 +178,7 @@ function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, d
                             resolvedAt={comment.resolvedAt || comment.resolved_at}
                             actions={
                                 <NoteAction
-                                    label="Delete comment"
+                                    label="Delete Comment"
                                     onClick={() => handleDeleteComment(comment.id)}
                                     tone="danger"
                                 >
@@ -214,7 +214,7 @@ function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, d
                         onChange={setPermanent}
                     />
                     <button type="submit" disabled={isSubmitDisabled} className="btn-primary ml-auto">
-                        {isSubmitting ? 'Posting' : 'Post comment'}
+                        {isSubmitting ? 'Posting' : 'Post Comment'}
                     </button>
                 </div>
             </form>

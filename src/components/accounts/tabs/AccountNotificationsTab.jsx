@@ -34,7 +34,7 @@ export default function AccountNotificationsTab({
                         ))}
                         <button type="button" onClick={() => onOpenMessages()} className="btn-primary ml-auto">
                             <i className="fas fa-inbox text-[12px]" aria-hidden="true" />
-                            Open inbox
+                            Open Inbox
                         </button>
                     </div>
                     {conversationCount === 0 && (

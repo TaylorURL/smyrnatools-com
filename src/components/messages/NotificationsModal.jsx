@@ -134,7 +134,7 @@ function NotificationsModal({ isOpen, onClose, onViewAll, onSelectConversation, 
                                 onClick={markAllRead}
                                 className="h-9 cursor-pointer rounded-[4px] border-none bg-transparent px-2 text-[12px] font-medium text-text-secondary transition-colors duration-150 ease-out hover:bg-bg-hover hover:text-text-primary active:bg-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none"
                             >
-                                Mark all read
+                                Mark All Read
                             </button>
                         )}
                         <button
@@ -204,7 +204,7 @@ function NotificationsModal({ isOpen, onClose, onViewAll, onSelectConversation, 
                         onClick={onViewAll}
                         className="flex h-10 w-full cursor-pointer items-center border-none bg-transparent px-4 text-left text-[13px] font-medium text-text-primary underline-offset-2 transition-colors duration-150 ease-out hover:bg-bg-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
                     >
-                        Open messages
+                        Open Messages
                     </button>
                 </div>
             </div>

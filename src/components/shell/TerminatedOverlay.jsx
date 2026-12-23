@@ -25,7 +25,7 @@ function TerminatedOverlay() {
             }
             actions={
                 <button type="button" className="btn-primary" onClick={handleSignOut}>
-                    Sign out
+                    Sign Out
                 </button>
             }
         >

@@ -77,7 +77,7 @@ function PasswordRecoveryView({ onBackToLogin }) {
                     busy={submitting}
                     busyLabel="Sending…"
                     icon="fa-paper-plane"
-                    label="Send new password"
+                    label="Send New Password"
                 />
             </form>
         </LoginPanel>

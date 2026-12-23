@@ -29,11 +29,11 @@ export default function MessagesPageHeader({ conversationCount = 0, onCompose, o
                             <button
                                 type="button"
                                 onClick={onMarkAllRead}
-                                aria-label="Mark all read"
+                                aria-label="Mark All Read"
                                 className="btn-secondary"
                             >
                                 <i className="fas fa-check-double text-[12px]" aria-hidden="true" />
-                                <span className="hidden md:inline">Mark all read</span>
+                                <span className="hidden md:inline">Mark All Read</span>
                             </button>
                         )}
                         <button type="button" onClick={onCompose} className="btn-primary">

@@ -223,7 +223,7 @@ function AppInstallPromptModal() {
                         onClick={handleInstalled}
                         className="btn-primary flex-1 justify-center sm:flex-none"
                     >
-                        {isDesktop ? 'Got it' : 'I installed it'}
+                        {isDesktop ? 'Got It' : 'I Installed It'}
                     </button>
                 </>
             }

@@ -169,7 +169,7 @@ export default function AccountPreferencesTab({
                             className={`fas ${cacheClearing ? 'fa-spinner fa-spin' : 'fa-broom'} text-[12px]`}
                             aria-hidden="true"
                         />
-                        {cacheClearing ? 'Clearing…' : 'Clear all caches'}
+                        {cacheClearing ? 'Clearing…' : 'Clear All Caches'}
                     </button>
                 </AccountCard>
             </div>

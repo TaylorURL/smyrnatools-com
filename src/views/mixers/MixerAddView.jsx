@@ -72,7 +72,7 @@ function MixerAddView({ plants, onClose, onMixerAdded }) {
     }
 
     return (
-        <AddViewSection title="Add mixer" onClose={onClose} error={error}>
+        <AddViewSection title="Add Mixer" onClose={onClose} error={error}>
             <form onSubmit={handleSubmit} autoComplete="off">
                 <FormGroup title="Basic Information">
                     <DialogField label="Truck Number*" htmlFor="truckNumber">
@@ -110,7 +110,7 @@ function MixerAddView({ plants, onClose, onMixerAdded }) {
                         </select>
                     </DialogField>
                 </FormGroup>
-                <AddViewActions isSaving={isSaving} label="Add mixer" onCancel={onClose} />
+                <AddViewActions isSaving={isSaving} label="Add Mixer" onCancel={onClose} />
             </form>
         </AddViewSection>
     )

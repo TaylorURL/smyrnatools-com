@@ -185,7 +185,7 @@ export default function StaleNotesPrompt({ notes, onChanged, onDismiss, onKeep, 
                     disabled={anyBusy}
                     onClick={() => setConfirmingAll(true)}
                 >
-                    Remove all {shown.length}
+                    Remove All {shown.length}
                 </button>
             )}
             <button type="button" className="btn-primary" onClick={close}>
@@ -239,7 +239,7 @@ export default function StaleNotesPrompt({ notes, onChanged, onDismiss, onKeep, 
                 onCancel={() => setConfirmingAll(false)}
                 title={`Remove all ${plural(shown.length, activeTab === 'comments' ? 'old comment' : 'old issue', activeTab === 'comments' ? 'old comments' : 'old issues')}?`}
                 message="This can't be undone."
-                confirmLabel="Remove all"
+                confirmLabel="Remove All"
                 variant="danger"
             />
         </>

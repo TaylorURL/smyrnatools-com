@@ -44,14 +44,14 @@ function IssueRow({ entry, getCreatorName, onCompleteIssue, onDeleteIssue }) {
                     {!entry.isCompleted && (
                         <button type="button" onClick={() => onCompleteIssue(issue.id)} className="btn-secondary">
                             <i className="fas fa-check text-[12px]" aria-hidden="true" />
-                            Mark resolved
+                            Mark Resolved
                         </button>
                     )}
                     <button
                         type="button"
                         onClick={() => onDeleteIssue(issue.id)}
-                        title="Delete issue"
-                        aria-label="Delete issue"
+                        title="Delete Issue"
+                        aria-label="Delete Issue"
                         className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent text-text-secondary transition-colors duration-150 hover:bg-bg-hover hover:text-status-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none"
                     >
                         <i className="fas fa-trash text-[12px]" aria-hidden="true" />
