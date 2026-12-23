@@ -4,9 +4,8 @@ import TabButton from '../../layout/TabButton'
 
 /** Detail page header: back link, large name, tools and Save on the right, and tabs along the bottom.
  *  On phones the tools show only their icons, and Save and the tabs move to DetailViewMobileNav.
- *  Beside a list (`docked`) the tools show only icons below 1280,
- *  there is no Back, the name is smaller, and `onExpand` opens the record
- *  over the whole page. */
+ *  Beside a list (`docked`) there is no Back, the name is smaller, the tools show only icons below
+ *  1280, and `onExpand` opens the record over the whole page. */
 export default function DetailViewHeader({
     headerActions,
     commitActions,
