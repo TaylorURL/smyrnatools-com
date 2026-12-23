@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 
 import DashboardHeader from '../../components/dashboards/DashboardHeader'
 import DashboardPlantIndex from '../../components/dashboards/DashboardPlantIndex'
@@ -22,6 +22,9 @@ import { useIsMobile } from '../../hooks/devices/useIsMobile'
 import { useStaleNotes } from '../../hooks/notes/useStaleNotes'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { PlantService } from '../../services/plants/PlantService'
+import { lazyWithRecovery } from '../../utils/network/ChunkRecoveryUtility'
+
+const DashboardVerify = lazyWithRecovery(() => import('./DashboardVerify'))
 
 const toPlantRow = (plant) => ({
     code: String(plant.plantCode || plant.plant_code || '').trim(),
@@ -29,12 +32,13 @@ const toPlantRow = (plant) => ({
 })
 
 /** The dashboard: a line of totals, then the work queue beside the plants it covers, and the podcast
- *  at the foot. A row of the queue opens its record over the page. */
+ *  at the foot. A row of the queue opens its record, or the verify dialog, over the page. */
 export default function DashboardView() {
     const { preferences } = usePreferences()
     const isMobile = useIsMobile()
     const [operatorListStatus, setOperatorListStatus] = useState('')
     const [openRow, setOpenRow] = useState(null)
+    const [verifyRow, setVerifyRow] = useState(null)
     const [, startTransition] = useTransition()
     const filterTimeoutRef = useRef(null)
     const { plantSetRef } = usePlantFilter('', '', [], [])
@@ -263,7 +267,7 @@ export default function DashboardView() {
                             <>
                                 <DashboardWorkQueue
                                     groups={queue.groups}
-                                    onOpen={setOpenRow}
+                                    onOpen={(row, action) => (action === 'Verify' ? setVerifyRow : setOpenRow)(row)}
                                     onOpenList={setOperatorListStatus}
                                     plantNames={plantNames}
                                     shopOverSpare={queue.shopOverSpare}
@@ -311,6 +315,19 @@ export default function DashboardView() {
                     embeddedViewProps={{ initialStatusFilter: operatorListStatus }}
                     onClose={() => setOperatorListStatus('')}
                 />
+            )}
+            {verifyRow && (
+                <Suspense fallback={null}>
+                    <DashboardVerify
+                        id={verifyRow.id}
+                        name={verifyRow.name}
+                        type={verifyRow.type}
+                        onClose={() => {
+                            setVerifyRow(null)
+                            setRefreshKey((v) => v + 1)
+                        }}
+                    />
+                </Suspense>
             )}
             {openRow && (
                 <DashboardRecord

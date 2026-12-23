@@ -12,18 +12,29 @@ const countLabel = (count, unit) => `${count.toLocaleString()} ${count === 1 ? u
 const LINK_BUTTON =
     'inline-flex min-h-9 items-center gap-2 rounded-[4px] border-none bg-transparent px-2 text-[13px] font-medium text-text-secondary transition-colors duration-150 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent'
 
-/** One truck or person and its action. The button covers the row, so a click anywhere opens the
- *  record. */
+/** One truck or person and its action. The button covers the row, so a click anywhere does it. Where
+ *  that is not opening the record, the name does. */
 function QueueRow({ action, onOpen, plantName, row }) {
     const isPerson = row.type === 'Operator'
     return (
         <li className="relative grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 border-t border-border-light px-4 py-1 text-[13px] transition-colors duration-150 hover:bg-bg-hover [@container(min-width:640px)]:grid-cols-[minmax(0,5fr)_minmax(0,5fr)_minmax(0,5fr)_minmax(0,3fr)_72px]">
             <span className="flex min-w-0 items-baseline gap-2">
-                <span
-                    className={`truncate font-medium text-text-primary ${isPerson || row.type === 'Pickup' ? '' : 'font-mono'}`}
-                >
-                    {row.name}
-                </span>
+                {action === 'Verify' ? (
+                    <button
+                        type="button"
+                        aria-label={`Open ${row.name}`}
+                        onClick={() => onOpen(row, 'Open')}
+                        className="relative z-10 -my-1 min-h-9 min-w-9 cursor-pointer rounded-[4px] border-none bg-transparent p-0 text-left font-mono text-[13px] font-medium text-text-primary underline decoration-border-medium underline-offset-4 hover:decoration-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    >
+                        {row.name}
+                    </button>
+                ) : (
+                    <span
+                        className={`truncate font-medium text-text-primary ${isPerson || row.type === 'Pickup' ? '' : 'font-mono'}`}
+                    >
+                        {row.name}
+                    </span>
+                )}
                 {!isPerson && <span className="shrink-0 text-xs text-text-secondary">{row.type}</span>}
             </span>
             <span className="col-start-1 flex min-w-0 flex-wrap items-center gap-x-2 text-text-secondary [@container(min-width:640px)]:col-start-2">
@@ -41,7 +52,7 @@ function QueueRow({ action, onOpen, plantName, row }) {
             <button
                 type="button"
                 aria-label={`${action} ${row.name}`}
-                onClick={() => onOpen(row)}
+                onClick={() => onOpen(row, action)}
                 className="btn-secondary col-start-2 row-span-3 row-start-1 justify-center px-3 after:absolute after:inset-0 [@container(min-width:640px)]:col-start-5 [@container(min-width:640px)]:row-span-1"
             >
                 {action}

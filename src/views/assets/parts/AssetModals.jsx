@@ -5,8 +5,8 @@ import CommentModalSection from '../../../components/sections/CommentModalSectio
 import HistoryViewSection from '../../../components/sections/HistoryViewSection'
 import IssueModalSection from '../../../components/sections/IssueModalSection'
 import RecapModalSection from '../../../components/sections/RecapModalSection'
-import VerificationRequirementsModal from '../../../components/verifications/VerificationRequirementsModal'
 import { OperatorService } from '../../../services/operators/OperatorService'
+import AssetVerifyDialog from './AssetVerifyDialog'
 
 const INITIAL_MODAL_STATE = {
     comment: false,
@@ -180,39 +180,16 @@ const AssetModals = forwardRef(function AssetModals(
                 />
             )}
 
-            {verification.showVerifyModal && verification.verifyItem && config.verification && (
-                <VerificationRequirementsModal
-                    assignedOperator={verification.verifyItem.assignedOperator}
-                    hours={config.verification.hasHours ? verification.verifyHours : undefined}
-                    isServiceOverdue={config.verification.isServiceOverdueFn}
-                    itemId={verification.verifyItem.id}
-                    itemType={config.verification.itemType}
-                    lastChipDate={config.verification.hasLastChipDate ? verification.verifyLastChipDate : undefined}
-                    lastServiceDate={verification.verifyLastServiceDate}
-                    make={verification.verifyMake}
-                    missingFields={config.verification.getMissingFields(verification.verifyItem)}
-                    model={verification.verifyModel}
-                    onClose={() => {
-                        verification.setShowVerifyModal(false)
-                        verification.setVerifyItem(null)
-                    }}
-                    onSaveAndVerify={verification.handleSaveAndVerify}
-                    open={verification.showVerifyModal}
-                    service={service}
-                    setHours={config.verification.hasHours ? verification.setVerifyHours : undefined}
-                    setLastChipDate={
-                        config.verification.hasLastChipDate ? verification.setVerifyLastChipDate : undefined
-                    }
-                    setLastServiceDate={verification.setVerifyLastServiceDate}
-                    setMake={verification.setVerifyMake}
-                    setModel={verification.setVerifyModel}
-                    setVin={verification.setVerifyVin}
-                    setYear={verification.setVerifyYear}
-                    status={verification.verifyItem.status}
-                    vin={verification.verifyVin}
-                    year={verification.verifyYear}
-                />
-            )}
+            <AssetVerifyDialog
+                config={config}
+                onClose={() => {
+                    verification.setShowVerifyModal(false)
+                    verification.setVerifyItem(null)
+                }}
+                onSaveAndVerify={verification.handleSaveAndVerify}
+                service={service}
+                verification={verification}
+            />
 
             {modals.sendMessage && sendMessageTarget && (
                 <SendAssetMessageModal
