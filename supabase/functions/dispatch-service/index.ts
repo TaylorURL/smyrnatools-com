@@ -93,6 +93,7 @@ interface YardRow {
     in_yard: boolean
     engine_on: boolean
     is_moving: boolean
+    active?: boolean
     timer_started_at: string | null
     yard_since: string | null
     location_at: string | null
@@ -515,14 +516,37 @@ function nextRow(
 }
 
 /** The one rule for whether a truck counts in any group: heard from by Samsara in the last 10
- *  minutes, engine not off for 15 minutes or more, and not at a plant's shop. The Dispatch page reads
- *  the same rule (isTruckActive in DispatchTimerUtility). */
+ *  minutes, engine not off for 15 minutes or more, and not at a plant's shop. Its answer is saved as
+ *  `active` on each truck, which the Dispatch page and the plant readings job both read. */
 function isActiveRow(row: YardRow, now: Date): boolean {
     if (!row.location_at || now.getTime() - Date.parse(row.location_at) >= NO_SIGNAL_MS) return false
     if (!row.engine_on && row.engine_off_since && now.getTime() - Date.parse(row.engine_off_since) >= SHUT_OFF_MS) {
         return false
     }
     return !String(row.place_name || '').startsWith('SHOP_')
+}
+
+/** Why Samsara's own report for a truck this minute says it should count nowhere, or null when it
+ *  should count: no report in the last 10 minutes, at a shop and not between loads, or engine off
+ *  now after reading off since 15 minutes ago or longer. Read from the snapshot, not the saved row. */
+function samsaraInactiveReason(
+    sent: SnapshotVehicle,
+    shop: ShopArea | null,
+    betweenLoads: boolean,
+    prev: YardRow | undefined,
+    now: Date
+): string | null {
+    if (!sent.locationTime || now.getTime() - sent.locationTime >= NO_SIGNAL_MS) return 'no_signal'
+    if ((shop && !betweenLoads) || (!betweenLoads && sent.placeName.startsWith('SHOP_'))) return 'shop'
+    if (
+        !sent.engineOn &&
+        !prev?.engine_on &&
+        !!prev?.engine_off_since &&
+        now.getTime() - Date.parse(prev.engine_off_since) >= SHUT_OFF_MS
+    ) {
+        return 'engine_off'
+    }
+    return null
 }
 
 /** How one tick changes a mixer's yard stays: the stay on its clock now, closed once it has been
@@ -697,6 +721,7 @@ Deno.serve(async (req) => {
     const upserts: YardRow[] = []
     const seen = new Set<string>()
     const visits: YardVisit[] = []
+    const samsaraActive = new Map<string, { reason: string | null; truck: string }>()
     let inYard = 0
     for (const sent of vehicles) {
         const prev = previous.get(sent.id)
@@ -704,8 +729,10 @@ Deno.serve(async (req) => {
         let vehicle = sent
         let plantCode = (match && plantBySamsaraCode.get(match[1])) || null
         const shop = shopAreaOf(sent, prev)
-        if (shop && isBetweenLoads(shop, prev, hasLoadedToday(feed?.aujs_plants, sent.name, now), now)) {
-            plantCode = shop.plant
+        const betweenLoads =
+            !!shop && isBetweenLoads(shop, prev, hasLoadedToday(feed?.aujs_plants, sent.name, now), now)
+        if (betweenLoads) {
+            plantCode = shop!.plant
         } else if (shop) {
             plantCode = null
             vehicle = { ...sent, address: shop.name, placeName: shop.name }
@@ -716,14 +743,25 @@ Deno.serve(async (req) => {
         if (!plantCode && !previous.has(vehicle.id)) continue
         seen.add(vehicle.id)
         const next = nextRow(vehicle, plantCode, mixerId, prev, now, operating)
-        if (plantCode && isActiveRow(next, now)) inYard += 1
+        next.active = isActiveRow(next, now)
+        samsaraActive.set(next.samsara_id, {
+            reason: samsaraInactiveReason(sent, shop, betweenLoads, prev, now),
+            truck: sent.name
+        })
+        if (plantCode && next.active) inYard += 1
         visits.push(...visitChanges(prev, next, now, operating))
         upserts.push(next)
     }
     for (const row of previous.values()) {
-        if (!row.in_yard || seen.has(row.samsara_id)) continue
+        if (seen.has(row.samsara_id)) continue
+        // Samsara did not send this truck, so it counts nowhere until it is heard from again.
+        if (!row.in_yard) {
+            if (row.active) upserts.push({ ...row, active: false })
+            continue
+        }
         const gone: YardRow = {
             ...row,
+            active: false,
             in_yard: false,
             is_moving: true,
             site_since: null,
@@ -735,17 +773,27 @@ Deno.serve(async (req) => {
         upserts.push(gone)
     }
 
-    // The run's check against the one rule: the In Yard count it is about to write must equal the
-    // active trucks in a yard, and the trucks held out of every group are named so the log can be
-    // read against Samsara for the same minute.
-    const activeInYard = upserts.filter((row) => row.in_yard && isActiveRow(row, now)).length
-    const heldOut = upserts.filter((row) => (row.in_yard || row.site_since) && !isActiveRow(row, now))
+    // The run's check against Samsara: every truck's saved `active` is compared with what Samsara
+    // itself sent for it this minute (its last report time, its engine state and its place), so a
+    // truck counted while Samsara has it silent, off or at a shop, or held out while Samsara has it
+    // running, is named in the log.
+    const countedWhileInactive: { reason: string; truck: string }[] = []
+    const heldOutWhileActive: string[] = []
+    for (const row of upserts) {
+        const samsara = samsaraActive.get(row.samsara_id)
+        if (!samsara) continue
+        if (row.active && samsara.reason) countedWhileInactive.push({ reason: samsara.reason, truck: samsara.truck })
+        else if (!row.active && !samsara.reason && (row.in_yard || row.site_since))
+            heldOutWhileActive.push(samsara.truck)
+    }
     console.log(
         JSON.stringify({
-            counted_while_inactive: inYard - activeInYard,
+            active: upserts.filter((row) => row.active).length,
+            counted_while_inactive: countedWhileInactive,
             event: 'dispatch_active_check',
-            held_out: heldOut.map((row) => row.truck_name),
+            held_out_while_active: heldOutWhileActive,
             in_yard: inYard,
+            samsara_inactive: [...samsaraActive.values()].filter((v) => v.reason).length,
             trucks: upserts.length
         })
     )
