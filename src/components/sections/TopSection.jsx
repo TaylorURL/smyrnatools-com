@@ -19,7 +19,7 @@ const VIEW_OPTIONS = [
 ]
 
 /** The toolbar above every list: counts and actions, then search and filters. It stays at the top
- *  while the list scrolls. With a `title` it draws the page header too, which scrolls away. */
+ *  while the list scrolls. With a `title` it names the page too. */
 function TopSection({
     title,
     badge,
@@ -137,29 +137,26 @@ function TopSection({
             )}
         </div>
     )
-    const rowActions = title ? null : actions
 
     return (
         <>
-            {title && <PageHeader title={title} actions={actions} />}
+            {title && <PageHeader title={title} />}
             <div
                 ref={sectionRef}
-                className={`sticky top-0 z-dropdown bg-bg-secondary px-4 py-4 md:px-6 ${title ? '-mt-4' : ''}`}
+                className="sticky top-0 z-dropdown bg-bg-secondary px-4 py-3 md:px-6"
                 data-section="top"
                 aria-label="Page controls"
             >
-                {hideRealContent && (
-                    <TopSectionSkeleton isMobile={isMobile} hasSummaryRow={Boolean(title || rowActions)} />
-                )}
+                {hideRealContent && <TopSectionSkeleton isMobile={isMobile} hasSummaryRow={Boolean(actions)} />}
                 <div className={hideRealContent ? 'hidden' : 'flex flex-col gap-3'}>
-                    {(badge || rowActions) && (
+                    {(badge || actions) && (
                         <div className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2">
                             {badge && (
                                 <div className={revealControls ? 'animate-reveal-left' : ''}>
                                     <TopSectionBadge onPillClick={onPillClick}>{badge}</TopSectionBadge>
                                 </div>
                             )}
-                            {rowActions}
+                            {actions}
                         </div>
                     )}
                     <div

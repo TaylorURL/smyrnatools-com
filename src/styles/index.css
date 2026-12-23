@@ -172,6 +172,12 @@
     --accent-mark: var(--accent);
     --border-light: #e1e0da;
     --border-medium: #cdcbc4;
+    /* The logo's navy, behind the navigation. `ink` is text on white over it and `mark` is a line on
+     * the page's own surface. */
+    --srm-navy: #222d65;
+    --srm-navy-ink: #222d65;
+    --srm-navy-tab: #ffffff;
+    --srm-navy-mark: #222d65;
     --danger: #dc3545;
     --warning: #ffc107;
     --success: #198754;
@@ -292,6 +298,8 @@ html.dark {
     --accent-mark: color-mix(in srgb, var(--accent) 55%, white);
     --border-light: rgba(255, 255, 255, 0.08);
     --border-medium: rgba(255, 255, 255, 0.13);
+    --srm-navy: #1a2350;
+    --srm-navy-mark: #93a2ea;
     --danger: #ef4444;
     --warning: #f59e0b;
     --success: #22c55e;
@@ -744,9 +752,11 @@ html.theme-transitioning *::after {
         background: var(--bg-primary);
     }
 
-    .operator-select-button:hover:not(:disabled) {
-        border-color: var(--dv-accent, var(--accent));
-        background: var(--bg-secondary);
+    @media (hover: hover) and (pointer: fine) {
+        .operator-select-button:hover:not(:disabled) {
+            border-color: var(--dv-accent, var(--accent));
+            background: var(--bg-secondary);
+        }
     }
 
     .operator-select-button:disabled {
@@ -781,8 +791,10 @@ html.theme-transitioning *::after {
         color: var(--text-primary);
     }
 
-    .btn-secondary:hover:not(:disabled) {
-        background: var(--bg-hover);
+    @media (hover: hover) and (pointer: fine) {
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--bg-hover);
+        }
     }
 
     .btn-primary {
@@ -791,8 +803,10 @@ html.theme-transitioning *::after {
         color: var(--on-accent);
     }
 
-    .btn-primary:hover:not(:disabled) {
-        filter: brightness(1.15);
+    @media (hover: hover) and (pointer: fine) {
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(1.15);
+        }
     }
 
     .btn-danger {
@@ -801,9 +815,11 @@ html.theme-transitioning *::after {
         color: var(--status-danger);
     }
 
-    .btn-danger:hover:not(:disabled) {
-        background: color-mix(in srgb, var(--status-danger) 8%, var(--bg-primary));
-        border-color: var(--status-danger);
+    @media (hover: hover) and (pointer: fine) {
+        .btn-danger:hover:not(:disabled) {
+            background: color-mix(in srgb, var(--status-danger) 8%, var(--bg-primary));
+            border-color: var(--status-danger);
+        }
     }
 
     /* Pressed: one step darker. Last of the states, so it wins over hover. */

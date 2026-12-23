@@ -11,12 +11,15 @@ const themeColor =
 
 module.exports = {
     content: ['./src/**/*.{js,jsx,ts,tsx}', './index.html'],
+    // Hover styles apply only with a mouse; on a touch screen they would stay on after a tap.
+    future: { hoverOnlyWhenSupported: true },
     theme: {
         extend: {
             colors: {
                 accent: themeColor('accent'),
                 'accent-hover': themeColor('accent-hover'),
                 'accent-dark': themeColor('accent-dark'),
+                'srm-navy': themeColor('srm-navy'),
                 'bg-primary': themeColor('bg-primary'),
                 'bg-secondary': themeColor('bg-secondary'),
                 'bg-tertiary': themeColor('bg-tertiary'),

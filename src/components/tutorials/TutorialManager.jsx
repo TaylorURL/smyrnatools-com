@@ -7,12 +7,11 @@ import { useTutorial } from '../../hooks/tutorials/useTutorial'
 
 /**
  * Registry of all available tutorial definitions.
- * Each key maps to a target selector and the popup's content. `beside` puts the popup to the right
- * of its target where there is room; every other popup goes under it.
+ * Each key maps to a target selector and the popup's content. The popup goes under
+ * its target, or over it where there is no room.
  */
 const TUTORIALS = {
     'account-nav-hint': {
-        beside: true,
         message: 'Click on your profile to access account settings and customize your preferences.',
         targetSelector: '[data-tutorial-target="account-nav"]',
         title: 'Customize your experience'
@@ -27,8 +26,7 @@ const TUTORIALS = {
  *  on its two outer sides. Keyed by the bubble's side of the target. */
 const ARROWS = {
     above: '-bottom-[7px] -translate-x-1/2 border-b border-r',
-    below: '-top-[7px] -translate-x-1/2 border-l border-t',
-    beside: '-left-[7px] -translate-y-1/2 border-b border-l'
+    below: '-top-[7px] -translate-x-1/2 border-l border-t'
 }
 /** Room between the halo and the bubble, and between the bubble and the window's edge. */
 const GAP = 16
@@ -38,15 +36,10 @@ const clamp = (value, min, max) => Math.max(min, Math.min(value, max))
 
 /** Where the bubble goes for a target: its side, its corner, and how far along that side the pointer
  *  sits, so the pointer still meets the target when the window's edge has moved the bubble. */
-function placeBubble(target, { width, height }, beside) {
+function placeBubble(target, { width, height }) {
     const midX = target.left + target.width / 2
-    const midY = target.top + target.height / 2
     const maxLeft = window.innerWidth - width - EDGE
     const maxTop = window.innerHeight - height - EDGE
-    if (beside && target.right + GAP <= maxLeft) {
-        const top = clamp(midY - height / 2, EDGE, maxTop)
-        return { arrow: { top: clamp(midY - top, 16, height - 16) }, left: target.right + GAP, side: 'beside', top }
-    }
     const left = clamp(midX - width / 2, EDGE, maxLeft)
     const arrow = { left: clamp(midX - left, 16, width - 16) }
     return target.bottom + GAP <= maxTop
@@ -75,7 +68,7 @@ function TutorialPopup({ tutorialId, onDismiss }) {
                 setPlacement(null)
                 return false
             }
-            const bubble = placeBubble(targetRect, popupEl.getBoundingClientRect(), tutorial.beside)
+            const bubble = placeBubble(targetRect, popupEl.getBoundingClientRect())
             setPlacement({ ...bubble, targetRect })
             return true
         }

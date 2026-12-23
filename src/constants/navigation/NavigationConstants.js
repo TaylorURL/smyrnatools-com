@@ -30,7 +30,6 @@ export const IT_ACCESS_ROLE_NAME = 'IT Access'
 
 /** FontAwesome icon class mapping for each navigation item ID. */
 export const ICONS = {
-    Assets: 'fa-truck',
     Dashboard: 'fa-tachometer-alt',
     Dispatch: 'fa-satellite-dish',
     'Heavy Equipment': 'fa-snowplow',
@@ -48,13 +47,11 @@ export const ICONS = {
     MyAccount: 'fa-user',
     Notifications: 'fa-envelope',
     Operators: 'fa-users',
-    People: 'fa-users',
     'Pickup Trucks': 'fa-truck-pickup',
     Plants: 'fa-industry',
     Regions: 'fa-map-marker-alt',
     Roles: 'fa-lock',
     'Supplier Ranking': 'fa-list-ol',
-    Tools: 'fa-toolbox',
     Tractors: 'fa-tractor',
     Trailers: 'fa-trailer'
 }
@@ -83,13 +80,7 @@ export const MENU_ITEMS = [
     { id: 'Logistics Settings', permission: 'material_logistics.view', text: 'Settings' }
 ]
 
-/** Navigation item IDs grouped under the "Assets" dropdown. */
-export const ASSET_ITEMS = ['Mixers', 'Tractors', 'Trailers', 'Heavy Equipment', 'Pickup Trucks']
-/** Navigation item IDs grouped under the "People" dropdown. */
-export const PEOPLE_ITEMS = ['Operators', 'Managers']
-/** Navigation item IDs grouped under the "Tools" dropdown. */
-export const TOOLS_ITEMS = ['Dispatch']
-/** Material Logistics pages in the sidebar, each mapped to its page inside the app. */
+/** Material Logistics pages in the menu, each mapped to its page inside the app. */
 export const MATERIAL_LOGISTICS_ITEMS = [
     'Logistics Map',
     'Logistics Overview',
@@ -100,5 +91,24 @@ export const MATERIAL_LOGISTICS_ITEMS = [
     'Logistics Suppliers',
     'Logistics Settings'
 ]
-/** Navigation item IDs grouped under the "Admin" category (two-level mode). */
-export const ADMIN_ITEMS = ['Plants', 'Regions', 'Roles']
+/** The menu in order, one list per group with a rule between them. */
+export const NAVIGATION_GROUPS = [
+    ['Dashboard', 'Dispatch'],
+    MATERIAL_LOGISTICS_ITEMS,
+    ['Mixers', 'Tractors', 'Trailers', 'Heavy Equipment', 'Pickup Trucks'],
+    ['Operators', 'Managers'],
+    ['Plants', 'Regions', 'Roles']
+]
+/** Pages offered along the bottom on phones, most used first. The first five a person can open show. */
+export const PHONE_BAR_ITEMS = [
+    'Dashboard',
+    'Dispatch',
+    'Mixers',
+    'Operators',
+    'Tractors',
+    'Trailers',
+    'Managers',
+    'Plants',
+    'Regions',
+    'Roles'
+]

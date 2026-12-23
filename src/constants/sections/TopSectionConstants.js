@@ -27,4 +27,4 @@ export const CARD_GRID = 'grid grid-cols-[repeat(auto-fill,minmax(272px,1fr))] g
  *  open a dialog instead. */
 export const SIDE_PANEL_MIN_WIDTH = 1800
 export const SIDE_PANEL =
-    'sticky top-[var(--sticky-cover-height,0px)] flex h-[calc(100dvh-var(--sticky-cover-height,0px)-12px)] w-[440px] shrink-0 flex-col self-start'
+    'sticky top-[var(--sticky-cover-height,0px)] flex h-[calc(100dvh-var(--topbar-height,0px)-var(--sticky-cover-height,0px)-12px)] w-[440px] shrink-0 flex-col self-start'

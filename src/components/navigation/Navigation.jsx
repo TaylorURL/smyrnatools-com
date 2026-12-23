@@ -1,12 +1,7 @@
-import React, { useMemo, useState } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
 
-import {
-    ADMIN_ITEMS,
-    ASSET_ITEMS,
-    MATERIAL_LOGISTICS_ITEMS,
-    PEOPLE_ITEMS,
-    TOOLS_ITEMS
-} from '../../constants/navigation/NavigationConstants'
+import { MENU_ITEMS } from '../../constants/navigation/NavigationConstants'
+import { TopBarContext } from '../../context/navigation/TopBarContext'
 import { useIsMobile } from '../../hooks/devices/useIsMobile'
 import { useIsTablet } from '../../hooks/devices/useIsTablet'
 import { useSharedMessages } from '../../hooks/messages/useSharedMessages'
@@ -31,8 +26,11 @@ const computeUserInitials = (userName) => {
         .slice(0, 2)
 }
 
-/** App navigation: a left rail on desktop and tablet (icons only on tablets or with "Compact",
- *  stored as `two_level_tabs`), and on phones a top bar whose menu opens the rail as a drawer. */
+/** Pages that are not in the menu, for the bar's title before they load. */
+const OTHER_TITLES = { MyAccount: 'Account', Notifications: 'Messages' }
+
+/** App navigation: a rail and a top bar on desktop and tablet (the rail shows icons only on tablets
+ *  or with "Compact", stored as `two_level_tabs`), and bars at the top and bottom on phones. */
 export default function Navigation({
     selectedView,
     onSelectView,
@@ -50,10 +48,12 @@ export default function Navigation({
     const [showOnlineUsers, setShowOnlineUsers] = useState(false)
     const [onlineUsersAnchor, setOnlineUsersAnchor] = useState(undefined)
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+    const [titleSlot, setTitleSlot] = useState(null)
+    const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), [])
 
     const isMobile = useIsMobile()
     const isTablet = useIsTablet()
-    const accentColor = useAccentColor()
+    useAccentColor()
 
     const regionType = preferences.selectedRegion?.type
     const regionCode = preferences.selectedRegion?.code
@@ -63,30 +63,6 @@ export default function Navigation({
     const onlineUsersCount = useOnlineUsersCount()
     const permittedRegions = usePermittedRegions(userId, regionCode, updatePreferences)
     const visibleMenuItems = useVisibleMenuItems(userId, regionType, regionCode)
-
-    const groupFlags = useMemo(
-        () => ({
-            hasAdmin: visibleMenuItems.some((i) => ADMIN_ITEMS.includes(i.id)),
-            hasAssets: visibleMenuItems.some((i) => ASSET_ITEMS.includes(i.id)),
-            hasLogistics: visibleMenuItems.some((i) => MATERIAL_LOGISTICS_ITEMS.includes(i.id)),
-            hasPeople: visibleMenuItems.some((i) => PEOPLE_ITEMS.includes(i.id)),
-            hasTools: visibleMenuItems.some((i) => TOOLS_ITEMS.includes(i.id))
-        }),
-        [visibleMenuItems]
-    )
-
-    const standaloneItems = useMemo(
-        () =>
-            visibleMenuItems.filter(
-                (i) =>
-                    !ASSET_ITEMS.includes(i.id) &&
-                    !(groupFlags.hasPeople && PEOPLE_ITEMS.includes(i.id)) &&
-                    !(groupFlags.hasTools && TOOLS_ITEMS.includes(i.id)) &&
-                    !MATERIAL_LOGISTICS_ITEMS.includes(i.id) &&
-                    !(groupFlags.hasAdmin && ADMIN_ITEMS.includes(i.id))
-            ),
-        [visibleMenuItems, groupFlags]
-    )
 
     const userInitials = useMemo(() => computeUserInitials(userName), [userName])
 
@@ -109,26 +85,23 @@ export default function Navigation({
         window.dispatchEvent(new CustomEvent('region-changed', { detail: newRegion }))
     }
 
-    // The rail's popovers open to its right, level with the button's bottom
-    // edge, so they never cover the rail itself. They are 24rem wide and stay
-    // 8px inside the window, also when it is made smaller while one is open.
-    const anchorBeside = (el) => {
+    /** Popovers open under the bar's button, with their right edges level. */
+    const anchorUnder = (el) => {
         const rect = el.getBoundingClientRect()
-        const bottom = Math.max(8, window.innerHeight - rect.bottom)
         return {
-            bottom,
-            left: `max(8px, min(${rect.right + 8}px, 100vw - 24rem - 8px))`,
-            maxHeight: `min(76vh, 100vh - ${bottom + 8}px)`
+            maxHeight: `min(76vh, 100vh - ${rect.bottom + 16}px)`,
+            right: Math.max(8, window.innerWidth - rect.right),
+            top: rect.bottom + 8
         }
     }
 
     const handleShowNotifications = (e) => {
-        setNotificationsAnchor(anchorBeside(e.currentTarget))
+        setNotificationsAnchor(anchorUnder(e.currentTarget))
         setShowNotifications(true)
     }
 
     const handleShowOnlineUsers = (e) => {
-        setOnlineUsersAnchor(anchorBeside(e.currentTarget))
+        setOnlineUsersAnchor(anchorUnder(e.currentTarget))
         setShowOnlineUsers(true)
     }
 
@@ -163,52 +136,55 @@ export default function Navigation({
         </>
     )
 
-    const railProps = {
-        accentColor,
+    const shellProps = {
         combinedCount,
-        groupFlags,
+        fallbackTitle: MENU_ITEMS.find((item) => item.id === selectedView)?.text ?? OTHER_TITLES[selectedView],
         onMenuClick: handleMenuClick,
         onRegionChange: handleRegionChange,
-        onlineUsersCount,
         permittedRegions,
         regionCode,
         selectedView,
-        standaloneItems,
+        titleRef: setTitleSlot,
         userInitials,
         userName,
         visibleMenuItems
     }
 
-    if (isMobile) {
-        return (
-            <>
-                <NavigationMobile {...railProps} mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen}>
+    return (
+        <TopBarContext.Provider value={titleSlot}>
+            {isMobile ? (
+                <NavigationMobile
+                    {...shellProps}
+                    mobileMenuOpen={mobileMenuOpen}
+                    onCloseMenu={closeMobileMenu}
+                    onOpenMenu={() => setMobileMenuOpen(true)}
+                >
                     {children}
                 </NavigationMobile>
-                {modals}
-            </>
-        )
-    }
-
-    return (
-        <>
-            <NavigationSidebar
-                {...railProps}
-                compact={isTablet || isCompactPreference}
-                // Tablets always get the icon rail, so the toggle shows only elsewhere. It writes
-                // the same setting as Preferences > Navigation.
-                onToggleCompact={
-                    isTablet
-                        ? undefined
-                        : () => updatePreferences('navStyle', isCompactPreference ? 'top_bar_basic' : 'two_level_tabs')
-                }
-                footer={footer}
-                onShowNotifications={handleShowNotifications}
-                onShowOnlineUsers={handleShowOnlineUsers}
-            >
-                {children}
-            </NavigationSidebar>
+            ) : (
+                <NavigationSidebar
+                    {...shellProps}
+                    compact={isTablet || isCompactPreference}
+                    // Tablets always get the icon rail, so the toggle shows only elsewhere. It writes
+                    // the same setting as Preferences > Navigation.
+                    onToggleCompact={
+                        isTablet
+                            ? undefined
+                            : () =>
+                                  updatePreferences(
+                                      'navStyle',
+                                      isCompactPreference ? 'top_bar_basic' : 'two_level_tabs'
+                                  )
+                    }
+                    footer={footer}
+                    onlineUsersCount={onlineUsersCount}
+                    onShowNotifications={handleShowNotifications}
+                    onShowOnlineUsers={handleShowOnlineUsers}
+                >
+                    {children}
+                </NavigationSidebar>
+            )}
             {modals}
-        </>
+        </TopBarContext.Provider>
     )
 }
