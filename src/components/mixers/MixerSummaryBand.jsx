@@ -20,7 +20,7 @@ function Fact({ children, label, note }) {
 
 /** A date with no time, which is the same day in every time zone. */
 const formatDay = (value) =>
-    DateUtility.parseLocalDate(value).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
+    DateUtility.parseLocalDate(value)?.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
 
 const dayCount = (days) => (days === 0 ? 'Since Today' : `${days} ${days === 1 ? 'Day' : 'Days'}`)
 
@@ -65,7 +65,7 @@ export default function MixerSummaryBand({
                 )}
             </Fact>
             <Fact label="Last Service" note={isOverdue ? 'Overdue' : null}>
-                {mixer.lastServiceDate ? formatDay(mixer.lastServiceDate) : 'Not Recorded'}
+                {formatDay(mixer.lastServiceDate) || 'Not Recorded'}
             </Fact>
         </dl>
     )

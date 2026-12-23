@@ -33,7 +33,7 @@ function parse(d: DateInput): Date | null {
 
 function parseLocalDate(dateString: DateInput): Date | null {
     if (!dateString) return null
-    const str = String(dateString).split('T')[0]
+    const str = String(dateString).split(/[T ]/)[0]
     const [year, month, day] = str.split('-').map(Number)
     if (!year || !month || !day) return null
     const date = new Date(year, month - 1, day, 0, 0, 0, 0)
