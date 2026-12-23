@@ -38,7 +38,6 @@ export function useOperatorDetail({ operatorId, onClose, allowedPlantCodes }) {
     const [assignedTrainer, setAssignedTrainer] = useState('')
     const [hasTrainingPermission, setHasTrainingPermission] = useState(false)
     const [_showDeleteConfirmation, setShowDeleteConfirmation] = useState(false)
-    const [_hasUnsavedChanges, _setHasUnsavedChanges] = useState(false)
     const [rating, setRating] = useState(0)
     const [phone, setPhone] = useState('')
     const [showPlantModal, setShowPlantModal] = useState(false)
@@ -221,7 +220,7 @@ export function useOperatorDetail({ operatorId, onClose, allowedPlantCodes }) {
             name: name,
             pending_start_date: pendingForSave,
             phone: phone || null,
-            plant_code: assignedPlant,
+            plant_code: assignedPlant || operator?.plant_code,
             position: position,
             rating: typeof rating === 'number' ? rating : Number(rating) || 0,
             smyrna_id: smyrnaId,
@@ -287,9 +286,29 @@ export function useOperatorDetail({ operatorId, onClose, allowedPlantCodes }) {
         return saved
     }
 
+    // A plant outside the region is shown empty, which is not a change the person made.
+    const hasUnsavedChanges =
+        canEditOperator &&
+        Boolean(operator) &&
+        (smyrnaId !== (operator.smyrna_id || '') ||
+            name !== (operator.name || '') ||
+            status !== (operator.status || '') ||
+            (assignedPlant !== '' && assignedPlant !== (operator.plant_code || '')) ||
+            position !== (operator.position || '') ||
+            pendingStartDate !== String(operator.pending_start_date || '').slice(0, 10) ||
+            isTrainer !== Boolean(operator.is_trainer) ||
+            assignedTrainer !== (operator.assigned_trainer || '') ||
+            rating !== (Number(operator.rating) || 0) ||
+            phone !== (operator.phone || '') ||
+            automaticRestriction !== (operator.automatic_restriction === true))
+
     /** Saves any changes on the way out. False means the save was refused or failed, so stay. */
     const saveBeforeLeaving = async () => {
-        if (!_hasUnsavedChanges) return true
+        if (!hasUnsavedChanges) return true
+        if (!name.trim()) {
+            setMessage('Cannot save: Name is empty.')
+            return false
+        }
         if (!(await handleSave())) return false
         announceRecordSaved(name)
         return true
@@ -301,8 +320,6 @@ export function useOperatorDetail({ operatorId, onClose, allowedPlantCodes }) {
     }
 
     return {
-        _hasUnsavedChanges,
-        _setHasUnsavedChanges,
         _showDeleteConfirmation,
         assignedPlant,
         assignedTrainer,
