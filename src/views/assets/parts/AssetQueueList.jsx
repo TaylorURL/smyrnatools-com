@@ -5,10 +5,12 @@ import { getStatusTone } from '../../../constants/statuses/StatusPaletteConstant
 import AssetStatsUtility, { daysSince, displayStatus } from '../../../utils/statistics/AssetStatisticsUtility'
 
 const CELL = 'border-b border-border-light px-2 py-0'
-/** The plant and the marks have columns of their own where there is room, and share the
- *  others' where not. */
-const WIDE_ONLY = 'hidden [@container(min-width:540px)]:table-cell'
-const NARROW_ONLY = '[@container(min-width:540px)]:hidden'
+/** The plant and the marks have columns of their own where there is room. Without it they go under
+ *  the driver and the status, the plant first. */
+const PLANT_COLUMN = 'hidden [@container(min-width:540px)]:table-cell'
+const PLANT_UNDER = '[@container(min-width:540px)]:hidden'
+const MARKS_COLUMN = 'hidden [@container(min-width:500px)]:table-cell'
+const MARKS_UNDER = '[@container(min-width:500px)]:hidden'
 
 /** An icon with its count or its word for a screen reader. */
 function Mark({ children, icon, label, tone }) {
@@ -80,17 +82,17 @@ function QueueListRow({ isActive, isFirst, item, onChoose, operatorName, primary
                 <span className={`block leading-snug ${operatorName ? '' : 'text-text-secondary'}`}>
                     {operatorName || 'No Driver'}
                 </span>
-                <span className={`block font-mono text-xs text-text-secondary ${NARROW_ONLY}`}>{plant}</span>
+                <span className={`block font-mono text-xs text-text-secondary ${PLANT_UNDER}`}>{plant}</span>
             </td>
-            <td className={`${CELL} ${WIDE_ONLY} font-mono text-text-secondary`}>{plant}</td>
-            <td className={`${CELL} whitespace-nowrap [@container_(max-width:539px)]:py-2`}>
+            <td className={`${CELL} ${PLANT_COLUMN} font-mono text-text-secondary`}>{plant}</td>
+            <td className={`${CELL} whitespace-nowrap [@container_(max-width:499px)]:py-2`}>
                 <Badge tone={getStatusTone(status)}>
                     {days === null ? status : `${status} · ${days === 0 ? 'Today' : `${days}d`}`}
                 </Badge>
-                <span className={`mt-1 block text-xs tabular-nums empty:hidden ${NARROW_ONLY}`}>{marks}</span>
+                <span className={`mt-1 block text-xs tabular-nums empty:hidden ${MARKS_UNDER}`}>{marks}</span>
             </td>
             <td
-                className={`${CELL} ${WIDE_ONLY} whitespace-nowrap pr-4 text-right text-xs tabular-nums text-text-primary`}
+                className={`${CELL} ${MARKS_COLUMN} whitespace-nowrap pr-4 text-right text-xs tabular-nums text-text-primary`}
             >
                 {marks}
             </td>
@@ -162,11 +164,11 @@ export default function AssetQueueList({ activeId, config, filters, items, onCho
                 <tr>
                     <SortHeading className="pl-2" filters={filters} label={config.primaryLabel} sortLabel="Truck #" />
                     <SortHeading filters={filters} label="Driver" sortLabel="Operator" />
-                    <SortHeading className={WIDE_ONLY} filters={filters} label="Plant" sortLabel="Plant" />
+                    <SortHeading className={PLANT_COLUMN} filters={filters} label="Plant" sortLabel="Plant" />
                     <SortHeading filters={filters} label="Status" sortLabel="Status" />
                     <SortHeading
                         align="justify-end pr-4"
-                        className={WIDE_ONLY}
+                        className={MARKS_COLUMN}
                         filters={filters}
                         label="Attention"
                         sortLabel="Verified"
