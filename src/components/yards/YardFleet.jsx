@@ -87,7 +87,10 @@ export default function YardFleet({
                     issueTexts={issueTextsOf?.(tag.id)}
                     item={item}
                     onClose={close}
-                    onOpenRecord={() => onOpenRecord(tag.id)}
+                    onOpenRecord={() => {
+                        close()
+                        onOpenRecord(tag.id)
+                    }}
                     onVerify={fleet.verified && item ? () => onVerify(tag.id) : undefined}
                     plantLabel={[plant?.code, plant?.name].filter(Boolean).join(' ')}
                     tag={tag}

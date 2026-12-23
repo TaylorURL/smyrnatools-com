@@ -18,7 +18,7 @@ export default function YardPlantTile({ fleet, isPartial, large, mark, onOpenPla
             className="flex min-w-0 flex-col gap-2 border-b border-r border-solid border-border-light bg-bg-primary p-2 max-md:p-3"
         >
             <header className="flex flex-col">
-                <h3 className="m-0 flex min-w-0">
+                <h2 className="m-0 flex min-w-0">
                     {onOpenPlant ? (
                         <button
                             type="button"
@@ -31,7 +31,7 @@ export default function YardPlantTile({ fleet, isPartial, large, mark, onOpenPla
                     ) : (
                         <span className="flex min-w-0 flex-1 items-baseline gap-2">{heading}</span>
                     )}
-                </h3>
+                </h2>
                 <p
                     className={`m-0 flex flex-wrap text-xs tabular-nums text-text-secondary ${large ? 'gap-x-6' : 'justify-between gap-x-2'}`}
                 >

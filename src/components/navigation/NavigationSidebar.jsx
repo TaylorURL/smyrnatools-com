@@ -90,7 +90,7 @@ export default function NavigationSidebar({
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
                     <main
-                        className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-bg-secondary"
+                        className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-bg-secondary lg:pr-[var(--truck-panel-width,0px)]"
                         data-content-scroll
                     >
                         {children}

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useLayoutEffect, useRef } from 'react'
 
 import { getStatusTone } from '../../constants/statuses/StatusPaletteConstants'
 import { formatStoredDay } from '../../utils/plans/PlanUtility'
@@ -14,10 +14,12 @@ function Fact({ children, label }) {
     )
 }
 
+const PANEL_WIDTH = '360px'
+
 const present = (value) => value !== null && value !== undefined && value !== ''
 
 /** The chosen truck, beside the board: what it is, who drives it, what is wrong with it and every
- *  action for it. The board stays usable, so another tag can be chosen while this is open. On a
+ *  action for it. On a desktop the page narrows to sit beside it, so every tag can still be chosen. On a
  *  phone it sits at the bottom. `item` is the truck's full record, once it has loaded.
  *  `issueTexts` lists its open issues when the page has them. */
 export default function YardTruckPanel({
@@ -31,8 +33,15 @@ export default function YardTruckPanel({
     tag
 }) {
     const panelRef = useRef(null)
+    useLayoutEffect(() => {
+        const { style } = document.documentElement
+        style.setProperty('--truck-panel-width', PANEL_WIDTH)
+        return () => style.removeProperty('--truck-panel-width')
+    }, [])
     useEffect(() => {
         panelRef.current?.focus({ preventScroll: true })
+        // The board may have moved the tag when it narrowed.
+        document.querySelector(`[data-tag="${tag.id}"]`)?.scrollIntoView({ block: 'nearest' })
     }, [tag.id])
     useEffect(() => {
         const handleKey = (e) => {

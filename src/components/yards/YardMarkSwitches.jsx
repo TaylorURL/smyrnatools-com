@@ -47,7 +47,7 @@ export default function YardMarkSwitches({ activeId, marks, onChange, vehicles }
                         <span className="font-semibold tabular-nums">{mark.count}</span>
                         {mark.trucks > 0 && (
                             <span className={`tabular-nums ${active ? '' : 'text-text-secondary'}`}>
-                                on {mark.trucks} {vehicles}
+                                on {mark.trucks} {mark.trucks === 1 ? vehicles.replace(/s$/, '') : vehicles}
                             </span>
                         )}
                     </button>
