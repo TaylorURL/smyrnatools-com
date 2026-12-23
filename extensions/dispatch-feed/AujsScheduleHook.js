@@ -11,7 +11,12 @@
     const TICKET_INQUIRY_FORM_ID = '222000'
     /** Tickets are one long list for the whole state, so they are read less often than the rest. */
     const TICKETS_EVERY_MS = 2 * 60 * 1000
+    /** AUJS ticket statuses. A truck carries its load from Loaded through To Job. */
+    const LOADED = 2
+    const TO_JOB = 3
     const headers = {}
+    /** When each ticket was loaded, by ticket id. */
+    const loadedAt = new Map()
     let ticketsReadAt = 0
 
     const setRequestHeader = XMLHttpRequest.prototype.setRequestHeader
@@ -54,10 +59,8 @@
 
     /** Today's orders with yards ordered and shipped: those with a load ticketed, then those with none.
      *  Null when AUJS did not return both lists, so half a day is never taken for all of it. */
-    async function readOrders() {
-        const [progress, unshipped] = await Promise.all(
-            ['orders-in-progress', 'unshipped-orders'].map((name) => readReport(name).catch(() => ({})))
-        )
+    async function readOrders(inProgress) {
+        const [progress, unshipped] = await Promise.all([inProgress, readReport('unshipped-orders').catch(() => ({}))])
         if (!progress.rows || !unshipped.rows) return null
         const order = (row, fields) => ({
             customer: String(row.customerName || '').trim(),
@@ -84,6 +87,25 @@
                 })
             )
         ]
+    }
+
+    /** When each truck finished loading the load it is carrying, by truck name: the loaded time on its
+     *  ticket, not the time it was ticketed. AUJS gives only the time of a ticket's newest status, so the
+     *  loaded time is kept for when the ticket moves on. Null when AUJS did not return the orders in
+     *  progress. */
+    async function readLoaded(inProgress) {
+        const { rows } = await inProgress
+        if (!rows) return null
+        const trucks = {}
+        for (const load of rows.flatMap((row) => row.loads || [])) {
+            const statusAt = toIso(load.statusTime)
+            const truck = String(load.truckNumber || '').trim()
+            if (![LOADED, TO_JOB].includes(load.ticketStatus) || !truck || !statusAt) continue
+            if (load.ticketStatus === LOADED || !loadedAt.has(load.ticketId)) loadedAt.set(load.ticketId, statusAt)
+            const at = loadedAt.get(load.ticketId)
+            if (!(trucks[truck] >= at)) trucks[truck] = at
+        }
+        return trucks
     }
 
     /** Today's tickets that were not voided, added up for each order at each plant that loaded it: its
@@ -138,10 +160,12 @@
      *  left, not the size of that load. */
     async function readLoads() {
         if (!headers.Authorization) return { detail: 'AUJS has not loaded yet', status: 'waiting' }
-        const [schedule, orders, tickets] = await Promise.all([
+        const inProgress = readReport('orders-in-progress').catch(() => ({}))
+        const [schedule, orders, tickets, loaded] = await Promise.all([
             readReport('load-schedules'),
-            readOrders(),
-            readTickets().catch(() => null)
+            readOrders(inProgress),
+            readTickets().catch(() => null),
+            readLoaded(inProgress).catch(() => null)
         ])
         if (!schedule.rows) return schedule
         const loads = schedule.rows.map((row) => {
@@ -164,7 +188,7 @@
                 ticketed: Number(row.loadsTicketed) || 0
             }
         })
-        return { loads, ...(orders && { orders }), ...(tickets && { tickets }) }
+        return { loads, ...(loaded && { loaded }), ...(orders && { orders }), ...(tickets && { tickets }) }
     }
 
     window.addEventListener('message', async (event) => {

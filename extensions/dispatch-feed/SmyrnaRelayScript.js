@@ -26,6 +26,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         {
             detail: message.detail,
             id,
+            loaded: message.loaded,
             loads: message.loads,
             orders: message.orders,
             source,

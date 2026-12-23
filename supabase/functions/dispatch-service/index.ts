@@ -290,6 +290,19 @@ function loadsByPlant(body: any, plantBySamsaraCode: Map<string, string>): Recor
     return plants
 }
 
+/** When each truck finished loading the load it is carrying, by the number in its name. Null when the
+ *  feed did not send it, as an extension older than 1.6.0 does not. */
+function loadedByTruck(body: any): Record<string, string> | null {
+    if (!body?.loaded || typeof body.loaded !== 'object' || Array.isArray(body.loaded)) return null
+    const trucks: Record<string, string> = {}
+    for (const [name, value] of Object.entries(body.loaded)) {
+        const number = digitsOf(name)
+        const at = isoOrNull(value)
+        if (number && at && !(trucks[number] >= at)) trucks[number] = at
+    }
+    return trucks
+}
+
 /** True when a truck has an AUJS ticket today at any plant. */
 function hasLoadedToday(plants: Record<string, PlantLoads> | null, truckName: string, now: Date): boolean {
     const number = digitsOf(truckName)
@@ -654,6 +667,8 @@ Deno.serve(async (req) => {
             } else {
                 update = { aujs_detail: null, aujs_loads: loads, aujs_status: 'live', aujs_yards: {} }
             }
+            const loaded = loadedByTruck(body)
+            if (loaded) update.aujs_loaded = loaded
             if (Array.isArray(body.tickets)) {
                 const { data: plants, error } = await supabase
                     .from('plants')
