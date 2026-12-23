@@ -107,6 +107,7 @@ export default function DashboardView() {
     const { fetchIssueCommentCounts } = useIssueCommentCounts({
         allEquipmentRef,
         allMixersRef,
+        allPickupsRef,
         allTractorsRef,
         allTrailersRef,
         computeStats,
@@ -330,7 +331,14 @@ export default function DashboardView() {
                     </div>
                 </div>
             </div>
-            {openRecord && <DashboardRecord fleet={openRecord.fleet} id={openRecord.id} onClose={closeRecord} />}
+            {openRecord && (
+                <DashboardRecord
+                    fleet={openRecord.fleet}
+                    id={openRecord.id}
+                    onClose={closeRecord}
+                    statusChangedAt={openRecord.since}
+                />
+            )}
 
             <PlantDropdownModal
                 isOpen={plantModalOpen}
