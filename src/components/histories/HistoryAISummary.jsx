@@ -38,7 +38,7 @@ export default function HistoryAISummary({
         return (
             <SummaryNotice title="Couldn't generate the analysis" line="Try again in a moment.">
                 <button type="button" onClick={handleRegenerateAISummary} className="btn-secondary mt-4">
-                    Try again
+                    Try Again
                 </button>
             </SummaryNotice>
         )
@@ -70,7 +70,7 @@ export default function HistoryAISummary({
                 </StatCardGrid>
                 <button type="button" onClick={handleRegenerateAISummary} className="btn-secondary">
                     <i className="fas fa-sync-alt text-[12px]" aria-hidden="true" />
-                    Regenerate analysis
+                    Regenerate Analysis
                 </button>
             </div>
         </div>

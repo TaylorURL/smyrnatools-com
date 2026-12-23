@@ -57,7 +57,7 @@ function placeBubble(target, { width, height }, beside) {
 /**
  * @param {Object} props
  * @param {string} props.tutorialId - Key into the TUTORIALS registry.
- * @param {Function} props.onDismiss - Callback invoked when the user clicks "Got it".
+ * @param {Function} props.onDismiss - Callback invoked when the user clicks "Got It".
  */
 function TutorialPopup({ tutorialId, onDismiss }) {
     const accentColor = useAccentColor()
@@ -164,7 +164,7 @@ function TutorialPopup({ tutorialId, onDismiss }) {
                 </p>
                 <div className="mt-4 flex justify-end">
                     <button type="button" onClick={onDismiss} className="btn-primary">
-                        Got it
+                        Got It
                     </button>
                 </div>
             </div>

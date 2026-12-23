@@ -35,7 +35,7 @@ export default function CockpitHeader({
                             aria-label={
                                 unreadMessageCount > 0
                                     ? `Open messages — ${unreadMessageCount > 9 ? '9+' : unreadMessageCount} unread`
-                                    : 'Open messages'
+                                    : 'Open Messages'
                             }
                             className="btn-secondary relative"
                         >
@@ -49,9 +49,9 @@ export default function CockpitHeader({
                             />
                         </button>
                     )}
-                    <button type="button" onClick={onSignOut} aria-label="Sign out" className="btn-danger">
+                    <button type="button" onClick={onSignOut} aria-label="Sign Out" className="btn-danger">
                         <i className="fas fa-arrow-right-from-bracket text-[12px]" aria-hidden="true" />
-                        {!isMobile && <span>Sign out</span>}
+                        {!isMobile && <span>Sign Out</span>}
                     </button>
                 </>
             }

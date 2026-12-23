@@ -53,7 +53,7 @@ describe('CommentModalSection', () => {
         expect(screen.getByText('On: this comment is never auto-resolved')).toBeInTheDocument()
 
         fireEvent.change(screen.getByLabelText('Write a comment'), { target: { value: 'Keep on file.' } })
-        fireEvent.click(screen.getByRole('button', { name: 'Post comment' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Post Comment' }))
 
         await waitFor(() => expect(service.addComment).toHaveBeenCalledWith('m1', 'Keep on file.', 'u1', true))
         await waitFor(() => expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'false'))

@@ -67,7 +67,7 @@ function AddCommentComposer({ onAddComment }) {
                 className="btn-secondary w-full justify-center max-md:h-11"
             >
                 <i className="fas fa-plus text-[12px]" aria-hidden="true" />
-                Add a comment
+                Add a Comment
             </button>
         )
     }
@@ -97,7 +97,7 @@ function AddCommentComposer({ onAddComment }) {
                         className={`fas ${isSubmitting ? 'fa-spinner fa-spin' : 'fa-paper-plane'} text-[12px]`}
                         aria-hidden="true"
                     />
-                    {isSubmitting ? 'Posting' : 'Post comment'}
+                    {isSubmitting ? 'Posting' : 'Post Comment'}
                 </button>
             </div>
         </div>

@@ -154,7 +154,7 @@ export default function AccountPreferencesTab({
                         </div>
                         <button type="button" onClick={onResetTutorials} className="btn-secondary">
                             <i className="fas fa-redo text-[12px]" aria-hidden="true" />
-                            Reset tutorials
+                            Reset Tutorials
                         </button>
                     </AccountCard>
                 )}
@@ -169,7 +169,7 @@ export default function AccountPreferencesTab({
                             className={`fas ${cacheClearing ? 'fa-spinner fa-spin' : 'fa-broom'} text-[12px]`}
                             aria-hidden="true"
                         />
-                        {cacheClearing ? 'Clearing…' : 'Clear all caches'}
+                        {cacheClearing ? 'Clearing…' : 'Clear All Caches'}
                     </button>
                 </AccountCard>
             </div>

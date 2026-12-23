@@ -13,7 +13,7 @@ export default function EmptyThreadPane({ onCompose }) {
                 action={
                     <button type="button" onClick={onCompose} className="btn-secondary">
                         <i className="fas fa-pen text-[12px]" aria-hidden="true" />
-                        New message
+                        New Message
                     </button>
                 }
             >

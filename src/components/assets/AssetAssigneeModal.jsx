@@ -83,7 +83,7 @@ export default function AssetAssigneeModal({
                             className={`btn-secondary ${sortAvailableFirst ? 'bg-bg-tertiary' : ''}`}
                             onClick={() => setSortAvailableFirst(!sortAvailableFirst)}
                         >
-                            Available first
+                            Available First
                         </button>
                         <button
                             type="button"
@@ -117,7 +117,7 @@ export default function AssetAssigneeModal({
                         action={
                             <div className="flex flex-wrap items-center justify-center gap-2">
                                 <button type="button" className="btn-secondary" onClick={() => setSearchText('')}>
-                                    Reset search
+                                    Reset Search
                                 </button>
                                 {emptyAction}
                             </div>

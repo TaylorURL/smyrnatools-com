@@ -333,7 +333,7 @@ export default function VerificationRequirementsModal({
                                 ? `Verifying ${itemTypeDisplay.toLowerCase()}…`
                                 : canVerify
                                   ? `Verify ${itemTypeDisplay.toLowerCase()}`
-                                  : 'Complete required items'}
+                                  : 'Complete Required Items'}
                         </button>
                     </>
                 }

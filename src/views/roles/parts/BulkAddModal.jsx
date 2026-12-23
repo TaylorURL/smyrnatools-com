@@ -70,10 +70,10 @@ const BulkAddModal = ({ isOpen, onClose, roles, onBulkAdd }) => {
                     <div className="flex items-center gap-4 text-[12px]">
                         <span className="font-medium text-text-secondary">Roles</span>
                         <button type="button" onClick={selectAll} className={LINK_BUTTON}>
-                            Select all
+                            Select All
                         </button>
                         <button type="button" onClick={selectNone} className={LINK_BUTTON}>
-                            Select none
+                            Select None
                         </button>
                         <span className="ml-auto tabular-nums text-text-secondary">
                             {selectedRoleIds.size} selected

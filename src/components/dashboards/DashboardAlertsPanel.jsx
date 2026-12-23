@@ -239,7 +239,7 @@ export default function DashboardAlertsPanel({
                         aria-expanded={expanded}
                         className="flex min-h-11 w-full items-center gap-2 border-0 bg-transparent px-4 py-2 text-left text-[13px] font-medium cursor-pointer text-text-secondary transition-colors duration-150 ease-out hover:text-text-primary hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
                     >
-                        <span>{expanded ? 'Show less' : `View ${hiddenCount} more`}</span>
+                        <span>{expanded ? 'Show Less' : `View ${hiddenCount} More`}</span>
                         <i
                             aria-hidden="true"
                             className={`fas fa-chevron-down text-[12px] transition-transform duration-200 ease-out motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`}

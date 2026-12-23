@@ -44,7 +44,7 @@ function IssueRow({ entry, getCreatorName, onCompleteIssue, onDeleteIssue }) {
                     {!entry.isCompleted && (
                         <button type="button" onClick={() => onCompleteIssue(issue.id)} className="btn-secondary">
                             <i className="fas fa-check text-[12px]" aria-hidden="true" />
-                            Mark resolved
+                            Mark Resolved
                         </button>
                     )}
                     <button
