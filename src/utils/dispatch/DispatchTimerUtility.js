@@ -143,6 +143,18 @@ function yardStage(truck, tickets) {
     return ticketed >= since ? 'loading' : 'idle'
 }
 
+/** Each rotation stage and its label, in the order a truck goes through them. No-break spaces keep a
+ *  count and its words on one line. */
+export const STAGES = [
+    ['idle', 'Idle'],
+    ['loading', 'Loading'],
+    ['slumping', 'Slumping'],
+    ['yard', 'In\u00a0Yard'],
+    ['road', 'On\u00a0Road'],
+    ['site', 'On\u00a0Site']
+]
+export const STAGE_LABELS = Object.fromEntries(STAGES)
+
 /** Where a truck is in its plant's rotation right now: `idle`, `loading`, `slumping` or `yard` running in the
  *  yard, `road` running between the yard and a job, `site` on a job site. Null for a truck that is shut off
  *  or parked in a yard, at a shop, or not heard from, so a driver who swaps trucks counts once. */
