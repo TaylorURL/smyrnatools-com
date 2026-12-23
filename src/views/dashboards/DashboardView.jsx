@@ -331,14 +331,7 @@ export default function DashboardView() {
                     </div>
                 </div>
             </div>
-            {openRecord && (
-                <DashboardRecord
-                    fleet={openRecord.fleet}
-                    id={openRecord.id}
-                    onClose={closeRecord}
-                    statusChangedAt={openRecord.since}
-                />
-            )}
+            {openRecord && <DashboardRecord fleet={openRecord.fleet} id={openRecord.id} onClose={closeRecord} />}
 
             <PlantDropdownModal
                 isOpen={plantModalOpen}

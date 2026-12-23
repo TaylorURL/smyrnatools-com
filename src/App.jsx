@@ -256,8 +256,7 @@ function AppContent() {
                 if (selectedMixer) {
                     return (
                         <MixerDetailView
-                            mixerId={selectedMixer.id}
-                            statusChangedAt={selectedMixer.statusChangedAt}
+                            mixerId={selectedMixer}
                             onClose={() => {
                                 setSelectedMixer(null)
                                 setTitle('Mixers')
@@ -267,9 +266,9 @@ function AppContent() {
                 }
                 return (
                     <MixersView
-                        onSelectMixer={(id, mixer) => {
+                        onSelectMixer={(id) => {
                             if (id) {
-                                setSelectedMixer({ id, statusChangedAt: mixer?.statusChangedAt })
+                                setSelectedMixer(id)
                                 setTitle('Mixer Details')
                             }
                         }}

@@ -132,7 +132,7 @@ function AssetView({
             if (!item) return
             saveLastViewedFilters?.()
             setSelectedId(config.selectsFullObject ? item : itemId)
-            onSelectItem?.(itemId, item)
+            onSelectItem?.(itemId)
         },
         [data.items, saveLastViewedFilters, onSelectItem, config.selectsFullObject]
     )
@@ -265,8 +265,6 @@ function AssetView({
     const DetailView = config.DetailView
     const selectedIdValue = config.selectsFullObject ? selectedId?.id : selectedId
 
-    const selectedItem = data.items.find(({ id }) => id === selectedIdValue)
-
     const badge = canShowOperatorBadge
         ? `${totalCount} Total · ${activeCount} Active · ${spareCount} Spare · ${shopCount} In Shop · ${unassignedActiveOperatorsCount} Unassigned Operators`
         : canShowAssetBadge
@@ -293,7 +291,6 @@ function AssetView({
                     {...{ [config.detailIdProp]: selectedIdValue }}
                     onClose={handleDetailClose}
                     onSaved={handleDetailSaved}
-                    statusChangedAt={selectedItem?.statusChangedAt}
                 />
             ) : (
                 <>

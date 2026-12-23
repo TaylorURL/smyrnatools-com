@@ -18,11 +18,11 @@ const RECORDS = {
 }
 
 /** A record opened from the board, over the dashboard, so closing it returns to the same row. */
-export default function DashboardRecord({ fleet, id, onClose, statusChangedAt }) {
+export default function DashboardRecord({ fleet, id, onClose }) {
     const { idProp, view: View } = RECORDS[fleet]
     return (
         <Suspense fallback={null}>
-            <View {...{ [idProp]: id }} onClose={onClose} statusChangedAt={statusChangedAt} />
+            <View {...{ [idProp]: id }} onClose={onClose} />
         </Suspense>
     )
 }

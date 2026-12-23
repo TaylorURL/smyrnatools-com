@@ -5,6 +5,7 @@ import { MixerService } from '../../services/mixers/MixerService'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
+import { fetchStatusHistoryMap } from '../../utils/assets/BaseAssetUtility'
 import { DateUtility } from '../../utils/dates/DateUtility'
 import { isResolvedComment } from '../../utils/notes/StaleNoteUtility'
 
@@ -25,6 +26,7 @@ export default function useMixerDetailData(mixerId) {
     const [issues, setIssues] = useState([])
     const [notesVersion, setNotesVersion] = useState(0)
     const [initialMixer, setInitialMixer] = useState(null)
+    const [statusChangedAt, setStatusChangedAt] = useState(null)
 
     useEffect(() => {
         let cancelled = false
@@ -63,6 +65,19 @@ export default function useMixerDetailData(mixerId) {
             cancelled = true
         }
     }, [mixerId])
+
+    // Read again when a new status is saved.
+    const status = mixer?.status
+    useEffect(() => {
+        if (!status) return
+        let cancelled = false
+        fetchStatusHistoryMap('mixers_history', 'mixer_id', [mixerId]).then((changes) => {
+            if (!cancelled) setStatusChangedAt(changes[mixerId] ?? null)
+        })
+        return () => {
+            cancelled = true
+        }
+    }, [mixerId, status])
 
     useEffect(() => {
         let cancelled = false
@@ -212,6 +227,7 @@ export default function useMixerDetailData(mixerId) {
         setMixer,
         setOperators,
         setUpdatedByEmail,
+        statusChangedAt,
         updatedByEmail
     }
 }

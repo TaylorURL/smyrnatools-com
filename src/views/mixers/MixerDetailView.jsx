@@ -25,9 +25,8 @@ import { buildMixerVerificationItems } from '../../utils/mixers/MixerVerificatio
 /**
  * @param {string} mixerId - ID of the mixer record to display.
  * @param {Function} onClose - Callback to return to the list view.
- * @param {string} [statusChangedAt] - When the status last changed, from the list the record was opened in.
  */
-function MixerDetailView({ mixerId, onClose, statusChangedAt }) {
+function MixerDetailView({ mixerId, onClose }) {
     const data = useMixerDetailData(mixerId)
     const editState = useMixerDetailEditState(data.initialMixer, data.isLoading)
     const modals = useMixerDetailModalsState()
@@ -98,8 +97,6 @@ function MixerDetailView({ mixerId, onClose, statusChangedAt }) {
     }
 
     const isVerified = Mixer.ensureInstance(data.mixer).isVerified()
-    // A status saved since the record opened changed today.
-    const statusSince = data.mixer.status === data.initialMixer.status ? statusChangedAt : new Date().toISOString()
     const driver = data.operators.find((operator) => operator.employeeId === data.mixer.assignedOperator)
 
     return (
@@ -111,7 +108,7 @@ function MixerDetailView({ mixerId, onClose, statusChangedAt }) {
                     canVerify={canEditMixer && data.mixer.status !== 'Retired'}
                     driverName={driver?.name}
                     isVerified={isVerified}
-                    mixer={{ ...data.mixer, statusChangedAt: statusSince }}
+                    mixer={{ ...data.mixer, statusChangedAt: data.statusChangedAt }}
                     onOpenIssues={() => modals.setShowIssues(true)}
                     onVerify={actions.handleVerifyMixer}
                     openIssues={data.issues.filter((issue) => !issue.time_completed && !issue.timeCompleted).length}
