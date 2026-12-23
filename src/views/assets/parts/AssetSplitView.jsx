@@ -120,7 +120,8 @@ export default function AssetSplitView({
                     />
                     {summary && <p className="m-0 px-4 pb-2 text-xs text-text-secondary">{summary}</p>}
                 </div>
-                <div className={isSplit ? 'min-h-0 flex-1 overflow-y-auto' : ''}>
+                {/* `relative` keeps the rows' hidden labels inside, or they make the page itself scroll. */}
+                <div className={isSplit ? 'relative min-h-0 flex-1 overflow-y-auto' : ''}>
                     {inList.length > 0 ? (
                         <AssetQueueList
                             activeId={isSplit ? activeId : null}
