@@ -49,16 +49,6 @@ function StatusBar({ largest, row, segments }) {
     )
 }
 
-/** Drivers beside the trucks they are for, red when there are fewer. */
-function Drivers({ row }) {
-    const short = row.drivers < row.needDrivers
-    return (
-        <span className={short ? 'font-semibold text-status-danger' : ''}>
-            {row.drivers} <span className={short ? '' : 'text-text-secondary'}>of {row.needDrivers}</span>
-        </span>
-    )
-}
-
 /** A number that is quiet at zero. */
 function Count({ tone = 'text-text-primary', value }) {
     return <span className={value > 0 ? `font-semibold ${tone}` : 'text-text-tertiary'}>{value}</span>
@@ -75,10 +65,14 @@ function BoardTable({ hasDrivers, hasService, isOpen, largest, onToggle, renderD
                     <Count value={count(row)} tone={key === 'shop' ? 'text-status-shop' : undefined} />
                 </td>
             ))}
-            <td className="w-[26%] pl-4 pr-6 [@container(max-width:899.98px)]:hidden">{bar}</td>
+            <td className="w-[22%] pl-4 pr-6 [@container(max-width:899.98px)]:hidden">{bar}</td>
             {hasDrivers && (
                 <td className={CELL}>
-                    <Drivers row={row} />
+                    <span className="mr-3 whitespace-nowrap text-xs text-text-secondary [@container(max-width:1199.98px)]:hidden">
+                        {row.activeDrivers} {row.activeDrivers === 1 ? 'Driver' : 'Drivers'}, {row.activeTrucks}{' '}
+                        {row.activeTrucks === 1 ? 'Truck' : 'Trucks'}
+                    </span>
+                    <Count value={row.noDriver.length} tone="text-status-danger" />
                 </td>
             )}
             {hasDrivers && (
@@ -91,11 +85,9 @@ function BoardTable({ hasDrivers, hasService, isOpen, largest, onToggle, renderD
                     <Count value={row.overdue.length} />
                 </td>
             )}
-            {hasService && (
-                <td className={`${CELL} !pr-4`}>
-                    <Count value={row.issueCount} />
-                </td>
-            )}
+            <td className={`${CELL} !pr-4`}>
+                <Count value={row.issueCount} />
+            </td>
         </>
     )
     return (
@@ -119,7 +111,7 @@ function BoardTable({ hasDrivers, hasService, isOpen, largest, onToggle, renderD
                     </th>
                     {hasDrivers && (
                         <th scope="col" className={HEAD_CELL}>
-                            Drivers for Trucks
+                            No Driver
                         </th>
                     )}
                     {hasDrivers && (
@@ -132,11 +124,9 @@ function BoardTable({ hasDrivers, hasService, isOpen, largest, onToggle, renderD
                             Service Overdue
                         </th>
                     )}
-                    {hasService && (
-                        <th scope="col" className={`${HEAD_CELL} !pr-4`}>
-                            Open Issues
-                        </th>
-                    )}
+                    <th scope="col" className={`${HEAD_CELL} !pr-4`}>
+                        Open Issues
+                    </th>
                 </tr>
             </thead>
             <tbody>
@@ -178,7 +168,7 @@ function BoardTable({ hasDrivers, hasService, isOpen, largest, onToggle, renderD
                             {open && (
                                 <tr>
                                     <td
-                                        colSpan={2 + segments.length + (hasDrivers ? 2 : 0) + (hasService ? 2 : 0)}
+                                        colSpan={3 + segments.length + (hasDrivers ? 2 : 0) + (hasService ? 1 : 0)}
                                         className="border-b border-border-medium bg-bg-secondary p-0"
                                     >
                                         {renderDetail(row)}
@@ -196,7 +186,7 @@ function BoardTable({ hasDrivers, hasService, isOpen, largest, onToggle, renderD
 /** One plant's numbers in words, for the phone. Zeros are left out except running. */
 function PhoneNumbers({ hasDrivers, row, segments }) {
     const problems = [
-        hasDrivers && row.drivers < row.needDrivers && `${row.drivers} Drivers for ${row.needDrivers} Trucks`,
+        hasDrivers && row.noDriver.length > 0 && `${row.noDriver.length} No Driver`,
         row.issueCount > 0 && `${row.issueCount} Open Issue${row.issueCount === 1 ? '' : 's'}`,
         row.overdue.length > 0 && `${row.overdue.length} Service Overdue`,
         row.unverified.length > 0 && `${row.unverified.length} Not Verified`
@@ -285,7 +275,7 @@ export default function PlantBoard({ actions, isLoading, onOpenRecord, plants, s
     const chosen = fleets.find(({ key }) => key === shownFleet)
     const board = {
         hasDrivers: !chosen || Boolean(chosen.position),
-        hasService: !chosen?.untracked,
+        hasService: !chosen?.noService,
         isOpen,
         largest: Math.max(1, ...rows.map((row) => row.total)),
         onToggle: (row) => setOpenCodes((codes) => new Map(codes).set(row.code, !isOpen(row))),

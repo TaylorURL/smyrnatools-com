@@ -6,10 +6,18 @@ const MS_PER_DAY = 86400000
 const GONE = ['Retired', 'Sold']
 
 /** The fleets the board can show. `position` is the job that drives one, so only those are matched
- *  with drivers and checked each week. Service and issues are not kept for `untracked` ones. */
+ *  with drivers and checked each week. `noService` ones have no service dates. */
 export const BOARD_FLEETS = [
-    { key: 'mixers', label: 'Mixers', numberOf: (a) => a.truckNumber, one: 'Mixer', position: 'Mixer Operator' },
     {
+        isTruck: true,
+        key: 'mixers',
+        label: 'Mixers',
+        numberOf: (a) => a.truckNumber,
+        one: 'Mixer',
+        position: 'Mixer Operator'
+    },
+    {
+        isTruck: true,
         key: 'tractors',
         label: 'Tractors',
         numberOf: (a) => a.truckNumber,
@@ -19,20 +27,21 @@ export const BOARD_FLEETS = [
     { key: 'trailers', label: 'Trailers', numberOf: (a) => a.identifyingNumber, one: 'Trailer' },
     { key: 'equipment', label: 'Equipment', numberOf: (a) => a.identifyingNumber, one: 'Equipment' },
     {
+        isTruck: true,
         key: 'pickups',
         label: 'Pickup Trucks',
-        numberOf: (a) => a.assigned || a.vin,
-        one: 'Pickup Truck',
-        untracked: true
+        noService: true,
+        numberOf: (a) => a.assigned || (a.vin && `VIN ${a.vin.slice(-6)}`),
+        one: 'Pickup Truck'
     }
 ]
 
 /** Every list on a plant's row. Each holds the assets themselves, so a count can open into them. */
 const createTally = () => ({
-    drivers: 0,
+    activeDrivers: 0,
+    activeTrucks: 0,
     issueCount: 0,
     issues: [],
-    needDrivers: 0,
     noDriver: [],
     overdue: [],
     running: 0,
@@ -49,12 +58,15 @@ function tallyAsset(tally, asset, fleet, issues) {
     const entry = {
         fleet: fleet.key,
         id: asset.id,
+        isTruck: fleet.isTruck,
         issues,
         label: `${fleet.one} ${fleet.numberOf(asset) || 'Not Assigned'}`,
         number: fleet.numberOf(asset) || 'Not Assigned',
         since: asset.statusChangedAt,
         stage: MIXER_SHOP_STATUS_OPTIONS.find(
-            ({ value }) => value === (asset.shopStatus || (asset.downInYard && 'down_in_yard'))
+            ({ value }) =>
+                fleet.key === 'mixers' &&
+                value === (asset.shopStatus || (asset.downInYard ? 'down_in_yard' : 'in_shop'))
         )?.label
     }
     tally.total++
@@ -69,7 +81,7 @@ function tallyAsset(tally, asset, fleet, issues) {
     }
     if (!fleet.position) return
     if (asset.status === 'Active') {
-        tally.needDrivers++
+        tally.activeTrucks++
         if (!asset.assignedOperator) tally.noDriver.push(entry)
     }
     if (!VerifiedUtility.isVerified(asset.updatedLast, asset.updatedAt, asset.updatedBy)) tally.unverified.push(entry)
@@ -100,7 +112,7 @@ export function tallyPlants({ assets, consider, counts, isAggregate, operators, 
         if (operator.status !== 'Active') return
         const fleet = fleets.find(({ position }) => position && position === operator.position)
         const tally = fleet && byCode.get(String(operator.plantCode || '').trim())?.fleets[fleet.key]
-        if (tally) tally.drivers++
+        if (tally) tally.activeDrivers++
     })
     return [...byCode.values()]
 }

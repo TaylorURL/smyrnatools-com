@@ -4,7 +4,8 @@ import { daysSince } from '../../utils/dashboards/PlantBoardUtility'
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
 
-/** What each list under a plant is called and the note each of its assets carries. */
+/** What each list under a plant is called, the note each of its assets carries, and the same number as
+ *  the plant's row when that is not how many assets there are. */
 const LISTS = [
     {
         key: 'shop',
@@ -15,7 +16,12 @@ const LISTS = [
         }
     },
     { key: 'noDriver', label: 'No Driver' },
-    { key: 'issues', label: 'Open Issues', note: (asset) => plural(asset.issues, 'Issue') },
+    {
+        count: (row) => row.issueCount,
+        key: 'issues',
+        label: 'Open Issues',
+        note: (asset) => plural(asset.issues, 'Issue')
+    },
     { key: 'overdue', label: 'Service Overdue' },
     { key: 'unverified', label: 'Not Verified' }
 ]
@@ -28,11 +34,17 @@ export default function PlantBoardDetail({ onOpenRecord, row, shopMoves }) {
     }
     return (
         <dl className="m-0 flex flex-col divide-y divide-border-light">
-            {lists.map(({ key, label, note }) => (
+            {lists.map(({ count, key, label, note }) => (
                 <div key={key} className="flex gap-x-4 gap-y-1 px-4 py-2 max-md:flex-col md:pl-10">
-                    <dt className="flex shrink-0 items-center gap-2 text-[13px] font-medium text-text-primary md:h-9 md:w-36">
+                    <dt className="flex shrink-0 items-center gap-2 text-[13px] font-medium text-text-primary md:min-h-9 md:w-36 md:flex-wrap md:content-center md:gap-x-2 md:gap-y-0">
                         {label}
-                        <span className="tabular-nums text-text-secondary">{row[key].length}</span>
+                        <span className="tabular-nums text-text-secondary">{count ? count(row) : row[key].length}</span>
+                        {count && (
+                            <span className="text-xs font-normal text-text-secondary">
+                                On{' '}
+                                {plural(row[key].length, row[key].every(({ isTruck }) => isTruck) ? 'Truck' : 'Asset')}
+                            </span>
+                        )}
                     </dt>
                     <dd className="m-0 flex min-w-0 flex-wrap gap-1">
                         {row[key].map((asset) => {

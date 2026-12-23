@@ -8,7 +8,7 @@ import { PlantService } from '../../services/plants/PlantService'
  *  refs can recompute from it. */
 export function useDashboardStats({ createFilterFn, dashboardRegionCode, updatePlantSet }) {
     const [stats, setStats] = useState(INITIAL_STATS)
-    const countsRef = useRef({ equipment: {}, mixers: {}, tractors: {}, trailers: {} })
+    const countsRef = useRef({ equipment: {}, mixers: {}, pickups: {}, tractors: {}, trailers: {} })
     const allMixersRef = useRef([])
     const allTractorsRef = useRef([])
     const allTrailersRef = useRef([])
