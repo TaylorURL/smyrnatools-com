@@ -7,8 +7,8 @@ import AssetStatsUtility, { daysSince, displayStatus } from '../../../utils/stat
 const CELL = 'border-b border-border-light px-2 py-0'
 /** The plant and the marks have columns of their own where there is room, and share the
  *  others' where not. */
-const WIDE_ONLY = 'hidden [@container(min-width:460px)]:table-cell'
-const NARROW_ONLY = '[@container(min-width:460px)]:hidden'
+const WIDE_ONLY = 'hidden [@container(min-width:540px)]:table-cell'
+const NARROW_ONLY = '[@container(min-width:540px)]:hidden'
 
 /** An icon with its count or its word for a screen reader. */
 function Mark({ children, icon, label, tone }) {
@@ -83,7 +83,7 @@ function QueueListRow({ isActive, isFirst, item, onChoose, operatorName, primary
                 <span className={`block font-mono text-xs text-text-secondary ${NARROW_ONLY}`}>{plant}</span>
             </td>
             <td className={`${CELL} ${WIDE_ONLY} font-mono text-text-secondary`}>{plant}</td>
-            <td className={`${CELL} whitespace-nowrap [@container_(max-width:459px)]:py-2`}>
+            <td className={`${CELL} whitespace-nowrap [@container_(max-width:539px)]:py-2`}>
                 <Badge tone={getStatusTone(status)}>
                     {days === null ? status : `${status} · ${days === 0 ? 'Today' : `${days}d`}`}
                 </Badge>
