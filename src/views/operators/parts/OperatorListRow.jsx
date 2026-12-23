@@ -6,16 +6,11 @@ import StatusHistoryBar from '../../../components/histories/StatusHistoryBar'
 import PhoneLink from '../../../components/people/PhoneLink'
 import { renderStarsOrNA } from '../../../utils/operators/OperatorRatingUtility'
 import { getOperatorStatusTone } from '../../../utils/operators/OperatorStatusUtility'
+import { statusWithDays } from '../../../utils/statistics/AssetStatisticsUtility'
 
 /** 36px tall, with margins pulled in so they don't make the row taller. */
 const ROW_BUTTON =
     'relative -my-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border-none bg-transparent text-[12px] text-text-tertiary cursor-pointer transition-colors duration-150 hover:bg-bg-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
-
-const computeDaysSinceStatusChange = (operator) => {
-    const dateToUse = operator.statusChangedAt || operator.createdAt
-    if (!dateToUse) return 1
-    return Math.max(1, Math.floor((Date.now() - new Date(dateToUse).getTime()) / 86400000))
-}
 
 const COPY_CONFIRM_MS = 1500
 
@@ -65,10 +60,12 @@ function OperatorListRow({
             </td>
             <td className="text-text-secondary">
                 <Badge tone={getOperatorStatusTone(operator.status)} size="sm">
-                    {operator.status || '—'}
-                    {operator.status &&
-                        operator.status !== 'Terminated' &&
-                        ` · ${computeDaysSinceStatusChange(operator)}d`}
+                    {statusWithDays(
+                        operator.status || '—',
+                        operator.status && operator.status !== 'Terminated'
+                            ? operator.statusChangedAt || operator.createdAt
+                            : null
+                    )}
                 </Badge>
                 <StatusHistoryBar
                     itemId={operator.employeeId}

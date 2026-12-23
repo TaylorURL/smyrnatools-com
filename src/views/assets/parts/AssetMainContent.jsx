@@ -5,8 +5,6 @@ import AssetEmptyState from './AssetEmptyState'
 import AssetGridSection from './AssetGridSection'
 import AssetPotentialMatches from './AssetPotentialMatches'
 
-const ONE_DAY_MS = 86400000
-
 /** The results area: an empty state, the list or grid, and search hits outside the filters. */
 export default function AssetMainContent({
     config,
@@ -34,10 +32,6 @@ export default function AssetMainContent({
 
     const statusCol = config.listConfig.columns.find((c) => c.type === 'status')
     const getDisplayStatus = (item) => (statusCol?.getDisplayStatus ? statusCol.getDisplayStatus(item) : item.status)
-    const getStatusDays = (item) => {
-        if (!item.statusChangedAt || item.status === 'Retired') return null
-        return Math.max(1, Math.floor((Date.now() - new Date(item.statusChangedAt).getTime()) / ONE_DAY_MS))
-    }
 
     const rowHandlers = {
         onComment: onShowCommentModal,
@@ -51,7 +45,6 @@ export default function AssetMainContent({
             <AssetGridSection
                 config={config}
                 getDisplayStatus={getDisplayStatus}
-                getStatusDays={getStatusDays}
                 itemsToRender={itemsToRender}
                 onSelectItem={handleSelectItem}
                 onShowCommentModal={onShowCommentModal}

@@ -10,7 +10,6 @@ const LAST_DELAYED_CARD = 12
 export default function AssetGridSection({
     config,
     getDisplayStatus,
-    getStatusDays,
     itemsToRender,
     onSelectItem,
     onShowCommentModal,
@@ -51,7 +50,6 @@ export default function AssetGridSection({
                             onShowOperatorHistoryModal={onShowOperatorHistoryModal}
                             operator={operator}
                             plantName={plant?.name || item.assignedPlant || '---'}
-                            statusDays={getStatusDays(item)}
                             tractor={tractor}
                         />
                     </div>

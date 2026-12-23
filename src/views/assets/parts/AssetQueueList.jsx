@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react'
 
 import Badge from '../../../components/badges/Badge'
 import { getStatusTone } from '../../../constants/statuses/StatusPaletteConstants'
-import AssetStatsUtility, { daysSince, displayStatus } from '../../../utils/statistics/AssetStatisticsUtility'
+import AssetStatsUtility, { displayStatus, statusWithDays } from '../../../utils/statistics/AssetStatisticsUtility'
 
 const CELL = 'border-b border-border-light px-2 py-0'
 /** The plant and the marks have columns of their own where there is room. Without it they go under
@@ -29,7 +29,6 @@ function QueueListRow({ isActive, isFirst, item, onChoose, operatorName, primary
         if (isActive) buttonRef.current?.scrollIntoView?.({ block: 'nearest' })
     }, [isActive])
     const status = displayStatus(item)
-    const days = item.status === 'Retired' ? null : daysSince(item.statusChangedAt)
     const issues = Number(item.openIssuesCount || 0)
     const comments = Number(item.commentsCount || 0)
     const plant = item.assignedPlant || 'No Plant'
@@ -87,7 +86,7 @@ function QueueListRow({ isActive, isFirst, item, onChoose, operatorName, primary
             <td className={`${CELL} ${PLANT_COLUMN} font-mono text-text-secondary`}>{plant}</td>
             <td className={`${CELL} whitespace-nowrap [@container_(max-width:499px)]:py-2`}>
                 <Badge tone={getStatusTone(status)}>
-                    {days === null ? status : `${status} · ${days === 0 ? 'Today' : `${days}d`}`}
+                    {statusWithDays(status, item.status === 'Retired' ? null : item.statusChangedAt)}
                 </Badge>
                 <span className={`mt-1 block text-xs tabular-nums empty:hidden ${MARKS_UNDER}`}>{marks}</span>
             </td>

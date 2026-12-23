@@ -80,6 +80,14 @@ export const daysSince = (iso: string | null | undefined): number | null => {
     return Math.max(0, Math.floor((Date.now() - time) / MILLIS_PER_DAY))
 }
 
+/** A status and how long it has lasted, "Active · Today" or "Active · 28d", or the status alone when
+ *  its date is unknown. */
+export const statusWithDays = (status: string, since: string | null | undefined): string => {
+    const days = daysSince(since)
+    if (days === null) return status
+    return `${status} · ${days === 0 ? 'Today' : `${days}d`}`
+}
+
 /** Time-in-status bucket: narrow at the start, where most assets are, with one bucket for the
  *  oldest. */
 export const tenureBucket = (days: number | null | undefined): string | null => {

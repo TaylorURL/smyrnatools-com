@@ -5,6 +5,7 @@ import CountBubble from '../../../components/badges/CountBubble'
 import StatusHistoryBar from '../../../components/histories/StatusHistoryBar'
 import StarRating from '../../../components/ratings/StarRating'
 import { getStatusTone } from '../../../constants/statuses/StatusPaletteConstants'
+import { statusWithDays } from '../../../utils/statistics/AssetStatisticsUtility'
 
 /** Row buttons are 36px square with their margins pulled in, so a row stays one line tall unless
  *  the operator has trainees to list. */
@@ -70,15 +71,14 @@ export default function AssetListRow({
 
         if (col.type === 'status') {
             const displayStatus = col.getDisplayStatus ? col.getDisplayStatus(item) : item.status
-            const daysSuffix =
-                item.statusChangedAt && displayStatus !== 'Retired'
-                    ? ` · ${Math.max(1, Math.floor((Date.now() - new Date(item.statusChangedAt).getTime()) / 86400000))}d`
-                    : ''
             return (
                 <td key={col.key} className={cellClass}>
                     <div className="flex flex-col gap-1">
                         <Badge tone={getStatusTone(displayStatus)} size="sm" className="self-start">
-                            {`${displayStatus || '---'}${daysSuffix}`}
+                            {statusWithDays(
+                                displayStatus || '---',
+                                displayStatus === 'Retired' ? null : item.statusChangedAt
+                            )}
                         </Badge>
                         <StatusHistoryBar
                             itemId={item.id}

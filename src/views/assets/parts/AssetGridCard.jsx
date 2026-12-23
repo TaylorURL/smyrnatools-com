@@ -5,6 +5,7 @@ import CountBubble from '../../../components/badges/CountBubble'
 import StarRating from '../../../components/ratings/StarRating'
 import CardField from '../../../components/sections/CardField'
 import { getStatusTone } from '../../../constants/statuses/StatusPaletteConstants'
+import { statusWithDays } from '../../../utils/statistics/AssetStatisticsUtility'
 
 const BUTTON_CLASS =
     'relative inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent text-[12px] transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
@@ -54,7 +55,6 @@ function AssetGridCard({
     plantName,
     isVerified,
     displayStatus,
-    statusDays,
     onSelect,
     onShowCommentModal,
     onShowIssueModal,
@@ -98,7 +98,7 @@ function AssetGridCard({
                     )}
                 </div>
                 <Badge tone={getStatusTone(displayStatus)} size="sm">
-                    {`${displayStatus || '---'}${statusDays ? ` · ${statusDays}d` : ''}`}
+                    {statusWithDays(displayStatus || '---', item.status === 'Retired' ? null : item.statusChangedAt)}
                 </Badge>
             </div>
             <div className="mb-2 flex min-h-9 items-center gap-2 text-[13px]">
