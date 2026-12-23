@@ -12,8 +12,8 @@ const COUNTS = [
     { key: 'issues', label: 'Issues' }
 ]
 
-const CELL = 'px-1 py-2 text-right last:pr-4 sm:px-1.5'
-const NAME = 'py-2 pl-4 pr-1 text-left'
+const CELL = 'px-1 py-2 text-right last:pr-4 max-sm:px-0.5 sm:px-1.5'
+const NAME = 'py-2 pl-4 pr-1 text-left max-sm:whitespace-normal'
 
 /** Every fleet type's counts side by side, with a line that adds them up. A count the type
  *  doesn't have shows as a dash. */
@@ -22,9 +22,10 @@ export default function DashboardFleetPanel({ fleetKeys, stats }) {
     return (
         <Panel
             title="Fleet"
+            innerClassName="p-0"
             right={
                 <span className="text-xs tabular-nums text-text-secondary">
-                    {stats.overallAllocationPercent}% in use · {stats.verificationAverage}% verified
+                    {stats.overallAllocationPercent}% In Use · {stats.verificationAverage}% Verified
                 </span>
             }
         >
