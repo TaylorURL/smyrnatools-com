@@ -101,7 +101,7 @@ export default function NavigationMobile({
         return () => document.removeEventListener('keydown', handleKey)
     }, [mobileMenuOpen, setMobileMenuOpen])
 
-    const messagesLabel = combinedCount > 0 ? `Messages ${combinedCount} unread` : 'Messages'
+    const messagesLabel = combinedCount > 0 ? `Messages, ${combinedCount > 9 ? '9+' : combinedCount}` : 'Messages'
     const links = entries.filter((entry) => !entry.pages)
     const groups = entries.filter((entry) => entry.pages)
 
@@ -169,7 +169,6 @@ export default function NavigationMobile({
                     icon="fa-envelope"
                     isActive={selectedView === 'Notifications'}
                     label="Messages"
-                    aria-label={messagesLabel}
                     onClick={() => onSelect('Notifications')}
                 >
                     <CountBubble count={combinedCount} ring="ring-transparent" />
