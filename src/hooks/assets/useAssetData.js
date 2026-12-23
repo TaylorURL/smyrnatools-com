@@ -341,6 +341,7 @@ export default function useAssetData({
         isRegionLoading,
         items,
         itemsLoaded,
+        loadDetailCounts,
         operators,
         operatorsLoaded,
         plants,

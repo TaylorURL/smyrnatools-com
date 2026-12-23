@@ -228,6 +228,8 @@ function AssetView({
         [config, duplicates, data.operators, data.plants, data.tractors, handleSelectItem]
     )
 
+    const reloadCounts = () => data.loadDetailCounts(config.hasVinSearch ? data.allItems : data.items)
+
     function refetchAllItems() {
         data.setIsLoading(true)
         PlantService.getAllowedPlantCodes(preferences.selectedRegion?.code).then((codes) =>
@@ -328,7 +330,12 @@ function AssetView({
                                 />
                             )}
                         </div>
-                        <AssetSidePanel config={config} onClose={() => setSidePanel(null)} sidePanel={sidePanel} />
+                        <AssetSidePanel
+                            config={config}
+                            onClose={() => setSidePanel(null)}
+                            onNotesChanged={reloadCounts}
+                            sidePanel={sidePanel}
+                        />
                     </div>
 
                     <AssetModals
@@ -340,6 +347,7 @@ function AssetView({
                         isLoading={data.isLoading}
                         items={data.items}
                         itemsLoaded={data.itemsLoaded}
+                        onNotesChanged={reloadCounts}
                         onSidePanelOpen={sidePanelDelegate}
                         operators={data.operators}
                         plants={data.plants}

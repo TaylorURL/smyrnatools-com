@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { MixerService } from '../../services/mixers/MixerService'
@@ -7,6 +7,9 @@ import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
 import { DateUtility } from '../../utils/dates/DateUtility'
 import { isResolvedComment } from '../../utils/notes/StaleNoteUtility'
+
+const withText = (issues) =>
+    Array.isArray(issues) ? issues.filter((issue) => issue && (issue.issue || issue.title || issue.description)) : []
 
 /** Loads everything the mixer page needs (mixer, operators, plants, comments, issues, region and
  *  delete permission) and returns it with setters. */
@@ -153,9 +156,7 @@ export default function useMixerDetailData(mixerId) {
                           }))
                     : []
                 setComments(normalizedComments)
-                setIssues(
-                    Array.isArray(issueData) ? issueData.filter((i) => i && (i.issue || i.title || i.description)) : []
-                )
+                setIssues(withText(issueData))
             } catch {
                 if (cancelled) return
                 setComments([])
@@ -165,6 +166,14 @@ export default function useMixerDetailData(mixerId) {
         fetchCommentsAndIssues()
         return () => {
             cancelled = true
+        }
+    }, [mixerId])
+
+    const reloadIssues = useCallback(async () => {
+        try {
+            setIssues(withText(await MixerService.fetchIssues(mixerId)))
+        } catch (error) {
+            console.error('Failed to reload the mixer issues:', error)
         }
     }, [mixerId])
 
@@ -207,6 +216,7 @@ export default function useMixerDetailData(mixerId) {
         mixers,
         operators,
         plants,
+        reloadIssues,
         setMixer,
         setOperators,
         setUpdatedByEmail,

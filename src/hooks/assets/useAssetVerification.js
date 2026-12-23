@@ -67,7 +67,16 @@ export default function useAssetVerification({ config, items, setItems, allItems
             }
 
             const verified = await config.verification.verifyFn(verifyItem.id)
-            const updateList = (prev) => prev.map((m) => (m.id === verifyItem.id ? verified : m))
+            // The verified record comes back without the counts the list adds.
+            const updateList = (prev) =>
+                prev.map((m) =>
+                    m.id === verifyItem.id
+                        ? Object.assign(verified, {
+                              commentsCount: m.commentsCount,
+                              openIssuesCount: m.openIssuesCount
+                          })
+                        : m
+                )
             setItems(updateList)
             if (config.hasVinSearch) setAllItems(updateList)
             setShowVerifyModal(false)

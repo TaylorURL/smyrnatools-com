@@ -195,7 +195,7 @@ export default function DashboardView() {
     }, [dashboardPlant, regionPlants, applyFilters])
     useEffect(() => {
         if (!loading) fetchIssueCommentCounts()
-    }, [stats.fleetTotal, loading, fetchIssueCommentCounts])
+    }, [stats.fleetTotal, loading, fetchIssueCommentCounts, refreshKey])
     const selectedRegion = PlantService.getRegionByCode(dashboardRegionCode)
     const isAggregate = selectedRegion?.type === 'Aggregate'
     const showSkeleton = !dataReady
@@ -311,6 +311,7 @@ export default function DashboardView() {
                                 inScope={inScope}
                                 isAggregate={isAggregate}
                                 onAssetVerified={replaceAssets}
+                                onNotesChanged={fetchIssueCommentCounts}
                                 onOpenPlant={setDashboardPlant}
                                 onOpenRecord={setOpenRecord}
                                 operators={boardOperators}
@@ -319,45 +320,47 @@ export default function DashboardView() {
                                 stats={stats}
                             />
                         )}
-                        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 xl:grid-cols-3">
-                            {!showSkeleton && (
-                                <>
-                                    <div className="flex min-w-0 flex-col gap-4 self-stretch">
-                                        <DashboardFleetPanel fleetKeys={fleetKeysFor(isAggregate)} stats={stats} />
-                                        <div className="min-w-0 lg:relative lg:min-h-[320px] lg:flex-1">
-                                            <DashboardNewOperators
-                                                onOpen={(name) => {
-                                                    setEmbeddedView('operators')
-                                                    setEmbeddedViewSearch(name)
-                                                    setEmbeddedViewProps(null)
-                                                }}
-                                                pending={plantNotifications.pendingOperators}
-                                                training={plantNotifications.trainingOperators}
+                        <div className="[container-type:inline-size]">
+                            <div className="grid grid-cols-1 items-start gap-4 [@container(min-width:880px)]:grid-cols-2 [@container(min-width:1120px)]:grid-cols-3">
+                                {!showSkeleton && (
+                                    <>
+                                        <div className="flex min-w-0 flex-col gap-4 self-stretch">
+                                            <DashboardFleetPanel fleetKeys={fleetKeysFor(isAggregate)} stats={stats} />
+                                            <div className="min-w-0 lg:relative lg:min-h-[320px] lg:flex-1">
+                                                <DashboardNewOperators
+                                                    onOpen={(name) => {
+                                                        setEmbeddedView('operators')
+                                                        setEmbeddedViewSearch(name)
+                                                        setEmbeddedViewProps(null)
+                                                    }}
+                                                    pending={plantNotifications.pendingOperators}
+                                                    training={plantNotifications.trainingOperators}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="flex min-w-0 flex-col gap-4">
+                                            <DashboardAlertsPanel
+                                                plantNotifications={plantNotifications}
+                                                setEmbeddedView={setEmbeddedView}
+                                                setEmbeddedViewProps={setEmbeddedViewProps}
+                                                setEmbeddedViewSearch={setEmbeddedViewSearch}
+                                            />
+                                            <DashboardPeopleSection
+                                                isAggregate={isAggregate}
+                                                managerStats={managerStats}
+                                                operatorStats={stats.operators}
                                             />
                                         </div>
-                                    </div>
-                                    <div className="flex min-w-0 flex-col gap-4">
-                                        <DashboardAlertsPanel
-                                            plantNotifications={plantNotifications}
-                                            setEmbeddedView={setEmbeddedView}
-                                            setEmbeddedViewProps={setEmbeddedViewProps}
-                                            setEmbeddedViewSearch={setEmbeddedViewSearch}
-                                        />
-                                        <DashboardPeopleSection
-                                            isAggregate={isAggregate}
-                                            managerStats={managerStats}
-                                            operatorStats={stats.operators}
-                                        />
-                                    </div>
-                                </>
-                            )}
-                            {/* The podcast is desktop-only: the player and episode list take
+                                    </>
+                                )}
+                                {/* The podcast is desktop-only: the player and episode list take
                                 more height than a phone can spare. */}
-                            {!isMobile && (
-                                <div className="min-w-0 self-stretch lg:col-span-2 xl:col-span-1">
-                                    <DashboardPodcastPanel />
-                                </div>
-                            )}
+                                {!isMobile && (
+                                    <div className="min-w-0 self-stretch [@container(min-width:880px)]:col-span-2 [@container(min-width:1120px)]:col-span-1">
+                                        <DashboardPodcastPanel />
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -399,6 +402,7 @@ export default function DashboardView() {
                         setEmbeddedView(null)
                         setEmbeddedViewSearch('')
                         setEmbeddedViewProps(null)
+                        setRefreshKey((v) => v + 1)
                     }}
                 />
             )}

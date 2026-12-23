@@ -30,6 +30,7 @@ export default function MixerDetailModals({
     onClosePlantModal,
     onCloseOperatorModal,
     onFetchOperatorsForModal,
+    onIssuesChanged,
     onOperatorAssign,
     onSaveMissingFields,
     onSelectPlant,
@@ -58,6 +59,7 @@ export default function MixerDetailModals({
                     itemId={mixerId}
                     itemNumber={mixer?.truckNumber}
                     itemType="Mixer"
+                    onChanged={onIssuesChanged}
                     onClose={onCloseIssues}
                     service={MixerService}
                 />
@@ -103,6 +105,7 @@ export default function MixerDetailModals({
                     setHours={editState.setHours}
                     setLastServiceDate={editState.setLastServiceDate}
                     setLastChipDate={editState.setLastChipDate}
+                    onNotesChanged={onIssuesChanged}
                     onSaveAndVerify={onSaveMissingFields}
                     isServiceOverdue={AssetStatsUtility.isServiceOverdue}
                     assignedOperator={assignedOperator}

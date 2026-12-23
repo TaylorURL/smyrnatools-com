@@ -21,7 +21,7 @@ const SEVERITY_OPTIONS = ['Low', 'Medium', 'High'].map((sev) => ({ label: sev, v
 
 /** Issues for one asset with a composer. `displayMode: 'panel'` shows it as a card beside the
  *  list instead of a dialog. */
-function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, displayMode = 'modal' }) {
+function IssueModalSection({ itemId, itemNumber, itemType, onChanged, onClose, service, displayMode = 'modal' }) {
     const [issues, setIssues] = useState([])
     const [newIssue, setNewIssue] = useState('')
     const [severity, setSeverity] = useState('Medium')
@@ -109,6 +109,7 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
         try {
             await service.deleteIssue(issueId)
             fetchIssues()
+            onChanged?.()
         } catch {
             setError('Failed to delete issue. Please try again.')
         }
@@ -118,6 +119,7 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
         try {
             await service.completeIssue(issueId)
             fetchIssues()
+            onChanged?.()
         } catch {
             setError('Failed to complete issue. Please try again.')
         }
@@ -143,6 +145,7 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
             setSeverity('Medium')
             setPermanent(false)
             fetchIssues()
+            onChanged?.()
         } catch (err) {
             setError(err.message || 'Failed to add issue. Please try again.')
         } finally {
@@ -222,14 +225,14 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
                                             <NoteAction onClick={() => handleCompleteIssue(issue.id)} tone="success">
                                                 Resolve
                                             </NoteAction>
-                                            <NoteAction label="Send message" onClick={() => setMessageIssue(issue)}>
+                                            <NoteAction label="Send Message" onClick={() => setMessageIssue(issue)}>
                                                 Message
                                             </NoteAction>
                                         </>
                                     )}
                                     {canDelete && (
                                         <NoteAction
-                                            label="Delete issue"
+                                            label="Delete Issue"
                                             onClick={() => handleDeleteIssue(issue.id)}
                                             tone="danger"
                                         >

@@ -24,7 +24,7 @@ import NoteTabs from './notes/NoteTabs'
  * @param {Object}   props.service      - Service exposing fetchComments/addComment/deleteComment.
  * @param {'modal'|'panel'} [props.displayMode='modal'] 'panel' shows it as a card beside the list.
  */
-function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, displayMode = 'modal' }) {
+function CommentModalSection({ itemId, itemNumber, itemType, onChanged, onClose, service, displayMode = 'modal' }) {
     const [comments, setComments] = useState([])
     const [newComment, setNewComment] = useState('')
     const [permanent, setPermanent] = useState(false)
@@ -88,6 +88,7 @@ function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, d
         try {
             await service.deleteComment(commentId)
             fetchComments()
+            onChanged?.()
         } catch {
             setError('Failed to delete comment. Please try again.')
         }
@@ -112,6 +113,7 @@ function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, d
             setNewComment('')
             setPermanent(false)
             fetchComments()
+            onChanged?.()
         } catch (err) {
             setError(err.message || 'Failed to add comment. Please try again.')
         } finally {
@@ -178,7 +180,7 @@ function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, d
                             resolvedAt={comment.resolvedAt || comment.resolved_at}
                             actions={
                                 <NoteAction
-                                    label="Delete comment"
+                                    label="Delete Comment"
                                     onClick={() => handleDeleteComment(comment.id)}
                                     tone="danger"
                                 >

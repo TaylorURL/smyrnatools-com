@@ -6,7 +6,7 @@ import { SIDE_PANEL } from '../../../constants/sections/TopSectionConstants'
 import { OperatorService } from '../../../services/operators/OperatorService'
 
 /** The right-hand panel for comments and issues on wide screens. Renders nothing when closed. */
-export default function AssetSidePanel({ config, onClose, sidePanel }) {
+export default function AssetSidePanel({ config, onClose, onNotesChanged, sidePanel }) {
     if (!sidePanel) return null
 
     return (
@@ -17,6 +17,7 @@ export default function AssetSidePanel({ config, onClose, sidePanel }) {
                     itemId={sidePanel.itemId}
                     itemNumber={sidePanel.itemNumber}
                     itemType={config.itemTypeLabel}
+                    onChanged={onNotesChanged}
                     onClose={onClose}
                     service={config.service}
                 />
@@ -27,6 +28,7 @@ export default function AssetSidePanel({ config, onClose, sidePanel }) {
                     itemId={sidePanel.itemId}
                     itemNumber={sidePanel.itemNumber}
                     itemType={config.itemTypeLabel}
+                    onChanged={onNotesChanged}
                     onClose={onClose}
                     service={config.service}
                 />

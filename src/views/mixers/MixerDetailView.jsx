@@ -148,7 +148,7 @@ function MixerDetailView({ mixerId, onClose }) {
                         canDelete={data.canDeleteMixer}
                         isSaving={actions.isSaving}
                         onDelete={() => modals.setShowDeleteConfirmation(true)}
-                        onSave={actions.handleSave}
+                        onSave={actions.handleSaveClick}
                     />
                 )
             }
@@ -170,6 +170,7 @@ function MixerDetailView({ mixerId, onClose }) {
                     onClosePlantModal={() => modals.setShowPlantModal(false)}
                     onCloseOperatorModal={() => modals.setShowOperatorModal(false)}
                     onFetchOperatorsForModal={operatorsState.fetchOperatorsForModal}
+                    onIssuesChanged={data.reloadIssues}
                     onOperatorAssign={actions.handleOperatorAssign}
                     onSaveMissingFields={actions.handleSaveMissingFields}
                     onSelectPlant={editState.setAssignedPlant}

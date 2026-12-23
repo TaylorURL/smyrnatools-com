@@ -78,6 +78,7 @@ function ProgressTrack({ blockers, total }) {
 export default function VerificationRequirementsModal({
     open,
     onClose,
+    onNotesChanged,
     onSaveAndVerify,
     missingFields = [],
     vin,
@@ -197,6 +198,7 @@ export default function VerificationRequirementsModal({
         try {
             await service.completeIssue(issueId)
             await fetchIssues()
+            onNotesChanged?.()
         } catch (error) {
             console.error('Failed to complete issue:', error)
         }
@@ -210,6 +212,7 @@ export default function VerificationRequirementsModal({
         const userId = currentUser?.id || currentUser || null
         await service.addIssue(itemId, trimmed, severity, userId)
         await fetchIssues()
+        onNotesChanged?.()
     }
 
     const handleAddComment = async (text) => {
@@ -220,6 +223,7 @@ export default function VerificationRequirementsModal({
         const userId = currentUser?.id || currentUser || null
         await service.addComment(itemId, trimmed, userId)
         await fetchComments()
+        onNotesChanged?.()
     }
 
     const handleDeleteIssue = (issueId) => setPendingDeleteIssueId(issueId)
@@ -229,6 +233,7 @@ export default function VerificationRequirementsModal({
         try {
             await service.deleteIssue(issueId)
             await fetchIssues()
+            onNotesChanged?.()
         } catch (error) {
             console.error('Failed to delete issue:', error)
         }
@@ -240,6 +245,7 @@ export default function VerificationRequirementsModal({
         try {
             await service.deleteComment(commentId)
             await fetchComments()
+            onNotesChanged?.()
         } catch (error) {
             console.error('Failed to delete comment:', error)
         }
@@ -301,7 +307,7 @@ export default function VerificationRequirementsModal({
                 open
                 onClose={handleClose}
                 size="md"
-                title={`Verify ${itemTypeDisplay.toLowerCase()}`}
+                title={`Verify ${itemTypeDisplay}`}
                 description="Review the items below before confirming verification."
                 zClassName="z-system"
                 bodyClassName="bg-bg-secondary px-6 py-5"
@@ -330,9 +336,9 @@ export default function VerificationRequirementsModal({
                         >
                             {isVerifying && <i className="fas fa-spinner fa-spin text-[12px]" aria-hidden="true" />}
                             {isVerifying
-                                ? `Verifying ${itemTypeDisplay.toLowerCase()}…`
+                                ? `Verifying ${itemTypeDisplay}…`
                                 : canVerify
-                                  ? `Verify ${itemTypeDisplay.toLowerCase()}`
+                                  ? `Verify ${itemTypeDisplay}`
                                   : 'Complete Required Items'}
                         </button>
                     </>

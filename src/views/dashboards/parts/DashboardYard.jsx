@@ -45,6 +45,7 @@ export default function DashboardYard({
     inScope,
     isAggregate,
     onAssetVerified,
+    onNotesChanged,
     onOpenPlant,
     onOpenRecord,
     operators,
@@ -149,6 +150,7 @@ export default function DashboardYard({
                 config={config}
                 filteredOperatorsForRecap={NO_ITEMS}
                 filteredResult={NO_RESULT}
+                onNotesChanged={onNotesChanged}
                 operators={operators}
                 plants={plants}
                 service={config.service}

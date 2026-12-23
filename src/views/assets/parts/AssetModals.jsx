@@ -31,6 +31,8 @@ const AssetModals = forwardRef(function AssetModals(
         items: _items,
         allItems: _allItems,
         itemsLoaded: _itemsLoaded,
+        /** Called after an issue or comment on the asset is added, completed or deleted. */
+        onNotesChanged,
         operators,
         plants,
         selectedPlant,
@@ -133,6 +135,7 @@ const AssetModals = forwardRef(function AssetModals(
                     itemId={modalItemId}
                     itemNumber={modalItemNumber}
                     itemType={config.itemTypeLabel}
+                    onChanged={onNotesChanged}
                     onClose={() => closeModal('comment')}
                     service={service}
                 />
@@ -143,6 +146,7 @@ const AssetModals = forwardRef(function AssetModals(
                     itemId={modalItemId}
                     itemNumber={modalItemNumber}
                     itemType={config.itemTypeLabel}
+                    onChanged={onNotesChanged}
                     onClose={() => closeModal('issue')}
                     service={service}
                 />
@@ -196,6 +200,7 @@ const AssetModals = forwardRef(function AssetModals(
                         verification.setShowVerifyModal(false)
                         verification.setVerifyItem(null)
                     }}
+                    onNotesChanged={onNotesChanged}
                     onSaveAndVerify={verification.handleSaveAndVerify}
                     open={verification.showVerifyModal}
                     service={service}
