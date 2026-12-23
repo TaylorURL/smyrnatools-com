@@ -91,11 +91,10 @@ export default function FleetOverviewSection({ isAggregate, stats }) {
     const totals = {
         active: (isAggregate ? 0 : m.active) + t.active + tr.active + e.active + p.active,
         shop: (isAggregate ? 0 : m.shop) + t.shop + tr.shop + e.shop + p.shop,
-        spare: (isAggregate ? 0 : m.spare) + t.spare + tr.spare + e.spare,
+        spare: (isAggregate ? 0 : m.spare) + t.spare + tr.spare + e.spare + p.spare,
         stationary: p.stationary,
         total: (isAggregate ? 0 : m.total) + t.total + tr.total + e.total + p.total
     }
-    const totalAllocation = totals.total > 0 ? Math.round((totals.active / totals.total) * 100) : 0
 
     return (
         <Panel
@@ -168,16 +167,17 @@ export default function FleetOverviewSection({ isAggregate, stats }) {
                         />
                         <FleetRow
                             active={p.active}
-                            allocation={p.total > 0 ? Math.round((p.active / p.total) * 100) : 0}
+                            allocation={p.allocationPercent}
                             dotColor="var(--series-7)"
                             label="Pickup Trucks"
                             shop={p.shop}
+                            spare={p.spare}
                             stationary={p.stationary}
                             total={p.total}
                         />
                         <FleetRow
                             active={totals.active}
-                            allocation={totalAllocation}
+                            allocation={stats.overallAllocationPercent}
                             dotColor="var(--accent)"
                             isTotal
                             label="Total"

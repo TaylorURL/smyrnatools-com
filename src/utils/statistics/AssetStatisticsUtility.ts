@@ -3,6 +3,8 @@
 
 export const MILLIS_PER_DAY = 1000 * 60 * 60 * 24
 
+import { DateUtility } from '../dates/DateUtility'
+
 export const RETIRED_STATUSES = ['Retired', 'Terminated']
 
 const STATUS_PRIORITY: Record<string, number> = {
@@ -20,7 +22,7 @@ const VALID_STATUSES = ['Active', 'Spare', 'In Shop', 'Retired']
  *  asset's `shopStatus` column. */
 export const SHOP_SUB_LABELS: Record<string, string> = {
     down_in_yard: 'Down In Yard',
-    in_shop: 'In Shop',
+    in_shop: 'At Shop',
     ready_for_pickup: 'Ready For Pickup',
     third_party: 'Third Party Work',
     waiting_for_shop: 'Waiting For Shop'
@@ -261,30 +263,15 @@ function countUnassignedActiveOperators(
     ).length
 }
 
-/**
- * Counts total active operators in scope (by position, plant, and region).
- * Used alongside countUnassignedActiveOperators to derive assigned count.
- */
-function countActiveOperatorsInScope(
-    operators: OperatorRow[],
-    { position, selectedPlant, regionPlantCodes }: ScopeOptions
-): number {
-    return (operators || []).filter((op) => {
-        if (op?.status !== 'Active') return false
-        if (position && op?.position !== position) return false
-        if (selectedPlant && selectedPlant !== 'All' && op?.plantCode !== selectedPlant) return false
-        if (regionPlantCodes && regionPlantCodes.size > 0 && !regionPlantCodes.has(op?.plantCode as string))
-            return false
-        return true
-    }).length
-}
-
 /** True when `serviceDate` is over `thresholdDays` ago; a missing date is never overdue. The
  *  default is 180; trailer service and mixer chip checks must pass 90. */
 function isServiceOverdue(serviceDate: string | null | undefined, thresholdDays = 180): boolean {
     if (!serviceDate) return false
     try {
-        const daysSinceService = Math.ceil((new Date().getTime() - new Date(serviceDate).getTime()) / MILLIS_PER_DAY)
+        const daysSinceService = Math.ceil(
+            (new Date().getTime() - (DateUtility.parseLocalDate(serviceDate) ?? new Date(serviceDate)).getTime()) /
+                MILLIS_PER_DAY
+        )
         return daysSinceService > thresholdDays
     } catch {
         return false
@@ -387,7 +374,6 @@ function sortWithRetiredLast<T extends AssetRow>(
 
 const AssetStatsUtility = {
     compareByStatusThenNumber,
-    countActiveOperatorsInScope,
     countUnassignedActiveOperators,
     getNeedServiceCount,
     getPlantCounts,

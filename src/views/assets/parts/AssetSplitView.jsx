@@ -43,6 +43,7 @@ export default function AssetSplitView({
     const inQuickFilter = (id) => filtered.filter(config.quickFilters.find((option) => option.id === id).matches)
     const options = config.quickFilters.map(({ id, label }) => ({ count: inQuickFilter(id).length, id, label }))
     const items = inQuickFilter(quickFilter)
+    const summary = config.quickFilters.find(({ id }) => id === quickFilter).describe?.(items)
     // Search looks past the quick filter as it does past the filters above.
     const outside = searchText ? [...filtered.filter((item) => !items.includes(item)), ...potentialMatches] : []
     const inList = [...items, ...outside]
@@ -114,6 +115,7 @@ export default function AssetSplitView({
                         options={options}
                         value={quickFilter}
                     />
+                    {summary && <p className="m-0 px-4 pb-2 text-xs text-text-secondary">{summary}</p>}
                 </div>
                 <div className={isSplit ? 'min-h-0 flex-1 overflow-y-auto' : ''}>
                     {inList.length > 0 ? (
@@ -154,7 +156,7 @@ export default function AssetSplitView({
                                 activeItem && (() => onSendMessage(activeItem, config.getModalIdentifier(activeItem)))
                             }
                             onUnsavedChange={handleUnsavedChange}
-                            statusChangedAt={activeItem?.statusChangedAt || activeItem?.createdAt}
+                            statusChangedAt={activeItem?.statusChangedAt}
                         />
                     )}
                 </div>

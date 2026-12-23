@@ -171,6 +171,12 @@ function formatDateForDb(date: DateInput): string | null {
     return `${y}-${m}-${day} ${h}:${min}:${s}+00`
 }
 
+/** A date with no time, such as a service day, which is the same day in every time zone. */
+function formatDay(value: DateInput): string {
+    const date = parseLocalDate(value)
+    return date ? date.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : ''
+}
+
 /** Returns a human-readable relative time string (e.g. "5m ago", "3d ago"). */
 function formatTimeAgo(dateString: string | null | undefined): string {
     if (!dateString) return ''
@@ -191,6 +197,7 @@ const DateUtility = {
     formatDateForDb,
     formatDateTime,
     formatDateTimeLocal,
+    formatDay,
     formatPendingDate,
     formatTimeAgo,
     getISOWeek,

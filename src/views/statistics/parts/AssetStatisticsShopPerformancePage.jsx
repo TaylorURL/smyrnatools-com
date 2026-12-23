@@ -11,8 +11,8 @@ import { ChartNote, ListPanel, PLANT_COLUMN, TablePanel } from './StatisticsPane
 /** Shop sub-status hues, matching `STATUS_PALETTE` in the chart module so a
  *  sub-status keeps one colour between the tiles and the status donut. */
 const SUB_STATUS_PALETTE = {
+    'At Shop': 'var(--status-shop)',
     'Down In Yard': 'var(--status-down-yard)',
-    'In Shop': 'var(--status-shop)',
     'Ready For Pickup': 'var(--status-ready)',
     'Third Party Work': 'var(--status-third-party)',
     'Waiting For Shop': 'var(--status-waiting)'
@@ -44,7 +44,7 @@ function SubStatusTile({ count, days, label, share }) {
 
 const dash = (count) => (count > 0 ? fmtInt(count) : '—')
 const SUB_STATUS_COLUMNS = [
-    { kind: 'number', label: 'In Shop', title: 'In active repair', value: (row) => dash(row.inShop) },
+    { kind: 'number', label: 'At Shop', title: 'In active repair', value: (row) => dash(row.inShop) },
     { kind: 'number', label: '3rd Party', title: 'Outsourced repair work', value: (row) => dash(row.thirdParty) },
     { kind: 'number', label: 'Ready', title: 'Done, awaiting pickup', value: (row) => dash(row.readyForPickup) },
     { kind: 'number', label: 'Waiting', title: 'Waiting to enter the shop', value: (row) => dash(row.waitingForShop) },
@@ -114,7 +114,7 @@ export function AssetStatisticsShopPerformancePage({ onSelectAsset, stats }) {
                 <Panel title="Where the queue stands">
                     <div className="grid grid-cols-2 gap-2 max-md:[&>:last-child]:col-span-2 md:gap-4 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
                         {[
-                            ['In Shop', inShopCount],
+                            ['At Shop', inShopCount],
                             ['Third Party Work', thirdPartyCount],
                             ['Ready For Pickup', readyForPickupCount],
                             ['Waiting For Shop', waitingForShopCount],

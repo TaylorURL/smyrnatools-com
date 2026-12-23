@@ -6,6 +6,7 @@ import Badge from '../../../components/badges/Badge'
  *  Anything unmapped reads as neutral. */
 const STATUS_TO_TONE = {
     Active: 'success',
+    'At Shop': 'info',
     'Down In Yard': 'danger',
     'In Shop': 'info',
     'Ready For Pickup': 'success',

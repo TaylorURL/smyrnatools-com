@@ -27,7 +27,7 @@ function QueueListRow({ isActive, isFirst, item, onChoose, operatorName, primary
         if (isActive) buttonRef.current?.scrollIntoView?.({ block: 'nearest' })
     }, [isActive])
     const status = displayStatus(item)
-    const days = item.status === 'Retired' ? null : daysSince(item.statusChangedAt || item.createdAt)
+    const days = item.status === 'Retired' ? null : daysSince(item.statusChangedAt)
     const issues = Number(item.openIssuesCount || 0)
     const comments = Number(item.commentsCount || 0)
     const plant = item.assignedPlant || 'No Plant'

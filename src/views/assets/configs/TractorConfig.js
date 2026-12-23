@@ -1,6 +1,6 @@
 import { TractorService } from '../../../services/tractors/TractorService'
 import CleanupUtility from '../../../utils/assets/CleanupUtility'
-import { formatCentralDate } from '../../../utils/plans/PlanUtility'
+import { DateUtility } from '../../../utils/dates/DateUtility'
 import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
 import { ValidationUtility } from '../../../utils/validations/ValidationUtility'
 import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
@@ -66,7 +66,7 @@ const TractorConfig = {
     gridCardFields: [
         { getValue: (_item, ctx) => ctx.plantName || '---', label: 'Plant' },
         {
-            getValue: (item) => (item.lastServiceDate ? formatCentralDate(item.lastServiceDate) : 'Unknown'),
+            getValue: (item) => DateUtility.formatDay(item.lastServiceDate) || 'Unknown',
             isOverdue: (item) => AssetStatsUtility.isServiceOverdue(item.lastServiceDate),
             label: 'Last Service'
         },

@@ -1,3 +1,4 @@
+import { DateUtility } from '../dates/DateUtility'
 import AssetStatsUtility, { daysSince, displayStatus } from '../statistics/AssetStatisticsUtility'
 import VerifiedUtility from '../verifications/VerifiedUtility'
 
@@ -92,9 +93,9 @@ export function buildWorkQueue({
         .filter(({ asset }) => AssetStatsUtility.isServiceOverdue(asset.lastServiceDate))
         .map((item) =>
             toRow(item, {
-                days: daysSince(item.asset.lastServiceDate),
+                days: daysSince(DateUtility.parseLocalDate(item.asset.lastServiceDate)),
                 detail: 'Last Serviced',
-                when: daysAgo(item.asset.lastServiceDate)
+                when: daysAgo(DateUtility.parseLocalDate(item.asset.lastServiceDate))
             })
         )
         .sort(longestFirst)

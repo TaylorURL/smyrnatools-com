@@ -35,9 +35,8 @@ export default function AssetMainContent({
     const statusCol = config.listConfig.columns.find((c) => c.type === 'status')
     const getDisplayStatus = (item) => (statusCol?.getDisplayStatus ? statusCol.getDisplayStatus(item) : item.status)
     const getStatusDays = (item) => {
-        const dateToUse = item.statusChangedAt || item.createdAt
-        if (!dateToUse || item.status === 'Retired') return null
-        return Math.max(1, Math.floor((Date.now() - new Date(dateToUse).getTime()) / ONE_DAY_MS))
+        if (!item.statusChangedAt || item.status === 'Retired') return null
+        return Math.max(1, Math.floor((Date.now() - new Date(item.statusChangedAt).getTime()) / ONE_DAY_MS))
     }
 
     const rowHandlers = {

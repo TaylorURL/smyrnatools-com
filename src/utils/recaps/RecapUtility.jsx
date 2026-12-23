@@ -2,6 +2,7 @@ import React from 'react'
 
 import Badge from '../../components/badges/Badge'
 import { FIELD_NAME_LABELS, INACTIVE_STATUSES } from '../../constants/recaps/RecapConstants'
+import { DateUtility } from '../dates/DateUtility'
 import { formatCentralDate, formatCentralDateTime } from '../plans/PlanUtility'
 
 export const formatFieldName = (fieldName) => {
@@ -35,11 +36,7 @@ export const formatValue = (value, fieldName, operatorNames) => {
         if (!isNaN(num)) return `${num} Star${num !== 1 ? 's' : ''}`
     }
     if (fieldName === 'last_service_date' || fieldName === 'last_chip_date') {
-        try {
-            return formatCentralDate(value)
-        } catch {
-            return value
-        }
+        return DateUtility.formatDay(value) || value
     }
     if (fieldName === 'down_in_yard' || fieldName === 'is_trainer' || fieldName === 'automatic_restriction') {
         return value === 'true' || value === true ? 'Yes' : 'No'

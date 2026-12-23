@@ -216,7 +216,7 @@ export function filterByRegionCodes<T extends Record<string, unknown>>(
     )
 }
 
-/** The shared list load: rows with `statusChangedAt` (or creation time), counts, `enrichFn`, then
+/** The shared list load: rows with `statusChangedAt` (null when no change is on record), counts, `enrichFn`, then
  *  the region filter. A failed fetch gives an empty list so other asset types still load. */
 export async function fetchWithDetailsBase({
     enrichFn = null,
@@ -233,7 +233,7 @@ export async function fetchWithDetailsBase({
     const processed = safeBase.map((item) => {
         const enriched = ensureDefaultCounts({
             ...item,
-            statusChangedAt: statusHistoryMap[item.id] || item.createdAt || null
+            statusChangedAt: statusHistoryMap[item.id] || null
         })
         return enrichFn ? enrichFn(enriched as ItemWithCounts & { statusChangedAt: string | null }) : enriched
     })

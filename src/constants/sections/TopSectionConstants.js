@@ -2,6 +2,7 @@ export const BADGE_PILL_TINTS = {
     Active: '#16a34a',
     Aggregate: '#d97706',
     Concrete: '#2563eb',
+    'Drivers Without a Truck': '#a16207',
     'Due Soon': '#d97706',
     Elevated: '#d97706',
     Namespaces: '#0891b2',
@@ -12,8 +13,7 @@ export const BADGE_PILL_TINTS = {
     Roles: '#475569',
     Shop: '#dc2626',
     Spare: '#7c3aed',
-    Total: '#475569',
-    Unassigned: '#a16207'
+    Total: '#475569'
 }
 
 /** Every toolbar field: 36px tall, 4px corners. */

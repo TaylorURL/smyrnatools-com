@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react'
 
 import { Panel, Stat, StatGroup } from '../../../components/layout/Panel'
+import { DateUtility } from '../../../utils/dates/DateUtility'
 import { fmtInt, fmtPct } from '../../../utils/plans/PlanStatisticsFormatUtility'
-import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import { AssetWatchlistTable } from './AssetWatchlistTable'
 import { CategoricalBarChart } from './CategoricalBarChart'
 import { ChartNote, ListPanel } from './StatisticsPanels'
@@ -27,7 +27,9 @@ const buildServiceBuckets = (items) => {
             unknown += 1
             return
         }
-        const days = Math.floor((Date.now() - new Date(ts).getTime()) / (1000 * 60 * 60 * 24))
+        const days = Math.floor(
+            (Date.now() - (DateUtility.parseLocalDate(ts)?.getTime() ?? NaN)) / (1000 * 60 * 60 * 24)
+        )
         if (!Number.isFinite(days)) {
             unknown += 1
             return
@@ -42,9 +44,7 @@ const buildServiceBuckets = (items) => {
 
 const formatServiceDate = (iso) => {
     if (!iso) return 'Never recorded'
-    const date = new Date(iso)
-    if (!Number.isFinite(date.getTime())) return 'Invalid'
-    return formatCentralDate(date)
+    return DateUtility.formatDay(iso) || 'Invalid'
 }
 
 /** Service Health: past-due count, days since service, and the most overdue first. An asset with

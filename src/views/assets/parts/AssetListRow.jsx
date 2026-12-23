@@ -70,11 +70,10 @@ export default function AssetListRow({
 
         if (col.type === 'status') {
             const displayStatus = col.getDisplayStatus ? col.getDisplayStatus(item) : item.status
-            const dateToUse = item.statusChangedAt || item.createdAt
-            const days = dateToUse
-                ? Math.max(1, Math.floor((Date.now() - new Date(dateToUse).getTime()) / 86400000))
-                : 1
-            const daysSuffix = displayStatus && displayStatus !== 'Retired' ? ` · ${days}d` : ''
+            const daysSuffix =
+                item.statusChangedAt && displayStatus !== 'Retired'
+                    ? ` · ${Math.max(1, Math.floor((Date.now() - new Date(item.statusChangedAt).getTime()) / 86400000))}d`
+                    : ''
             return (
                 <td key={col.key} className={cellClass}>
                     <div className="flex flex-col gap-1">

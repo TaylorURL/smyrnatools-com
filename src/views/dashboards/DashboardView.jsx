@@ -110,6 +110,7 @@ export default function DashboardView() {
     const { fetchIssueCommentCounts } = useIssueCommentCounts({
         allEquipmentRef,
         allMixersRef,
+        allPickupsRef,
         allTractorsRef,
         allTrailersRef,
         computeStats,

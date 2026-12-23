@@ -136,13 +136,17 @@ function AssetView({
             if (!item) return
             saveLastViewedFilters?.()
             setSelectedId(config.selectsFullObject ? item : itemId)
-            onSelectItem?.(itemId, item.statusChangedAt || item.createdAt)
+            onSelectItem?.(itemId, item.statusChangedAt)
         },
         [data.items, saveLastViewedFilters, onSelectItem, config.selectsFullObject]
     )
 
-    const { activeCount, activeOperatorsCount, shopCount, spareCount, totalCount, unassignedActiveOperatorsCount } =
-        useAssetCounts({ config, data, districtPlantCodes, filters })
+    const { activeCount, shopCount, spareCount, totalCount, unassignedActiveOperatorsCount } = useAssetCounts({
+        config,
+        data,
+        districtPlantCodes,
+        filters
+    })
 
     const canShowOperatorBadge =
         config.hasOperatorAssignment && data.itemsLoaded && data.operatorsLoaded && !data.isLoading
@@ -286,7 +290,7 @@ function AssetView({
     const selectedIdValue = config.selectsFullObject ? selectedId?.id : selectedId
 
     const badge = canShowOperatorBadge
-        ? `${totalCount} Total · ${activeOperatorsCount + unassignedActiveOperatorsCount} Active · ${spareCount} Spare · ${unassignedActiveOperatorsCount} Unassigned · ${shopCount} Shop`
+        ? `${totalCount} Total · ${activeCount} Active · ${spareCount} Spare · ${unassignedActiveOperatorsCount} Drivers Without a Truck · ${shopCount} Shop`
         : canShowAssetBadge
           ? `${totalCount} Total · ${activeCount} Active · ${spareCount} Spare · ${shopCount} Shop`
           : null

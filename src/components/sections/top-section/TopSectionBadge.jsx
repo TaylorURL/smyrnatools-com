@@ -30,7 +30,7 @@ const TopSectionBadge = ({ children, onPillClick }) => {
             {parsed.map(({ count, label }) => {
                 const tint = BADGE_PILL_TINTS[label]
                 if (!tint) return null
-                const isZeroVariant = label === 'Unassigned' && Number(count) === 0
+                const isZeroVariant = label === 'Drivers Without a Truck' && Number(count) === 0
                 return (
                     <button type="button" key={label} onClick={() => onPillClick?.(label)} className={SEGMENT}>
                         <span

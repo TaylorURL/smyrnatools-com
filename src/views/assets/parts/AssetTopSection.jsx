@@ -56,7 +56,7 @@ export default function AssetTopSection({
     ) : undefined
 
     const handlePillClick = (label) => {
-        if (label === 'Unassigned' && canShowOperatorBadge) {
+        if (label === 'Drivers Without a Truck' && canShowOperatorBadge) {
             onOpenEmbeddedOperators()
         } else if (label === 'Total') {
             filters.setStatusFilter('')
