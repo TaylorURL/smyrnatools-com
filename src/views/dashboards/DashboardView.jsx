@@ -321,7 +321,7 @@ export default function DashboardView() {
                             />
                         )}
                         <div className="[container-type:inline-size]">
-                            <div className="grid grid-cols-1 items-start gap-4 [@container(min-width:880px)]:grid-cols-2 [@container(min-width:1120px)]:grid-cols-3">
+                            <div className="grid grid-cols-1 items-start gap-4 [@container_(min-width:880px)_and_(max-width:1119.98px)]:grid-cols-2 [@container(min-width:1120px)]:grid-cols-3">
                                 {!showSkeleton && (
                                     <>
                                         <div className="flex min-w-0 flex-col gap-4 self-stretch">
@@ -356,7 +356,7 @@ export default function DashboardView() {
                                 {/* The podcast is desktop-only: the player and episode list take
                                 more height than a phone can spare. */}
                                 {!isMobile && (
-                                    <div className="min-w-0 self-stretch [@container(min-width:880px)]:col-span-2 [@container(min-width:1120px)]:col-span-1">
+                                    <div className="min-w-0 self-stretch [@container_(min-width:880px)_and_(max-width:1119.98px)]:col-span-2 [@container(min-width:1120px)]:col-span-1">
                                         <DashboardPodcastPanel />
                                     </div>
                                 )}
