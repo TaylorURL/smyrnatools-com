@@ -140,7 +140,7 @@ export const computeSummary = (
         if (missingModel) accumulator.missingModel += 1
         if (missingYear) accumulator.missingYear += 1
 
-        const tenure = daysSince(item.statusChangedAt || item.createdAt)
+        const tenure = daysSince(item.statusChangedAt)
         if (tenure != null) {
             accumulator.tenureSum += tenure
             accumulator.tenureSamples += 1

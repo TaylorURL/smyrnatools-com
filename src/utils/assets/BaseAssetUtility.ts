@@ -216,8 +216,8 @@ export function filterByRegionCodes<T extends Record<string, unknown>>(
     )
 }
 
-/** The shared list load: rows with `statusChangedAt` (null when no change is on record), counts, `enrichFn`, then
- *  the region filter. A failed fetch gives an empty list so other asset types still load. */
+/** The shared list load: rows with `statusChangedAt` (null with no change on record), counts,
+ *  `enrichFn`, then the region filter. A failed fetch gives an empty list so other asset types still load. */
 export async function fetchWithDetailsBase({
     enrichFn = null,
     fetchAllFn,

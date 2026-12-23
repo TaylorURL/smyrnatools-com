@@ -28,8 +28,8 @@ export function AssetStatisticsFleetStatusPage({ onSelectAsset, stats }) {
                 <Panel title="Days in Current Status">
                     <CategoricalBarChart data={tenureBuckets} />
                     <ChartNote>
-                        Tenure measured from <span className="font-semibold">statusChangedAt</span> (falls back to
-                        createdAt). Useful for spotting shop tails or spares that have been parked too long.
+                        Days since the last status change on record. Useful for spotting shop tails or spares that have
+                        been parked too long.
                     </ChartNote>
                 </Panel>
             </PanelRow>

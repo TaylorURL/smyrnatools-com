@@ -217,7 +217,7 @@ const incrementShopSubStatus = (row: ShopByPlantRow, shopStatus: string | null |
 }
 
 const mapShopAssetRow = (item: any, operatorNames: Map<string, string>, config: any) => ({
-    days: daysSince(item.statusChangedAt || item.createdAt),
+    days: daysSince(item.statusChangedAt),
     id: item.id,
     identifier: itemDisplayId(item, config),
     operatorName: operatorNames.get(item.assignedOperator) || null,
@@ -245,7 +245,7 @@ export const computeShopPerformance = (
     let totalTenureSamples = 0
 
     shopItems.forEach((item) => {
-        const tenure = daysSince(item.statusChangedAt || item.createdAt)
+        const tenure = daysSince(item.statusChangedAt)
         if (tenure != null) {
             totalTenureSum += tenure
             totalTenureSamples += 1
@@ -295,7 +295,7 @@ export const computeShopPerformance = (
 
     const tenureMap = new Map<string, number>(SHOP_TENURE_ORDER.map((label) => [label, 0]))
     shopItems.forEach((item) => {
-        const bucket = shopTenureBucket(daysSince(item.statusChangedAt || item.createdAt))
+        const bucket = shopTenureBucket(daysSince(item.statusChangedAt))
         if (bucket) tenureMap.set(bucket, (tenureMap.get(bucket) || 0) + 1)
     })
     const tenureDistribution = SHOP_TENURE_ORDER.map((label) => ({ count: tenureMap.get(label) || 0, label }))
@@ -320,7 +320,7 @@ export const computeShopPerformance = (
         : shopItems.length
 
     const stuckCount = shopItems.filter((item) => {
-        const days = daysSince(item.statusChangedAt || item.createdAt)
+        const days = daysSince(item.statusChangedAt)
         return days != null && days >= SHOP_STUCK_THRESHOLD_DAYS
     }).length
 
