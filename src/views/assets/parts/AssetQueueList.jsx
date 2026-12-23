@@ -77,7 +77,7 @@ function QueueListRow({ isActive, isFirst, item, onChoose, operatorName, primary
                 </button>
             </td>
             <td className={`${CELL} w-full max-w-0`}>
-                <span className={`block truncate ${operatorName ? '' : 'text-text-secondary'}`} title={operatorName}>
+                <span className={`block leading-snug ${operatorName ? '' : 'text-text-secondary'}`}>
                     {operatorName || 'No Driver'}
                 </span>
                 <span className={`block font-mono text-xs text-text-secondary ${NARROW_ONLY}`}>{plant}</span>
