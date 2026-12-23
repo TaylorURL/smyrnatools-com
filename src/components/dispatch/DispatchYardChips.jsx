@@ -20,7 +20,7 @@ export function MoreButton({ open, hidden, onToggle }) {
 }
 
 /** A plant's trucks in the yard, longest first: three of them, wrapped to the column, and the rest behind More. */
-export default function DispatchYardChips({ chips, mixerInfo, now }) {
+export default function DispatchYardChips({ chips, stages, mixerInfo, now }) {
     const [open, setOpen] = useState(false)
     const shown = open ? chips : chips.slice(0, SHOWN)
     return (
@@ -30,6 +30,7 @@ export default function DispatchYardChips({ chips, mixerInfo, now }) {
                     key={truck.samsara_id}
                     truck={truck}
                     kind={kind}
+                    stage={stages.get(truck.samsara_id)}
                     operatorName={mixerInfo.get(truck.mixer_id)?.operatorName}
                     now={now}
                 />

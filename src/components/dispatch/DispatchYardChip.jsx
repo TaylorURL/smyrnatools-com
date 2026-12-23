@@ -5,6 +5,7 @@ import {
     formatClockTime,
     formatElapsed,
     NO_SIGNAL_MS,
+    STAGE_LABELS,
     timerState
 } from '../../utils/dispatch/DispatchTimerUtility'
 
@@ -34,8 +35,8 @@ const CHIP_CLS = {
     warning: 'border-status-warning/60 bg-bg-primary'
 }
 
-/** One yard truck: its number, operator and clock. */
-export default function DispatchYardChip({ truck, kind, operatorName, now }) {
+/** One yard truck: its number, rotation stage, operator and clock. A parked truck has no stage. */
+export default function DispatchYardChip({ truck, kind, stage, operatorName, now }) {
     const ms = kind === 'clock' ? elapsedMs(truck.timer_started_at, now) : null
     const state = timerState(ms)
     const signal = noSignalNote(truck, now)
@@ -54,8 +55,9 @@ export default function DispatchYardChip({ truck, kind, operatorName, now }) {
             title={title}
         >
             <div className="min-w-0 leading-tight">
-                <div className="font-mono text-[12px] font-medium leading-none text-text-primary">
-                    {truck.truck_name}
+                <div className="flex items-baseline gap-1 whitespace-nowrap leading-none">
+                    <span className="font-mono text-[12px] font-medium text-text-primary">{truck.truck_name}</span>
+                    {stage && <span className="text-[12px] text-text-secondary">{STAGE_LABELS[stage]}</span>}
                 </div>
                 <div
                     className={`truncate text-[12px] ${signal ? 'font-medium text-[var(--notice-warning-strong)]' : 'text-text-secondary'}`}
