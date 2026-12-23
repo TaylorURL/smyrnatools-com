@@ -7,11 +7,13 @@ import AssetVehicleInfoCard from '../../components/assets/AssetVehicleInfoCard'
 import Notice from '../../components/layout/Notice'
 import MixerDetailModals from '../../components/mixers/MixerDetailModals'
 import MixerServiceInfoCard from '../../components/mixers/MixerServiceInfoCard'
+import MixerSummaryBand, { MixerTitleTag } from '../../components/mixers/MixerSummaryBand'
 import MixerTruckDetailsCard from '../../components/mixers/MixerTruckDetailsCard'
 import RecordFooterActions from '../../components/sections/detail-view/RecordFooterActions'
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import VerificationCardSection from '../../components/sections/VerificationCardSection'
 import { MIXER_CLEANLINESS_MIN_FOR_ACTIVE } from '../../constants/mixers/MixerDetailConstants'
+import { YARD_FLEETS } from '../../constants/yards/YardBoardConstants'
 import useMixerDetailActions from '../../hooks/mixers/useMixerDetailActions'
 import useMixerDetailData from '../../hooks/mixers/useMixerDetailData'
 import useMixerDetailEditState from '../../hooks/mixers/useMixerDetailEditState'
@@ -20,6 +22,7 @@ import useMixerOperatorsModal from '../../hooks/mixers/useMixerOperatorsModal'
 import { Mixer } from '../../models/mixers/Mixer'
 import { MixerService } from '../../services/mixers/MixerService'
 import { buildMixerVerificationItems } from '../../utils/mixers/MixerVerificationUtility'
+import YardBoardUtility from '../../utils/yards/YardBoardUtility'
 
 /**
  * @param {string} mixerId - ID of the mixer record to display.
@@ -95,9 +98,28 @@ function MixerDetailView({ mixerId, onClose }) {
         )
     }
 
+    const summaryTag = YardBoardUtility.createTag(YARD_FLEETS.mixers, data.mixer, {
+        driver: data.operators.find((operator) => operator.employeeId === data.mixer.assignedOperator),
+        issues: data.issues.filter((issue) => !issue.time_completed).length
+    })
+    const savedPlant = YardBoardUtility.toPlantList(data.plants).find(({ code }) => code === summaryTag.plantCode) || {
+        code: summaryTag.plantCode,
+        name: ''
+    }
+
     return (
         <DetailViewSection
-            title={`Truck #${data.mixer.truckNumber || 'Not Assigned'}`}
+            title={<MixerTitleTag tag={summaryTag} />}
+            isStacked
+            summary={
+                <MixerSummaryBand
+                    mixer={data.mixer}
+                    onOpenIssues={() => modals.setShowIssues(true)}
+                    onVerify={canEditMixer && summaryTag.unverified ? actions.handleVerifyMixer : undefined}
+                    plant={savedPlant}
+                    tag={summaryTag}
+                />
+            }
             onClose={actions.handleBackClick}
             isSaving={actions.isSaving}
             message={modals.message}
@@ -205,17 +227,6 @@ function MixerDetailView({ mixerId, onClose }) {
                     vinProps={{ placeholder: 'VIN (no I, O, Q)' }}
                     year={editState.year}
                 />
-            </DetailViewSection.Section>
-            <DetailViewSection.Section id="maintenance" title="Maintenance" icon="fas fa-wrench">
-                <MixerServiceInfoCard
-                    canEditMixer={canEditMixer}
-                    hours={editState.hours}
-                    lastChipDate={editState.lastChipDate}
-                    lastServiceDate={editState.lastServiceDate}
-                    setHours={editState.setHours}
-                    setLastChipDate={editState.setLastChipDate}
-                    setLastServiceDate={editState.setLastServiceDate}
-                />
                 <DetailViewSection.Card title="Cleanliness Rating">
                     <AssetRatingField
                         canEdit={canEditMixer}
@@ -225,8 +236,17 @@ function MixerDetailView({ mixerId, onClose }) {
                     />
                 </DetailViewSection.Card>
             </DetailViewSection.Section>
-            <DetailViewSection.Section id="verification" title="Verification" icon="fas fa-clipboard-check">
-                <DetailViewSection.Card>
+            <DetailViewSection.Section id="maintenance" title="Maintenance and Verification" icon="fas fa-wrench">
+                <MixerServiceInfoCard
+                    canEditMixer={canEditMixer}
+                    hours={editState.hours}
+                    lastChipDate={editState.lastChipDate}
+                    lastServiceDate={editState.lastServiceDate}
+                    setHours={editState.setHours}
+                    setLastChipDate={editState.setLastChipDate}
+                    setLastServiceDate={editState.setLastServiceDate}
+                />
+                <DetailViewSection.Card title="Verification">
                     <VerificationCardSection
                         isVerified={Mixer.ensureInstance(data.mixer).isVerified()}
                         verificationLabel={
@@ -237,6 +257,7 @@ function MixerDetailView({ mixerId, onClose }) {
                         verificationItems={verificationItems}
                         onVerify={actions.handleVerifyMixer}
                         canEdit={canEditMixer}
+                        verificationDisabled
                         lastVerifiedDate={data.mixer.updatedLast}
                         lastChangedDate={data.mixer.updatedAt}
                         assetId={mixerId}

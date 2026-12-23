@@ -12,9 +12,19 @@ import Skeleton from '../layout/Skeleton'
  * @param {'mixer'|'tractor'|'trailer'|'equipment'|'pickup-truck'|'operator'} props.itemType - Asset type used to resolve the history table.
  * @param {string} props.currentStatus - The asset's current status value.
  * @param {string} [props.createdAt] - ISO date string for when the asset was created; used as the timeline start.
+ * @param {boolean} [props.isTimeline] - Draws the statuses in the order they happened at full width, with their totals named underneath.
+ * @param {Function} [props.onCurrentDays] - Gets how many days the asset has had its current status.
  */
-const StatusHistoryBar = memo(function StatusHistoryBar({ itemId, itemType, currentStatus, createdAt }) {
+const StatusHistoryBar = memo(function StatusHistoryBar({
+    itemId,
+    itemType,
+    currentStatus,
+    createdAt,
+    isTimeline = false,
+    onCurrentDays
+}) {
     const [statusPercentages, setStatusPercentages] = useState(null)
+    const [periods, setPeriods] = useState([])
     const [loading, setLoading] = useState(true)
     const [isRevealed, setIsRevealed] = useState(false)
     const [animateIn, setAnimateIn] = useState(false)
@@ -64,7 +74,9 @@ const StatusHistoryBar = memo(function StatusHistoryBar({ itemId, itemType, curr
                       : now
                 const totalDays = Math.max(1, Math.round((now - startDate) / (1000 * 60 * 60 * 24)))
                 if (statusChanges.length === 0) {
-                    setStatusPercentages([{ days: totalDays, percentage: 100, status: currentStatus || 'Unknown' }])
+                    const onlyPeriod = { days: totalDays, percentage: 100, status: currentStatus || 'Unknown' }
+                    setPeriods([onlyPeriod])
+                    setStatusPercentages([onlyPeriod])
                     setLoading(false)
                     return
                 }
@@ -104,6 +116,7 @@ const StatusHistoryBar = memo(function StatusHistoryBar({ itemId, itemType, curr
                         return b.days - a.days
                     })
                 if (cancelled) return
+                setPeriods(statusPeriods)
                 setStatusPercentages(percentages)
             } catch {
                 if (!cancelled) setStatusPercentages(null)
@@ -146,7 +159,49 @@ const StatusHistoryBar = memo(function StatusHistoryBar({ itemId, itemType, curr
             window.removeEventListener('resize', reposition)
         }
     }, [isRevealed, computeTooltipPosition])
+    const currentDays = periods.at(-1)?.days
+    useEffect(() => {
+        if (currentDays) onCurrentDays?.(currentDays)
+    }, [currentDays, onCurrentDays])
     const totalDays = statusPercentages?.reduce((sum, s) => sum + s.days, 0) || 0
+    if (isTimeline) {
+        if (!loading && !statusPercentages) return null
+        return (
+            <div className="flex flex-col gap-2">
+                <div className="flex justify-between text-xs text-text-secondary">
+                    <span className="font-medium">Status History</span>
+                    {!loading && (
+                        <span className="tabular-nums">
+                            {totalDays.toLocaleString()} Day{totalDays === 1 ? '' : 's'}
+                        </span>
+                    )}
+                </div>
+                <div className="flex h-2 w-full gap-px overflow-hidden rounded-[2px] bg-bg-tertiary" aria-hidden="true">
+                    {periods.map((period, index) => (
+                        <div
+                            key={index}
+                            title={`${period.status}, ${period.days} days`}
+                            className="h-full min-w-[2px]"
+                            style={{ background: getStatusColor(period.status), flexBasis: 0, flexGrow: period.days }}
+                        />
+                    ))}
+                </div>
+                <ul className="m-0 flex min-h-4 list-none flex-wrap gap-x-5 gap-y-1 p-0 text-xs text-text-secondary">
+                    {(statusPercentages || []).map((item) => (
+                        <li key={item.status} className="flex items-center gap-2 tabular-nums">
+                            <span
+                                className="h-2 w-2 shrink-0 rounded-[2px]"
+                                style={{ background: getStatusColor(item.status) }}
+                                aria-hidden="true"
+                            />
+                            <span className="font-medium text-text-primary">{item.status}</span>
+                            {item.days.toLocaleString()} Day{item.days === 1 ? '' : 's'}, {item.percentage}%
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        )
+    }
     const shouldShowTooltip = isRevealed && !loading && statusPercentages && statusPercentages.length > 0
     return (
         <div

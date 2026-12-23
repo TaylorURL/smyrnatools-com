@@ -4,6 +4,7 @@ import { createContext } from 'react'
  *  the active one. The defaults apply only outside a provider. */
 export const DetailViewContext = createContext({
     activeSection: '',
+    isStacked: false,
     registerSection: () => {},
     sections: [],
     setActiveSection: () => {}

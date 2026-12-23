@@ -13,13 +13,20 @@ import DetailViewMobileNav from './detail-view/DetailViewMobileNav'
 import DetailViewNotFound from './detail-view/DetailViewNotFound'
 import DetailViewTransferModal from './detail-view/DetailViewTransferModal'
 
-/** One tab of cards, two across from 1024. An odd last card takes the whole row unless `keepHalfWidth`
+/** One tab of cards, two across from 1024, or one column of the page when it is `stacked`. An odd last card takes the whole row unless `keepHalfWidth`
  *  is set, which keeps it half width to match other asset types (trailer Cleanliness). */
 export function Section({ id, title, icon, children, keepHalfWidth = false }) {
-    const { activeSection, registerSection } = useContext(DetailViewContext)
+    const { activeSection, isStacked, registerSection } = useContext(DetailViewContext)
     useEffect(() => {
         registerSection({ icon, id, title })
     }, [id, title, icon, registerSection])
+    if (isStacked) {
+        return (
+            <section aria-label={title} className="flex min-w-0 flex-col gap-4">
+                {children}
+            </section>
+        )
+    }
     if (activeSection !== id) return null
 
     return (
@@ -62,7 +69,8 @@ function BusyNote({ className, children }) {
 }
 
 /** Full-screen page for editing one asset, person, plant or region: header, tabs, plant edit
- *  limits, transfer, delete, loading overlays, and the phone's bottom bar. */
+ *  limits, transfer, delete, loading overlays, and the phone's bottom bar. `isStacked` puts every
+ *  section on the page at once, two columns from 1024, in place of tabs. `summary` goes above them. */
 function DetailViewSection({
     title,
     subtitle,
@@ -72,6 +80,7 @@ function DetailViewSection({
     headerActions,
     children,
     isSaving = false,
+    isStacked = false,
     message = null,
     canEdit = true,
     restrictionWarning = null,
@@ -92,7 +101,8 @@ function DetailViewSection({
     onCanEditChange,
     currentRegion = null,
     assetType = null,
-    onRegionTransfer = null
+    onRegionTransfer = null,
+    summary = null
 }) {
     const { preferences } = usePreferences()
     const accent = preferences.accentColor || DEFAULT_ACCENT_COLOR
@@ -123,7 +133,7 @@ function DetailViewSection({
         )
     }
     return (
-        <DetailViewContext.Provider value={{ activeSection, registerSection, sections, setActiveSection }}>
+        <DetailViewContext.Provider value={{ activeSection, isStacked, registerSection, sections, setActiveSection }}>
             <div
                 className={`${className} fixed bottom-[var(--bottombar-height,0px)] right-0 left-[var(--rail-width,0px)] top-[var(--topbar-height,0px)] z-shell flex flex-col bg-bg-secondary`}
                 style={{ '--dv-accent': accent }}
@@ -155,7 +165,7 @@ function DetailViewSection({
                             </>
                         )
                     }
-                    tabs={!isLoading && sections.length > 1 ? sections : null}
+                    tabs={!isLoading && !isStacked && sections.length > 1 ? sections : null}
                     activeSection={activeSection}
                     setActiveSection={setActiveSection}
                 />
@@ -165,14 +175,25 @@ function DetailViewSection({
                     ) : (
                         <>
                             <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-bg-secondary px-4 py-4 md:px-6 md:py-6">
-                                <div className="w-full animate-dv-fade-in">{children}</div>
+                                <div className="flex w-full animate-dv-fade-in flex-col gap-4">
+                                    {summary}
+                                    {isStacked ? (
+                                        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+                                            {children}
+                                        </div>
+                                    ) : (
+                                        children
+                                    )}
+                                </div>
                             </main>
-                            <DetailViewMobileNav
-                                activeSection={activeSection}
-                                footerActions={footerActions}
-                                sections={sections}
-                                setActiveSection={setActiveSection}
-                            />
+                            {(!isStacked || footerActions) && (
+                                <DetailViewMobileNav
+                                    activeSection={activeSection}
+                                    footerActions={footerActions}
+                                    sections={isStacked ? [] : sections}
+                                    setActiveSection={setActiveSection}
+                                />
+                            )}
                         </>
                     )}
                 </div>
