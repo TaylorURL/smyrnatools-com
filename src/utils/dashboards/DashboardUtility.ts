@@ -28,6 +28,8 @@ interface MixerAsset extends VehicleAsset {
     cleanlinessRating?: number
     down_in_yard?: boolean
     downInYard?: boolean
+    shopStatus?: string | null
+    statusChangedAt?: string | null
 }
 
 interface TractorAsset extends VehicleAsset {
@@ -78,16 +80,6 @@ interface StatusDistributionEntry {
     status: string
 }
 
-interface ShopAssetResult {
-    daysInShop: number
-    downInYard: boolean
-    enteredShop: string
-    id: string
-    identifier: string
-    plantCode: string | undefined
-    type: string
-}
-
 interface PlantRecord {
     plantCode?: string
     plant_code?: string
@@ -131,7 +123,9 @@ const slimMixer = (asset: MixerAsset) => ({
     ...BASE_ASSET_FIELDS(asset),
     ...VEHICLE_FIELDS(asset),
     cleanlinessRating: asset.cleanlinessRating || asset.cleanliness_rating || 0,
-    downInYard: asset.downInYard || asset.down_in_yard || false
+    downInYard: asset.downInYard || asset.down_in_yard || false,
+    shopStatus: asset.shopStatus,
+    statusChangedAt: asset.statusChangedAt
 })
 
 const slimTractor = (asset: TractorAsset) => ({
@@ -354,54 +348,6 @@ const clearAISummaryCache = (plantCode: string | null = null): void => {
     }
 }
 
-interface ShopAsset extends BaseAsset {
-    downInYard?: boolean
-    updatedAt?: string
-}
-
-interface ShopHistory {
-    asset_id: string
-    changed_at: string
-    new_value?: string
-}
-
-/** Assets In Shop longer than `daysThreshold`, timed from the latest move to In Shop (else the
- *  last update). Assets with no known date are left out. */
-const getLongTermShopAssets = (
-    assets: ShopAsset[],
-    history: ShopHistory[],
-    type: string,
-    identifierField: string,
-    considerFn: (plantCode: string | undefined) => boolean,
-    daysThreshold = 6
-): ShopAssetResult[] => {
-    const thresholdDate = new Date()
-    thresholdDate.setDate(thresholdDate.getDate() - daysThreshold)
-    return assets
-        .filter((a) => a.status === 'In Shop' && considerFn(a.plantCode))
-        .map((asset) => {
-            const latestShopEntry = history
-                .filter((h) => h.asset_id === asset.id && h.new_value === 'In Shop')
-                .sort((a, b) => new Date(b.changed_at).getTime() - new Date(a.changed_at).getTime())[0]
-            const shopEntryDate = latestShopEntry
-                ? new Date(latestShopEntry.changed_at)
-                : asset.updatedAt
-                  ? new Date(asset.updatedAt)
-                  : null
-            if (!shopEntryDate || shopEntryDate > thresholdDate) return null
-            return {
-                daysInShop: Math.floor((Date.now() - shopEntryDate.getTime()) / MS_PER_DAY),
-                downInYard: asset.downInYard || false,
-                enteredShop: shopEntryDate.toISOString(),
-                id: asset.id,
-                identifier: (asset[identifierField] as string) || 'Unknown',
-                plantCode: asset.plantCode,
-                type
-            }
-        })
-        .filter(Boolean) as ShopAssetResult[]
-}
-
 const extractPlantCode = (plant: PlantRecord): string | undefined => plant.plantCode || plant.plant_code
 
 const addPlantCodesToSet = (plants: PlantRecord[], plantSet: Set<string>): void => {
@@ -455,7 +401,6 @@ const DashboardUtility = {
     createConsiderFn,
     formatDateForDisplay,
     getAISummaryFromCache,
-    getLongTermShopAssets,
     normalizeDate,
     setAISummaryToCache,
     slimEquipment,

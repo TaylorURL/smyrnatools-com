@@ -1,21 +1,17 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback } from 'react'
 
 import { Database } from '../../services/database/DatabaseService'
-import GrammarUtility from '../../utils/text/GrammarUtility'
 
-/** Counts open issues and comments per asset into `countsRef`, and keeps the issue list as state.
- *  An issue is open until it has a completion time; resolved ones stay in the list. */
+/** Counts open issues and comments per asset into `countsRef`. An issue is open until it has a
+ *  completion time. */
 export function useIssueCommentCounts({
     allEquipmentRef,
     allMixersRef,
     allTractorsRef,
     allTrailersRef,
     computeStats,
-    countsRef: externalCountsRef
+    countsRef
 }) {
-    const internalCountsRef = useRef({ equipment: {}, mixers: {}, tractors: {}, trailers: {} })
-    const countsRef = externalCountsRef || internalCountsRef
-    const [assetIssueDetails, setAssetIssueDetails] = useState([])
     const fetchIssueCommentCounts = useCallback(async () => {
         try {
             const mixerIds = allMixersRef.current.map((m) => m.id).filter(Boolean)
@@ -62,32 +58,12 @@ export function useIssueCommentCounts({
                     : Promise.resolve({ data: [] })
             ])
             const counts = { equipment: {}, mixers: {}, tractors: {}, trailers: {} }
-            const issueDetails = []
-            const mixersMap = new Map(allMixersRef.current.map((a) => [a.id, a]))
-            const tractorsMap = new Map(allTractorsRef.current.map((a) => [a.id, a]))
-            const trailersMap = new Map(allTrailersRef.current.map((a) => [a.id, a]))
-            const equipmentMap = new Map(allEquipmentRef.current.map((a) => [a.id, a]))
-            const processMaintenanceRecords = (records, assetMap, assetType, idField, identifierField) => {
-                const recordsList = records || []
-                recordsList.forEach((record) => {
-                    const isResolved = !!record.time_completed
+            const processMaintenanceRecords = (records, assetType, idField) => {
+                const openRecords = (records || []).filter((record) => !record.time_completed)
+                openRecords.forEach((record) => {
                     const assetId = record[idField]
-                    if (!isResolved) {
-                        counts[assetType][assetId] = counts[assetType][assetId] || { comments: 0, issues: 0 }
-                        counts[assetType][assetId].issues++
-                    }
-                    const asset = assetMap.get(assetId)
-                    const identifier = asset?.[identifierField] || ''
-                    const raw = record.description || record.issue || record.details || record.notes || ''
-                    const desc = GrammarUtility.cleanDescription(raw || 'Issue')
-                    issueDetails.push({
-                        assetId,
-                        description: desc || 'Issue',
-                        identifier,
-                        plant: asset?.plantCode || '',
-                        resolved: isResolved,
-                        type: assetType.charAt(0).toUpperCase() + assetType.slice(1, -1)
-                    })
+                    counts[assetType][assetId] = counts[assetType][assetId] || { comments: 0, issues: 0 }
+                    counts[assetType][assetId].issues++
                 })
             }
             const processCommentRecords = (records, assetType, idField) => {
@@ -98,20 +74,19 @@ export function useIssueCommentCounts({
                     counts[assetType][assetId].comments++
                 })
             }
-            processMaintenanceRecords(mMaint.data, mixersMap, 'mixers', 'mixer_id', 'truckNumber')
+            processMaintenanceRecords(mMaint.data, 'mixers', 'mixer_id')
             processCommentRecords(mCom.data, 'mixers', 'mixer_id')
-            processMaintenanceRecords(tMaint.data, tractorsMap, 'tractors', 'tractor_id', 'truckNumber')
+            processMaintenanceRecords(tMaint.data, 'tractors', 'tractor_id')
             processCommentRecords(tCom.data, 'tractors', 'tractor_id')
-            processMaintenanceRecords(trMaint.data, trailersMap, 'trailers', 'trailer_id', 'identifyingNumber')
+            processMaintenanceRecords(trMaint.data, 'trailers', 'trailer_id')
             processCommentRecords(trCom.data, 'trailers', 'trailer_id')
-            processMaintenanceRecords(eMaint.data, equipmentMap, 'equipment', 'equipment_id', 'identifyingNumber')
+            processMaintenanceRecords(eMaint.data, 'equipment', 'equipment_id')
             processCommentRecords(eCom.data, 'equipment', 'equipment_id')
             countsRef.current = counts
-            setAssetIssueDetails(issueDetails)
             computeStats()
         } catch (e) {
             console.error('Failed to fetch issue/comment counts:', e)
         }
     }, [allMixersRef, allTractorsRef, allTrailersRef, allEquipmentRef, computeStats, countsRef])
-    return { assetIssueDetails, countsRef, fetchIssueCommentCounts }
+    return { fetchIssueCommentCounts }
 }
