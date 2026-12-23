@@ -1,6 +1,7 @@
 // Runs in AUJS tabs. In the one tab the feed opened, every 30 seconds during plant hours, it asks the
-// page hook for the day's load schedule, orders and tickets and hands them to the background worker. A
-// tab still on the sign-in screen is reported as signed out; nobody is ever signed in from here.
+// page hook for the day's load schedule, orders, tickets and loaded trucks and hands them to the
+// background worker. A tab still on the sign-in screen is reported as signed out; nobody is ever signed
+// in from here.
 
 ;(() => {
     const INTERVAL_MS = 30000
@@ -39,6 +40,7 @@
             const message = result.status
                 ? { detail: result.detail, status: result.status, type: 'dispatch-aujs-snapshot' }
                 : {
+                      loaded: result.loaded,
                       loads: result.loads,
                       orders: result.orders,
                       tickets: result.tickets,

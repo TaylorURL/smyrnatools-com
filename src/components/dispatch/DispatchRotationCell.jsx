@@ -4,6 +4,7 @@ import React from 'react'
 const STAGES = [
     ['idle', 'Idle'],
     ['loading', 'Loading'],
+    ['slumping', 'Slumping'],
     ['yard', 'In\u00a0Yard'],
     ['road', 'On\u00a0Road'],
     ['site', 'On\u00a0Site']

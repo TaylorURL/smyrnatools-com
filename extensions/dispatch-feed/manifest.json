@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
     "name": "Smyrna Dispatch Feed",
-    "version": "1.5.1",
-    "description": "Sends where every mixer is from Samsara at every hour, and the day's load schedule, orders and tickets from AUJS during plant hours, to the Dispatch page on Smyrna Tools.",
+    "version": "1.6.0",
+    "description": "Sends where every mixer is from Samsara at every hour, and the day's load schedule, orders, tickets and loaded trucks from AUJS during plant hours, to the Dispatch page on Smyrna Tools.",
     "permissions": ["alarms", "storage"],
     "host_permissions": [
         "https://cloud.samsara.com/*",
