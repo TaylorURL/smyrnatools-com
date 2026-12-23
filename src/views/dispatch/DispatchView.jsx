@@ -27,11 +27,13 @@ import {
     rotationStage,
     yardsByPlant
 } from '../../utils/dispatch/DispatchTimerUtility'
+import APIUtility from '../../utils/network/APIUtility'
 import DispatchScoresView from './DispatchScoresView'
 
 const COLUMNS = ['Trucks in Rotation', 'In Yard', 'Delayed Operators', 'Status', 'Loaded per Hour']
 const SHOW_PARKED_KEY = 'dispatch.showParked'
-const SCORE_MINUTES_KEY = 'dispatch.scoreMinutes'
+/** The yard score's limit until the feed row, which holds the one everybody shares, has been read. */
+const DEFAULT_SCORE_MINUTES = 30
 const TAB_KEY = 'dispatch.tab'
 const SCORE_PERIOD_KEY = 'dispatch.scorePeriod'
 const TABS = [
@@ -95,6 +97,16 @@ function shortDuration(ms) {
     return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`
 }
 
+/** Saves the yard score's limit for everybody. The new value comes back to every open page on the feed row. */
+async function saveScoreMinutes(minutes) {
+    try {
+        const { res } = await APIUtility.post('/dispatch-service/settings', { minutes, source: 'settings' })
+        return !!res?.ok
+    } catch {
+        return false
+    }
+}
+
 /** How many of a plant's jobs AUJS has behind, and how far behind the worst one is. */
 function LateJobs({ late }) {
     const jobs = new Set(late.map((l) => l.order)).size
@@ -112,6 +124,7 @@ function PlantRow({ plant, yard, sites, late, rotation, rate, yards, aujsLive, m
     const ordered = yards?.[plant.plant_code]
     const noOrders = aujsLive && !!yards && !ordered
     const complete = aujsLive && !!ordered && ordered.remaining <= 0
+    const stages = new Map(rotation?.trucks.map(({ truck, stage }) => [truck.samsara_id, stage]))
     const chips = [...yard.clocks.map((t) => [t, 'clock']), ...yard.parkedShown.map((t) => [t, 'parked'])]
     return (
         <tr
@@ -127,7 +140,7 @@ function PlantRow({ plant, yard, sites, late, rotation, rate, yards, aujsLive, m
             </td>
             <td data-label="In Yard" className="px-3 py-1 align-top">
                 {chips.length ? (
-                    <DispatchYardChips chips={chips} mixerInfo={mixerInfo} now={now} />
+                    <DispatchYardChips chips={chips} stages={stages} mixerInfo={mixerInfo} now={now} />
                 ) : (
                     <span className="text-[13px] text-text-secondary">Yard Clear</span>
                 )}
@@ -197,11 +210,7 @@ export default function DispatchView() {
     const { feed, isLoading, mixerInfo, now, plants, trucks } = useDispatchYard(preferences.selectedRegion?.code || '')
     const [fitRef, fitHeight] = useFitToScreen()
     const [showParked, setShowParked] = useState(() => localStorage.getItem(SHOW_PARKED_KEY) === 'true')
-    const [scoreMinutes, setScoreMinutes] = useState(() => Number(localStorage.getItem(SCORE_MINUTES_KEY)) || 20)
-    const changeScoreMinutes = (value) => {
-        setScoreMinutes(value)
-        localStorage.setItem(SCORE_MINUTES_KEY, String(value))
-    }
+    const scoreMinutes = feed?.score_minutes ?? DEFAULT_SCORE_MINUTES
 
     const [tab, setTab] = useState(() => (localStorage.getItem(TAB_KEY) === 'scores' ? 'scores' : 'live'))
     const [period, setPeriod] = useState(() => localStorage.getItem(SCORE_PERIOD_KEY) || 'today')
@@ -327,15 +336,19 @@ export default function DispatchView() {
                                 checked={showParked}
                                 onChange={changeShowParked}
                             />
-                            <SettingsHeading>Yard Score</SettingsHeading>
-                            <BoardNumber
-                                label="Counts Stays Under"
-                                unit="minutes"
-                                value={scoreMinutes}
-                                min={1}
-                                max={120}
-                                onChange={changeScoreMinutes}
-                            />
+                            {feed?.score_minutes && (
+                                <>
+                                    <SettingsHeading>Yard Score for Everyone</SettingsHeading>
+                                    <BoardNumber
+                                        label="Counts Stays Under"
+                                        unit="minutes"
+                                        value={scoreMinutes}
+                                        min={1}
+                                        max={120}
+                                        onChange={saveScoreMinutes}
+                                    />
+                                </>
+                            )}
                         </SettingsMenu>
                     )
                 }
@@ -385,7 +398,7 @@ export default function DispatchView() {
                                             />
                                             <DispatchColumnHead
                                                 label="In Yard (Longest First)"
-                                                note="Running trucks in the yard, each on a clock that turns red at 20 minutes."
+                                                note="Running trucks in the yard, each with its rotation stage and a clock that turns red at 20 minutes."
                                             />
                                             <DispatchColumnHead
                                                 className="w-[min(229px,14.2cqw)]"

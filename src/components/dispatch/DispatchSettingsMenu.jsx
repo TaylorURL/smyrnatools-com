@@ -18,18 +18,32 @@ export function SettingsHeading({ children }) {
     return <div className="px-3 pb-1 pt-2 text-xs font-medium text-text-secondary">{children}</div>
 }
 
-/** One row of the Settings menu that holds a whole number, kept between `min` and `max`. */
+/** One row of the Settings menu that holds a whole number, kept between `min` and `max`. `onChange` saves
+ *  it and resolves to whether that worked; a number that did not save goes back to the last one that did. */
 export function BoardNumber({ label, unit, value, min, max, onChange }) {
     const [draft, setDraft] = useState(String(value))
+    const [failed, setFailed] = useState(false)
     useEffect(() => setDraft(String(value)), [value])
-    const commit = (text) => {
+    const commit = async (text) => {
         const number = Math.round(Number(text))
-        if (Number.isFinite(number) && number >= min && number <= max) onChange(number)
-        else setDraft(String(value))
+        if (number === value || !(number >= min && number <= max)) {
+            setDraft(String(value))
+            return
+        }
+        const saved = await onChange(number)
+        setFailed(!saved)
+        if (!saved) setDraft(String(value))
     }
     return (
         <label className="flex items-center gap-3 px-3 py-1">
-            <span className="flex-1 text-[13px] font-medium text-text-primary">{label}</span>
+            <span className="flex-1 text-[13px] font-medium text-text-primary">
+                {label}
+                {failed && (
+                    <span role="alert" className="block text-[12px] text-status-danger">
+                        Could not save. Try again.
+                    </span>
+                )}
+            </span>
             <input
                 type="number"
                 inputMode="numeric"
@@ -39,7 +53,7 @@ export function BoardNumber({ label, unit, value, min, max, onChange }) {
                 onChange={(event) => setDraft(event.target.value)}
                 onBlur={(event) => commit(event.target.value)}
                 onKeyDown={(event) => {
-                    if (event.key === 'Enter') commit(event.currentTarget.value)
+                    if (event.key === 'Enter') event.currentTarget.blur()
                 }}
                 className="h-9 w-14 rounded-[4px] border border-border-medium bg-bg-primary px-2 text-right text-[13px] tabular-nums text-text-primary focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
             />

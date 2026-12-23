@@ -1,15 +1,6 @@
 import React from 'react'
 
-/** No-break spaces keep each count and its words on one line. */
-const STAGES = [
-    ['idle', 'Idle'],
-    ['loading', 'Loading'],
-    ['slumping', 'Slumping'],
-    ['yard', 'In\u00a0Yard'],
-    ['road', 'On\u00a0Road'],
-    ['site', 'On\u00a0Site']
-]
-const STAGE_LABELS = Object.fromEntries(STAGES)
+import { STAGE_LABELS, STAGES } from '../../utils/dispatch/DispatchTimerUtility'
 
 /** How many trucks a plant has working its jobs right now, split by where they are. */
 export default function DispatchRotationCell({ rotation }) {

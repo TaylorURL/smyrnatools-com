@@ -640,6 +640,17 @@ Deno.serve(async (req) => {
     if (auth instanceof Response) return auth
     const now = new Date()
 
+    // The yard score's limit is one number for everybody, kept on the feed row every open page follows.
+    if (body.source === 'settings') {
+        const minutes = body.minutes
+        if (!Number.isInteger(minutes) || minutes < 1 || minutes > 120) {
+            return errorResponse('minutes must be a whole number from 1 to 120', headers, 400)
+        }
+        const { error } = await supabase.from('dispatch_feed').update({ score_minutes: minutes }).eq('id', 1)
+        if (error) return errorResponse('Could not save the setting', headers, 500)
+        return jsonResponse({ ok: true }, headers)
+    }
+
     if (body.source === 'aujs') {
         let update: Record<string, unknown>
         let orders: DayOrder[] | null = null
