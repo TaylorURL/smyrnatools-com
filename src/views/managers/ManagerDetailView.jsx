@@ -7,12 +7,14 @@ import { useManagerFilteredPlants } from '../../hooks/managers/useManagerFiltere
 import { useManagerRegionPlantCodes } from '../../hooks/managers/useManagerRegionPlantCodes'
 import { usePlants } from '../../hooks/plants/usePlants'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
+import useLeaveRecord from '../../hooks/records/useLeaveRecord'
 import { useAvailableRoles } from '../../hooks/roles/useAvailableRoles'
 import { useCurrentUserRoleWeight } from '../../hooks/roles/useCurrentUserRoleWeight'
 import { Database } from '../../services/database/DatabaseService'
 import { fetchManagerRecord } from '../../services/managers/ManagerDetailService'
 import { UserService } from '../../services/users/UserService'
 import APIUtility from '../../utils/network/APIUtility'
+import { announceRecordSaved } from '../../utils/records/RecordSaveUtility'
 import { PASSWORD_REQUIREMENT, ValidationUtility } from '../../utils/validations/ValidationUtility'
 import ManagerAssignmentCard from './detail/ManagerAssignmentCard'
 import ManagerBasicInfoCard from './detail/ManagerBasicInfoCard'
@@ -260,14 +262,18 @@ function ManagerDetailView({ managerId, onClose }) {
         }
     }
 
-    /* Back saves first and stays on the page if the save fails, so the error stays visible. The
-     * header's close button always leaves. */
+    /* Back and the navigation save first, and stay on the page if the save fails, so the error stays
+     * visible. The header's close button always leaves. */
+    const saveBeforeLeaving = async () => {
+        if (isReadOnly || !hasUnsavedChanges) return true
+        if (!(await handleSave())) return false
+        announceRecordSaved(`${firstName} ${lastName}`.trim())
+        return true
+    }
+    useLeaveRecord(saveBeforeLeaving)
+
     const handleBackClick = async () => {
-        if (!isReadOnly && hasUnsavedChanges) {
-            const saved = await handleSave()
-            if (!saved) return
-        }
-        onClose()
+        if (await saveBeforeLeaving()) onClose()
     }
 
     const selectedPlantObj = plants.find((p) => p.plant_code === plantCode)

@@ -13,6 +13,7 @@ import { useOnlineUsersCount } from '../../hooks/navigation/useOnlineUsersCount'
 import { usePermittedRegions } from '../../hooks/navigation/usePermittedRegions'
 import { useVisibleMenuItems } from '../../hooks/navigation/useVisibleMenuItems'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
+import { leaveRecord } from '../../utils/records/RecordSaveUtility'
 import NotificationsModal from '../messages/NotificationsModal'
 import OnlineUsersModal from '../presence/OnlineUsersModal'
 import NavigationMobile from './NavigationMobile'
@@ -101,8 +102,10 @@ export default function Navigation({
             name: r.regionName || r.region_name || '',
             type: r.type || r.region_type || ''
         }
-        updatePreferences('selectedRegion', newRegion)
-        window.dispatchEvent(new CustomEvent('region-changed', { detail: newRegion }))
+        leaveRecord(() => {
+            updatePreferences('selectedRegion', newRegion)
+            window.dispatchEvent(new CustomEvent('region-changed', { detail: newRegion }))
+        })
     }
 
     // The bar's popovers open under their button. They are 24rem wide and stay 8px inside the

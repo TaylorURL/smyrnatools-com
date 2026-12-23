@@ -17,7 +17,9 @@ import {
     resolveSaveInputs,
     resolveShopStatusForSave
 } from '../../utils/mixers/MixerSaveUtility'
+import { announceRecordSaved, refuseEmptyNumber } from '../../utils/records/RecordSaveUtility'
 import { ValidationUtility } from '../../utils/validations/ValidationUtility'
+import useLeaveRecord from '../records/useLeaveRecord'
 import { buildOriginalValues } from './useMixerDetailEditState'
 
 /** Save, delete, verify, region transfer and operator refresh for the mixer page, using the
@@ -57,6 +59,7 @@ export default function useMixerDetailActions({
         setStatus,
         shopStatus,
         status,
+        truckNumber,
         vin,
         year
     } = editState
@@ -125,13 +128,14 @@ export default function useMixerDetailActions({
         ]
     )
 
+    /** Resolves to true once the mixer is saved. */
     const handleSave = useCallback(
         async (overrideValues = {}) => {
             if (!mixer?.id) {
                 alert('Error: Cannot save mixer with undefined ID')
-                return
+                return false
             }
-            if (!hasUnsavedChanges && !hasMaterialOverrides(overrideValues)) return
+            if (!hasUnsavedChanges && !hasMaterialOverrides(overrideValues)) return false
 
             setIsSaving(true)
             try {
@@ -149,7 +153,7 @@ export default function useMixerDetailActions({
                             'Cannot change status to "In Shop" without having at least one open issue. Please add an issue first.',
                             5000
                         )
-                        return
+                        return false
                     }
                 }
 
@@ -177,8 +181,10 @@ export default function useMixerDetailActions({
                 }
                 setOriginalValues(buildOriginalValues(updatedMixer))
                 setHasUnsavedChanges(false)
+                return true
             } catch (error) {
                 alert(`Error saving changes: ${formatSaveError(error)}`)
+                return false
             } finally {
                 setIsSaving(false)
             }
@@ -294,10 +300,28 @@ export default function useMixerDetailActions({
         year
     ])
 
+    const handleSaveClick = useCallback(
+        async (overrideValues) => {
+            const refusal = refuseEmptyNumber(truckNumber, 'Truck Number')
+            if (!refusal) return handleSave(overrideValues)
+            flashMessage(refusal, 5000)
+            return false
+        },
+        [flashMessage, handleSave, truckNumber]
+    )
+
+    /** Saves any changes on the way out. False means the save was refused or failed, so stay. */
+    const saveBeforeLeaving = useCallback(async () => {
+        if (!hasUnsavedChanges) return true
+        if (!(await handleSaveClick())) return false
+        announceRecordSaved(`Truck ${truckNumber}`)
+        return true
+    }, [handleSaveClick, hasUnsavedChanges, truckNumber])
+    useLeaveRecord(saveBeforeLeaving)
+
     const handleBackClick = useCallback(async () => {
-        if (hasUnsavedChanges) await handleSave()
-        onClose()
-    }, [handleSave, hasUnsavedChanges, onClose])
+        if (await saveBeforeLeaving()) onClose()
+    }, [onClose, saveBeforeLeaving])
 
     const handleOperatorAssign = useCallback(
         async (operatorId) => {
@@ -417,7 +441,7 @@ export default function useMixerDetailActions({
         handleOperatorUnassign,
         handleOperatorUndoUnassign,
         handleRegionTransfer,
-        handleSave,
+        handleSaveClick,
         handleSaveMissingFields,
         handleStatusChange,
         handleVerifyMixer,

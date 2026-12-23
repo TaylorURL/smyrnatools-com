@@ -3,6 +3,7 @@ import { Database } from '../../services/database/DatabaseService'
 import { TrailerService } from '../../services/trailers/TrailerService'
 import { UserService } from '../../services/users/UserService'
 import { formatCentralDateTime } from '../plans/PlanUtility'
+import { numberToSave } from '../records/RecordSaveUtility'
 import { getPlantName, getTractorName } from './TrailerDetailUtility'
 
 const VALID_TRAILER_TYPES = ['Cement', 'End Dump']
@@ -73,12 +74,13 @@ async function canTransitionToInShop(trailer, originalStatus, nextStatus) {
 
 /**
  * Save handler core. Performs validation, persists via TrailerService, and
- * applies the result to form state through the provided setter bag.
+ * applies the result to form state through the provided setter bag. Resolves
+ * to true once the trailer is saved.
  */
 export async function saveTrailerWithOverrides({ trailer, current, overrideValues, setters, deps }) {
     if (!trailer?.id) {
         alert('Error: Cannot save trailer with undefined ID')
-        return
+        return false
     }
     deps.setIsSaving(true)
     try {
@@ -94,7 +96,7 @@ export async function saveTrailerWithOverrides({ trailer, current, overrideValue
                 'Cannot change status to "In Shop" without having at least one open issue. Please add an issue first.'
             )
             setTimeout(() => deps.setMessage(''), 5000)
-            return
+            return false
         }
         if (!VALID_TRAILER_TYPES.includes(trailerTypeValue)) {
             trailerTypeValue = 'Cement'
@@ -112,7 +114,7 @@ export async function saveTrailerWithOverrides({ trailer, current, overrideValue
             created_at: trailer.createdAt,
             id: trailer.id,
             status: statusValue,
-            trailer_number: overrideValues.trailerNumber ?? current.trailerNumber,
+            trailer_number: numberToSave(current.trailerNumber, trailer.trailerNumber),
             trailer_type: trailerTypeValue,
             updated_at: new Date().toISOString(),
             updated_by: userId,
@@ -130,6 +132,7 @@ export async function saveTrailerWithOverrides({ trailer, current, overrideValue
         setTimeout(() => deps.setMessage(''), 5000)
         setters.setOriginalValues(buildOriginalValuesFromTrailer(updatedTrailer))
         deps.setHasUnsavedChanges(false)
+        return true
     } catch (error) {
         let errorMessage = 'Unknown error'
         if (error.message && typeof error.message === 'string') {
@@ -140,6 +143,7 @@ export async function saveTrailerWithOverrides({ trailer, current, overrideValue
             }
         }
         alert(`Error saving changes: ${errorMessage}`)
+        return false
     } finally {
         deps.setIsSaving(false)
     }

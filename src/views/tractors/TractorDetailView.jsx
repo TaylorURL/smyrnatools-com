@@ -114,7 +114,7 @@ function TractorDetailView({ tractorId, onClose }) {
                             canDelete={actions.canDeleteTractor}
                             isSaving={actions.isSaving}
                             onDelete={() => actions.setShowDeleteConfirmation(true)}
-                            onSave={actions.handleSave}
+                            onSave={actions.handleSaveClick}
                         />
                     )
                 }

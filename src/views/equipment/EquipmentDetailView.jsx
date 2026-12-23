@@ -111,7 +111,7 @@ function EquipmentDetailView({ equipmentId, onClose, onSaved }) {
                             canDelete={actions.canDeleteEquipment}
                             isSaving={actions.isSaving}
                             onDelete={() => actions.setShowDeleteConfirmation(true)}
-                            onSave={() => actions.handleSave()}
+                            onSave={actions.handleSaveClick}
                         />
                     )
                 }

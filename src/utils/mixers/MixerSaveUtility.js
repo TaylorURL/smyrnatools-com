@@ -2,6 +2,7 @@ import { MixerService } from '../../services/mixers/MixerService'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { UserService } from '../../services/users/UserService'
 import { DateUtility } from '../dates/DateUtility'
+import { numberToSave } from '../records/RecordSaveUtility'
 import { ValidationUtility } from '../validations/ValidationUtility'
 
 /** Keys in `overrideValues` that control the save but aren't field edits. */
@@ -72,7 +73,7 @@ export function buildUpdatedMixerPayload({
         model: overrideValues.model ?? formState.model,
         shopStatus: shopStatusForSave,
         status: statusValue,
-        truckNumber: overrideValues.truckNumber ?? formState.truckNumber,
+        truckNumber: numberToSave(formState.truckNumber, mixer.truckNumber),
         updatedAt: new Date().toISOString(),
         updatedBy: userId,
         updatedLast: mixer.updatedLast,

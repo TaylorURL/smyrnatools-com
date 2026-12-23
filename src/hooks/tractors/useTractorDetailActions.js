@@ -6,7 +6,9 @@ import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
 import { TractorService } from '../../services/tractors/TractorService'
 import { UserService } from '../../services/users/UserService'
+import { announceRecordSaved, numberToSave, refuseEmptyNumber } from '../../utils/records/RecordSaveUtility'
 import { ValidationUtility } from '../../utils/validations/ValidationUtility'
+import useLeaveRecord from '../records/useLeaveRecord'
 
 /** Formats a Date (or parseable string) into the Postgres timestamptz literal saved by the service. */
 function formatDateForSave(date) {
@@ -107,15 +109,16 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
         }
     }
 
+    /** Resolves to true once the tractor is saved. */
     async function handleSave(overrideValues = {}) {
         if (!tractor?.id) {
             alert('Error: Cannot save tractor with undefined ID')
-            return
+            return false
         }
         const relevantOverrideKeys = Object.keys(overrideValues || {}).filter(
             (k) => !['silent', 'prevAssignedOperator'].includes(k)
         )
-        if (!hasUnsavedChanges && relevantOverrideKeys.length === 0) return
+        if (!hasUnsavedChanges && relevantOverrideKeys.length === 0) return false
 
         setIsSaving(true)
         try {
@@ -138,7 +141,7 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
                         'Cannot change status to "In Shop" without having at least one open issue. Please add an issue first.',
                         5000
                     )
-                    return
+                    return false
                 }
             }
 
@@ -186,7 +189,7 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
                 make: overrideValues.make ?? make,
                 model: overrideValues.model ?? model,
                 status: statusValue,
-                truckNumber: overrideValues.truckNumber ?? truckNumber,
+                truckNumber: numberToSave(truckNumber, tractor.truckNumber),
                 updatedAt: new Date().toISOString(),
                 updatedBy: userId,
                 updatedLast: tractor.updatedLast,
@@ -240,6 +243,7 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
             setVin((refreshedTractor.vin || '').toUpperCase())
             setYear(String(refreshedTractor.year || ''))
             setHasUnsavedChanges(false)
+            return true
         } catch (error) {
             let errorMessage = 'Unknown error'
             if (error.message && typeof error.message === 'string') {
@@ -249,6 +253,7 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
                         : error.message
             }
             alert(`Error saving changes: ${errorMessage}`)
+            return false
         } finally {
             setIsSaving(false)
         }
@@ -344,9 +349,24 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
         setShowMissingFieldsModal(false)
     }
 
+    async function handleSaveClick(overrideValues) {
+        const refusal = refuseEmptyNumber(truckNumber, 'Truck Number')
+        if (!refusal) return handleSave(overrideValues)
+        flashMessage(refusal, 5000)
+        return false
+    }
+
+    /** Saves any changes on the way out. False means the save was refused or failed, so stay. */
+    async function saveBeforeLeaving() {
+        if (!hasUnsavedChanges) return true
+        if (!(await handleSaveClick())) return false
+        announceRecordSaved(`Tractor ${truckNumber}`)
+        return true
+    }
+    useLeaveRecord(saveBeforeLeaving)
+
     async function handleBackClick() {
-        if (hasUnsavedChanges) await handleSave()
-        onClose()
+        if (await saveBeforeLeaving()) onClose()
     }
 
     function getOperatorName(operatorId, operators) {
@@ -364,6 +384,7 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
         handleDelete,
         handleRegionTransfer,
         handleSave,
+        handleSaveClick,
         handleSaveMissingFields,
         handleVerifyTractor,
         isSaving,

@@ -6,6 +6,8 @@ import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
 import { TractorService } from '../../services/tractors/TractorService'
 import { UserService } from '../../services/users/UserService'
+import { announceRecordSaved } from '../../utils/records/RecordSaveUtility'
+import useLeaveRecord from '../records/useLeaveRecord'
 
 /** Whether a plant code is allowed. No set allows all; an empty set allows none. Codes are
  *  trimmed and uppercased like `PlantService` does. */
@@ -205,8 +207,10 @@ export function useOperatorDetail({ operatorId, onClose, allowedPlantCodes }) {
     }
 
     /** Leaving Active frees the operator's equipment here. A plant change does the same in
-     *  OperatorService.updateOperator; doing both in one save is harmless. */
+     *  OperatorService.updateOperator; doing both in one save is harmless. Resolves to true once
+     *  the operator is saved. */
     const handleSave = async () => {
+        let saved = false
         setIsSaving(true)
         setMessage('')
         const pendingForSave = status === 'Pending Start' && pendingStartDate ? pendingStartDate.slice(0, 10) : null
@@ -273,19 +277,27 @@ export function useOperatorDetail({ operatorId, onClose, allowedPlantCodes }) {
                     await OperatorService.createHistoryEntry(operatorId, field, oldValue, newValue, changedBy)
                 }
             }
+            saved = true
         } catch (e) {
             console.error('Save error:', e)
             setMessage('Error saving changes. Please try again.')
         }
         setIsSaving(false)
         setTimeout(() => setMessage(''), 3000)
+        return saved
     }
 
+    /** Saves any changes on the way out. False means the save was refused or failed, so stay. */
+    const saveBeforeLeaving = async () => {
+        if (!_hasUnsavedChanges) return true
+        if (!(await handleSave())) return false
+        announceRecordSaved(name)
+        return true
+    }
+    useLeaveRecord(saveBeforeLeaving)
+
     const handleBackClick = async () => {
-        if (_hasUnsavedChanges) {
-            await handleSave()
-        }
-        if (onClose) onClose()
+        if ((await saveBeforeLeaving()) && onClose) onClose()
     }
 
     return {

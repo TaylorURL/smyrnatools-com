@@ -4,6 +4,8 @@ import { Database } from '../../services/database/DatabaseService'
 import { EquipmentService } from '../../services/equipment/EquipmentService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
+import { announceRecordSaved, numberToSave, refuseEmptyNumber } from '../../utils/records/RecordSaveUtility'
+import useLeaveRecord from '../records/useLeaveRecord'
 
 /** Save, delete, verify and region transfer for the equipment page, using the parent's setters.
  * @param {object} state - Return value of {@link useEquipmentDetail}.
@@ -148,7 +150,7 @@ export default function useEquipmentDetailActions(state, equipmentId, onClose, o
                 equipmentType,
                 hours: parsedHours,
                 hoursMileage: hoursMileage ? parseFloat(hoursMileage) : null,
-                identifyingNumber,
+                identifyingNumber: numberToSave(identifyingNumber, equipment.identifyingNumber),
                 lastServiceDate,
                 status,
                 updatedLast: equipment.updatedLast,
@@ -223,11 +225,25 @@ export default function useEquipmentDetailActions(state, equipmentId, onClose, o
         }
     }
 
+    async function handleSaveClick() {
+        const refusal = refuseEmptyNumber(identifyingNumber, 'Identifying Number')
+        if (!refusal) return handleSave()
+        setMessage(refusal)
+        setTimeout(() => setMessage(''), 5000)
+        return null
+    }
+
+    /** Saves any changes on the way out. False means the save was refused or failed, so stay. */
+    async function saveBeforeLeaving() {
+        if (!hasUnsavedChanges) return true
+        if (!(await handleSaveClick())) return false
+        announceRecordSaved(`${equipmentType || 'Equipment'} ${identifyingNumber}`)
+        return true
+    }
+    useLeaveRecord(saveBeforeLeaving)
+
     async function handleBackClick() {
-        if (hasUnsavedChanges) {
-            await handleSave()
-        }
-        onClose()
+        if (await saveBeforeLeaving()) onClose()
     }
 
     async function verifyAndPersist(overrides) {
@@ -322,8 +338,8 @@ export default function useEquipmentDetailActions(state, equipmentId, onClose, o
         handleBackClick,
         handleDelete,
         handleRegionTransfer,
-        handleSave,
         handleSaveAndVerify,
+        handleSaveClick,
         handleVerifyEquipment,
         isSaving,
         missingFields,

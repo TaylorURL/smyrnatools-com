@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef } from 'react'
 
+import { leaveRecord } from '../../utils/records/RecordSaveUtility'
 import EquipmentsView from '../../views/equipment/EquipmentsView'
 import MixersView from '../../views/mixers/MixersView'
 import OperatorsView from '../../views/operators/OperatorsView'
@@ -33,7 +34,7 @@ export default function EmbeddedViewModal({ embeddedView, embeddedViewSearch, em
     useEffect(() => {
         onCloseRef.current = onClose
     })
-    const handleClose = useCallback(() => onCloseRef.current?.(), [])
+    const handleClose = useCallback(() => leaveRecord(() => onCloseRef.current?.()), [])
 
     const config = VIEW_CONFIG[embeddedView]
     if (!config) return null

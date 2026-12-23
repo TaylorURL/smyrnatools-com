@@ -10,9 +10,11 @@ import HistoryViewSection from '../../components/sections/HistoryViewSection'
 import IssueModalSection from '../../components/sections/IssueModalSection'
 import { DETAIL_SELECT_CLS, detailFieldButtonCls } from '../../constants/sections/DetailFormConstants'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
+import useLeaveRecord from '../../hooks/records/useLeaveRecord'
 import { PickupTruckService } from '../../services/pickup-trucks/PickupTruckService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
+import { announceRecordSaved } from '../../utils/records/RecordSaveUtility'
 
 function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {
     const { preferences } = usePreferences()
@@ -275,15 +277,20 @@ function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {
             setShowDeleteConfirmation(false)
         }
     }
+    /** Saves any changes on the way out and gives the record as it now is, or null when the save
+     *  failed, so stay. */
+    async function saveBeforeLeaving() {
+        if (!hasUnsavedChanges) return pickup
+        const updated = await handleSave()
+        if (updated) announceRecordSaved(`Pickup ${updated.assigned || updated.vin || ''}`.trim())
+        return updated
+    }
+    useLeaveRecord(async () => !pickup || Boolean(await saveBeforeLeaving()))
     async function handleBackClick() {
-        if (hasUnsavedChanges) {
-            const updated = await handleSave()
-            if (!updated) return
-            if (typeof onSaved === 'function') onSaved(updated)
-            else onClose?.()
-            return
-        }
-        if (typeof onSaved === 'function') onSaved()
+        const isChanged = hasUnsavedChanges
+        const saved = await saveBeforeLeaving()
+        if (isChanged && !saved) return
+        if (typeof onSaved === 'function') onSaved(isChanged ? saved : undefined)
         else onClose?.()
     }
     useEffect(() => {

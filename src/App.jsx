@@ -6,6 +6,7 @@ import EmptyState from './components/layout/EmptyState'
 import AppFooter from './components/shell/AppFooter'
 import LockedOverlay from './components/shell/LockedOverlay'
 import OfflineOverlay from './components/shell/OfflineOverlay'
+import RecordSavedToast from './components/shell/RecordSavedToast'
 import TerminatedOverlay from './components/shell/TerminatedOverlay'
 import VersionUpdateBanner from './components/shell/VersionUpdateBanner'
 import WebOverlay from './components/shell/WebOverlay'
@@ -22,6 +23,7 @@ import { useVersionCheck } from './hooks/versions/useVersionCheck'
 import { getSessionUserId } from './services/auth/SessionService'
 import { importChunk, lazyWithRecovery } from './utils/network/ChunkRecoveryUtility'
 import { NetworkUtility } from './utils/network/NetworkUtility'
+import { leaveRecord } from './utils/records/RecordSaveUtility'
 import FrontDoorView from './views/auth/FrontDoorView'
 import LoginView from './views/auth/LoginView'
 
@@ -195,15 +197,20 @@ function AppContent() {
     const handleViewSelection = useCallback(
         (viewId, options = {}) => {
             if (isGuestOnly && viewId !== 'Guest') return
-            setSelectedView({
-                initialConversationId: options.initialConversationId || null,
-                initialStatusFilter: null,
-                view: viewId
-            })
-            setTitle(viewId === 'Guest' ? 'Access Pending' : viewId)
-            setSelectedMixer((prev) => (prev && viewId !== 'Mixers' ? null : prev))
+            const showView = () => {
+                setSelectedView({
+                    initialConversationId: options.initialConversationId || null,
+                    initialStatusFilter: null,
+                    view: viewId
+                })
+                setTitle(viewId === 'Guest' ? 'Access Pending' : viewId)
+                setSelectedMixer((prev) => (prev && viewId !== 'Mixers' ? null : prev))
+            }
+            // Choosing the page already shown leaves an open record as it is.
+            if (viewId === selectedView.view) showView()
+            else leaveRecord(showView)
         },
-        [isGuestOnly]
+        [isGuestOnly, selectedView.view]
     )
     const handleSetSelectedView = useCallback(
         (view, initialStatusFilter = null, initialSelectedPlant = null, initialPositionFilter = null) => {
@@ -338,7 +345,7 @@ function AppContent() {
                         footer={<AppFooter />}
                         selectedView={selectedView.view}
                         onSelectView={handleViewSelection}
-                        onExternalLink={setWebViewURL}
+                        onExternalLink={(url) => leaveRecord(() => setWebViewURL(url))}
                         userName={userDisplayName}
                         userDisplayName={userDisplayName}
                         userId={userId}
@@ -373,6 +380,7 @@ function App() {
                 <AppInstallPromptModal />
             </Suspense>
             <TutorialManager />
+            <RecordSavedToast />
             {hasUpdate && <VersionUpdateBanner onDismiss={dismiss} />}
             <Analytics />
             <SpeedInsights />

@@ -6,6 +6,7 @@ import AssetRatingField from '../../components/assets/AssetRatingField'
 import RecordFooterActions from '../../components/sections/detail-view/RecordFooterActions'
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
+import useLeaveRecord from '../../hooks/records/useLeaveRecord'
 import { useBeforeUnloadGuard } from '../../hooks/trailers/useBeforeUnloadGuard'
 import { useCanDeleteTrailer } from '../../hooks/trailers/useCanDeleteTrailer'
 import { useCurrentRegionForTrailer } from '../../hooks/trailers/useCurrentRegionForTrailer'
@@ -17,6 +18,7 @@ import { TractorService } from '../../services/tractors/TractorService'
 import { loadInitialTrailerDetailData } from '../../services/trailers/TrailerDetailService'
 import { TrailerService } from '../../services/trailers/TrailerService'
 import { UserService } from '../../services/users/UserService'
+import { announceRecordSaved, refuseEmptyNumber } from '../../utils/records/RecordSaveUtility'
 import { getTractorName } from '../../utils/trailers/TrailerDetailUtility'
 import { applyTrailerToFormState, saveTrailerWithOverrides } from '../../utils/trailers/TrailerStateUtility'
 import TrailerBasicInfoCard from './detail/TrailerBasicInfoCard'
@@ -170,8 +172,9 @@ function TrailerDetailView({ trailer: initialTrailer, trailerId, onClose }) {
         }
     }
 
+    /** Resolves to true once the trailer is saved. */
     async function handleSave(overrideValues = {}) {
-        await saveTrailerWithOverrides({
+        return saveTrailerWithOverrides({
             current: {
                 assignedPlant,
                 assignedTractor,
@@ -202,12 +205,25 @@ function TrailerDetailView({ trailer: initialTrailer, trailerId, onClose }) {
         }
     }
 
+    async function handleSaveClick() {
+        const refusal = refuseEmptyNumber(trailerNumber, 'Trailer Number')
+        if (!refusal) return handleSave()
+        setMessage(refusal)
+        setTimeout(() => setMessage(''), 5000)
+        return false
+    }
+
+    /** Saves any changes on the way out. False means the save was refused or failed, so stay. */
+    async function saveBeforeLeaving() {
+        if (!hasUnsavedChanges) return true
+        if (!(await handleSaveClick())) return false
+        announceRecordSaved(`Trailer ${trailerNumber}`)
+        return true
+    }
+    useLeaveRecord(saveBeforeLeaving)
+
     async function handleBackClick() {
-        if (hasUnsavedChanges) {
-            await handleSave()
-            setHasUnsavedChanges(false)
-        }
-        onClose()
+        if (await saveBeforeLeaving()) onClose()
     }
 
     async function fetchTractorsForModal() {
@@ -379,10 +395,7 @@ function TrailerDetailView({ trailer: initialTrailer, trailerId, onClose }) {
                             canDelete={canDeleteTrailer}
                             isSaving={isSaving}
                             onDelete={() => setShowDeleteConfirmation(true)}
-                            onSave={async () => {
-                                await handleSave()
-                                setHasUnsavedChanges(false)
-                            }}
+                            onSave={handleSaveClick}
                         />
                     )
                 }
