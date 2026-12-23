@@ -2,12 +2,19 @@
   "src": [
     "src",
     "supabase/functions",
-    "api"
+    "api",
+    "extensions/dispatch-feed",
+    "__tests__"
   ],
   "entry": [
     "src/index.jsx",
     "src/EntryServer.jsx",
-    "src/App.jsx"
+    "src/App.jsx",
+    "extensions/dispatch-feed/BackgroundWorker.js",
+    "extensions/dispatch-feed/SamsaraFeedScript.js",
+    "extensions/dispatch-feed/AujsScheduleHook.js",
+    "extensions/dispatch-feed/AujsFeedScript.js",
+    "extensions/dispatch-feed/SmyrnaRelayScript.js"
   ],
   "acronyms": [
     "AI",
