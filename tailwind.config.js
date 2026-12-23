@@ -10,6 +10,8 @@ const themeColor =
             : `color-mix(in srgb, var(--${name}) calc(${opacityValue} * 100%), transparent)`
 
 module.exports = {
+    future: { hoverOnlyWhenSupported: true },
+    future: { hoverOnlyWhenSupported: true },
     content: ['./src/**/*.{js,jsx,ts,tsx}', './index.html'],
     theme: {
         extend: {

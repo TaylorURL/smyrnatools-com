@@ -106,7 +106,7 @@ export default function NavigationMobile({ children, mobileMenuOpen, setMobileMe
                     isActive={!mobileMenuOpen && selectedView === 'Notifications'}
                     label="Messages"
                     aria-current={selectedView === 'Notifications' ? 'page' : undefined}
-                    aria-label={combinedCount > 0 ? `Messages, ${combinedCount} unread` : 'Messages'}
+                    aria-label={combinedCount > 0 ? `Messages ${combinedCount} unread` : 'Messages'}
                     onClick={() => onMenuClick('Notifications')}
                 />
                 <BarButton

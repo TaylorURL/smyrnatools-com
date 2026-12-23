@@ -36,7 +36,7 @@ export default function NavigationRegionSwitcher({ regionCode, permittedRegions,
                 type="button"
                 aria-haspopup="listbox"
                 aria-expanded={open}
-                aria-label={`Region: ${current ? regionNameOf(current) : 'loading'}`}
+                aria-label={`Region: ${current ? `${regionNameOf(current)} ${regionCodeOf(current)}` : 'loading'}`}
                 title={current ? regionNameOf(current) : undefined}
                 disabled={permittedRegions.length === 0}
                 onClick={(e) => {

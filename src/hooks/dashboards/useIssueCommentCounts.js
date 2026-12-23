@@ -1,7 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 
 import { Database } from '../../services/database/DatabaseService'
-import GrammarUtility from '../../utils/text/GrammarUtility'
 
 /** Counts open issues and comments per asset into `countsRef`, and keeps the issue list as state.
  *  An issue is open until it has a completion time; resolved ones stay in the list. */
@@ -78,11 +77,9 @@ export function useIssueCommentCounts({
                     }
                     const asset = assetMap.get(assetId)
                     const identifier = asset?.[identifierField] || ''
-                    const raw = record.description || record.issue || record.details || record.notes || ''
-                    const desc = GrammarUtility.cleanDescription(raw || 'Issue')
                     issueDetails.push({
                         assetId,
-                        description: desc || 'Issue',
+                        description: record.description || record.issue || record.details || record.notes || 'Issue',
                         identifier,
                         plant: asset?.plantCode || '',
                         resolved: isResolved,

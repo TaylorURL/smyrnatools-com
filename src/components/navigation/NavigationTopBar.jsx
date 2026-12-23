@@ -57,7 +57,7 @@ export default function NavigationTopBar({
             {onShowNotifications && (
                 <button
                     type="button"
-                    aria-label={combinedCount > 0 ? `Messages, ${combinedCount} unread` : 'Messages'}
+                    aria-label={combinedCount > 0 ? `Messages ${combinedCount} unread` : 'Messages'}
                     aria-current={onMessages ? 'page' : undefined}
                     onClick={onShowNotifications}
                     className={`${BAR_BUTTON} ${onMessages ? 'bg-white/[0.14]' : 'bg-transparent hover:bg-white/[0.08]'}`}
