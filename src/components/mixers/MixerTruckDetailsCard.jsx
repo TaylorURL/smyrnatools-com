@@ -6,6 +6,7 @@ import {
     MIXER_STATUS_OPTIONS
 } from '../../constants/mixers/MixerDetailConstants'
 import { DETAIL_SELECT_CLS } from '../../constants/sections/DetailFormConstants'
+import TruckNumberField from '../assets/TruckNumberField'
 import Notice from '../layout/Notice'
 import DetailViewSection from '../sections/DetailViewSection'
 
@@ -25,17 +26,7 @@ export default function MixerTruckDetailsCard({
 
     return (
         <DetailViewSection.Card title="Truck Details">
-            <div className="form-group">
-                <label htmlFor="record-number">Truck Number</label>
-                <input
-                    id="record-number"
-                    type="text"
-                    value={truckNumber}
-                    onChange={(e) => onTruckNumberChange(e.target.value)}
-                    className="form-control"
-                    readOnly={!canEditMixer}
-                />
-            </div>
+            <TruckNumberField canEdit={canEditMixer} onChange={onTruckNumberChange} value={truckNumber} />
             <div className="form-group">
                 <label htmlFor="record-status">Status</label>
                 <select

@@ -12,6 +12,7 @@ import WebOverlay from './components/shell/WebOverlay'
 import TutorialManager from './components/tutorials/TutorialManager'
 import { VALID_START_PAGE_IDS } from './constants/accounts/MyAccountConstants'
 import { MATERIAL_LOGISTICS_PAGES } from './constants/navigation/NavigationConstants'
+import { ToastProvider } from './context/messages/ToastContext'
 import { useAuthSession } from './hooks/auth/useAuthSession'
 import useDispatchRelay from './hooks/dispatch/useDispatchRelay'
 import { useOfflineDetection } from './hooks/network/useOfflineDetection'
@@ -369,7 +370,9 @@ function App() {
     }, [])
     return (
         <>
-            <AppContent />
+            <ToastProvider>
+                <AppContent />
+            </ToastProvider>
             <Suspense fallback={null}>
                 <AppInstallPromptModal />
             </Suspense>

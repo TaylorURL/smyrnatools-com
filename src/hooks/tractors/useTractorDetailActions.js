@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 
 import { TRACTOR_STATUSES_FORCING_UNASSIGN } from '../../constants/tractors/TractorDetailConstants'
+import { ToastContext } from '../../context/messages/ToastContext'
 import { Database } from '../../services/database/DatabaseService'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
 import { TractorService } from '../../services/tractors/TractorService'
 import { UserService } from '../../services/users/UserService'
+import { isTruckNumberMissing } from '../../utils/assets/TruckNumberUtility'
 import { ValidationUtility } from '../../utils/validations/ValidationUtility'
 
 /** Formats a Date (or parseable string) into the Postgres timestamptz literal saved by the service. */
@@ -54,6 +56,7 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
         year
     } = state
 
+    const showToast = useContext(ToastContext)
     const [isSaving, setIsSaving] = useState(false)
     const [message, setMessage] = useState('')
     const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false)
@@ -107,15 +110,20 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
         }
     }
 
+    /** False when the changes could not be saved. */
     async function handleSave(overrideValues = {}) {
         if (!tractor?.id) {
             alert('Error: Cannot save tractor with undefined ID')
-            return
+            return false
         }
         const relevantOverrideKeys = Object.keys(overrideValues || {}).filter(
             (k) => !['silent', 'prevAssignedOperator'].includes(k)
         )
-        if (!hasUnsavedChanges && relevantOverrideKeys.length === 0) return
+        if (!hasUnsavedChanges && relevantOverrideKeys.length === 0) return true
+        if (isTruckNumberMissing(overrideValues.truckNumber ?? truckNumber)) {
+            flashMessage('Cannot save without a truck number.', 5000)
+            return false
+        }
 
         setIsSaving(true)
         try {
@@ -138,7 +146,7 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
                         'Cannot change status to "In Shop" without having at least one open issue. Please add an issue first.',
                         5000
                     )
-                    return
+                    return false
                 }
             }
 
@@ -240,6 +248,7 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
             setVin((refreshedTractor.vin || '').toUpperCase())
             setYear(String(refreshedTractor.year || ''))
             setHasUnsavedChanges(false)
+            return true
         } catch (error) {
             let errorMessage = 'Unknown error'
             if (error.message && typeof error.message === 'string') {
@@ -249,6 +258,7 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
                         : error.message
             }
             alert(`Error saving changes: ${errorMessage}`)
+            return false
         } finally {
             setIsSaving(false)
         }
@@ -315,7 +325,7 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
         if (incomingService && (!existingService || existingService.getTime() !== incomingService.getTime())) {
             overrides.lastServiceDate = incomingService
         }
-        await handleSave(overrides)
+        if (!(await handleSave(overrides))) return
         const refreshed = await TractorService.fetchTractorById(tractorId)
         setTractor(refreshed)
         setVin((refreshed.vin || '').toUpperCase())
@@ -345,7 +355,10 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
     }
 
     async function handleBackClick() {
-        if (hasUnsavedChanges) await handleSave()
+        if (hasUnsavedChanges) {
+            if (!(await handleSave({ silent: true }))) return
+            showToast(`Truck ${truckNumber} Saved`)
+        }
         onClose()
     }
 

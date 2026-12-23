@@ -32,7 +32,7 @@ const PAIR_CLASS = 'grid items-start gap-4 [@container_(min-width:680px)]:grid-c
  * @param {string} [statusChangedAt] - When the truck got its status; without it no days are shown.
  * @param {Function} [onChange] - Gets the truck's new values after a save, or its new note counts.
  * @param {Object} [leaveRef] - Filled with a function that saves what was changed and answers false
- *  when it could not. The record then also offers to discard the changes.
+ *  when it could not.
  */
 function MixerDetailView({
     docked = false,
@@ -69,15 +69,15 @@ function MixerDetailView({
         showOperatorModal: modals.showOperatorModal
     })
 
-    const { handleSave } = actions
+    const { saveBeforeLeaving } = actions
     const { hasUnsavedChanges } = editState
     useEffect(() => {
         if (!leaveRef) return undefined
-        leaveRef.current = async () => !hasUnsavedChanges || handleSave()
+        leaveRef.current = saveBeforeLeaving
         return () => {
             leaveRef.current = null
         }
-    }, [handleSave, hasUnsavedChanges, leaveRef])
+    }, [leaveRef, saveBeforeLeaving])
     useEffect(() => {
         onUnsavedChange?.(hasUnsavedChanges)
     }, [hasUnsavedChanges, onUnsavedChange])
@@ -181,7 +181,7 @@ function MixerDetailView({
             footerActions={
                 canEditMixer && (
                     <>
-                        {leaveRef && hasUnsavedChanges && (
+                        {hasUnsavedChanges && (
                             <button type="button" className="btn-secondary" onClick={editState.discardChanges}>
                                 Discard Changes
                             </button>

@@ -1,8 +1,10 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useContext, useState } from 'react'
 
+import { ToastContext } from '../../context/messages/ToastContext'
 import { MixerService } from '../../services/mixers/MixerService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
+import { isTruckNumberMissing } from '../../utils/assets/TruckNumberUtility'
 import {
     buildHistoryMixer,
     buildUpdatedMixerPayload,
@@ -37,6 +39,7 @@ export default function useMixerDetailActions({
     setUpdatedByEmail,
     showOperatorModal
 }) {
+    const showToast = useContext(ToastContext)
     const [isSaving, setIsSaving] = useState(false)
     const { lastUnassignedOperatorId, setLastUnassignedOperatorId, refreshOperators, fetchOperatorsForModal } =
         operatorsState
@@ -133,6 +136,10 @@ export default function useMixerDetailActions({
                 return false
             }
             if (!hasUnsavedChanges && !hasMaterialOverrides(overrideValues)) return true
+            if (isTruckNumberMissing(overrideValues.truckNumber ?? editState.truckNumber)) {
+                flashMessage('Cannot save without a truck number.', 5000)
+                return false
+            }
 
             setIsSaving(true)
             try {
@@ -297,10 +304,17 @@ export default function useMixerDetailActions({
         year
     ])
 
+    /** Saves what was changed and says so. False when it could not be saved. */
+    const saveBeforeLeaving = useCallback(async () => {
+        if (!hasUnsavedChanges) return true
+        if (!(await handleSave({ silent: true }))) return false
+        showToast(`Truck ${editState.truckNumber} Saved`)
+        return true
+    }, [editState.truckNumber, handleSave, hasUnsavedChanges, showToast])
+
     const handleBackClick = useCallback(async () => {
-        if (hasUnsavedChanges) await handleSave()
-        onClose()
-    }, [handleSave, hasUnsavedChanges, onClose])
+        if (await saveBeforeLeaving()) onClose()
+    }, [onClose, saveBeforeLeaving])
 
     const handleOperatorAssign = useCallback(
         async (operatorId) => {
@@ -425,6 +439,7 @@ export default function useMixerDetailActions({
         handleSaveMissingFields,
         handleStatusChange,
         handleVerifyMixer,
-        isSaving
+        isSaving,
+        saveBeforeLeaving
     }
 }

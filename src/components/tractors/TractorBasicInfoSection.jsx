@@ -7,6 +7,7 @@ import {
 } from '../../constants/tractors/TractorDetailConstants'
 import { TractorService } from '../../services/tractors/TractorService'
 import AssetVehicleInfoCard from '../assets/AssetVehicleInfoCard'
+import TruckNumberField from '../assets/TruckNumberField'
 import DetailViewSection from '../sections/DetailViewSection'
 import TractorOperatorAssignmentField from './TractorOperatorAssignmentField'
 
@@ -61,7 +62,7 @@ function TractorBasicInfoSection({
             setStatus(newStatus)
             return
         }
-        await handleSave({ assignedOperator: null, status: newStatus })
+        if (!(await handleSave({ assignedOperator: null, status: newStatus }))) return
         setStatus(newStatus)
         setAssignedOperator(null)
         setLastUnassignedOperatorId(assignedOperator)
@@ -76,17 +77,7 @@ function TractorBasicInfoSection({
     return (
         <DetailViewSection.Section id="basic" title="Basic Information" icon="fas fa-truck">
             <DetailViewSection.Card title="Truck Details">
-                <div className="form-group">
-                    <label htmlFor="record-number">Truck Number</label>
-                    <input
-                        id="record-number"
-                        type="text"
-                        value={truckNumber}
-                        onChange={(e) => setTruckNumber(e.target.value)}
-                        className="form-control"
-                        readOnly={!canEditTractor}
-                    />
-                </div>
+                <TruckNumberField canEdit={canEditTractor} onChange={setTruckNumber} value={truckNumber} />
                 <div className="form-group">
                     <label htmlFor="record-status">Status</label>
                     <select

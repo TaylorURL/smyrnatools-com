@@ -33,11 +33,12 @@ function TractorOperatorAssignmentField({
     async function handleUnassign() {
         try {
             const prevOperator = assignedOperator
-            await handleSave({
+            const isSaved = await handleSave({
                 assignedOperator: null,
                 prevAssignedOperator: prevOperator,
                 status: 'Spare'
             })
+            if (!isSaved) return
             setAssignedOperator(null)
             setStatus('Spare')
             setLastUnassignedOperatorId(prevOperator)
@@ -58,10 +59,11 @@ function TractorOperatorAssignmentField({
 
     async function handleUndoUnassign() {
         try {
-            await handleSave({
+            const isSaved = await handleSave({
                 assignedOperator: lastUnassignedOperatorId,
                 status: 'Active'
             })
+            if (!isSaved) return
             setAssignedOperator(lastUnassignedOperatorId)
             setStatus('Active')
             setLastUnassignedOperatorId(null)

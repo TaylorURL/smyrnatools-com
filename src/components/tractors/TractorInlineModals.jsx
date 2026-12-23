@@ -52,7 +52,7 @@ export function TractorInlineModals({
         setShowOperatorModal(false)
         if (!newOperator) return
         try {
-            await handleSave({ assignedOperator: newOperator, status: newStatus })
+            if (!(await handleSave({ assignedOperator: newOperator, status: newStatus }))) return
             setAssignedOperator(newOperator)
             setStatus(newStatus)
             setLastUnassignedOperatorId(null)
