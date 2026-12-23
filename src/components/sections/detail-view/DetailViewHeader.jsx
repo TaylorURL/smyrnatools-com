@@ -4,7 +4,8 @@ import TabButton from '../../layout/TabButton'
 
 /** Detail page header: back link, large name, tools and Save on the right, and tabs along the bottom.
  *  On phones the tools show only their icons, and Save and the tabs move to DetailViewMobileNav.
- *  Beside a list (`docked`) there is no Back, the name is smaller, and `onExpand` opens the record
+ *  Beside a list (`docked`) the tools show only icons below 1280,
+ *  there is no Back, the name is smaller, and `onExpand` opens the record
  *  over the whole page. */
 export default function DetailViewHeader({
     headerActions,
@@ -44,7 +45,9 @@ export default function DetailViewHeader({
                         </Heading>
                         {subtitle && <p className="m-0 mt-1 text-[13px] text-text-secondary">{subtitle}</p>}
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 max-md:[&>button]:w-9 max-md:[&>button]:justify-center max-md:[&>button]:px-0 max-md:[&>button>span]:sr-only">
+                    <div
+                        className={`flex flex-wrap items-center gap-2 max-md:[&>button]:w-9 max-md:[&>button]:justify-center max-md:[&>button]:px-0 max-md:[&>button>span]:sr-only ${docked ? 'max-xl:[&>button]:w-9 max-xl:[&>button]:justify-center max-xl:[&>button]:px-0 max-xl:[&>button>span]:sr-only' : ''}`}
+                    >
                         {docked && onExpand && (
                             <button type="button" className="btn-secondary" onClick={onExpand}>
                                 <i className="fas fa-expand" aria-hidden="true"></i>

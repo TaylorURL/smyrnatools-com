@@ -243,7 +243,7 @@ export default function useMixerDetailActions({
                 vin,
                 year
             })
-            await handleSave(overrides)
+            if (!(await handleSave(overrides))) return
             if (
                 status === 'Active' &&
                 (!assignedOperator || assignedOperator === '0' || getOperatorName(assignedOperator) === 'Unknown')
@@ -309,7 +309,7 @@ export default function useMixerDetailActions({
             setShowOperatorModal(false)
             if (!newOperator) return
             try {
-                await handleSave({ assignedOperator: newOperator, status: newStatus })
+                if (!(await handleSave({ assignedOperator: newOperator, status: newStatus }))) return
                 setAssignedOperator(newOperator)
                 setStatus(newStatus)
                 setLastUnassignedOperatorId(null)
@@ -336,7 +336,8 @@ export default function useMixerDetailActions({
     const handleOperatorUnassign = useCallback(async () => {
         try {
             const prevOperator = assignedOperator
-            await handleSave({ assignedOperator: null, prevAssignedOperator: prevOperator, status: 'Spare' })
+            if (!(await handleSave({ assignedOperator: null, prevAssignedOperator: prevOperator, status: 'Spare' })))
+                return
             setAssignedOperator(null)
             setStatus('Spare')
             setLastUnassignedOperatorId(prevOperator)
@@ -363,7 +364,7 @@ export default function useMixerDetailActions({
 
     const handleOperatorUndoUnassign = useCallback(async () => {
         try {
-            await handleSave({ assignedOperator: lastUnassignedOperatorId, status: 'Active' })
+            if (!(await handleSave({ assignedOperator: lastUnassignedOperatorId, status: 'Active' }))) return
             setAssignedOperator(lastUnassignedOperatorId)
             setStatus('Active')
             setLastUnassignedOperatorId(null)
@@ -385,7 +386,7 @@ export default function useMixerDetailActions({
     const handleStatusChange = useCallback(
         async (newStatus, fetchMixer) => {
             if (assignedOperator && originalValues.status === 'Active' && newStatus !== 'Active') {
-                await handleSave({ assignedOperator: null, status: newStatus })
+                if (!(await handleSave({ assignedOperator: null, status: newStatus }))) return
                 setStatus(newStatus)
                 setAssignedOperator(null)
                 setLastUnassignedOperatorId(assignedOperator)

@@ -132,7 +132,9 @@ export default function AssetSplitView({
                 </div>
             </div>
             {isSplit && (
-                <div className="min-h-0 min-w-0 border-l border-border-light">
+                <div
+                    className={`min-h-0 min-w-0 border-l border-border-light ${isExpanded ? 'relative z-dropdown' : ''}`}
+                >
                     {showRecord && (
                         <RecordView
                             key={recordId}
