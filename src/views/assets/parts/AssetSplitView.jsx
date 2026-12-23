@@ -39,16 +39,18 @@ export default function AssetSplitView({
     const isSplit = isWide || isExpanded || hasUnsavedChanges
 
     const { filtered, potentialMatches } = filteredResult
+    const { searchText, selectedPlant, statusFilter } = filters
     const inQuickFilter = (id) => filtered.filter(config.quickFilters.find((option) => option.id === id).matches)
     const options = config.quickFilters.map(({ id, label }) => ({ count: inQuickFilter(id).length, id, label }))
     const items = inQuickFilter(quickFilter)
-    const inList = [...items, ...potentialMatches]
+    // Search looks past the quick filter as it does past the filters above.
+    const outside = searchText ? [...filtered.filter((item) => !items.includes(item)), ...potentialMatches] : []
+    const inList = [...items, ...outside]
     const activeId = chosenId || inList[0]?.id || null
     const activeItem = [...filtered, ...potentialMatches].find((item) => item.id === activeId)
 
     // A new search or filter moves to its first truck, unless the open one is still in the list or
     // has changes to save.
-    const { searchText, selectedPlant, statusFilter } = filters
     useEffect(() => {
         if (!hasUnsavedChanges) setChosenId((id) => (inList.some((item) => item.id === id) ? id : null))
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -83,14 +85,14 @@ export default function AssetSplitView({
     const handleUnsavedChange = useCallback(
         (isUnsaved) => {
             setHasUnsavedChanges(isUnsaved)
-            if (isUnsaved) setChosenId(recordId)
+            if (isUnsaved) setChosenId((id) => id ?? recordId)
         },
         [recordId]
     )
     const handleChange = useCallback(
         (values) => {
             fleetRef.current = null
-            setChosenId(recordId)
+            setChosenId((id) => id ?? recordId)
             onItemChange(values)
         },
         [onItemChange, recordId]
@@ -122,7 +124,7 @@ export default function AssetSplitView({
                             items={items}
                             onChoose={choose}
                             operators={operators}
-                            outside={potentialMatches}
+                            outside={outside}
                         />
                     ) : (
                         <AssetEmptyState config={config} filters={filters} onAdd={onAdd} />
