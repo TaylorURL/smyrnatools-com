@@ -124,7 +124,6 @@ export default function NavigationBar({
                         type="button"
                         onClick={() => onSelect('MyAccount')}
                         data-tutorial-target="account-nav"
-                        aria-label={[userName, 'My Account'].filter(Boolean).join(', ')}
                         title={userName || 'My Account'}
                         aria-current={isAccount ? 'page' : undefined}
                         className={`flex h-9 items-center gap-2 rounded-[4px] border-none px-1 text-[13px] text-white transition-colors duration-150 hover:bg-white/[0.08] ${BAR_FOCUS} ${isAccount ? 'bg-white/[0.12]' : 'bg-transparent'}`}

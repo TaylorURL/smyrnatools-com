@@ -4,8 +4,9 @@ import Badge from '../../../components/badges/Badge'
 import { getStatusTone } from '../../../constants/statuses/StatusPaletteConstants'
 import AssetStatsUtility, { daysSince, displayStatus } from '../../../utils/statistics/AssetStatisticsUtility'
 
-const CELL = 'border-b border-border-light px-2 py-1'
-/** The plant has a column of its own where there is room, and sits under the driver where not. */
+const CELL = 'border-b border-border-light px-2 py-0'
+/** The plant and the marks have columns of their own where there is room, and sit under the driver
+ *  where not. */
 const WIDE_ONLY = 'hidden [@container(min-width:460px)]:table-cell'
 const NARROW_ONLY = '[@container(min-width:460px)]:hidden'
 
@@ -30,6 +31,34 @@ function QueueListRow({ isActive, isFirst, item, onChoose, operatorName, primary
     const issues = Number(item.openIssuesCount || 0)
     const comments = Number(item.commentsCount || 0)
     const plant = item.assignedPlant || 'No Plant'
+    const marks = (
+        <span className="inline-flex items-center gap-2">
+            {issues > 0 && (
+                <Mark
+                    icon="fa-wrench"
+                    label={`${issues} Open ${issues === 1 ? 'Issue' : 'Issues'}`}
+                    tone="text-status-danger"
+                >
+                    {issues}
+                </Mark>
+            )}
+            {comments > 0 && (
+                <Mark
+                    icon="fa-comment"
+                    label={`${comments} ${comments === 1 ? 'Comment' : 'Comments'}`}
+                    tone="text-text-tertiary"
+                >
+                    {comments}
+                </Mark>
+            )}
+            {item.status !== 'Retired' && !item.isVerified?.() && (
+                <Mark icon="fa-hourglass-half" label="Not Verified" tone="text-status-warning" />
+            )}
+            {AssetStatsUtility.isServiceOverdue(item.lastServiceDate) && item.status !== 'Retired' && (
+                <Mark icon="fa-calendar-xmark" label="Service Overdue" tone="text-status-danger" />
+            )}
+        </span>
+    )
     return (
         <tr
             onClick={() => onChoose(item.id)}
@@ -51,39 +80,21 @@ function QueueListRow({ isActive, isFirst, item, onChoose, operatorName, primary
                 <span className={`block truncate ${operatorName ? '' : 'text-text-secondary'}`} title={operatorName}>
                     {operatorName || 'No Driver'}
                 </span>
-                <span className={`block font-mono text-xs text-text-secondary ${NARROW_ONLY}`}>{plant}</span>
+                <span className={`flex items-center gap-3 pb-1 text-xs ${NARROW_ONLY}`}>
+                    <span className="font-mono text-text-secondary">{plant}</span>
+                    {marks}
+                </span>
             </td>
             <td className={`${CELL} ${WIDE_ONLY} font-mono text-text-secondary`}>{plant}</td>
             <td className={`${CELL} whitespace-nowrap`}>
-                <Badge tone={getStatusTone(status)}>{days === null ? status : `${status} · ${days}d`}</Badge>
+                <Badge tone={getStatusTone(status)}>
+                    {days === null ? status : `${status} · ${days === 0 ? 'Today' : `${days}d`}`}
+                </Badge>
             </td>
-            <td className={`${CELL} whitespace-nowrap pr-4 text-right text-xs tabular-nums text-text-primary`}>
-                <span className="inline-flex items-center gap-2">
-                    {issues > 0 && (
-                        <Mark
-                            icon="fa-wrench"
-                            label={`${issues} Open ${issues === 1 ? 'Issue' : 'Issues'}`}
-                            tone="text-status-danger"
-                        >
-                            {issues}
-                        </Mark>
-                    )}
-                    {comments > 0 && (
-                        <Mark
-                            icon="fa-comment"
-                            label={`${comments} ${comments === 1 ? 'Comment' : 'Comments'}`}
-                            tone="text-text-tertiary"
-                        >
-                            {comments}
-                        </Mark>
-                    )}
-                    {item.status !== 'Retired' && !item.isVerified?.() && (
-                        <Mark icon="fa-hourglass-half" label="Not Verified" tone="text-status-warning" />
-                    )}
-                    {AssetStatsUtility.isServiceOverdue(item.lastServiceDate) && item.status !== 'Retired' && (
-                        <Mark icon="fa-calendar-xmark" label="Service Overdue" tone="text-status-danger" />
-                    )}
-                </span>
+            <td
+                className={`${CELL} ${WIDE_ONLY} whitespace-nowrap pr-4 text-right text-xs tabular-nums text-text-primary`}
+            >
+                {marks}
             </td>
         </tr>
     )
@@ -155,7 +166,13 @@ export default function AssetQueueList({ activeId, config, filters, items, onCho
                     <SortHeading filters={filters} label="Driver" sortLabel="Operator" />
                     <SortHeading className={WIDE_ONLY} filters={filters} label="Plant" sortLabel="Plant" />
                     <SortHeading filters={filters} label="Status" sortLabel="Status" />
-                    <SortHeading align="justify-end pr-4" filters={filters} label="Attention" sortLabel="Verified" />
+                    <SortHeading
+                        align="justify-end pr-4"
+                        className={WIDE_ONLY}
+                        filters={filters}
+                        label="Attention"
+                        sortLabel="Verified"
+                    />
                 </tr>
             </thead>
             <tbody>{items.map(renderRow)}</tbody>

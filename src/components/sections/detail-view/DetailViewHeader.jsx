@@ -36,7 +36,7 @@ export default function DetailViewHeader({
                     </button>
                 )}
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pb-4">
-                    <div className="min-w-0 shrink grow basis-36 md:basis-64">
+                    <div className={`min-w-0 shrink grow ${docked ? 'basis-28' : 'basis-36 md:basis-64'}`}>
                         <Heading
                             className={`m-0 break-words font-heading text-[20px] font-semibold leading-tight text-text-primary ${docked ? '' : 'md:text-[26px]'}`}
                         >

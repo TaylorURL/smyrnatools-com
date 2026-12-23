@@ -235,7 +235,6 @@ function MixerDetailView({
                     isVerified={isVerified}
                     mixer={data.mixer}
                     onVerify={actions.handleVerifyMixer}
-                    openIssueCount={data.issues?.length}
                     plantText={buildPlantDisplayText(data.plants, data.mixer.assignedPlant)}
                     statusChangedAt={
                         initialMixer?.status === data.mixer.status ? statusChangedAt : new Date().toISOString()

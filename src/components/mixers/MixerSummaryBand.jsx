@@ -20,14 +20,13 @@ function Fact({ children, label, note }) {
 const dayCount = (days) => (days === 0 ? 'Since Today' : `${days} ${days === 1 ? 'Day' : 'Days'}`)
 
 /** What a truck's record says at a glance, as last saved: status and how long, plant, driver,
- *  verification with its button, service and open issues. */
+ *  verification with its button, and service. */
 export default function MixerSummaryBand({
     canVerify,
     driverName,
     isVerified,
     mixer,
     onVerify,
-    openIssueCount,
     plantText,
     statusChangedAt
 }) {
@@ -63,7 +62,6 @@ export default function MixerSummaryBand({
             <Fact label="Last Service" note={isOverdue ? 'Overdue' : null}>
                 {mixer.lastServiceDate ? formatCentralDate(mixer.lastServiceDate) : 'Not Recorded'}
             </Fact>
-            <Fact label="Open Issues">{openIssueCount ?? '…'}</Fact>
         </dl>
     )
 }
