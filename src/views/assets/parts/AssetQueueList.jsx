@@ -5,8 +5,8 @@ import { getStatusTone } from '../../../constants/statuses/StatusPaletteConstant
 import AssetStatsUtility, { daysSince, displayStatus } from '../../../utils/statistics/AssetStatisticsUtility'
 
 const CELL = 'border-b border-border-light px-2 py-0'
-/** The plant and the marks have columns of their own where there is room, and sit under the driver
- *  where not. */
+/** The plant and the marks have columns of their own where there is room, and share the
+ *  others' where not. */
 const WIDE_ONLY = 'hidden [@container(min-width:460px)]:table-cell'
 const NARROW_ONLY = '[@container(min-width:460px)]:hidden'
 
@@ -80,16 +80,14 @@ function QueueListRow({ isActive, isFirst, item, onChoose, operatorName, primary
                 <span className={`block truncate ${operatorName ? '' : 'text-text-secondary'}`} title={operatorName}>
                     {operatorName || 'No Driver'}
                 </span>
-                <span className={`flex items-center gap-3 pb-1 text-xs ${NARROW_ONLY}`}>
-                    <span className="font-mono text-text-secondary">{plant}</span>
-                    {marks}
-                </span>
+                <span className={`block font-mono text-xs text-text-secondary ${NARROW_ONLY}`}>{plant}</span>
             </td>
             <td className={`${CELL} ${WIDE_ONLY} font-mono text-text-secondary`}>{plant}</td>
-            <td className={`${CELL} whitespace-nowrap`}>
+            <td className={`${CELL} whitespace-nowrap [@container_(max-width:459px)]:py-2`}>
                 <Badge tone={getStatusTone(status)}>
                     {days === null ? status : `${status} · ${days === 0 ? 'Today' : `${days}d`}`}
                 </Badge>
+                <span className={`mt-1 block text-xs tabular-nums empty:hidden ${NARROW_ONLY}`}>{marks}</span>
             </td>
             <td
                 className={`${CELL} ${WIDE_ONLY} whitespace-nowrap pr-4 text-right text-xs tabular-nums text-text-primary`}

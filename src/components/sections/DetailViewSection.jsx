@@ -171,7 +171,9 @@ function DetailViewSection({
                         <BusyNote className="flex-1">{loadingMessage}</BusyNote>
                     ) : (
                         <>
-                            <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-bg-secondary px-4 py-4 md:px-6 md:py-6">
+                            <main
+                                className={`min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-bg-secondary p-4 ${docked ? '' : 'md:p-6'}`}
+                            >
                                 <div className="w-full animate-dv-fade-in">{children}</div>
                             </main>
                             <DetailViewMobileNav

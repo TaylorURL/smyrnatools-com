@@ -143,7 +143,6 @@ function MixerDetailView({
         )
     }
 
-    const savedOperator = data.mixer.assignedOperator
     const isVerified = Mixer.ensureInstance(data.mixer).isVerified()
 
     return (
@@ -231,7 +230,9 @@ function MixerDetailView({
             <div className="flex flex-col gap-4 [container-type:inline-size]">
                 <MixerSummaryBand
                     canVerify={canEditMixer}
-                    driverName={savedOperator ? actions.getOperatorName(savedOperator) : null}
+                    driverName={
+                        data.operators.find(({ employeeId }) => employeeId === data.mixer.assignedOperator)?.name
+                    }
                     isVerified={isVerified}
                     mixer={data.mixer}
                     onVerify={actions.handleVerifyMixer}
