@@ -77,7 +77,7 @@ export function useMyAccountLoad({ preferences, updatePreferences, userId }) {
                 const currentOS = getOSName(userAgent)
                 const currentDevice = getDeviceType(userAgent)
                 const { data: existingSessions } = await Database.from('users_sessions')
-                    .select('*')
+                    .select('id, browser, os, device')
                     .eq('user_id', uid)
                     .gte('last_active', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
                     .order('last_active', { ascending: false })
@@ -105,7 +105,7 @@ export function useMyAccountLoad({ preferences, updatePreferences, userId }) {
                 if (cancelled) return
                 setCurrentSessionId(currentSessId)
                 const { data: userSessions } = await Database.from('users_sessions')
-                    .select('*')
+                    .select('id, browser, os, device, last_active, created_at')
                     .eq('user_id', uid)
                     .gte('last_active', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
                     .order('last_active', { ascending: false })
