@@ -32,20 +32,23 @@ export const getCentralDay = (value: Date | string | number = new Date()) => {
     return `${year}-${month}-${day}`
 }
 
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/
+
 /** Formats a stored `YYYY-MM-DD` date in UTC, so a time zone can't show it as the day before. */
 export const formatCentralCalendarDate = (
     value: string,
     options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }
 ) => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value ?? ''))) return ''
+    if (!DATE_ONLY.test(String(value ?? ''))) return ''
     return new Date(`${value}T00:00:00Z`).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' })
 }
 
-/** An instant, written as the yard read it. */
+/** An instant, written as the yard read it. A stored date with no time is that calendar day. */
 export const formatCentralDate = (
     value: Date | string | number,
     options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }
 ) => {
+    if (typeof value === 'string' && DATE_ONLY.test(value)) return formatCentralCalendarDate(value, options)
     const at = value instanceof Date ? value : new Date(value)
     if (Number.isNaN(at.getTime())) return ''
     return at.toLocaleDateString('en-US', { ...options, timeZone: PLAN_TIME_ZONE })
