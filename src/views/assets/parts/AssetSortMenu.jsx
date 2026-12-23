@@ -1,19 +1,22 @@
 import React from 'react'
 
 import { FilterSelect } from '../../../components/sections/top-section/FilterSelect'
+import { MobileFilterItem } from '../../../components/sections/top-section/MobileFilterItem'
+import { useIsMobile } from '../../../hooks/devices/useIsMobile'
 
 /** Sorts a list by something it may have no column for, in list and card view. */
 export default function AssetSortMenu({ filters, options }) {
+    const isMobile = useIsMobile()
     const isAscending = filters.sortDirection === 'asc'
     const direction = isAscending ? 'Ascending' : 'Descending'
-    return (
-        <div className="flex items-center gap-2 max-md:w-full">
+    const menu = (
+        <div className="flex items-center gap-2">
             <FilterSelect
                 ariaLabel="Sort"
                 onChange={filters.handleSortChange}
                 options={[
                     { label: 'Default Order', value: '' },
-                    ...options.map((label) => ({ label: `Sort by ${label}`, value: label }))
+                    ...options.map((label) => ({ label: isMobile ? label : `Sort by ${label}`, value: label }))
                 ]}
                 value={filters.sortKey}
             />
@@ -32,5 +35,12 @@ export default function AssetSortMenu({ filters, options }) {
                 </button>
             )}
         </div>
+    )
+    return isMobile ? (
+        <MobileFilterItem label="Sort" fullWidth>
+            {menu}
+        </MobileFilterItem>
+    ) : (
+        menu
     )
 }

@@ -57,7 +57,7 @@ function ColumnHeading({ label, width, sortDirection, onSort }) {
             aria-sort={sortDirection && (sortDirection === 'asc' ? 'ascending' : 'descending')}
             className="sticky top-[var(--heading-top)] z-20 border-b border-border-light bg-bg-tertiary p-0 text-xs font-medium text-text-secondary"
         >
-            {onSort ? (
+            {onSort && label !== 'More' ? (
                 <button
                     type="button"
                     onClick={() => onSort(label)}

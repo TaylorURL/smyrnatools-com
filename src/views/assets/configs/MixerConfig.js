@@ -74,7 +74,7 @@ const MixerConfig = {
             return 0
         },
         'Truck #': (a, b) => (parseFloat(a.truckNumber) || 0) - (parseFloat(b.truckNumber) || 0),
-        VIN: (a, b) => ValidationUtility.compareVINs(a.vinNumber, b.vinNumber),
+        VIN: (a, b) => ValidationUtility.compareVINs(a.vin, b.vin),
         Verified: (a, b) => {
             const aVal = a.status === 'Retired' ? 0 : a.isVerified?.() ? 2 : 1
             const bVal = b.status === 'Retired' ? 0 : b.isVerified?.() ? 2 : 1
@@ -216,11 +216,11 @@ const MixerConfig = {
         Plant: 'assignedPlant',
         Status: 'status',
         'Truck #': 'truckNumber',
-        VIN: 'vinNumber',
+        VIN: 'vin',
         Verified: null
     },
 
-    sortMenu: ['Truck #', 'Plant', 'Driver', 'Status', 'Hours', 'Issues', 'Comments', 'Cleanliness', 'VIN'],
+    sortMenu: ['Truck #', 'Plant', 'Driver', 'Status', 'Hours', 'Issues', 'Comments', 'Verified', 'Cleanliness', 'VIN'],
 
     specialStatusFilters: {
         'At Shop': (item) => item.status === 'In Shop' && (item.shopStatus === 'in_shop' || !item.shopStatus),
