@@ -3,7 +3,7 @@
 
 export const MILLIS_PER_DAY = 1000 * 60 * 60 * 24
 
-export const RETIRED_STATUSES = ['Retired', 'Terminated']
+export const RETIRED_STATUSES = ['Retired', 'Sold', 'Terminated']
 
 const STATUS_PRIORITY: Record<string, number> = {
     Active: 0,
@@ -20,7 +20,7 @@ const VALID_STATUSES = ['Active', 'Spare', 'In Shop', 'Retired']
  *  asset's `shopStatus` column. */
 export const SHOP_SUB_LABELS: Record<string, string> = {
     down_in_yard: 'Down In Yard',
-    in_shop: 'In Shop',
+    in_shop: 'At Shop',
     ready_for_pickup: 'Ready For Pickup',
     third_party: 'Third Party Work',
     waiting_for_shop: 'Waiting For Shop'

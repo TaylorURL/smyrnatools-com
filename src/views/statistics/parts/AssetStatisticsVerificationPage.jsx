@@ -11,7 +11,7 @@ const displayStatus = (item) => {
     if (status !== 'In Shop') return status
     const map = {
         down_in_yard: 'Down In Yard',
-        in_shop: 'In Shop',
+        in_shop: 'At Shop',
         ready_for_pickup: 'Ready For Pickup',
         third_party: 'Third Party Work',
         waiting_for_shop: 'Waiting For Shop'

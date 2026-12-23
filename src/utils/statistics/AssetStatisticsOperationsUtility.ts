@@ -170,7 +170,7 @@ export const computeHoursStats = (
     }
 }
 
-const SHOP_SUB_STATUS_ORDER = ['In Shop', 'Third Party Work', 'Ready For Pickup', 'Waiting For Shop', 'Down In Yard']
+const SHOP_SUB_STATUS_ORDER = ['At Shop', 'Third Party Work', 'Ready For Pickup', 'Waiting For Shop', 'Down In Yard']
 const SHOP_TENURE_ORDER = ['0–3d', '4–7d', '8–14d', '15–30d', '31–60d', '> 60d']
 const SHOP_STUCK_THRESHOLD_DAYS = 30
 
@@ -251,7 +251,7 @@ export const computeShopPerformance = (
             totalTenureSamples += 1
         }
         if (!supportsSubStatuses) return
-        const label = SHOP_SUB_LABELS[item.shopStatus || 'in_shop'] || 'In Shop'
+        const label = SHOP_SUB_LABELS[item.shopStatus || 'in_shop'] || 'At Shop'
         subStatusCounts.set(label, (subStatusCounts.get(label) || 0) + 1)
         if (tenure != null) {
             subStatusTenureSum.set(label, (subStatusTenureSum.get(label) || 0) + tenure)

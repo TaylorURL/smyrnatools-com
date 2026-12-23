@@ -6,7 +6,7 @@ import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
 /** Maps a mixer shop sub-status to its human label, matching the list view. */
 const SHOP_STATUS_LABELS = {
     down_in_yard: 'Down In Yard',
-    in_shop: 'In Shop',
+    in_shop: 'At Shop',
     ready_for_pickup: 'Ready For Pickup',
     third_party: 'Third Party Work',
     waiting_for_shop: 'Waiting For Shop'
@@ -36,7 +36,7 @@ function tractorLabel(tractorId, context) {
 /** Mirrors the list view's combined status / shop sub-status display. */
 function mixerStatusLabel(item) {
     if (item.status !== 'In Shop') return item.status
-    return SHOP_STATUS_LABELS[item.shopStatus] ?? 'In Shop'
+    return SHOP_STATUS_LABELS[item.shopStatus] ?? 'At Shop'
 }
 
 /** Verification state, preferring the row's attached method to match the UI. */

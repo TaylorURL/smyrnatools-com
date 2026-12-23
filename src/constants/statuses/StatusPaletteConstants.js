@@ -4,6 +4,7 @@
 /** Status name → Badge tone. */
 export const STATUS_TONE = {
     Active: 'success',
+    'At Shop': 'info',
     'Down In Yard': 'danger',
     'In Shop': 'info',
     'Light Duty': 'warning',
@@ -23,6 +24,7 @@ export const STATUS_TONE = {
 /** Status name → CSS colour, from the themed `--status-*` tokens so it follows dark mode. */
 export const STATUS_COLOR = {
     Active: 'var(--status-active)',
+    'At Shop': 'var(--status-shop)',
     'Down In Yard': 'var(--status-danger)',
     'In Shop': 'var(--status-shop)',
     'Light Duty': 'var(--status-warning)',
