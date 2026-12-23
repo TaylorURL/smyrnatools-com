@@ -19,13 +19,17 @@ const NAME = 'py-2 pl-4 pr-1 text-left max-sm:whitespace-normal'
  *  doesn't have shows as a dash. */
 export default function DashboardFleetPanel({ fleetKeys, stats }) {
     const sum = (key) => fleetKeys.reduce((total, fleetKey) => total + (stats[fleetKey]?.[key] || 0), 0)
+    const verifiedFleets = fleetKeys
+        .filter((fleetKey) => YARD_FLEETS[fleetKey].verified)
+        .map((fleetKey) => YARD_FLEETS[fleetKey].label)
+        .join(' and ')
     return (
         <Panel
             title="Fleet"
             innerClassName="p-0"
             right={
                 <span className="text-xs tabular-nums text-text-secondary">
-                    {stats.overallAllocationPercent}% In Use · {stats.verificationAverage}% Verified
+                    {stats.overallAllocationPercent}% In Use · {stats.verifiedPercent}% of {verifiedFleets} Verified
                 </span>
             }
         >

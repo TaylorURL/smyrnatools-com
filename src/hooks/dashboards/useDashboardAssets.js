@@ -92,23 +92,18 @@ export function useDashboardAssets({
                             operatorName: o.name || '',
                             operatorPlant: o.plantCode || '',
                             operatorPosition: o.position || '',
-                            trainerName: trainer?.name || '',
-                            trainerPlant: trainer?.plantCode || ''
+                            trainerName: trainer?.name || ''
                         }
                     })
                 setTrainingOperators(training)
                 const pending = ops
                     .filter((o) => o.status === 'Pending Start')
-                    .map((o) => {
-                        const trainer = o.assignedTrainer ? operatorsById.get(o.assignedTrainer) : null
-                        return {
-                            id: o.employeeId,
-                            operatorName: o.name || '',
-                            operatorPlant: o.plantCode || '',
-                            pendingDate: o.pendingStartDate || '',
-                            trainerPlant: trainer?.plantCode || ''
-                        }
-                    })
+                    .map((o) => ({
+                        id: o.employeeId,
+                        operatorName: o.name || '',
+                        operatorPlant: o.plantCode || '',
+                        pendingDate: o.pendingStartDate || ''
+                    }))
                 setPendingStartOperators(pending)
                 computeStats()
                 try {

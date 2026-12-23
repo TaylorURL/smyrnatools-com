@@ -5,13 +5,9 @@ import DashboardUtility from '../../utils/dashboards/DashboardUtility'
 import AssetStatsUtility from '../../utils/statistics/AssetStatisticsUtility'
 import VerifiedUtility from '../../utils/verifications/VerifiedUtility'
 
-const filterByPlantSet = (operators, plantSet, plantField, trainerField = null) =>
-    operators.filter(
-        (o) =>
-            plantSet.size === 0 ||
-            plantSet.has(String(o[plantField] || '').trim()) ||
-            (trainerField && plantSet.has(String(o[trainerField] || '').trim()))
-    )
+const filterByPlantSet = (operators, plantSet) =>
+    operators.filter((o) => plantSet.size === 0 || plantSet.has(String(o.operatorPlant || '').trim()))
+
 /**
  * Computes per-plant notification alerts (unverified mixers, overdue service, pending operators,
  * unassigned operators, training operators, long-term shop assets, assets with most issues).
@@ -45,8 +41,8 @@ export function usePlantNotifications({
             )
             .slice(0, 10)
             .map((m) => ({ id: m.id, plantCode: m.plantCode, truckNumber: m.truckNumber, type: 'Mixer' }))
-        const pendingOps = filterByPlantSet(pendingStartOperators, plantSet, 'operatorPlant', 'trainerPlant')
-        const trainingOps = filterByPlantSet(trainingOperators, plantSet, 'operatorPlant', 'trainerPlant')
+        const pendingOps = filterByPlantSet(pendingStartOperators, plantSet)
+        const trainingOps = filterByPlantSet(trainingOperators, plantSet)
         const assetsWithIssues = assetIssueDetails
             .filter((a) => {
                 if (!consider(a.plant)) return false

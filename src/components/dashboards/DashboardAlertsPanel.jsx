@@ -130,7 +130,7 @@ export default function DashboardAlertsPanel({
             rows.push({
                 id: 'FLEET',
                 key: 'shop',
-                message: 'In-shop count crossed bottleneck threshold',
+                message: 'More mixers in shop than spare',
                 metric: `${shopIssue.inShopCount} / ${shopIssue.spareCount}`,
                 severity: 'danger'
             })

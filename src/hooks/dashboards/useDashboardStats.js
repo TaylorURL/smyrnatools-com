@@ -190,12 +190,10 @@ export function useDashboardStats({ createFilterFn, dashboardRegionCode, updateP
         ).length
         const mixersVerifiedPercent = CALC_PERCENT(mixersTotals.verified, mixersAvailable)
         const tractorsVerifiedPercent = CALC_PERCENT(tractorsTotals.verified, tractorsAvailable)
-        const verifiedValues = []
-        if (!isAggregate && mixersTotals.total) verifiedValues.push(mixersVerifiedPercent)
-        if (tractorsTotals.total) verifiedValues.push(tractorsVerifiedPercent)
-        const verificationAvg = verifiedValues.length
-            ? Math.round(verifiedValues.reduce((a, b) => a + b, 0) / verifiedValues.length)
-            : 0
+        const verifiedPercent = CALC_PERCENT(
+            tractorsTotals.verified + (isAggregate ? 0 : mixersTotals.verified),
+            tractorsAvailable + (isAggregate ? 0 : mixersAvailable)
+        )
         let openIssuesTotal = isAggregate ? 0 : mixersTotals.issues
         openIssuesTotal += tractorsTotals.issues + trailersTotals.issues + equipmentTotals.issues + pickupsTotals.issues
         let overdueTotal = isAggregate ? 0 : mixersTotals.overdue
@@ -239,7 +237,7 @@ export function useDashboardStats({ createFilterFn, dashboardRegionCode, updateP
                 verifiedPercent: tractorsVerifiedPercent
             },
             trailers: { ...trailersTotals, allocationPercent: trailersAllocationPercent },
-            verificationAverage: verificationAvg
+            verifiedPercent
         })
         prevSnapshotRef.current = { fleet: fleetTotal }
     }, [dashboardRegionCode, updatePlantSet, createFilterFn])
