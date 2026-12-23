@@ -4,7 +4,7 @@ import TopSection from '../../../components/sections/TopSection'
 import AssetExtraTypeFilter from './AssetExtraTypeFilter'
 import AssetTopActions from './AssetTopActions'
 
-const STATUS_PILL_MAP = { Active: 'Active', Shop: 'In Shop', Spare: 'Spare' }
+const STATUS_PILLS = ['Active', 'In Shop', 'Spare']
 
 /** `TopSection` for assets: badge, recap and export buttons, the extra filter, and saved filters. */
 export default function AssetTopSection({
@@ -47,14 +47,14 @@ export default function AssetTopSection({
     ) : undefined
 
     const handlePillClick = (label) => {
-        if (label === 'Unassigned' && canShowOperatorBadge) {
+        if (label === 'Unassigned Operators' && canShowOperatorBadge) {
             onOpenEmbeddedOperators()
         } else if (label === 'Total') {
             filters.setStatusFilter('')
             updateFilter?.('statusFilter', '')
-        } else if (STATUS_PILL_MAP[label]) {
-            filters.setStatusFilter(STATUS_PILL_MAP[label])
-            updateFilter?.('statusFilter', STATUS_PILL_MAP[label])
+        } else if (STATUS_PILLS.includes(label)) {
+            filters.setStatusFilter(label)
+            updateFilter?.('statusFilter', label)
         }
     }
 

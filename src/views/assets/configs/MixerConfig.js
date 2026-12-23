@@ -1,16 +1,19 @@
 import { MixerService } from '../../../services/mixers/MixerService'
 import CleanupUtility from '../../../utils/assets/CleanupUtility'
-import { formatCentralDate } from '../../../utils/plans/PlanUtility'
+import { groupMixers } from '../../../utils/mixers/MixerGroupUtility'
 import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
 import { ValidationUtility } from '../../../utils/validations/ValidationUtility'
 import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
 import MixerAddView from '../../mixers/MixerAddView'
 import MixerDetailView from '../../mixers/MixerDetailView'
+import MixerListRow from '../../mixers/parts/MixerListRow'
 
 const MixerConfig = {
     AddView: MixerAddView,
 
     DetailView: MixerDetailView,
+
+    ListRow: MixerListRow,
 
     addButtonLabel: 'Add Mixer',
 
@@ -31,7 +34,7 @@ const MixerConfig = {
     channelName: 'mixers-realtime-changes',
 
     customSortComparators: {
-        Operator: (a, b, { operators }) => {
+        Driver: (a, b, { operators }) => {
             const aVal = operators?.find((op) => op.employeeId === a.assignedOperator)?.name || ''
             const bVal = operators?.find((op) => op.employeeId === b.assignedOperator)?.name || ''
             return aVal.localeCompare(bVal)
@@ -74,7 +77,6 @@ const MixerConfig = {
             return 0
         },
         'Truck #': (a, b) => (parseFloat(a.truckNumber) || 0) - (parseFloat(b.truckNumber) || 0),
-        VIN: (a, b) => ValidationUtility.compareVINs(a.vinNumber, b.vinNumber),
         Verified: (a, b) => {
             const aVal = a.status === 'Retired' ? 0 : a.isVerified?.() ? 2 : 1
             const bVal = b.status === 'Retired' ? 0 : b.isVerified?.() ? 2 : 1
@@ -109,33 +111,7 @@ const MixerConfig = {
 
     getModalIdentifier: (item) => item.truckNumber || 'Unknown',
 
-    gridCardFields: [
-        { getValue: (_item, ctx) => ctx.plantName || '---', label: 'Plant' },
-        {
-            getValue: (item) => (item.lastServiceDate ? formatCentralDate(item.lastServiceDate) : 'Unknown'),
-            isOverdue: (item) => AssetStatsUtility.isServiceOverdue(item.lastServiceDate),
-            label: 'Last Service'
-        },
-        {
-            getValue: (item) => item.cleanlinessRating || 0,
-            getWarning: (item) =>
-                item.cleanlinessRating && item.cleanlinessRating < 3 && item.status !== 'Retired' ? 'Dirty' : null,
-            label: 'Cleanliness',
-            type: 'stars'
-        },
-        {
-            getValue: (item) =>
-                typeof item.hours === 'number' && Number.isFinite(item.hours)
-                    ? item.hours.toLocaleString()
-                    : 'Not Recorded',
-            label: 'Hours'
-        },
-        {
-            getValue: (item) => (item.lastChipDate ? formatCentralDate(item.lastChipDate) : 'Unknown'),
-            isOverdue: (item) => AssetStatsUtility.isServiceOverdue(item.lastChipDate, 90),
-            label: 'Last Chip'
-        }
-    ],
+    groupItems: groupMixers,
 
     hasEmbeddedMode: true,
 
@@ -164,62 +140,9 @@ const MixerConfig = {
     key: 'mixer',
 
     listConfig: {
-        colWidths: ['10%', '9%', '13%', '20%', '10%', '7%', '13%', '8%', '10%'],
-        columns: [
-            { key: 'assignedPlant', label: 'Plant', type: 'plant' },
-            { copyTitle: 'Copy truck number', key: 'truckNumber', label: 'Truck #', type: 'truckNumber' },
-            {
-                getDisplayStatus: (item) => {
-                    if (item.status !== 'In Shop') return item.status
-                    switch (item.shopStatus) {
-                        case 'down_in_yard':
-                            return 'Down In Yard'
-                        case 'waiting_for_shop':
-                            return 'Waiting For Shop'
-                        case 'third_party':
-                            return 'Third Party Work'
-                        case 'ready_for_pickup':
-                            return 'Ready For Pickup'
-                        case 'in_shop':
-                        default:
-                            return 'In Shop'
-                    }
-                },
-                key: 'status',
-                label: 'Status',
-                type: 'status'
-            },
-            {
-                key: 'assignedOperator',
-                label: 'Operator',
-                lookupField: 'assignedOperator',
-                type: 'operator'
-            },
-            {
-                dirtyWarning: true,
-                key: 'cleanlinessRating',
-                label: 'Cleanliness',
-                naForRetired: true,
-                ratingField: 'cleanlinessRating',
-                type: 'stars'
-            },
-            {
-                getValue: (item) =>
-                    typeof item.hours === 'number' && Number.isFinite(item.hours) ? item.hours.toLocaleString() : null,
-                key: 'hours',
-                label: 'Hours',
-                type: 'number'
-            },
-            {
-                getValue: (item) => item.vinNumber || item.vin,
-                key: 'vin',
-                label: 'VIN',
-                type: 'vin'
-            },
-            { key: 'verified', label: 'Verified', type: 'verified' },
-            { key: '_actions', label: 'More', type: 'actions' }
-        ],
-        headerLabels: ['Plant', 'Truck #', 'Status', 'Operator', 'Cleanliness', 'Hours', 'VIN', 'Verified', 'More']
+        colWidths: ['9%', '8%', '26%', '17%', '9%', '8%', '9%', '9%', '5%'],
+        columns: [{ key: 'truckNumber', label: 'Truck #' }],
+        headerLabels: ['Truck #', 'Plant', 'Driver', 'Status', 'Hours', 'Issues', 'Comments', 'Verified', 'More']
     },
 
     operatorConfig: {
@@ -286,14 +209,14 @@ const MixerConfig = {
     singularLabel: 'Mixer',
 
     sortMappings: {
-        Cleanliness: 'cleanlinessRating',
+        Comments: 'commentsCount',
+        Driver: 'assignedOperator',
         Hours: 'hours',
+        Issues: 'openIssuesCount',
         More: null,
-        Operator: 'assignedOperator',
         Plant: 'assignedPlant',
         Status: 'status',
         'Truck #': 'truckNumber',
-        VIN: 'vinNumber',
         Verified: null
     },
 

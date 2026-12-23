@@ -64,8 +64,8 @@ describe('CommentModalSection', () => {
             makeService([
                 { author: 'u1', created_at: daysAgo(2), id: 'a', permanent: false, text: 'Brakes checked.' },
                 {
-                    auto_resolved: true,
                     author: 'u1',
+                    auto_resolved: true,
                     created_at: daysAgo(100),
                     id: 'b',
                     permanent: false,

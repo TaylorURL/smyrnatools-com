@@ -1,6 +1,8 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useLayoutEffect, useRef, useState } from 'react'
 
+import GroupHeading from './GroupHeading'
+
 const BASE_ROW_DELAY_MS = 80
 const MIN_ROW_DELAY_MS = 6
 const DECAY_FACTOR = 0.88
@@ -87,12 +89,17 @@ const PINNED_COLUMN = [
 /** The table of every list page: one card, headings that stay in view and cells of one size.
  *  `renderRow` returns a `<tr>` whose cells set only their own weight and colour. `colWidths` are
  *  hints; a column grows when its content needs it. `pinnedColumn` is the index of the column that
- *  names the record. */
+ *  names the record. `groups` puts the rows under headings that stay in view and fold; `isDense` is
+ *  for rows that never need more than one line. */
 function ListViewModeSection({
     colWidths,
+    foldedKeys,
+    groups,
+    isDense = false,
     items,
     labels,
     onSort,
+    onToggleGroup,
     pinnedColumn = 0,
     renderRow,
     sortDirection,
@@ -100,13 +107,20 @@ function ListViewModeSection({
 }) {
     const cardRef = useRef(null)
     const boxHeight = useBoxHeight(cardRef)
+    const renderItem = (item, index) =>
+        React.cloneElement(renderRow(item), {
+            className: `animate-slide-in-row cursor-pointer bg-bg-primary transition-colors duration-150 motion-reduce:animate-none hover:bg-bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&:not(:last-child)>td]:border-b [&>td]:bg-inherit`,
+            style: { animationDelay: `${getRowDelay(index)}ms` }
+        })
     return (
         <div
             ref={cardRef}
             className={`isolate mx-4 mb-6 rounded-card border border-border-light bg-bg-primary md:mx-6 ${boxHeight ? `overflow-auto overscroll-auto ${PINNED_COLUMN[pinnedColumn]}` : 'overflow-clip'}`}
             style={{ '--heading-top': boxHeight ? '0px' : 'var(--sticky-cover-height, 0px)', maxHeight: boxHeight }}
         >
-            <table className="w-full border-separate border-spacing-0 text-left text-text-primary [&_td]:h-10 [&_td:has(button)]:h-12 [&_td]:border-border-light [&_td]:px-2 [&_td]:py-2 [&_td]:align-middle [&_td]:text-[13px]">
+            <table
+                className={`w-full border-separate border-spacing-0 text-left text-text-primary [&_td]:h-10 [&_td]:border-border-light [&_td]:px-2 [&_td]:align-middle [&_td]:text-[13px] ${isDense ? '[&_td]:whitespace-nowrap [&_td]:py-0' : '[&_td:has(button)]:h-12 [&_td]:py-2'}`}
+            >
                 <thead>
                     <tr>
                         {labels.map((label, index) => (
@@ -121,13 +135,28 @@ function ListViewModeSection({
                     </tr>
                 </thead>
                 <tbody>
-                    {items.map((item, index) => {
-                        const row = renderRow(item)
-                        return React.cloneElement(row, {
-                            className: `animate-slide-in-row cursor-pointer bg-bg-primary transition-colors duration-150 motion-reduce:animate-none hover:bg-bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&:not(:last-child)>td]:border-b [&>td]:bg-inherit`,
-                            style: { animationDelay: `${getRowDelay(index)}ms` }
-                        })
-                    })}
+                    {groups
+                        ? groups.map((group) => (
+                              <React.Fragment key={group.key}>
+                                  <tr>
+                                      <th
+                                          scope="rowgroup"
+                                          colSpan={labels.length}
+                                          className="sticky top-[calc(var(--heading-top)+33px)] z-20 border-b border-border-light bg-bg-secondary p-0"
+                                      >
+                                          <GroupHeading
+                                              count={group.items.length}
+                                              isFolded={foldedKeys.has(group.key)}
+                                              label={group.label}
+                                              onToggle={() => onToggleGroup(group.key)}
+                                              status={group.status}
+                                          />
+                                      </th>
+                                  </tr>
+                                  {!foldedKeys.has(group.key) && group.items.map(renderItem)}
+                              </React.Fragment>
+                          ))
+                        : items.map(renderItem)}
                 </tbody>
             </table>
         </div>

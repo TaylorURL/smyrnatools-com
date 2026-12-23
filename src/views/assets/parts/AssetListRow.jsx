@@ -183,21 +183,9 @@ export default function AssetListRow({
 
         if (col.type === 'stars') {
             const rating = item[col.ratingField || col.key] || 0
-            const showNAForRetired = col.naForRetired && item.status === 'Retired'
             return (
                 <td key={col.key} className={cellClass}>
-                    {showNAForRetired ? (
-                        <span className="text-text-secondary">N/A</span>
-                    ) : (
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                            <StarRating value={rating} tone="warning" size="xs" />
-                            {col.dirtyWarning && rating > 0 && rating < 3 && (
-                                <Badge tone="danger" variant="soft" size="xs">
-                                    Dirty
-                                </Badge>
-                            )}
-                        </div>
-                    )}
+                    <StarRating value={rating} tone="warning" size="xs" />
                 </td>
             )
         }

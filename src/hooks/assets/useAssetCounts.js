@@ -2,11 +2,11 @@ import { useMemo } from 'react'
 
 import AssetStatsUtility from '../../utils/statistics/AssetStatisticsUtility'
 
-/** Counts for the asset page header: assets by status, and assigned versus unassigned operators.
+/** Counts for the asset page header: assets by status, and operators with no truck.
  *  They follow the plant and region but not the status filter, so the summary stays whole. */
 export default function useAssetCounts({ config, data, districtPlantCodes, filters }) {
-    const { activeOperatorsCount, unassignedActiveOperatorsCount } = useMemo(() => {
-        if (!config.operatorConfig) return { activeOperatorsCount: 0, unassignedActiveOperatorsCount: 0 }
+    const unassignedActiveOperatorsCount = useMemo(() => {
+        if (!config.operatorConfig) return 0
 
         // A district is not a plant code, so match on its list of plant codes instead.
         const effectivePlant = districtPlantCodes ? '' : filters.selectedPlant
@@ -17,19 +17,12 @@ export default function useAssetCounts({ config, data, districtPlantCodes, filte
             regionPlantCodes: effectiveRegionCodes,
             selectedPlant: effectivePlant
         }
-        const total = AssetStatsUtility.countActiveOperatorsInScope(data.operators, scopeOpts)
-        const unassigned = AssetStatsUtility.countUnassignedActiveOperators(
-            data.items,
-            data.operators,
-            filters.searchText,
-            {
-                assignedOperatorField: config.operatorConfig.assignedField,
-                assignedPlantField: 'assignedPlant',
-                operatorIdField: 'employeeId',
-                ...scopeOpts
-            }
-        )
-        return { activeOperatorsCount: total - unassigned, unassignedActiveOperatorsCount: unassigned }
+        return AssetStatsUtility.countUnassignedActiveOperators(data.items, data.operators, filters.searchText, {
+            assignedOperatorField: config.operatorConfig.assignedField,
+            assignedPlantField: 'assignedPlant',
+            operatorIdField: 'employeeId',
+            ...scopeOpts
+        })
     }, [
         data.operators,
         data.items,
@@ -84,7 +77,6 @@ export default function useAssetCounts({ config, data, districtPlantCodes, filte
 
     return {
         activeCount,
-        activeOperatorsCount,
         shopCount,
         spareCount,
         totalCount,

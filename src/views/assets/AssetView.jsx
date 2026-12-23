@@ -137,8 +137,12 @@ function AssetView({
         [data.items, saveLastViewedFilters, onSelectItem, config.selectsFullObject]
     )
 
-    const { activeCount, activeOperatorsCount, shopCount, spareCount, totalCount, unassignedActiveOperatorsCount } =
-        useAssetCounts({ config, data, districtPlantCodes, filters })
+    const { activeCount, shopCount, spareCount, totalCount, unassignedActiveOperatorsCount } = useAssetCounts({
+        config,
+        data,
+        districtPlantCodes,
+        filters
+    })
 
     const canShowOperatorBadge =
         config.hasOperatorAssignment && data.itemsLoaded && data.operatorsLoaded && !data.isLoading
@@ -206,25 +210,29 @@ function AssetView({
     }
 
     const renderRow = useCallback(
-        (item, { onComment, onHistory, onIssue, onVerify }) => (
-            <AssetListRow
-                key={item.id}
-                config={config}
-                duplicates={duplicates}
-                item={item}
-                onComment={onComment}
-                onHistory={onHistory}
-                onIssue={onIssue}
-                onOperatorComment={(op) => modalsRef.current?.openOperatorCommentModal(op)}
-                onOperatorHistory={(op) => modalsRef.current?.openOperatorHistoryModal(op)}
-                onSelect={handleSelectItem}
-                onSendMessage={(item, identifier) => modalsRef.current?.openSendMessageModal(item, identifier)}
-                onVerify={onVerify}
-                operators={data.operators}
-                plants={data.plants}
-                tractors={data.tractors}
-            />
-        ),
+        (item, { isCard, onComment, onHistory, onIssue, onVerify }) => {
+            const ListRow = config.ListRow ?? AssetListRow
+            return (
+                <ListRow
+                    key={item.id}
+                    config={config}
+                    isCard={isCard}
+                    duplicates={duplicates}
+                    item={item}
+                    onComment={onComment}
+                    onHistory={onHistory}
+                    onIssue={onIssue}
+                    onOperatorComment={(op) => modalsRef.current?.openOperatorCommentModal(op)}
+                    onOperatorHistory={(op) => modalsRef.current?.openOperatorHistoryModal(op)}
+                    onSelect={handleSelectItem}
+                    onSendMessage={(item, identifier) => modalsRef.current?.openSendMessageModal(item, identifier)}
+                    onVerify={onVerify}
+                    operators={data.operators}
+                    plants={data.plants}
+                    tractors={data.tractors}
+                />
+            )
+        },
         [config, duplicates, data.operators, data.plants, data.tractors, handleSelectItem]
     )
 
@@ -258,9 +266,9 @@ function AssetView({
     const selectedIdValue = config.selectsFullObject ? selectedId?.id : selectedId
 
     const badge = canShowOperatorBadge
-        ? `${totalCount} Total · ${activeOperatorsCount + unassignedActiveOperatorsCount} Active · ${spareCount} Spare · ${unassignedActiveOperatorsCount} Unassigned · ${shopCount} Shop`
+        ? `${totalCount} Total · ${activeCount} Active · ${spareCount} Spare · ${shopCount} In Shop · ${unassignedActiveOperatorsCount} Unassigned Operators`
         : canShowAssetBadge
-          ? `${totalCount} Total · ${activeCount} Active · ${spareCount} Spare · ${shopCount} Shop`
+          ? `${totalCount} Total · ${activeCount} Active · ${spareCount} Spare · ${shopCount} In Shop`
           : null
 
     const handleOpenEmbeddedOperators = () =>
@@ -313,6 +321,7 @@ function AssetView({
                                 <AssetListSkeleton
                                     viewMode={filters.viewMode}
                                     columnCount={config.listConfig.headerLabels.length}
+                                    rowClass={config.groupItems ? 'h-10' : undefined}
                                 />
                             ) : (
                                 <AssetMainContent

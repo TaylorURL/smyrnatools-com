@@ -186,12 +186,6 @@ interface UnassignedOperatorOptions {
     selectedPlant?: string | null
 }
 
-interface ScopeOptions {
-    position?: string
-    regionPlantCodes?: Set<string> | null
-    selectedPlant?: string | null
-}
-
 /**
  * Compares two items by status priority, then by numeric portion of a number field.
  * Status order: Active -> Stationary -> Spare -> In Shop -> Retired -> Sold.
@@ -259,24 +253,6 @@ function countUnassignedActiveOperators(
     return filteredOperators.filter(
         (op) => !activeItems.some((it) => it?.[assignedOperatorField] === op?.[operatorIdField])
     ).length
-}
-
-/**
- * Counts total active operators in scope (by position, plant, and region).
- * Used alongside countUnassignedActiveOperators to derive assigned count.
- */
-function countActiveOperatorsInScope(
-    operators: OperatorRow[],
-    { position, selectedPlant, regionPlantCodes }: ScopeOptions
-): number {
-    return (operators || []).filter((op) => {
-        if (op?.status !== 'Active') return false
-        if (position && op?.position !== position) return false
-        if (selectedPlant && selectedPlant !== 'All' && op?.plantCode !== selectedPlant) return false
-        if (regionPlantCodes && regionPlantCodes.size > 0 && !regionPlantCodes.has(op?.plantCode as string))
-            return false
-        return true
-    }).length
 }
 
 /** True when `serviceDate` is over `thresholdDays` ago; a missing date is never overdue. The
@@ -387,7 +363,6 @@ function sortWithRetiredLast<T extends AssetRow>(
 
 const AssetStatsUtility = {
     compareByStatusThenNumber,
-    countActiveOperatorsInScope,
     countUnassignedActiveOperators,
     getNeedServiceCount,
     getPlantCounts,
