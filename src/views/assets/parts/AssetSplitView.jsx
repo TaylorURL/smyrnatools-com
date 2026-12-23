@@ -40,7 +40,10 @@ export default function AssetSplitView({
 
     const { filtered, potentialMatches } = filteredResult
     const { searchText, selectedPlant, statusFilter } = filters
-    const inQuickFilter = (id) => filtered.filter(config.quickFilters.find((option) => option.id === id).matches)
+    const inQuickFilter = (id) => {
+        const { matches } = config.quickFilters.find((option) => option.id === id)
+        return filtered.filter((item) => matches(item, statusFilter))
+    }
     const options = config.quickFilters.map(({ id, label }) => ({ count: inQuickFilter(id).length, id, label }))
     const items = inQuickFilter(quickFilter)
     const summary = config.quickFilters.find(({ id }) => id === quickFilter).describe?.(items)

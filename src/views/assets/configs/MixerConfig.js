@@ -237,7 +237,11 @@ const MixerConfig = {
     primaryLabel: 'Truck #',
 
     quickFilters: [
-        { id: 'all', label: 'All', matches: () => true },
+        {
+            id: 'all',
+            label: 'All',
+            matches: (item, statusFilter) => item.status !== 'Retired' || statusFilter === 'Retired'
+        },
         { id: 'in-shop', label: 'In Shop', matches: (item) => item.status === 'In Shop' },
         {
             id: 'no-driver',
@@ -261,7 +265,7 @@ const MixerConfig = {
             },
             id: 'has-issues',
             label: 'Has Issues',
-            matches: (item) => Number(item.openIssuesCount || 0) > 0
+            matches: (item) => item.status !== 'Retired' && Number(item.openIssuesCount || 0) > 0
         },
         { id: 'retired', label: 'Retired', matches: (item) => item.status === 'Retired' }
     ],

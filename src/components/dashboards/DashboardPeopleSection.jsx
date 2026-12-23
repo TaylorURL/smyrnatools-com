@@ -74,7 +74,7 @@ export default function DashboardPeopleSection({ isAggregate, managerStats, stat
         training > 0 && { color: 'var(--status-warning)', label: 'Training', value: training },
         lightDuty > 0 && { color: 'var(--tint-purple-ink)', label: 'Light Duty', value: lightDuty },
         pending > 0 && { color: 'var(--tint-emerald-ink)', label: 'Pending Start', value: pending },
-        unassigned > 0 && { color: 'var(--tint-warning-ink-deep)', label: 'Unassigned', value: unassigned }
+        unassigned > 0 && { color: 'var(--tint-warning-ink-deep)', label: 'No Truck Assigned', value: unassigned }
     ].filter(Boolean)
 
     return (

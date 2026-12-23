@@ -143,7 +143,7 @@ export function useDashboardStats({ createFilterFn, dashboardRegionCode, updateP
         })
         allEquipmentRef.current.forEach((e) => {
             if (!consider(e.plantCode)) return
-            if (processAssetStatus(e, equipmentTotals)) equipmentAvailable++
+            if (processAssetStatus(e, equipmentTotals, 'equipment')) equipmentAvailable++
         })
         allPickupsRef.current.forEach((p) => {
             if (!consider(p.plantCode)) return
