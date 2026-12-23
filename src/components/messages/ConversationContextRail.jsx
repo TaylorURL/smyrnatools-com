@@ -143,14 +143,14 @@ export default function ConversationContextRail({
                 <div className="flex flex-col gap-2">
                     <button type="button" onClick={onTogglePin} className="btn-secondary w-full">
                         <i className="fas fa-thumbtack w-4 text-center text-[12px]" aria-hidden="true" />
-                        {isPinned ? 'Unpin conversation' : 'Pin Conversation'}
+                        {isPinned ? 'Unpin Conversation' : 'Pin Conversation'}
                     </button>
                     <button type="button" onClick={onToggleMute} className="btn-secondary w-full">
                         <i
                             className={`fas ${isMuted ? 'fa-bell-slash' : 'fa-bell'} w-4 text-center text-[12px]`}
                             aria-hidden="true"
                         />
-                        {isMuted ? 'Unmute notifications' : 'Mute Notifications'}
+                        {isMuted ? 'Unmute Notifications' : 'Mute Notifications'}
                     </button>
                     <button type="button" onClick={onDelete} className="btn-danger w-full">
                         <i className="fas fa-trash-alt w-4 text-center text-[12px]" aria-hidden="true" />

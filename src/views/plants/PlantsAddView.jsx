@@ -59,7 +59,7 @@ function PlantsAddView({ onClose, onPlantAdded }) {
         }
     }
     return (
-        <AddViewSection title="Add plant" onClose={onClose} error={error}>
+        <AddViewSection title="Add Plant" onClose={onClose} error={error}>
             <form onSubmit={handleSubmit} autoComplete="off">
                 <FormGroup title="Plant Information">
                     <div className="flex flex-col gap-2">
@@ -88,7 +88,7 @@ function PlantsAddView({ onClose, onPlantAdded }) {
                         />
                     </div>
                 </FormGroup>
-                <AddViewActions isSaving={isSaving} label="Add plant" onCancel={onClose} />
+                <AddViewActions isSaving={isSaving} label="Add Plant" onCancel={onClose} />
             </form>
         </AddViewSection>
     )

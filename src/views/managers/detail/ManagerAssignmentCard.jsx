@@ -69,7 +69,7 @@ export default function ManagerAssignmentCard({
                                       return `(${code}) ${p?.plant_name || ''}`
                                   })
                                   .join(', ')
-                            : 'No additional plants'}
+                            : 'No Additional Plants'}
                     </span>
                 </button>
                 {additionalPlants.length > 0 && (

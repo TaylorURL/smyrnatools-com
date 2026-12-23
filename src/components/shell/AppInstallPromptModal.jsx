@@ -209,7 +209,7 @@ function AppInstallPromptModal() {
                         onClick={handleDismissForever}
                         className="order-last h-9 w-full cursor-pointer rounded-[4px] border-none bg-transparent px-1 text-[13px] text-text-secondary underline-offset-2 transition-colors duration-150 hover:text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none sm:order-none sm:mr-auto sm:w-auto"
                     >
-                        Don&apos;t show this again
+                        Don&apos;t Show This Again
                     </button>
                     <button
                         type="button"

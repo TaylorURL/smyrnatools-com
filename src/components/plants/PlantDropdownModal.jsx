@@ -206,7 +206,7 @@ function PlantDropdownModal({
                             onClose()
                         }}
                     >
-                        My plants
+                        My Plants
                     </PickerRow>
                 )}
 

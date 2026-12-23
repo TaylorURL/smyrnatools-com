@@ -222,7 +222,7 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
                                             <NoteAction onClick={() => handleCompleteIssue(issue.id)} tone="success">
                                                 Resolve
                                             </NoteAction>
-                                            <NoteAction label="Send message" onClick={() => setMessageIssue(issue)}>
+                                            <NoteAction label="Send Message" onClick={() => setMessageIssue(issue)}>
                                                 Message
                                             </NoteAction>
                                         </>

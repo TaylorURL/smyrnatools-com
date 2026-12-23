@@ -35,13 +35,13 @@ function DistrictBox({ name, onAdd, onRemove, otherCodes, plantCodes, plantNameO
                 {otherCodes.length > 0 && (
                     <select
                         className={DETAIL_SELECT_CLS}
-                        aria-label={`Add plant to ${name}`}
+                        aria-label={`Add Plant to ${name}`}
                         value=""
                         onChange={(e) => {
                             if (e.target.value) onAdd(e.target.value)
                         }}
                     >
-                        <option value="">Add plant to {name}...</option>
+                        <option value="">Add Plant to {name}...</option>
                         {otherCodes.map((code) => (
                             <option key={code} value={code}>
                                 ({code}) {plantNameOf(code) || ''}

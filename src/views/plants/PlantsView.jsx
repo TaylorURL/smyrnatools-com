@@ -73,7 +73,7 @@ function ManagersButton({ className = '', onManage, plant }) {
                 onManage(plant)
             }}
             className={`btn-secondary ${className}`}
-            title="Attach or remove managers for this plant"
+            title="Attach or Remove Managers for This Plant"
             aria-label={`${countLabel}, manage plant managers`}
         >
             <i className="fas fa-user-tie text-[12px] text-text-tertiary" aria-hidden="true" />

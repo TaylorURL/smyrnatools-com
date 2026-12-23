@@ -53,7 +53,7 @@ function RegionsAddView({ onClose, onRegionAdded }) {
         }
     }
     return (
-        <AddViewSection title="Add region" onClose={onClose} error={error}>
+        <AddViewSection title="Add Region" onClose={onClose} error={error}>
             <form onSubmit={handleSubmit} autoComplete="off">
                 <FormGroup title="Region Information">
                     <div className="flex flex-col gap-2">
@@ -96,7 +96,7 @@ function RegionsAddView({ onClose, onRegionAdded }) {
                         </select>
                     </div>
                 </FormGroup>
-                <AddViewActions isSaving={isSaving} label="Add region" onCancel={onClose} />
+                <AddViewActions isSaving={isSaving} label="Add Region" onCancel={onClose} />
             </form>
         </AddViewSection>
     )

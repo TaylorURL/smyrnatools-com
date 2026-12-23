@@ -146,7 +146,7 @@ const RoleCard = ({
                                 onClick={handleCopyPermissions}
                                 disabled={permissions.length === 0}
                                 className="btn-secondary"
-                                title="Copy all permission nodes, one per line"
+                                title="Copy All Permission Nodes, One per Line"
                             >
                                 <i
                                     className={`fas ${copied ? 'fa-check' : 'fa-copy'} text-[12px]`}
@@ -159,7 +159,7 @@ const RoleCard = ({
                                     type="button"
                                     onClick={handlePastePermissions}
                                     className="btn-secondary"
-                                    title="Paste permissions from clipboard, merging with existing"
+                                    title="Paste Permissions from Clipboard, Merging with Existing"
                                 >
                                     <i className="fas fa-paste text-[12px]" aria-hidden="true" />
                                     Paste

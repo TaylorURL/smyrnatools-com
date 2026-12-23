@@ -147,8 +147,8 @@ export default function AssetListRow({
                                             onOperatorHistory?.(operator)
                                         }}
                                         className={ICON_BUTTON_CLASS}
-                                        title="Operator history"
-                                        aria-label="Operator history"
+                                        title="Operator History"
+                                        aria-label="Operator History"
                                     >
                                         <i className="fas fa-history" aria-hidden="true" />
                                     </button>
@@ -219,7 +219,7 @@ export default function AssetListRow({
                                 event.stopPropagation()
                                 onVerify?.(item.id, config.getModalIdentifier(item))
                             }}
-                            title={isVerified ? 'Verified' : 'Click to verify'}
+                            title={isVerified ? 'Verified' : 'Click to Verify'}
                             aria-label={isVerified ? 'Verified' : 'Verify'}
                             className={isVerified ? '!cursor-default' : ''}
                         >
@@ -333,7 +333,7 @@ export default function AssetListRow({
                                 onComment(item.id, identifier)
                             }}
                             className={ICON_BUTTON_CLASS}
-                            title={withCount('View comments', item.commentsCount)}
+                            title={withCount('View Comments', item.commentsCount)}
                             aria-label={withCount('View comments', item.commentsCount)}
                         >
                             <i className="fas fa-comments" />
@@ -351,7 +351,7 @@ export default function AssetListRow({
                                 onIssue(item.id, identifier)
                             }}
                             className={ICON_BUTTON_CLASS}
-                            title={withCount('View issues', item.openIssuesCount)}
+                            title={withCount('View Issues', item.openIssuesCount)}
                             aria-label={withCount('View issues', item.openIssuesCount)}
                         >
                             <i className="fas fa-tools" />
@@ -369,8 +369,8 @@ export default function AssetListRow({
                                 onHistory(item)
                             }}
                             className={ICON_BUTTON_CLASS}
-                            title="View history"
-                            aria-label="View history"
+                            title="View History"
+                            aria-label="View History"
                         >
                             <i className="fas fa-history" />
                         </button>
@@ -381,7 +381,7 @@ export default function AssetListRow({
                                 onSendMessage?.(item, identifier)
                             }}
                             className={ICON_BUTTON_CLASS}
-                            title="Send as message"
+                            title="Send as Message"
                             aria-label="Send as message"
                         >
                             <i className="fas fa-paper-plane" />

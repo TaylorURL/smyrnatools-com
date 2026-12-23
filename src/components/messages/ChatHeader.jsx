@@ -62,19 +62,19 @@ export default function ChatHeader({
                     active={isPinned}
                     icon="fa-thumbtack"
                     onClick={onTogglePin}
-                    title={isPinned ? 'Unpin conversation' : 'Pin conversation'}
+                    title={isPinned ? 'Unpin Conversation' : 'Pin Conversation'}
                 />
                 <ChatHeaderIconButton
                     active={isMuted}
                     icon={isMuted ? 'fa-bell-slash' : 'fa-bell'}
                     onClick={onToggleMute}
-                    title={isMuted ? 'Unmute notifications' : 'Mute notifications'}
+                    title={isMuted ? 'Unmute Notifications' : 'Mute Notifications'}
                 />
                 <ChatHeaderIconButton
                     className="btn-danger"
                     icon="fa-trash-alt"
                     onClick={onDelete}
-                    title="Delete conversation"
+                    title="Delete Conversation"
                 />
             </div>
         </div>

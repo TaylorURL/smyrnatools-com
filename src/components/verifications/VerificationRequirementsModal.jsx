@@ -301,7 +301,7 @@ export default function VerificationRequirementsModal({
                 open
                 onClose={handleClose}
                 size="md"
-                title={`Verify ${itemTypeDisplay.toLowerCase()}`}
+                title={`Verify ${itemTypeDisplay}`}
                 description="Review the items below before confirming verification."
                 zClassName="z-system"
                 bodyClassName="bg-bg-secondary px-6 py-5"
@@ -330,9 +330,9 @@ export default function VerificationRequirementsModal({
                         >
                             {isVerifying && <i className="fas fa-spinner fa-spin text-[12px]" aria-hidden="true" />}
                             {isVerifying
-                                ? `Verifying ${itemTypeDisplay.toLowerCase()}…`
+                                ? `Verifying ${itemTypeDisplay}…`
                                 : canVerify
-                                  ? `Verify ${itemTypeDisplay.toLowerCase()}`
+                                  ? `Verify ${itemTypeDisplay}`
                                   : 'Complete Required Items'}
                         </button>
                     </>

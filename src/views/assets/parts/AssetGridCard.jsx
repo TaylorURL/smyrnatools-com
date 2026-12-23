@@ -119,7 +119,7 @@ function AssetGridCard({
                             onActivate={() => onShowOperatorCommentModal?.(operator)}
                         />
                         <AssignmentIconButton
-                            ariaLabel="Operator history"
+                            ariaLabel="Operator History"
                             icon="fa-history"
                             onActivate={() => onShowOperatorHistoryModal?.(operator)}
                         />

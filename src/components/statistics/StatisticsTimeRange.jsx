@@ -44,8 +44,8 @@ function PeriodNavigator({ anchor, customEnd, customStart, period, range, setAnc
             <button
                 type="button"
                 onClick={() => setAnchor(shiftAnchor(anchor, period, -1))}
-                aria-label="Previous period"
-                title="Previous period"
+                aria-label="Previous Period"
+                title="Previous Period"
                 className="relative h-full w-9 border-y-0 bg-transparent cursor-pointer text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors duration-150 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
             >
                 <i className="fas fa-chevron-left text-[12px]" aria-hidden="true" />
@@ -56,8 +56,8 @@ function PeriodNavigator({ anchor, customEnd, customStart, period, range, setAnc
             <button
                 type="button"
                 onClick={() => setAnchor(shiftAnchor(anchor, period, 1))}
-                aria-label="Next period"
-                title="Next period"
+                aria-label="Next Period"
+                title="Next Period"
                 className="relative h-full w-9 border-y-0 bg-transparent cursor-pointer text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors duration-150 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent motion-reduce:transition-none"
             >
                 <i className="fas fa-chevron-right text-[12px]" aria-hidden="true" />
