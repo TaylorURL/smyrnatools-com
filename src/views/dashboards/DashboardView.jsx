@@ -1,41 +1,40 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 
-import DashboardAlertsPanel from '../../components/dashboards/DashboardAlertsPanel'
-import { DashboardAtAGlance } from '../../components/dashboards/DashboardAtAGlance'
 import DashboardHeader from '../../components/dashboards/DashboardHeader'
-import DashboardPeopleSection from '../../components/dashboards/DashboardPeopleSection'
+import DashboardPlantIndex from '../../components/dashboards/DashboardPlantIndex'
 import DashboardPodcastPanel from '../../components/dashboards/DashboardPodcastPanel'
-import { LeadSkeleton, PeopleSkeleton } from '../../components/dashboards/DashboardSkeleton'
+import DashboardRecord from '../../components/dashboards/DashboardRecord'
+import { PlantIndexSkeleton, TotalsSkeleton, WorkQueueSkeleton } from '../../components/dashboards/DashboardSkeleton'
+import DashboardTotals from '../../components/dashboards/DashboardTotals'
+import DashboardWorkQueue from '../../components/dashboards/DashboardWorkQueue'
 import EmbeddedViewModal from '../../components/dashboards/EmbeddedViewModal'
-import FleetOverviewSection from '../../components/dashboards/FleetOverviewSection'
 import Notice from '../../components/layout/Notice'
 import StaleNotesPrompt from '../../components/notes/StaleNotesPrompt'
 import PlantDropdownModal from '../../components/plants/PlantDropdownModal'
-import { useAnimatedStats } from '../../hooks/dashboards/useAnimatedStats'
 import { useDashboardAssets } from '../../hooks/dashboards/useDashboardAssets'
 import { useDashboardInit } from '../../hooks/dashboards/useDashboardInit'
 import { useDashboardManagers } from '../../hooks/dashboards/useDashboardManagers'
 import { useDashboardStats } from '../../hooks/dashboards/useDashboardStats'
-import { useDateFilter } from '../../hooks/dashboards/useDateFilter'
 import { useIssueCommentCounts } from '../../hooks/dashboards/useIssueCommentCounts'
 import { usePlantFilter } from '../../hooks/dashboards/usePlantFilter'
+import { useWorkQueue } from '../../hooks/dashboards/useWorkQueue'
 import { useIsMobile } from '../../hooks/devices/useIsMobile'
-import { useStatusHistory } from '../../hooks/histories/useStatusHistory'
 import { useStaleNotes } from '../../hooks/notes/useStaleNotes'
-import { usePlantNotifications } from '../../hooks/plants/usePlantNotifications'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { PlantService } from '../../services/plants/PlantService'
 
-/** The dashboard: a strip of figures, then alerts, fleet and people, with the podcast in a column of
- *  its own. The podcast runs beside all three panels when there is room, and beside People when
- *  there isn't. */
+const toPlantRow = (plant) => ({
+    code: String(plant.plantCode || plant.plant_code || '').trim(),
+    name: plant.plantName || plant.plant_name || ''
+})
+
+/** The dashboard: a line of totals, then the work queue beside the plants it covers, and the podcast
+ *  at the foot. A row of the queue opens its record over the page. */
 export default function DashboardView() {
     const { preferences } = usePreferences()
     const isMobile = useIsMobile()
-    const [embeddedView, setEmbeddedView] = useState(null)
-    const [embeddedViewSearch, setEmbeddedViewSearch] = useState('')
-    /* Props for the embedded view, so an alert can open a list already filtered. */
-    const [embeddedViewProps, setEmbeddedViewProps] = useState(null)
+    const [operatorListStatus, setOperatorListStatus] = useState('')
+    const [openRow, setOpenRow] = useState(null)
     const [, startTransition] = useTransition()
     const filterTimeoutRef = useRef(null)
     const { plantSetRef } = usePlantFilter('', '', [], [])
@@ -52,7 +51,6 @@ export default function DashboardView() {
         refreshing,
         regionGroups,
         regionPlants,
-        regionPlantsLoaded,
         setDashboardPlant,
         setPlantModalOpen,
         setRefreshKey,
@@ -109,7 +107,7 @@ export default function DashboardView() {
             computeStats,
             refreshKey
         })
-    const { assetIssueDetails, fetchIssueCommentCounts } = useIssueCommentCounts({
+    const { fetchIssueCommentCounts } = useIssueCommentCounts({
         allEquipmentRef,
         allMixersRef,
         allTractorsRef,
@@ -117,42 +115,24 @@ export default function DashboardView() {
         computeStats,
         countsRef
     })
-    const { historyEndDate, historyStartDate, setHistoryEndDate, setHistoryStartDate, setOldestHistoryDate } =
-        useDateFilter()
-    const { historyLoaded, historyRecordsRef } = useStatusHistory({
-        allEquipmentRef,
-        allMixersRef,
-        allPickupsRef,
-        allTractorsRef,
-        allTrailersRef,
-        createFilterFn: activeCreateFilterFn,
-        dashboardRegionCode,
-        dataReady,
-        historyEndDate,
-        historyStartDate,
-        loading,
-        refreshKey,
-        setHistoryEndDate,
-        setHistoryStartDate,
-        setOldestHistoryDate,
-        updatePlantSet: activeUpdatePlantSet
-    })
-    const { plantNotifications } = usePlantNotifications({
-        allEquipmentRef,
-        allMixersRef,
-        allOperatorsFullRef,
-        allTractorsRef,
-        allTrailersRef,
-        assetIssueDetails,
+    const selectedRegion = PlantService.getRegionByCode(dashboardRegionCode)
+    const isAggregate = selectedRegion?.type === 'Aggregate'
+    const queue = useWorkQueue({
         createFilterFn: activeCreateFilterFn,
         dataReady,
-        historyLoaded,
-        historyRecordsRef,
+        isAggregate,
         pendingStartOperators,
         plantSetRef: activePlantSetRef,
+        recordRefs: {
+            equipment: allEquipmentRef,
+            mixers: allMixersRef,
+            operators: allOperatorsFullRef,
+            tractors: allTractorsRef,
+            trailers: allTrailersRef
+        },
+        stats,
         trainingOperators
     })
-    const displayStats = useAnimatedStats(stats, regionPlantsLoaded, dashboardRegionCode)
     const staleNotes = useStaleNotes({
         dataReady,
         plantCodes: myPlantCodesSet,
@@ -187,8 +167,6 @@ export default function DashboardView() {
     useEffect(() => {
         if (!loading) fetchIssueCommentCounts()
     }, [stats.fleetTotal, loading, fetchIssueCommentCounts])
-    const selectedRegion = PlantService.getRegionByCode(dashboardRegionCode)
-    const isAggregate = selectedRegion?.type === 'Aggregate'
     const showSkeleton = !dataReady
 
     const activePlantSet = useMemo(() => {
@@ -230,17 +208,10 @@ export default function DashboardView() {
               : `${allPlantsCount} ${plantLabel}${allPlantsCount !== 1 ? 's' : ''}`
     })()
 
-    const alertCount =
-        (plantNotifications.longTermShopAssets?.length || 0) +
-        (plantNotifications.shopIssue ? 1 : 0) +
-        (plantNotifications.unassignedOperators?.length > 0 ? 1 : 0) +
-        (plantNotifications.pendingOperators?.length > 0 ? 1 : 0) +
-        (plantNotifications.trainingOperators?.length > 0 ? 1 : 0)
-    const openIssues =
-        (stats.mixers?.issues || 0) +
-        (stats.tractors?.issues || 0) +
-        (stats.trailers?.issues || 0) +
-        (stats.equipment?.issues || 0)
+    // Home Office has no plants of its own, so it lists every plant.
+    const scopePlants = selectedRegion?.type === 'Office' ? allPlants : regionPlants
+    const indexPlants = scopePlants.map(toPlantRow).filter((plant) => plant.code)
+    const plantNames = Object.fromEntries(allPlants.map(toPlantRow).map(({ code, name }) => [code, name]))
 
     return (
         <div className="text-text-primary bg-bg-secondary flex flex-col overflow-hidden absolute inset-0">
@@ -254,14 +225,12 @@ export default function DashboardView() {
                 regionDisplayName={regionDisplayName}
             />
             <div className="flex-1 overflow-y-auto min-h-0">
-                {/* Its width, not the window's, decides the columns: the rail can be open or closed. */}
                 <div className="flex w-full flex-col gap-4 px-4 pb-6 [container-type:inline-size] md:px-6">
-                    <DashboardAtAGlance
-                        alertCount={alertCount}
-                        displayStats={displayStats}
-                        loading={showSkeleton}
-                        openIssues={openIssues}
-                    />
+                    {showSkeleton ? (
+                        <TotalsSkeleton />
+                    ) : (
+                        <DashboardTotals isAggregate={isAggregate} managerStats={managerStats} stats={stats} />
+                    )}
                     {error && (
                         <Notice
                             tone="danger"
@@ -280,45 +249,37 @@ export default function DashboardView() {
                         </Notice>
                     )}
                     <div
-                        className="grid grid-cols-1 gap-4 md:grid-cols-2 [@container(min-width:960px)]:grid-cols-[minmax(0,3fr)_minmax(280px,1fr)]"
+                        className={`grid grid-cols-1 items-start gap-4 ${indexPlants.length === 1 ? '' : '[@container(min-width:960px)]:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]'}`}
                         aria-busy={showSkeleton}
                     >
-                        <div className="flex min-w-0 flex-col gap-4 md:col-span-2 [@container(min-width:960px)]:col-span-1">
-                            {showSkeleton ? (
-                                <LeadSkeleton />
-                            ) : (
-                                <>
-                                    <DashboardAlertsPanel
-                                        plantNotifications={plantNotifications}
-                                        setEmbeddedView={setEmbeddedView}
-                                        setEmbeddedViewProps={setEmbeddedViewProps}
-                                        setEmbeddedViewSearch={setEmbeddedViewSearch}
-                                    />
-                                    <FleetOverviewSection
-                                        displayStats={displayStats}
-                                        isAggregate={isAggregate}
-                                        stats={stats}
-                                    />
-                                </>
-                            )}
-                        </div>
                         {showSkeleton ? (
-                            <PeopleSkeleton />
+                            <>
+                                <WorkQueueSkeleton />
+                                <PlantIndexSkeleton />
+                            </>
                         ) : (
-                            <DashboardPeopleSection
-                                displayStats={displayStats}
-                                isAggregate={isAggregate}
-                                managerStats={managerStats}
-                            />
-                        )}
-                        {/* The podcast is desktop-only: the player and episode list take
-                            more height than a phone can spare. */}
-                        {!isMobile && (
-                            <div className="min-w-0 [@container(min-width:960px)]:col-start-2 [@container(min-width:960px)]:row-span-2 [@container(min-width:960px)]:row-start-1">
-                                <DashboardPodcastPanel />
-                            </div>
+                            <>
+                                <DashboardWorkQueue
+                                    groups={queue.groups}
+                                    onOpen={setOpenRow}
+                                    onOpenList={setOperatorListStatus}
+                                    plantNames={plantNames}
+                                    shopOverSpare={queue.shopOverSpare}
+                                />
+                                {indexPlants.length > 1 && (
+                                    <DashboardPlantIndex
+                                        isAggregate={isAggregate}
+                                        onSelect={setDashboardPlant}
+                                        plants={indexPlants}
+                                        runningByPlant={queue.runningByPlant}
+                                        selectedPlant={dashboardPlant}
+                                    />
+                                )}
+                            </>
                         )}
                     </div>
+                    {/* The player and its episode list take more height than a phone can spare. */}
+                    {!isMobile && <DashboardPodcastPanel />}
                 </div>
             </div>
 
@@ -342,15 +303,20 @@ export default function DashboardView() {
                 onKeep={staleNotes.keep}
                 onRemove={staleNotes.remove}
             />
-            {embeddedView && (
+            {operatorListStatus && (
                 <EmbeddedViewModal
-                    embeddedView={embeddedView}
-                    embeddedViewProps={embeddedViewProps}
-                    embeddedViewSearch={embeddedViewSearch}
+                    embeddedView="operators"
+                    embeddedViewProps={{ initialStatusFilter: operatorListStatus }}
+                    onClose={() => setOperatorListStatus('')}
+                />
+            )}
+            {openRow && (
+                <DashboardRecord
+                    id={openRow.id}
+                    type={openRow.type}
                     onClose={() => {
-                        setEmbeddedView(null)
-                        setEmbeddedViewSearch('')
-                        setEmbeddedViewProps(null)
+                        setOpenRow(null)
+                        setRefreshKey((v) => v + 1)
                     }}
                 />
             )}

@@ -49,8 +49,8 @@ function CountGroup({ emptyText, label, meta, rows, total, totalLabel }) {
 
 /** People panel: operators by type and managers by role, one row per category. The halves stack
  *  when the panel is narrow. */
-export default function DashboardPeopleSection({ displayStats, isAggregate, managerStats }) {
-    const ops = displayStats.operators || {}
+export default function DashboardPeopleSection({ isAggregate, managerStats, stats }) {
+    const ops = stats.operators
     const mixerOps = ops.mixerAssigned || 0
     const tractorOps = ops.tractorAssigned || 0
     const lightDuty = ops.lightDuty || 0
@@ -61,8 +61,8 @@ export default function DashboardPeopleSection({ displayStats, isAggregate, mana
 
     const managers = managerStats || { buckets: {}, total: 0 }
     const managerRows = [
-        { color: 'var(--role-manager)', label: 'Plant managers', value: managers.buckets.plant || 0 },
-        { color: 'var(--role-district)', label: 'District managers', value: managers.buckets.district || 0 },
+        { color: 'var(--role-manager)', label: 'Plant Managers', value: managers.buckets.plant || 0 },
+        { color: 'var(--role-district)', label: 'District Managers', value: managers.buckets.district || 0 },
         { color: 'var(--role-dispatcher)', label: 'Dispatchers', value: managers.buckets.dispatcher || 0 },
         { color: 'var(--role-safety)', label: 'Safety', value: managers.buckets.safety || 0 },
         { color: 'var(--role-other)', label: 'Other', value: managers.buckets.other || 0 }
@@ -84,7 +84,7 @@ export default function DashboardPeopleSection({ displayStats, isAggregate, mana
             innerClassName="[container-type:inline-size]"
             right={
                 <span className="text-xs tabular-nums text-text-secondary">
-                    {totalOperators} operators · {managers.total} managers
+                    {totalOperators} Operators · {managers.total} Managers
                 </span>
             }
         >
@@ -94,7 +94,7 @@ export default function DashboardPeopleSection({ displayStats, isAggregate, mana
                     meta={`${totalOperators} on roster`}
                     rows={operatorRows}
                     total={totalOperators}
-                    totalLabel="Total operators"
+                    totalLabel="Total Operators"
                 />
                 <CountGroup
                     emptyText="No managers in scope."
@@ -102,7 +102,7 @@ export default function DashboardPeopleSection({ displayStats, isAggregate, mana
                     meta={`${managers.total} total`}
                     rows={managerRows}
                     total={managers.total}
-                    totalLabel="Total managers"
+                    totalLabel="Total Managers"
                 />
             </div>
         </Panel>

@@ -81,34 +81,19 @@ function FleetRow({ active, allocation, dotColor, isTotal, label, shop, spare, s
 }
 
 /** Fleet table: one row per asset type with its status counts and allocation, then a totals row. */
-export default function FleetOverviewSection({ displayStats, isAggregate, stats }) {
-    const m = displayStats.mixers || {}
-    const t = displayStats.tractors || {}
-    const tr = displayStats.trailers || {}
-    const e = displayStats.equipment || {}
-    const p = stats.pickups || {}
+export default function FleetOverviewSection({ isAggregate, stats }) {
+    const m = stats.mixers
+    const t = stats.tractors
+    const tr = stats.trailers
+    const e = stats.equipment
+    const p = stats.pickups
 
-    const sumActive = (record) => Number(record?.activeOperators ?? record?.active ?? 0)
     const totals = {
-        active: (isAggregate ? 0 : sumActive(m)) + sumActive(t) + sumActive(tr) + sumActive(e) + Number(p.active || 0),
-        shop:
-            (isAggregate ? 0 : Number(m.shop || 0)) +
-            Number(t.shop || 0) +
-            Number(tr.shop || 0) +
-            Number(e.shop || 0) +
-            Number(p.shop || 0),
-        spare:
-            (isAggregate ? 0 : Number(m.spare || 0)) +
-            Number(t.spare || 0) +
-            Number(tr.spare || 0) +
-            Number(e.spare || 0),
-        stationary: Number(p.stationary || 0),
-        total:
-            (isAggregate ? 0 : Number(m.total || 0)) +
-            Number(t.total || 0) +
-            Number(tr.total || 0) +
-            Number(e.total || 0) +
-            Number(p.total || 0)
+        active: (isAggregate ? 0 : m.active) + t.active + tr.active + e.active + p.active,
+        shop: (isAggregate ? 0 : m.shop) + t.shop + tr.shop + e.shop + p.shop,
+        spare: (isAggregate ? 0 : m.spare) + t.spare + tr.spare + e.spare,
+        stationary: p.stationary,
+        total: (isAggregate ? 0 : m.total) + t.total + tr.total + e.total + p.total
     }
     const totalAllocation = totals.total > 0 ? Math.round((totals.active / totals.total) * 100) : 0
 
@@ -117,7 +102,7 @@ export default function FleetOverviewSection({ displayStats, isAggregate, stats 
             id="fleet"
             title="Fleet"
             innerClassName="[container-type:inline-size]"
-            right={<span className="text-xs text-text-secondary">Active, spare, in-shop by asset type</span>}
+            right={<span className="text-xs text-text-secondary">Assets by Status</span>}
         >
             {/* Scrolls sideways when the panel is too narrow for every column, by keyboard too. */}
             <div
@@ -145,7 +130,7 @@ export default function FleetOverviewSection({ displayStats, isAggregate, stats 
                     <tbody>
                         {!isAggregate && (
                             <FleetRow
-                                active={m.activeOperators ?? m.active}
+                                active={m.active}
                                 allocation={m.allocationPercent}
                                 dotColor="var(--tint-info-ink-deep)"
                                 label="Mixers"
@@ -155,7 +140,7 @@ export default function FleetOverviewSection({ displayStats, isAggregate, stats 
                             />
                         )}
                         <FleetRow
-                            active={t.activeOperators ?? t.active}
+                            active={t.active}
                             allocation={t.allocationPercent}
                             dotColor="var(--status-active)"
                             label="Tractors"
@@ -185,7 +170,7 @@ export default function FleetOverviewSection({ displayStats, isAggregate, stats 
                             active={p.active}
                             allocation={p.total > 0 ? Math.round((p.active / p.total) * 100) : 0}
                             dotColor="var(--series-7)"
-                            label="Pickup trucks"
+                            label="Pickup Trucks"
                             shop={p.shop}
                             stationary={p.stationary}
                             total={p.total}

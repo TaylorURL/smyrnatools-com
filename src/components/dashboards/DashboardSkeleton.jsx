@@ -16,44 +16,36 @@ function Rows({ count, heightClass }) {
     ))
 }
 
-/** The shaded strip a table's headings sit on. */
-function Headings() {
-    return <div className="box-content h-8 border-b border-border-light bg-bg-tertiary" />
-}
-
-/** Stands in for the alerts and fleet panels: three alerts and the "View more" row, then the
- *  headings, five asset types and the total. */
-export function LeadSkeleton() {
+/** Stands in for the line of totals. */
+export function TotalsSkeleton() {
     return (
-        <>
+        <div className="flex h-9 items-center">
             <span role="status" className="sr-only">
                 Loading dashboard
             </span>
-            <Panel title="Alerts" right={<Skeleton className="h-3 w-32" />} innerClassName="">
-                <Rows count={4} heightClass="h-11" />
-            </Panel>
-            <Panel title="Fleet" right={<Skeleton className="h-3 w-32" />} innerClassName="">
-                <Headings />
-                <Rows count={6} heightClass="box-content h-9" />
-            </Panel>
-        </>
+            <Skeleton className="h-3 w-full max-w-2xl" />
+        </div>
     )
 }
 
-/** Stands in for the people panel: operators beside managers. */
-export function PeopleSkeleton() {
+/** Stands in for the queue: the filters, then two jobs of five rows. */
+export function WorkQueueSkeleton() {
     return (
-        <Panel title="People" right={<Skeleton className="h-3 w-32" />} innerClassName="[container-type:inline-size]">
-            <div className="grid grid-cols-1 divide-y divide-border-light [@container(min-width:520px)]:grid-cols-2 [@container(min-width:520px)]:divide-x [@container(min-width:520px)]:divide-y-0">
-                <div>
-                    <Headings />
-                    <Rows count={7} heightClass="box-content h-9" />
+        <div className="overflow-hidden rounded-card border border-border-light bg-bg-primary">
+            {[0, 1].map((group) => (
+                <div key={group}>
+                    <div className="h-12 border-y border-border-light bg-bg-secondary" />
+                    <Rows count={5} heightClass="h-11" />
                 </div>
-                <div>
-                    <Headings />
-                    <Rows count={6} heightClass="box-content h-9" />
-                </div>
-            </div>
+            ))}
+        </div>
+    )
+}
+
+export function PlantIndexSkeleton() {
+    return (
+        <Panel title="Plants" right={<Skeleton className="h-3 w-32" />} innerClassName="">
+            <Rows count={12} heightClass="h-9" />
         </Panel>
     )
 }

@@ -1,11 +1,11 @@
-export const DASHBOARD_CACHE_KEY = 'dashboard_assets_cache_v1'
+export const DASHBOARD_CACHE_KEY = 'dashboard_assets_cache_v2'
 export const DASHBOARD_CACHE_TTL_MS = 120000 // 2 minutes
 export const DASHBOARD_REFRESH_INTERVAL_MS = 600000 // 10 minutes
 /** Per-user key prefixes for the old-notes prompt: notes kept (localStorage, lasting) and whether
  *  this visit already asked (sessionStorage, so the next visit asks again). */
 export const STALE_NOTES_KEPT_KEY = 'stale_notes_kept_v1_'
 export const STALE_NOTES_ASKED_KEY = 'stale_notes_asked_v1_'
-/** Dashboard numbers before data loads, where the count-up starts. Every field a view reads must
+/** Dashboard numbers before data loads. Every field a view reads must
  *  be here, or it is undefined at first. */
 export const INITIAL_STATS = {
     equipment: { active: 0, allocationPercent: 0, comments: 0, issues: 0, overdue: 0, shop: 0, spare: 0, total: 0 },
@@ -70,20 +70,4 @@ export const INITIAL_STATS = {
         }
     },
     verificationAverage: 0
-}
-/** Same contract as INITIAL_STATS, for the per-plant alerts panel. */
-export const INITIAL_PLANT_NOTIFICATIONS = {
-    aiSummary: null,
-    aiSummaryFailed: false,
-    aiSummaryLoading: false,
-    assetsWithMostIssues: [],
-    longTermShopAssets: [],
-    overdueService: [],
-    pendingOperators: [],
-    shopIssue: null,
-    totalOpenIssues: 0,
-    totalResolvedIssues: 0,
-    trainingOperators: [],
-    unassignedOperators: [],
-    unverifiedMixers: []
 }
