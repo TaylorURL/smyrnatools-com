@@ -124,13 +124,13 @@ export default function AccountPreferencesTab({
                 <AccountCard
                     id="navigation"
                     title="Navigation"
-                    description="Show the sidebar with labels, or as a narrow strip of icons"
+                    description="Show the menus in the top bar as words, or as icons"
                 >
                     <Switcher
                         ariaLabel="Navigation"
                         options={[
-                            { icon: 'fa-table-columns', label: 'Full sidebar', value: 'top_bar_basic' },
-                            { icon: 'fa-grip-lines-vertical', label: 'Compact sidebar', value: 'two_level_tabs' }
+                            { icon: 'fa-font', label: 'Words', value: 'top_bar_basic' },
+                            { icon: 'fa-icons', label: 'Icons', value: 'two_level_tabs' }
                         ]}
                         value={preferences.navStyle || 'top_bar_basic'}
                         onChange={(style) => updatePreferences('navStyle', style)}

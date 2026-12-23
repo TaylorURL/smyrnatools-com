@@ -1,12 +1,6 @@
 import React, { useMemo, useState } from 'react'
 
-import {
-    ADMIN_ITEMS,
-    ASSET_ITEMS,
-    MATERIAL_LOGISTICS_ITEMS,
-    PEOPLE_ITEMS,
-    TOOLS_ITEMS
-} from '../../constants/navigation/NavigationConstants'
+import { ICONS, NAVIGATION_GROUPS } from '../../constants/navigation/NavigationConstants'
 import { useIsMobile } from '../../hooks/devices/useIsMobile'
 import { useIsTablet } from '../../hooks/devices/useIsTablet'
 import { useSharedMessages } from '../../hooks/messages/useSharedMessages'
@@ -17,8 +11,8 @@ import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { useAccentColor } from '../../hooks/themes/useAccentColor'
 import NotificationsModal from '../messages/NotificationsModal'
 import OnlineUsersModal from '../presence/OnlineUsersModal'
+import NavigationBar from './NavigationBar'
 import NavigationMobile from './NavigationMobile'
-import NavigationSidebar from './NavigationSidebar'
 
 /** Computes the two-character avatar initials from a user's display name. */
 const computeUserInitials = (userName) => {
@@ -31,8 +25,24 @@ const computeUserInitials = (userName) => {
         .slice(0, 2)
 }
 
-/** App navigation: a left rail on desktop and tablet (icons only on tablets or with "Compact",
- *  stored as `two_level_tabs`), and on phones a top bar whose menu opens the rail as a drawer. */
+/** Turns the pages a person may open into what the bar shows: links for the pages on their own, then
+ *  a menu for each group that has any. */
+const buildEntries = (menuItems) => {
+    const toPage = ({ id, text }) => ({ icon: ICONS[id] || 'fa-circle', id, label: text })
+    const grouped = NAVIGATION_GROUPS.flatMap((group) => group.items)
+    const links = menuItems.filter((item) => !grouped.includes(item.id)).map(toPage)
+    const menus = NAVIGATION_GROUPS.map(({ items, ...group }) => ({
+        ...group,
+        pages: items
+            .map((id) => menuItems.find((item) => item.id === id))
+            .filter(Boolean)
+            .map(toPage)
+    })).filter((group) => group.pages.length > 0)
+    return [...links, ...menus]
+}
+
+/** App navigation: a bar across the top with a menu per group, in icons with "Compact" (stored as
+ *  `two_level_tabs`), and on phones a bar whose menu fills the screen. */
 export default function Navigation({
     selectedView,
     onSelectView,
@@ -53,7 +63,7 @@ export default function Navigation({
 
     const isMobile = useIsMobile()
     const isTablet = useIsTablet()
-    const accentColor = useAccentColor()
+    useAccentColor()
 
     const regionType = preferences.selectedRegion?.type
     const regionCode = preferences.selectedRegion?.code
@@ -64,30 +74,7 @@ export default function Navigation({
     const permittedRegions = usePermittedRegions(userId, regionCode, updatePreferences)
     const visibleMenuItems = useVisibleMenuItems(userId, regionType, regionCode)
 
-    const groupFlags = useMemo(
-        () => ({
-            hasAdmin: visibleMenuItems.some((i) => ADMIN_ITEMS.includes(i.id)),
-            hasAssets: visibleMenuItems.some((i) => ASSET_ITEMS.includes(i.id)),
-            hasLogistics: visibleMenuItems.some((i) => MATERIAL_LOGISTICS_ITEMS.includes(i.id)),
-            hasPeople: visibleMenuItems.some((i) => PEOPLE_ITEMS.includes(i.id)),
-            hasTools: visibleMenuItems.some((i) => TOOLS_ITEMS.includes(i.id))
-        }),
-        [visibleMenuItems]
-    )
-
-    const standaloneItems = useMemo(
-        () =>
-            visibleMenuItems.filter(
-                (i) =>
-                    !ASSET_ITEMS.includes(i.id) &&
-                    !(groupFlags.hasPeople && PEOPLE_ITEMS.includes(i.id)) &&
-                    !(groupFlags.hasTools && TOOLS_ITEMS.includes(i.id)) &&
-                    !MATERIAL_LOGISTICS_ITEMS.includes(i.id) &&
-                    !(groupFlags.hasAdmin && ADMIN_ITEMS.includes(i.id))
-            ),
-        [visibleMenuItems, groupFlags]
-    )
-
+    const entries = useMemo(() => buildEntries(visibleMenuItems), [visibleMenuItems])
     const userInitials = useMemo(() => computeUserInitials(userName), [userName])
 
     const handleMenuClick = (id) => {
@@ -109,26 +96,23 @@ export default function Navigation({
         window.dispatchEvent(new CustomEvent('region-changed', { detail: newRegion }))
     }
 
-    // The rail's popovers open to its right, level with the button's bottom
-    // edge, so they never cover the rail itself. They are 24rem wide and stay
-    // 8px inside the window, also when it is made smaller while one is open.
-    const anchorBeside = (el) => {
-        const rect = el.getBoundingClientRect()
-        const bottom = Math.max(8, window.innerHeight - rect.bottom)
+    // Messages and Online Now open under their button, 24rem wide and inside the window.
+    const anchorBelow = (el) => {
+        const { bottom, right } = el.getBoundingClientRect()
         return {
-            bottom,
-            left: `max(8px, min(${rect.right + 8}px, 100vw - 24rem - 8px))`,
-            maxHeight: `min(76vh, 100vh - ${bottom + 8}px)`
+            maxHeight: `min(76vh, 100vh - ${bottom + 16}px)`,
+            right: `max(8px, min(${window.innerWidth - right}px, 100vw - 24rem - 8px))`,
+            top: bottom + 8
         }
     }
 
     const handleShowNotifications = (e) => {
-        setNotificationsAnchor(anchorBeside(e.currentTarget))
+        setNotificationsAnchor(anchorBelow(e.currentTarget))
         setShowNotifications(true)
     }
 
     const handleShowOnlineUsers = (e) => {
-        setOnlineUsersAnchor(anchorBeside(e.currentTarget))
+        setOnlineUsersAnchor(anchorBelow(e.currentTarget))
         setShowOnlineUsers(true)
     }
 
@@ -163,26 +147,22 @@ export default function Navigation({
         </>
     )
 
-    const railProps = {
-        accentColor,
+    const barProps = {
         combinedCount,
-        groupFlags,
-        onMenuClick: handleMenuClick,
+        entries,
         onRegionChange: handleRegionChange,
-        onlineUsersCount,
+        onSelect: handleMenuClick,
         permittedRegions,
         regionCode,
         selectedView,
-        standaloneItems,
         userInitials,
-        userName,
-        visibleMenuItems
+        userName
     }
 
     if (isMobile) {
         return (
             <>
-                <NavigationMobile {...railProps} mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen}>
+                <NavigationMobile {...barProps} mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen}>
                     {children}
                 </NavigationMobile>
                 {modals}
@@ -192,22 +172,17 @@ export default function Navigation({
 
     return (
         <>
-            <NavigationSidebar
-                {...railProps}
-                compact={isTablet || isCompactPreference}
-                // Tablets always get the icon rail, so the toggle shows only elsewhere. It writes
-                // the same setting as Preferences > Navigation.
-                onToggleCompact={
-                    isTablet
-                        ? undefined
-                        : () => updatePreferences('navStyle', isCompactPreference ? 'top_bar_basic' : 'two_level_tabs')
-                }
+            <NavigationBar
+                {...barProps}
+                compact={isCompactPreference}
                 footer={footer}
+                narrow={isTablet}
+                onlineUsersCount={onlineUsersCount}
                 onShowNotifications={handleShowNotifications}
                 onShowOnlineUsers={handleShowOnlineUsers}
             >
                 {children}
-            </NavigationSidebar>
+            </NavigationBar>
             {modals}
         </>
     )

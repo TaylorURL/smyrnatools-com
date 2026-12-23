@@ -1,4 +1,4 @@
-/** Material Logistics sidebar items and the page each opens inside the app. */
+/** Material Logistics menu items and the page each opens inside the app. */
 export const MATERIAL_LOGISTICS_PAGES = {
     'Logistics Map': 'map',
     'Logistics Materials': 'coverage',
@@ -30,7 +30,6 @@ export const IT_ACCESS_ROLE_NAME = 'IT Access'
 
 /** FontAwesome icon class mapping for each navigation item ID. */
 export const ICONS = {
-    Assets: 'fa-truck',
     Dashboard: 'fa-tachometer-alt',
     Dispatch: 'fa-satellite-dish',
     'Heavy Equipment': 'fa-snowplow',
@@ -41,20 +40,14 @@ export const ICONS = {
     'Logistics Routes': 'fa-route',
     'Logistics Settings': 'fa-sliders-h',
     'Logistics Suppliers': 'fa-mountain',
-    Logout: 'fa-sign-out-alt',
     Managers: 'fa-user-tie',
-    'Material Logistics': 'fa-route',
     Mixers: 'fa-truck',
-    MyAccount: 'fa-user',
-    Notifications: 'fa-envelope',
     Operators: 'fa-users',
-    People: 'fa-users',
     'Pickup Trucks': 'fa-truck-pickup',
     Plants: 'fa-industry',
     Regions: 'fa-map-marker-alt',
     Roles: 'fa-lock',
     'Supplier Ranking': 'fa-list-ol',
-    Tools: 'fa-toolbox',
     Tractors: 'fa-tractor',
     Trailers: 'fa-trailer'
 }
@@ -83,22 +76,29 @@ export const MENU_ITEMS = [
     { id: 'Logistics Settings', permission: 'material_logistics.view', text: 'Settings' }
 ]
 
-/** Navigation item IDs grouped under the "Assets" dropdown. */
-export const ASSET_ITEMS = ['Mixers', 'Tractors', 'Trailers', 'Heavy Equipment', 'Pickup Trucks']
-/** Navigation item IDs grouped under the "People" dropdown. */
-export const PEOPLE_ITEMS = ['Operators', 'Managers']
-/** Navigation item IDs grouped under the "Tools" dropdown. */
-export const TOOLS_ITEMS = ['Dispatch']
-/** Material Logistics pages in the sidebar, each mapped to its page inside the app. */
-export const MATERIAL_LOGISTICS_ITEMS = [
-    'Logistics Map',
-    'Logistics Overview',
-    'Supplier Ranking',
-    'Logistics Materials',
-    'Logistics Routes',
-    'Logistics Plants',
-    'Logistics Suppliers',
-    'Logistics Settings'
+/** The menus of the top bar, in order. A page in none of them gets a link of its own. On the phone a
+ *  `collapsed` menu starts closed. */
+export const NAVIGATION_GROUPS = [
+    {
+        collapsed: true,
+        icon: 'fa-route',
+        items: [
+            'Logistics Map',
+            'Logistics Overview',
+            'Supplier Ranking',
+            'Logistics Materials',
+            'Logistics Routes',
+            'Logistics Plants',
+            'Logistics Suppliers',
+            'Logistics Settings'
+        ],
+        label: 'Materials'
+    },
+    {
+        icon: 'fa-truck',
+        items: ['Mixers', 'Tractors', 'Trailers', 'Heavy Equipment', 'Pickup Trucks'],
+        label: 'Fleet'
+    },
+    { icon: 'fa-users', items: ['Operators', 'Managers'], label: 'People' },
+    { icon: 'fa-gear', items: ['Plants', 'Regions', 'Roles'], label: 'Admin' }
 ]
-/** Navigation item IDs grouped under the "Admin" category (two-level mode). */
-export const ADMIN_ITEMS = ['Plants', 'Regions', 'Roles']

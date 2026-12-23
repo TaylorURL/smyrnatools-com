@@ -11,12 +11,15 @@ const themeColor =
 
 module.exports = {
     content: ['./src/**/*.{js,jsx,ts,tsx}', './index.html'],
+    // A tap leaves no hover behind on a touch screen.
+    future: { hoverOnlyWhenSupported: true },
     theme: {
         extend: {
             colors: {
                 accent: themeColor('accent'),
                 'accent-hover': themeColor('accent-hover'),
                 'accent-dark': themeColor('accent-dark'),
+                'brand-navy': themeColor('brand-navy'),
                 'bg-primary': themeColor('bg-primary'),
                 'bg-secondary': themeColor('bg-secondary'),
                 'bg-tertiary': themeColor('bg-tertiary'),
@@ -60,7 +63,6 @@ module.exports = {
                 'fade-in-up': 'fadeInUp 0.45s ease-out both',
                 'reveal-left': 'revealFromLeft 0.5s ease-out both',
                 'reveal-right': 'revealFromRight 0.5s ease-out both',
-                'drawer-in-left': 'drawerInLeft 0.22s ease-out both',
                 'reveal-up': 'revealFromUp 0.5s ease-out both',
                 'pop-in': 'popIn 0.2s ease-out',
                 'dialog-in': 'dialogIn 0.16s ease-out',
@@ -152,10 +154,6 @@ module.exports = {
                 revealFromLeft: {
                     '0%': { opacity: '0', transform: 'translateX(-18px)' },
                     '100%': { opacity: '1', transform: 'translateX(0)' }
-                },
-                drawerInLeft: {
-                    '0%': { transform: 'translateX(-100%)' },
-                    '100%': { transform: 'translateX(0)' }
                 },
                 revealFromRight: {
                     '0%': { opacity: '0', transform: 'translateX(18px)' },

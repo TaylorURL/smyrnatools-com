@@ -113,7 +113,7 @@ function buildPage(html, files, page, dark) {
     return end < 0 ? out + theme : out.slice(0, end) + theme + out.slice(end)
 }
 
-/** Material Logistics: the logistics app for plant materials, in Smyrna Tools' own sidebar and theme. Its page lives
+/** Material Logistics: the logistics app for plant materials, in Smyrna Tools' own menus and theme. Its page lives
  *  in ml_release, the same release the artifact and the desktop apps run. */
 export default function MaterialLogisticsView({ page = 'overview', onPageChange }) {
     const { preferences } = usePreferences()
@@ -152,7 +152,7 @@ export default function MaterialLogisticsView({ page = 'overview', onPageChange 
         return () => Object.values(HOOKS).forEach((hook) => delete window[hook])
     }, [load])
 
-    // A page picked in the Smyrna Tools sidebar opens inside the running app.
+    // A page picked in the Smyrna Tools menu opens inside the running app.
     useEffect(() => {
         frameRef.current?.contentWindow?.mlGo?.(page)
     }, [page])

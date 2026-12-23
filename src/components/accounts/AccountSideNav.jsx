@@ -1,7 +1,7 @@
 import React from 'react'
 
 /** Sticky nav for the account page's left column. Each entry scrolls to its section, and the
- *  section in view sits on a filled row, the way the rail marks the current page. */
+ *  section in view sits on a filled row. */
 export default function AccountSideNav({ activeId, onJump, sections }) {
     return (
         <aside className="sticky top-0 hidden max-h-screen w-[180px] shrink-0 self-start overflow-y-auto py-4 supports-[height:1dvh]:max-h-[100dvh] lg:block">
