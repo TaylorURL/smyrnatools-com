@@ -112,31 +112,39 @@ function truckNumber(name) {
     return digits.length === 5 && digits.startsWith('9') ? digits.slice(1) : digits
 }
 
-/** When each truck last got an AUJS ticket, in milliseconds by truck number. Null when AUJS is not
- *  sending or its tickets came without their trucks. */
+/** When each truck last got an AUJS ticket and last finished loading, `{ ticketed, loaded }` in
+ *  milliseconds by truck number. Null when AUJS is not sending or its tickets came without their trucks. */
 export function lastTickets(feed, now) {
     if (aujsState(feed, now) !== 'live') return null
-    const tickets = new Map()
+    const ticketed = new Map()
     for (const { trucks } of Object.values(feed.aujs_plants || {})) {
         for (const [name, iso] of Object.entries(trucks || {})) {
             const number = truckNumber(name)
             const at = new Date(iso).getTime()
-            if (!(tickets.get(number) >= at)) tickets.set(number, at)
+            if (!(ticketed.get(number) >= at)) ticketed.set(number, at)
         }
     }
-    return tickets.size ? tickets : null
+    if (!ticketed.size) return null
+    const loaded = new Map(
+        Object.entries(feed.aujs_loaded || {}).map(([name, iso]) => [truckNumber(name), new Date(iso).getTime()])
+    )
+    return { loaded, ticketed }
 }
 
-/** `loading` once a yard truck has a ticket for this stay, `idle` until then. A ticket from an earlier
- *  load does not count. `yard` when the tickets are not known. */
+/** `loading` once a yard truck has a ticket for this stay, `slumping` once that load has its loaded time,
+ *  `idle` until it is ticketed. An earlier load does not count. `yard` when the tickets are not known. */
 function yardStage(truck, tickets) {
     if (!tickets || !truck.yard_since) return 'yard'
     const since = new Date(truck.yard_since).getTime() - TICKET_LEAD_MS
-    return tickets.get(truckNumber(truck.truck_name)) >= since ? 'loading' : 'idle'
+    const number = truckNumber(truck.truck_name)
+    const ticketed = tickets.ticketed.get(number)
+    const loaded = tickets.loaded.get(number)
+    if (loaded >= since && !(ticketed > loaded)) return 'slumping'
+    return ticketed >= since ? 'loading' : 'idle'
 }
 
-/** Where a truck is in its plant's rotation right now: `idle`, `loading` or `yard` running in the yard,
- *  `road` running between the yard and a job, `site` on a job site. Null for a truck that is shut off
+/** Where a truck is in its plant's rotation right now: `idle`, `loading`, `slumping` or `yard` running in the
+ *  yard, `road` running between the yard and a job, `site` on a job site. Null for a truck that is shut off
  *  or parked in a yard, at a shop, or not heard from, so a driver who swaps trucks counts once. */
 export function rotationStage(truck, tickets, now) {
     if (!isTruckActive(truck, now)) return null

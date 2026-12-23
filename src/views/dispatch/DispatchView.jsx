@@ -253,7 +253,8 @@ export default function DispatchView() {
                 : truck.last_plant_code || mixerInfo.get(truck.mixer_id)?.assignedPlant
             const code = String(plant || '').toUpperCase()
             if (!code) continue
-            if (!groups.has(code)) groups.set(code, { idle: 0, loading: 0, road: 0, site: 0, trucks: [], yard: 0 })
+            if (!groups.has(code))
+                groups.set(code, { idle: 0, loading: 0, road: 0, site: 0, slumping: 0, trucks: [], yard: 0 })
             const g = groups.get(code)
             g[stage] += 1
             g.trucks.push({ stage, truck })
@@ -380,7 +381,7 @@ export default function DispatchView() {
                                             <DispatchColumnHead
                                                 className="w-[min(234px,14.5cqw)]"
                                                 label="Trucks in Rotation"
-                                                note="Trucks running right now. In the yard, a truck is idle until it has a ticket for its next load, then loading."
+                                                note="Trucks running right now. In the yard, a truck is idle until it has a ticket for its next load, loading until that ticket has a load time, then slumping until it leaves."
                                             />
                                             <DispatchColumnHead
                                                 label="In Yard (Longest First)"
