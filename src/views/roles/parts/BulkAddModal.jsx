@@ -124,7 +124,7 @@ const BulkAddModal = ({ isOpen, onClose, roles, onBulkAdd }) => {
             <RoleModalFooter
                 onCancel={onClose}
                 onSubmit={handleSubmit}
-                submitText={`Add to ${selectedRoleIds.size} role${selectedRoleIds.size !== 1 ? 's' : ''}`}
+                submitText={`Add to ${selectedRoleIds.size} Role${selectedRoleIds.size !== 1 ? 's' : ''}`}
                 loadingText="Adding…"
                 isLoading={saving}
                 disabled={!permission.trim() || selectedRoleIds.size === 0}

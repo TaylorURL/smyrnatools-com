@@ -71,8 +71,8 @@ function PhoneControl({ isSavingPhone, onChange, onSave, phoneOk, value }) {
                     onClick={onSave}
                     disabled={isSavingPhone || !value.trim()}
                     className="btn-secondary w-9 justify-center px-0 max-md:h-11 max-md:w-11"
-                    aria-label="Save phone"
-                    title="Save phone"
+                    aria-label="Save Phone"
+                    title="Save Phone"
                 >
                     <i
                         className={`fas ${isSavingPhone ? 'fa-spinner fa-spin' : 'fa-save'} text-[14px]`}

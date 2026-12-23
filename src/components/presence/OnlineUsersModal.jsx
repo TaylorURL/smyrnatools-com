@@ -74,7 +74,7 @@ function OnlineUsersModal({ isOpen, onClose, anchorStyle }) {
         <div className="fixed inset-0 z-backdrop">
             <button
                 type="button"
-                aria-label="Close online users"
+                aria-label="Close Online Users"
                 className="absolute inset-0 cursor-default"
                 onClick={onClose}
             />
@@ -94,7 +94,7 @@ function OnlineUsersModal({ isOpen, onClose, anchorStyle }) {
                         type="button"
                         className={`ml-auto ${DIALOG_CLOSE_BUTTON}`}
                         onClick={onClose}
-                        aria-label="Close online users"
+                        aria-label="Close Online Users"
                     >
                         <i className={DIALOG_CLOSE_ICON} aria-hidden="true" />
                     </button>

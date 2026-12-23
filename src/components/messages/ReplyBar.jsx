@@ -58,7 +58,7 @@ export default function ReplyBar({ onSend, otherName }) {
                 onClick={handleSend}
                 disabled={!canSend}
                 className="btn-primary w-9 justify-center px-0"
-                aria-label="Send message"
+                aria-label="Send Message"
             >
                 <i
                     className={`fas ${sending ? 'fa-spinner animate-dv-spin' : 'fa-paper-plane'} text-[12px]`}

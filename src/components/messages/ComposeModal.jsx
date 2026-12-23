@@ -150,7 +150,7 @@ export default function ComposeModal({ onClose, onSend }) {
                                         type="button"
                                         onClick={() => setSelectedRecipient(null)}
                                         className="-mr-px flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent text-text-secondary transition-colors duration-150 hover:text-text-primary active:bg-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none"
-                                        aria-label="Clear recipient"
+                                        aria-label="Clear Recipient"
                                     >
                                         <i className="fas fa-times text-[12px]" aria-hidden="true" />
                                     </button>

@@ -52,8 +52,8 @@ function OperatorListRow({
                     <button
                         type="button"
                         onClick={(e) => handleCopyName(e, operator.name)}
-                        title="Copy name"
-                        aria-label="Copy operator name"
+                        title="Copy Name"
+                        aria-label="Copy Operator Name"
                         className={`${ROW_BUTTON} -mx-1`}
                     >
                         <i className="fas fa-copy"></i>
@@ -107,8 +107,8 @@ function OperatorListRow({
                             e.stopPropagation()
                             onOpenHistory(operator)
                         }}
-                        title="View history"
-                        aria-label="View history"
+                        title="View History"
+                        aria-label="View History"
                         className={ROW_BUTTON}
                     >
                         <i className="fas fa-history"></i>

@@ -22,7 +22,7 @@ function ErrorMessage({ message, onDismiss, className = '', id }) {
                 <button
                     type="button"
                     onClick={onDismiss}
-                    aria-label="Dismiss error"
+                    aria-label="Dismiss Error"
                     className="-my-2 -mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] text-text-secondary transition-colors duration-150 hover:bg-status-danger/15 hover:text-status-danger active:bg-status-danger/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none"
                 >
                     <i className="fas fa-times text-xs" aria-hidden="true" />

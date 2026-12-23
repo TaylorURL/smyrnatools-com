@@ -18,7 +18,7 @@ export const SearchInput = ({ value, onChange, onClear, placeholder, className =
                 type="button"
                 className="absolute right-0 top-0 flex h-9 w-9 items-center justify-center rounded-[4px] border-none bg-transparent text-[12px] text-text-tertiary cursor-pointer transition-colors duration-150 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
                 onClick={onClear}
-                aria-label="Clear search"
+                aria-label="Clear Search"
             >
                 <i className="fas fa-times" />
             </button>

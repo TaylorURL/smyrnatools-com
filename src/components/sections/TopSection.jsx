@@ -183,7 +183,7 @@ function TopSection({
                                 type="button"
                                 className={`btn-secondary w-9 justify-center px-0 ${showMobileFilters ? 'bg-bg-tertiary' : ''}`}
                                 onClick={() => setShowMobileFilters(!showMobileFilters)}
-                                aria-label="Toggle filters"
+                                aria-label="Toggle Filters"
                                 aria-expanded={showMobileFilters}
                             >
                                 <i className="fas fa-filter text-[12px]" />

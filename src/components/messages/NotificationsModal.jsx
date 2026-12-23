@@ -110,7 +110,7 @@ function NotificationsModal({ isOpen, onClose, onViewAll, onSelectConversation, 
         <div className="fixed inset-0 z-backdrop">
             <button
                 type="button"
-                aria-label="Close messages"
+                aria-label="Close Messages"
                 className="absolute inset-0 cursor-default"
                 onClick={onClose}
             />
@@ -141,7 +141,7 @@ function NotificationsModal({ isOpen, onClose, onViewAll, onSelectConversation, 
                             type="button"
                             onClick={onClose}
                             className={DIALOG_CLOSE_BUTTON}
-                            aria-label="Close messages"
+                            aria-label="Close Messages"
                         >
                             <i className={DIALOG_CLOSE_ICON} aria-hidden="true" />
                         </button>

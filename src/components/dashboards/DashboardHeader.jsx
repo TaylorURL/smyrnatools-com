@@ -55,7 +55,7 @@ export default function DashboardHeader({
                             disabled={refreshing}
                             className="btn-secondary w-9 justify-center px-0"
                             title="Refresh"
-                            aria-label="Refresh dashboard data"
+                            aria-label="Refresh Dashboard Data"
                         >
                             <i
                                 className={`fas fa-arrows-rotate text-[12px] ${refreshing ? 'animate-spin motion-reduce:animate-none' : ''}`}

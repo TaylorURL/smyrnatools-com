@@ -33,7 +33,7 @@ const CreateRoleModal = ({ isOpen, onClose, onCreate }) => {
                     setWeight(DEFAULT_WEIGHT)
                     onClose()
                 }}
-                submitText="Create role"
+                submitText="Create Role"
                 disabled={!name.trim()}
             />
         </RoleModal>

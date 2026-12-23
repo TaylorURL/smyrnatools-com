@@ -24,7 +24,7 @@ function WebOverlay({ url, onClose }) {
             <div className="flex shrink-0 items-center gap-3 border-b border-border-light bg-bg-primary px-4 py-2 md:px-6">
                 <button
                     type="button"
-                    aria-label="Close external content"
+                    aria-label="Close External Content"
                     className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent text-text-secondary transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary active:bg-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none"
                     onClick={onClose}
                 >

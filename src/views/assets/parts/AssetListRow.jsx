@@ -139,8 +139,8 @@ export default function AssetListRow({
                                             onOperatorComment?.(operator)
                                         }}
                                         className={ICON_BUTTON_CLASS}
-                                        title={withCount('Operator comments', operator.commentsCount)}
-                                        aria-label={withCount('Operator comments', operator.commentsCount)}
+                                        title={withCount('Operator Comments', operator.commentsCount)}
+                                        aria-label={withCount('Operator Comments', operator.commentsCount)}
                                     >
                                         <i className="fas fa-comment" aria-hidden="true" />
                                         <CountBubble
@@ -157,8 +157,8 @@ export default function AssetListRow({
                                             onOperatorHistory?.(operator)
                                         }}
                                         className={ICON_BUTTON_CLASS}
-                                        title="Operator history"
-                                        aria-label="Operator history"
+                                        title="Operator History"
+                                        aria-label="Operator History"
                                     >
                                         <i className="fas fa-history" aria-hidden="true" />
                                     </button>
@@ -343,7 +343,7 @@ export default function AssetListRow({
                                 onComment(item.id, identifier)
                             }}
                             className={ICON_BUTTON_CLASS}
-                            title={withCount('View comments', item.commentsCount)}
+                            title={withCount('View Comments', item.commentsCount)}
                             aria-label={withCount('View comments', item.commentsCount)}
                         >
                             <i className="fas fa-comments" />
@@ -361,8 +361,8 @@ export default function AssetListRow({
                                 onIssue(item.id, identifier)
                             }}
                             className={ICON_BUTTON_CLASS}
-                            title={withCount('View issues', item.openIssuesCount)}
-                            aria-label={withCount('View issues', item.openIssuesCount)}
+                            title={withCount('View Issues', item.openIssuesCount)}
+                            aria-label={withCount('View Issues', item.openIssuesCount)}
                         >
                             <i className="fas fa-tools" />
                             <CountBubble
@@ -379,8 +379,8 @@ export default function AssetListRow({
                                 onHistory(item)
                             }}
                             className={ICON_BUTTON_CLASS}
-                            title="View history"
-                            aria-label="View history"
+                            title="View History"
+                            aria-label="View History"
                         >
                             <i className="fas fa-history" />
                         </button>
@@ -391,7 +391,7 @@ export default function AssetListRow({
                                 onSendMessage?.(item, identifier)
                             }}
                             className={ICON_BUTTON_CLASS}
-                            title="Send as message"
+                            title="Send as Message"
                             aria-label="Send as message"
                         >
                             <i className="fas fa-paper-plane" />

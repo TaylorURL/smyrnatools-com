@@ -39,7 +39,7 @@ export default function ChatHeader({
                     type="button"
                     onClick={onBack}
                     className="-ml-2 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-0 bg-transparent text-text-secondary transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none"
-                    aria-label="Back to inbox"
+                    aria-label="Back to Inbox"
                 >
                     <i className="fas fa-arrow-left text-[14px]" aria-hidden="true" />
                 </button>
@@ -62,19 +62,19 @@ export default function ChatHeader({
                     active={isPinned}
                     icon="fa-thumbtack"
                     onClick={onTogglePin}
-                    title={isPinned ? 'Unpin conversation' : 'Pin conversation'}
+                    title={isPinned ? 'Unpin Conversation' : 'Pin Conversation'}
                 />
                 <ChatHeaderIconButton
                     active={isMuted}
                     icon={isMuted ? 'fa-bell-slash' : 'fa-bell'}
                     onClick={onToggleMute}
-                    title={isMuted ? 'Unmute notifications' : 'Mute notifications'}
+                    title={isMuted ? 'Unmute Notifications' : 'Mute Notifications'}
                 />
                 <ChatHeaderIconButton
                     className="btn-danger"
                     icon="fa-trash-alt"
                     onClick={onDelete}
-                    title="Delete conversation"
+                    title="Delete Conversation"
                 />
             </div>
         </div>

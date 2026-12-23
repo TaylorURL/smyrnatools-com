@@ -207,7 +207,7 @@ export default function PlantManagersEditor({ managerIds, onChange, disabled = f
                                 onClick={() => removeManager(id)}
                                 disabled={disabled}
                                 className="btn-secondary"
-                                title="Remove manager"
+                                title="Remove Manager"
                             >
                                 Remove
                             </button>
