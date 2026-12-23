@@ -6,6 +6,14 @@ import AssetTopActions from './AssetTopActions'
 
 const STATUS_PILL_MAP = { Active: 'Active', Shop: 'In Shop', Spare: 'Spare' }
 
+/** The views of a type with quick filters: its list opens records beside it, so the full table is a
+ *  view of its own. */
+const SPLIT_VIEW_OPTIONS = [
+    { icon: 'fa-table-columns', label: 'List', value: 'list' },
+    { icon: 'fa-table', label: 'Table', value: 'table' },
+    { icon: 'fa-grip', label: 'Grid', value: 'grid' }
+]
+
 /** `TopSection` for assets: badge, recap and export buttons, the extra filter, and saved filters. */
 export default function AssetTopSection({
     badge,
@@ -22,6 +30,7 @@ export default function AssetTopSection({
     onExportIssues,
     onOpenEmbeddedOperators,
     onOpenRecap,
+    onViewModeChange,
     pageTitle,
     resetFilters,
     updateFilter,
@@ -104,7 +113,7 @@ export default function AssetTopSection({
                 filters.setStatusFilter(v)
                 updateFilter?.('statusFilter', v)
             }}
-            onViewModeChange={filters.handleViewModeChange}
+            onViewModeChange={onViewModeChange}
             plants={data.plants}
             regionPlantCodes={data.regionPlantCodes}
             searchInput={filters.searchInput}
@@ -116,6 +125,7 @@ export default function AssetTopSection({
             title={pageTitle}
             userPlantCode={userPlantCode}
             viewMode={filters.viewMode}
+            viewOptions={config.quickFilters ? SPLIT_VIEW_OPTIONS : undefined}
         />
     )
 }

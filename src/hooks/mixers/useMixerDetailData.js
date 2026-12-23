@@ -1,16 +1,16 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { MixerService } from '../../services/mixers/MixerService'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
-import { DateUtility } from '../../utils/dates/DateUtility'
 import { isResolvedComment } from '../../utils/notes/StaleNoteUtility'
 
 /** Loads everything the mixer page needs (mixer, operators, plants, comments, issues, region and
- *  delete permission) and returns it with setters. */
-export default function useMixerDetailData(mixerId) {
+ *  delete permission) and returns it with setters. `fleetRef` keeps the lists every truck shares, for
+ *  a page that goes from truck to truck; its owner empties it when a truck changes. */
+export default function useMixerDetailData(mixerId, fleetRef) {
     const { preferences } = usePreferences()
     const [mixer, setMixer] = useState(null)
     const [operators, setOperators] = useState([])
@@ -21,8 +21,8 @@ export default function useMixerDetailData(mixerId) {
     const [canDeleteMixer, setCanDeleteMixer] = useState(false)
     const [regionPlantCodes, setRegionPlantCodes] = useState(new Set())
     const [currentRegion, setCurrentRegion] = useState(null)
-    const [comments, setComments] = useState([])
-    const [issues, setIssues] = useState([])
+    const [comments, setComments] = useState(null)
+    const [issues, setIssues] = useState(null)
     const [initialMixer, setInitialMixer] = useState(null)
 
     useEffect(() => {
@@ -30,11 +30,17 @@ export default function useMixerDetailData(mixerId) {
         async function fetchData() {
             setIsLoading(true)
             try {
-                const [mixerData, operatorsData, plantsData, allMixers] = await Promise.all([
+                const fleet =
+                    fleetRef?.current ??
+                    Promise.all([
+                        OperatorService.fetchOperators(),
+                        PlantService.fetchPlants(),
+                        MixerService.getAllMixers()
+                    ])
+                if (fleetRef) fleetRef.current = fleet
+                const [mixerData, [operatorsData, plantsData, allMixers]] = await Promise.all([
                     MixerService.fetchMixerById(mixerId),
-                    OperatorService.fetchOperators(),
-                    PlantService.fetchPlants(),
-                    MixerService.getAllMixers()
+                    fleet
                 ])
                 if (cancelled) return
                 setMixer(mixerData)
@@ -52,7 +58,8 @@ export default function useMixerDetailData(mixerId) {
                     }
                 }
             } catch {
-                // best-effort load; downstream UI handles missing mixer
+                // The page shows a missing mixer as not found. A failed list must not be kept.
+                if (fleetRef) fleetRef.current = null
             } finally {
                 if (!cancelled) setIsLoading(false)
             }
@@ -61,7 +68,7 @@ export default function useMixerDetailData(mixerId) {
         return () => {
             cancelled = true
         }
-    }, [mixerId])
+    }, [fleetRef, mixerId])
 
     useEffect(() => {
         let cancelled = false
@@ -132,41 +139,22 @@ export default function useMixerDetailData(mixerId) {
         }
     }, [preferences.selectedRegion?.code])
 
-    useEffect(() => {
-        let cancelled = false
-        async function fetchCommentsAndIssues() {
-            if (!mixerId) return
-            try {
-                const [commentData, issueData] = await Promise.all([
-                    MixerService.fetchComments(mixerId).catch(() => []),
-                    MixerService.fetchIssues(mixerId).catch(() => [])
-                ])
-                if (cancelled) return
-                const normalizedComments = Array.isArray(commentData)
-                    ? commentData
-                          .filter((c) => !isResolvedComment(c))
-                          .map((c) => ({
-                              author: c.author,
-                              created_at: c.createdAt || c.created_at,
-                              id: c.id,
-                              text: c.text
-                          }))
-                    : []
-                setComments(normalizedComments)
-                setIssues(
-                    Array.isArray(issueData) ? issueData.filter((i) => i && (i.issue || i.title || i.description)) : []
-                )
-            } catch {
-                if (cancelled) return
-                setComments([])
-                setIssues([])
-            }
-        }
-        fetchCommentsAndIssues()
-        return () => {
-            cancelled = true
-        }
+    /** Loads the open comments and issues, newest first, and returns them. Either is undefined when
+     *  it could not be loaded. */
+    const refreshNotes = useCallback(async () => {
+        const [commentRows, issueRows] = await Promise.all([
+            MixerService.fetchComments(mixerId).catch(() => undefined),
+            MixerService.fetchIssues(mixerId).catch(() => undefined)
+        ])
+        const notes = { comments: toOpenComments(commentRows), issues: toOpenIssues(issueRows) }
+        setComments(notes.comments)
+        setIssues(notes.issues)
+        return notes
     }, [mixerId])
+
+    useEffect(() => {
+        refreshNotes()
+    }, [refreshNotes])
 
     useEffect(() => {
         let cancelled = false
@@ -207,6 +195,7 @@ export default function useMixerDetailData(mixerId) {
         mixers,
         operators,
         plants,
+        refreshNotes,
         setMixer,
         setOperators,
         setUpdatedByEmail,
@@ -214,10 +203,16 @@ export default function useMixerDetailData(mixerId) {
     }
 }
 
-/**
- * Returns the parsed local-date or null fall-through for a date-like value.
- * Centralized here so both the data hook and edit-state hook agree on parsing.
- */
-export function parseLocalDateOrNull(value) {
-    return value ? DateUtility.parseLocalDate(value) : null
-}
+const newestFirst = (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+
+const toOpenComments = (rows) =>
+    rows
+        ?.filter((row) => !isResolvedComment(row))
+        .map((row) => ({ createdAt: row.createdAt || row.created_at, id: row.id, text: row.text }))
+        .sort(newestFirst)
+
+const toOpenIssues = (rows) =>
+    rows
+        ?.filter((row) => row.issue && !row.time_completed)
+        .map((row) => ({ createdAt: row.time_created, id: row.id, severity: row.severity, text: row.issue }))
+        .sort(newestFirst)

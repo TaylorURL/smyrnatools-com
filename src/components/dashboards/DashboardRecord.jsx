@@ -12,12 +12,12 @@ const RECORDS = {
 }
 
 /** The record opened from the dashboard. It covers the page, and closing it shows the queue again
- *  where it was. */
-export default function DashboardRecord({ id, onClose, type }) {
+ *  where it was. `statusChangedAt` is known for trucks in the shop. */
+export default function DashboardRecord({ id, onClose, statusChangedAt, type }) {
     const [RecordView, idProp] = RECORDS[type]
     return (
         <Suspense fallback={null}>
-            <RecordView {...{ [idProp]: id }} onClose={onClose} />
+            <RecordView {...{ [idProp]: id }} onClose={onClose} statusChangedAt={statusChangedAt} />
         </Suspense>
     )
 }

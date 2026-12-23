@@ -31,6 +31,7 @@ function TopSection({
     onClearSearch,
     searchPlaceholder,
     viewMode,
+    viewOptions = VIEW_OPTIONS,
     onViewModeChange,
     plants,
     regionPlantCodes,
@@ -102,7 +103,7 @@ function TopSection({
         !hideViewModeToggle && {
             control: (
                 <Switcher
-                    options={VIEW_OPTIONS}
+                    options={viewOptions}
                     value={viewMode}
                     onChange={onViewModeChange}
                     ariaLabel="View mode"

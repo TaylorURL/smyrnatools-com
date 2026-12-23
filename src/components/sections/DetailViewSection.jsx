@@ -1,6 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useContext, useEffect, useState } from 'react'
 
+import { DETAIL_PAGE_CLS } from '../../constants/sections/DetailFormConstants'
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import { DetailViewContext } from '../../context/sections/DetailViewContext'
 import { usePlantPermissions } from '../../hooks/plants/usePlantPermissions'
@@ -62,7 +63,8 @@ function BusyNote({ className, children }) {
 }
 
 /** Full-screen page for editing one asset, person, plant or region: header, tabs, plant edit
- *  limits, transfer, delete, loading overlays, and the phone's bottom bar. */
+ *  limits, transfer, delete, loading overlays, and the phone's bottom bar. When `docked` it fills
+ *  the box it is in, and `onExpand` takes the place of Back. */
 function DetailViewSection({
     title,
     subtitle,
@@ -76,6 +78,8 @@ function DetailViewSection({
     canEdit = true,
     restrictionWarning = null,
     className = '',
+    docked = false,
+    onExpand,
     isLoading = false,
     loadingMessage = 'Loading...',
     notFound = false,
@@ -115,6 +119,7 @@ function DetailViewSection({
         return (
             <DetailViewNotFound
                 className={className}
+                docked={docked}
                 notFoundDescription={notFoundDescription}
                 notFoundMessage={notFoundMessage}
                 onBack={onBack}
@@ -125,11 +130,13 @@ function DetailViewSection({
     return (
         <DetailViewContext.Provider value={{ activeSection, registerSection, sections, setActiveSection }}>
             <div
-                className={`${className} fixed bottom-0 right-0 left-[var(--rail-width,0px)] top-[var(--topbar-height,0px)] z-shell flex flex-col bg-bg-secondary`}
+                className={`${className} ${docked ? 'relative h-full' : DETAIL_PAGE_CLS} flex flex-col bg-bg-secondary`}
                 style={{ '--dv-accent': accent }}
             >
                 {isSaving && <BusyNote className="absolute inset-0 z-nav bg-bg-primary/95">Saving changes...</BusyNote>}
                 <DetailViewHeader
+                    docked={docked}
+                    onExpand={onExpand}
                     headerActions={headerActions}
                     icon={icon}
                     onBack={onBack}

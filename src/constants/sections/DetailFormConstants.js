@@ -13,3 +13,7 @@ export const DETAIL_FIELD_BUTTON_DISABLED_CLS = 'bg-bg-secondary opacity-80 curs
 export function detailFieldButtonCls(disabled) {
     return disabled ? `${DETAIL_FIELD_BUTTON_CLS} ${DETAIL_FIELD_BUTTON_DISABLED_CLS}` : DETAIL_FIELD_BUTTON_CLS
 }
+
+/** A record that covers the page under the navigation bar. */
+export const DETAIL_PAGE_CLS =
+    'fixed bottom-0 right-0 left-[var(--rail-width,0px)] top-[var(--topbar-height,0px)] z-shell'

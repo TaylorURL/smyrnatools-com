@@ -11,7 +11,7 @@ export default function DetailViewMobileNav({ activeSection, footerActions, sect
             {footerActions && (
                 <div className="flex justify-center gap-2 empty:hidden [&>*]:min-h-[44px]">{footerActions}</div>
             )}
-            <div className="flex overflow-hidden rounded-[4px] border border-border-medium">
+            <div className="flex overflow-hidden rounded-[4px] border border-border-medium empty:hidden">
                 {sections.map((section) => {
                     const isActive = activeSection === section.id
                     return (

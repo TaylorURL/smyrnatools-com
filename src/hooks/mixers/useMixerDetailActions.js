@@ -125,13 +125,14 @@ export default function useMixerDetailActions({
         ]
     )
 
+    /** False when the changes could not be saved. */
     const handleSave = useCallback(
         async (overrideValues = {}) => {
             if (!mixer?.id) {
                 alert('Error: Cannot save mixer with undefined ID')
-                return
+                return false
             }
-            if (!hasUnsavedChanges && !hasMaterialOverrides(overrideValues)) return
+            if (!hasUnsavedChanges && !hasMaterialOverrides(overrideValues)) return true
 
             setIsSaving(true)
             try {
@@ -149,7 +150,7 @@ export default function useMixerDetailActions({
                             'Cannot change status to "In Shop" without having at least one open issue. Please add an issue first.',
                             5000
                         )
-                        return
+                        return false
                     }
                 }
 
@@ -177,8 +178,10 @@ export default function useMixerDetailActions({
                 }
                 setOriginalValues(buildOriginalValues(updatedMixer))
                 setHasUnsavedChanges(false)
+                return true
             } catch (error) {
                 alert(`Error saving changes: ${formatSaveError(error)}`)
+                return false
             } finally {
                 setIsSaving(false)
             }
@@ -201,7 +204,7 @@ export default function useMixerDetailActions({
         try {
             await MixerService.deleteMixer(mixer.id)
             alert('Mixer deleted successfully')
-            onClose()
+            onClose(true)
         } catch {
             alert('Error deleting mixer')
         } finally {

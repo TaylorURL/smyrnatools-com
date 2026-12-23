@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 
 import AssetView from '../../views/assets/AssetView'
 import AssetStatisticsView from '../../views/statistics/AssetStatisticsView'
@@ -11,7 +11,7 @@ const BASE_TABS = [
 ]
 
 /** Header and tabs around an asset type's list and statistics views. Only the active tab is
- *  mounted, so switching loses unsaved view state. Embedded callers get the bare list. */
+ *  mounted, so a record open beside the list is saved before switching. Embedded callers get the bare list. */
 export default function AssetViewShell({
     config,
     embedded = false,
@@ -22,6 +22,10 @@ export default function AssetViewShell({
     title
 }) {
     const [activeTab, setActiveTab] = useState('list')
+    const leaveRecordRef = useRef(null)
+    const handleTabChange = async (tab) => {
+        if ((await leaveRecordRef.current?.()) !== false) setActiveTab(tab)
+    }
 
     const tabs = BASE_TABS
 
@@ -46,7 +50,7 @@ export default function AssetViewShell({
                 title={title || config.pluralLabel}
                 tabs={tabs}
                 activeTab={activeTab}
-                onTabChange={setActiveTab}
+                onTabChange={handleTabChange}
             />
             <TabFadeIn animationKey={activeTab} className="flex-1 min-h-0 flex flex-col">
                 {activeTab === 'list' && (
@@ -56,6 +60,7 @@ export default function AssetViewShell({
                         hideSectionTitle
                         exactMatch={exactMatch}
                         initialSearch={initialSearch}
+                        leaveRecordRef={leaveRecordRef}
                         onSelectItem={onSelectItem}
                         setSelectedView={setSelectedView}
                         title={title}

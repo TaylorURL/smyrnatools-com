@@ -313,6 +313,7 @@ export default function DashboardView() {
             {openRow && (
                 <DashboardRecord
                     id={openRow.id}
+                    statusChangedAt={openRow.statusChangedAt}
                     type={openRow.type}
                     onClose={() => {
                         setOpenRow(null)

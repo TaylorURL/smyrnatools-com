@@ -236,6 +236,27 @@ const MixerConfig = {
 
     primaryLabel: 'Truck #',
 
+    quickFilters: [
+        { id: 'all', label: 'All', matches: () => true },
+        { id: 'in-shop', label: 'In Shop', matches: (item) => item.status === 'In Shop' },
+        {
+            id: 'no-driver',
+            label: 'No Driver',
+            matches: (item) => !item.assignedOperator && item.status !== 'Retired' && item.status !== 'In Shop'
+        },
+        {
+            id: 'not-verified',
+            label: 'Not Verified',
+            matches: (item) => !item.isVerified?.() && item.status !== 'Retired'
+        },
+        {
+            id: 'service-overdue',
+            label: 'Service Overdue',
+            matches: (item) => item.status !== 'Retired' && AssetStatsUtility.isServiceOverdue(item.lastServiceDate)
+        },
+        { id: 'has-issues', label: 'Has Issues', matches: (item) => Number(item.openIssuesCount || 0) > 0 }
+    ],
+
     realtimeFieldMap: {
         assigned_operator: 'assignedOperator',
         assigned_plant: 'assignedPlant',

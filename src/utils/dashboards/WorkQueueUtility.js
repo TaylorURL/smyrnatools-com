@@ -63,6 +63,7 @@ export function buildWorkQueue({
             return toRow(truck, {
                 days,
                 stage: displayStatus(truck.asset),
+                statusChangedAt: statusDates[truck.id],
                 when: days === null ? '' : days === 0 ? 'Today' : plural(days, 'Day')
             })
         })

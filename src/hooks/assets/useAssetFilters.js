@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 
 const PHONE_MAX_WIDTH = 768
 
-/** True on a phone-width viewport, where the asset views open on the cards
+/** True on a phone-width viewport, where the asset views open on the phone's own view
  *  whatever view mode the (desktop-set) preferences hold. */
 export const isPhoneViewport = () => typeof window !== 'undefined' && window.innerWidth < PHONE_MAX_WIDTH
 
@@ -54,9 +54,9 @@ export default function useAssetFilters({
         return savedFilters?.statusFilter || ''
     })
     const [viewMode, setViewMode] = useState(() => {
-        // Phones always start on cards; the wide list needs sideways scrolling there.
-        if (isPhoneViewport()) return 'grid'
-        if (embedded) return 'list'
+        // Phones start on the list that opens records, or on cards where the only list is a wide table.
+        if (isPhoneViewport()) return config.quickFilters ? 'list' : 'grid'
+        if (embedded) return config.quickFilters ? 'table' : 'list'
         if (savedFilters?.viewMode != null) return savedFilters.viewMode
         if (preferences.defaultViewMode != null) return preferences.defaultViewMode
         return localStorage.getItem(config.viewModeStorageKey) || 'grid'

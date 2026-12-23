@@ -19,15 +19,18 @@ import AssetListRow from './parts/AssetListRow'
 import AssetMainContent from './parts/AssetMainContent'
 import AssetModals from './parts/AssetModals'
 import AssetSidePanel from './parts/AssetSidePanel'
+import AssetSplitView from './parts/AssetSplitView'
 import AssetTopSection from './parts/AssetTopSection'
 
-/** The list and grid for every asset type; differences come from the config. On wide screens in
- *  list mode, comments and issues open in a side panel. */
+/** The list and grid for every asset type; differences come from the config. A type with quick
+ *  filters lists its records beside the open one. On wide screens the table opens comments and
+ *  issues in a side panel. `leaveRecordRef` saves the record beside the list before it is left. */
 function AssetView({
     config,
     title,
     onSelectItem,
     setSelectedView: _setSelectedView,
+    leaveRecordRef,
     embedded = false,
     hideSectionTitle = false,
     initialSearch = '',
@@ -89,7 +92,8 @@ function AssetView({
 
     const isWideViewport = useIsWideViewport(SIDE_PANEL_MIN_WIDTH)
     const [sidePanel, setSidePanel] = useState(null)
-    const useSidePanel = !embedded && filters.viewMode === 'list' && isWideViewport
+    const isSplitView = Boolean(config.quickFilters) && filters.viewMode === 'list'
+    const useSidePanel = !embedded && !isSplitView && filters.viewMode !== 'grid' && isWideViewport
     const sidePanelDelegate = useSidePanel ? setSidePanel : null
 
     useEffect(() => {
@@ -132,7 +136,7 @@ function AssetView({
             if (!item) return
             saveLastViewedFilters?.()
             setSelectedId(config.selectsFullObject ? item : itemId)
-            onSelectItem?.(itemId)
+            onSelectItem?.(itemId, item.statusChangedAt || item.createdAt)
         },
         [data.items, saveLastViewedFilters, onSelectItem, config.selectsFullObject]
     )
@@ -254,6 +258,30 @@ function AssetView({
         if (config.refetchOnDetailClose) refetchAllItems()
     }
 
+    const { attachIsVerified } = config
+    const { setAllItems, setItems } = data
+    const handleItemChange = useCallback(
+        (values) => {
+            const update = (list) =>
+                list.map((item) => {
+                    if (item.id !== values.id) return item
+                    const isNewStatus = values.status && values.status !== item.status
+                    return attachIsVerified({
+                        ...item,
+                        ...values,
+                        statusChangedAt: isNewStatus ? new Date().toISOString() : item.statusChangedAt
+                    })
+                })
+            setItems(update)
+            setAllItems(update)
+        },
+        [attachIsVerified, setAllItems, setItems]
+    )
+
+    async function handleViewModeChange(mode) {
+        if ((await leaveRecordRef?.current?.()) !== false) filters.handleViewModeChange(mode)
+    }
+
     const DetailView = config.DetailView
     const selectedIdValue = config.selectsFullObject ? selectedId?.id : selectedId
 
@@ -303,6 +331,7 @@ function AssetView({
                                 onExportIssues={handleExportIssues}
                                 onOpenEmbeddedOperators={handleOpenEmbeddedOperators}
                                 onOpenRecap={() => modalsRef.current?.openRecap()}
+                                onViewModeChange={handleViewModeChange}
                                 pageTitle={hideSectionTitle ? null : pageTitle}
                                 resetFilters={resetFilters}
                                 updateFilter={updateFilter}
@@ -313,6 +342,21 @@ function AssetView({
                                 <AssetListSkeleton
                                     viewMode={filters.viewMode}
                                     columnCount={config.listConfig.headerLabels.length}
+                                />
+                            ) : isSplitView ? (
+                                <AssetSplitView
+                                    config={config}
+                                    filteredResult={filteredResult}
+                                    filters={filters}
+                                    leaveRecordRef={leaveRecordRef}
+                                    onAdd={() => setShowAddSheet(true)}
+                                    onItemChange={handleItemChange}
+                                    onOpenRecord={handleSelectItem}
+                                    onRecordClosed={refetchAllItems}
+                                    onSendMessage={(item, identifier) =>
+                                        modalsRef.current?.openSendMessageModal(item, identifier)
+                                    }
+                                    operators={data.operators}
                                 />
                             ) : (
                                 <AssetMainContent

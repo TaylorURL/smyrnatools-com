@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { DateUtility } from '../../utils/dates/DateUtility'
-import { parseLocalDateOrNull } from './useMixerDetailData'
 
 const formatDateForComparison = (date) => (date ? (date instanceof Date ? date.toISOString() : date) : '')
 
@@ -24,24 +23,29 @@ export default function useMixerDetailEditState(initialMixer, isLoading) {
     const [originalValues, setOriginalValues] = useState({})
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
 
+    const fillForm = useCallback((values) => {
+        setTruckNumber(values.truckNumber)
+        setAssignedOperator(values.assignedOperator)
+        setAssignedPlant(values.assignedPlant)
+        setStatus(values.status)
+        setCleanlinessRating(values.cleanlinessRating)
+        setLastServiceDate(values.lastServiceDate)
+        setLastChipDate(values.lastChipDate)
+        setVin(values.vin)
+        setMake(values.make)
+        setModel(values.model)
+        setYear(values.year)
+        setHours(values.hours)
+        setShopStatus(values.shopStatus)
+        setHasUnsavedChanges(false)
+    }, [])
+
     useEffect(() => {
         if (!initialMixer) return
-        setTruckNumber(initialMixer.truckNumber || '')
-        setAssignedOperator(initialMixer.assignedOperator || '')
-        setAssignedPlant(initialMixer.assignedPlant || '')
-        setStatus(initialMixer.status || '')
-        setCleanlinessRating(initialMixer.cleanlinessRating || 0)
-        setLastServiceDate(parseLocalDateOrNull(initialMixer.lastServiceDate))
-        setLastChipDate(parseLocalDateOrNull(initialMixer.lastChipDate))
-        setVin((initialMixer.vin || '').toUpperCase())
-        setMake(initialMixer.make || '')
-        setModel(initialMixer.model || '')
-        setYear(initialMixer.year || '')
-        setHours(initialMixer.hours != null ? String(initialMixer.hours) : '')
-        setShopStatus(initialMixer.shopStatus || null)
-        setOriginalValues(buildOriginalValues(initialMixer))
-        setHasUnsavedChanges(false)
-    }, [initialMixer])
+        const values = buildOriginalValues(initialMixer)
+        setOriginalValues(values)
+        fillForm(values)
+    }, [fillForm, initialMixer])
 
     useEffect(() => {
         if (!originalValues.truckNumber || isLoading) return
@@ -90,6 +94,7 @@ export default function useMixerDetailEditState(initialMixer, isLoading) {
         assignedOperator,
         assignedPlant,
         cleanlinessRating,
+        discardChanges: () => fillForm(originalValues),
         hasUnsavedChanges,
         hours,
         lastChipDate,

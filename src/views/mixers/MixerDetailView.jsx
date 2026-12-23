@@ -1,12 +1,13 @@
-import React, { useCallback, useMemo } from 'react'
+import React, { useCallback, useEffect, useMemo } from 'react'
 
 import AssetAssignmentCard from '../../components/assets/AssetAssignmentCard'
-import AssetDetailHeaderActions from '../../components/assets/AssetDetailHeaderActions'
 import AssetRatingField from '../../components/assets/AssetRatingField'
 import AssetVehicleInfoCard from '../../components/assets/AssetVehicleInfoCard'
 import Notice from '../../components/layout/Notice'
 import MixerDetailModals from '../../components/mixers/MixerDetailModals'
+import MixerNotesCard from '../../components/mixers/MixerNotesCard'
 import MixerServiceInfoCard from '../../components/mixers/MixerServiceInfoCard'
+import MixerSummaryBand from '../../components/mixers/MixerSummaryBand'
 import MixerTruckDetailsCard from '../../components/mixers/MixerTruckDetailsCard'
 import RecordFooterActions from '../../components/sections/detail-view/RecordFooterActions'
 import DetailViewSection from '../../components/sections/DetailViewSection'
@@ -21,12 +22,31 @@ import { Mixer } from '../../models/mixers/Mixer'
 import { MixerService } from '../../services/mixers/MixerService'
 import { buildMixerVerificationItems } from '../../utils/mixers/MixerVerificationUtility'
 
-/**
+/** Two cards side by side where the record is wide enough, stacked where it is not. */
+const PAIR_CLASS = 'grid items-start gap-4 [@container_(min-width:680px)]:grid-cols-2'
+
+/** One truck's record: a summary, its open issues and comments, then every field. It covers the
+ *  page, or sits beside a list when `docked`.
  * @param {string} mixerId - ID of the mixer record to display.
- * @param {Function} onClose - Callback to return to the list view.
+ * @param {Function} onClose - Leaves the record; gets `true` when the truck was deleted.
+ * @param {string} [statusChangedAt] - When the truck got its status; without it no days are shown.
+ * @param {Function} [onChange] - Gets the truck's new values after a save, or its new note counts.
+ * @param {Object} [leaveRef] - Filled with a function that saves what was changed and answers false
+ *  when it could not. The record then also offers to discard the changes.
  */
-function MixerDetailView({ mixerId, onClose }) {
-    const data = useMixerDetailData(mixerId)
+function MixerDetailView({
+    docked = false,
+    fleetRef,
+    leaveRef,
+    mixerId,
+    onChange,
+    onClose,
+    onExpand,
+    onSendMessage,
+    onUnsavedChange,
+    statusChangedAt
+}) {
+    const data = useMixerDetailData(mixerId, fleetRef)
     const editState = useMixerDetailEditState(data.initialMixer, data.isLoading)
     const modals = useMixerDetailModalsState()
     const operatorsState = useMixerOperatorsModal({ operators: data.operators, setOperators: data.setOperators })
@@ -48,6 +68,32 @@ function MixerDetailView({ mixerId, onClose }) {
         setUpdatedByEmail: data.setUpdatedByEmail,
         showOperatorModal: modals.showOperatorModal
     })
+
+    const { handleSave } = actions
+    const { hasUnsavedChanges } = editState
+    useEffect(() => {
+        if (!leaveRef) return undefined
+        leaveRef.current = async () => !hasUnsavedChanges || handleSave()
+        return () => {
+            leaveRef.current = null
+        }
+    }, [handleSave, hasUnsavedChanges, leaveRef])
+    useEffect(() => {
+        onUnsavedChange?.(hasUnsavedChanges)
+    }, [hasUnsavedChanges, onUnsavedChange])
+
+    const { initialMixer, mixer, refreshNotes } = data
+    useEffect(() => {
+        if (mixer && mixer !== initialMixer) onChange?.(pickListValues(mixer))
+    }, [initialMixer, mixer, onChange])
+
+    const closeNotes = async (hide) => {
+        hide(false)
+        const { comments, issues } = await refreshNotes()
+        if (comments && issues) {
+            onChange?.({ commentsCount: comments.length, id: mixerId, openIssuesCount: issues.length })
+        }
+    }
 
     const isCleanlinessBlocking =
         editState.cleanlinessRating > 0 && editState.cleanlinessRating < MIXER_CLEANLINESS_MIN_FOR_ACTIVE
@@ -76,6 +122,7 @@ function MixerDetailView({ mixerId, onClose }) {
     if (data.isLoading) {
         return (
             <DetailViewSection
+                docked={docked}
                 title="Mixer Details"
                 onClose={onClose}
                 isLoading={true}
@@ -86,6 +133,7 @@ function MixerDetailView({ mixerId, onClose }) {
     if (!data.mixer) {
         return (
             <DetailViewSection
+                docked={docked}
                 title="Mixer Not Found"
                 onClose={onClose}
                 notFound={true}
@@ -95,8 +143,13 @@ function MixerDetailView({ mixerId, onClose }) {
         )
     }
 
+    const savedOperator = data.mixer.assignedOperator
+    const isVerified = Mixer.ensureInstance(data.mixer).isVerified()
+
     return (
         <DetailViewSection
+            docked={docked}
+            onExpand={onExpand}
             title={`Truck #${data.mixer.truckNumber || 'Not Assigned'}`}
             onClose={actions.handleBackClick}
             isSaving={actions.isSaving}
@@ -113,21 +166,35 @@ function MixerDetailView({ mixerId, onClose }) {
             assetType="mixer"
             onRegionTransfer={actions.handleRegionTransfer}
             headerActions={
-                <AssetDetailHeaderActions
-                    onOpenComments={() => modals.setShowComments(true)}
-                    onOpenHistory={() => modals.setShowHistory(true)}
-                    onOpenIssues={() => modals.setShowIssues(true)}
-                />
+                <>
+                    <button type="button" className="btn-secondary" onClick={() => modals.setShowHistory(true)}>
+                        <i className="fas fa-history" aria-hidden="true"></i>
+                        <span>History</span>
+                    </button>
+                    {onSendMessage && (
+                        <button type="button" className="btn-secondary" onClick={onSendMessage}>
+                            <i className="fas fa-paper-plane" aria-hidden="true"></i>
+                            <span>Send as Message</span>
+                        </button>
+                    )}
+                </>
             }
             footerActions={
                 canEditMixer && (
-                    <RecordFooterActions
-                        canSave
-                        canDelete={data.canDeleteMixer}
-                        isSaving={actions.isSaving}
-                        onDelete={() => modals.setShowDeleteConfirmation(true)}
-                        onSave={actions.handleSave}
-                    />
+                    <>
+                        {leaveRef && hasUnsavedChanges && (
+                            <button type="button" className="btn-secondary" onClick={editState.discardChanges}>
+                                Discard Changes
+                            </button>
+                        )}
+                        <RecordFooterActions
+                            canSave
+                            canDelete={data.canDeleteMixer}
+                            isSaving={actions.isSaving}
+                            onDelete={() => modals.setShowDeleteConfirmation(true)}
+                            onSave={actions.handleSave}
+                        />
+                    </>
                 )
             }
             modals={
@@ -141,9 +208,9 @@ function MixerDetailView({ mixerId, onClose }) {
                     mixerId={mixerId}
                     mixers={data.mixers}
                     missingFields={modals.missingFields}
-                    onCloseComments={() => modals.setShowComments(false)}
+                    onCloseComments={() => closeNotes(modals.setShowComments)}
                     onCloseHistory={() => modals.setShowHistory(false)}
-                    onCloseIssues={() => modals.setShowIssues(false)}
+                    onCloseIssues={() => closeNotes(modals.setShowIssues)}
                     onCloseMissingFieldsModal={() => modals.setShowMissingFieldsModal(false)}
                     onClosePlantModal={() => modals.setShowPlantModal(false)}
                     onCloseOperatorModal={() => modals.setShowOperatorModal(false)}
@@ -161,91 +228,143 @@ function MixerDetailView({ mixerId, onClose }) {
                 />
             }
         >
-            <DetailViewSection.Section id="basic" title="Basic Information" icon="fas fa-truck">
-                <MixerTruckDetailsCard
-                    canEditMixer={canEditMixer}
-                    isCleanlinessBlocking={isCleanlinessBlocking}
-                    onStatusChange={handleStatusChangeWithRefetch}
-                    onTruckNumberChange={editState.setTruckNumber}
-                    setShopStatus={editState.setShopStatus}
-                    shopStatus={editState.shopStatus}
-                    status={editState.status}
-                    truckNumber={editState.truckNumber}
-                />
-                <AssetAssignmentCard
-                    assigneeText={
-                        editState.assignedOperator
-                            ? actions.getOperatorName(editState.assignedOperator)
-                            : 'None (Click to select)'
+            <div className="flex flex-col gap-4 [container-type:inline-size]">
+                <MixerSummaryBand
+                    canVerify={canEditMixer}
+                    driverName={savedOperator ? actions.getOperatorName(savedOperator) : null}
+                    isVerified={isVerified}
+                    mixer={data.mixer}
+                    onVerify={actions.handleVerifyMixer}
+                    openIssueCount={data.issues?.length}
+                    plantText={buildPlantDisplayText(data.plants, data.mixer.assignedPlant)}
+                    statusChangedAt={
+                        initialMixer?.status === data.mixer.status ? statusChangedAt : new Date().toISOString()
                     }
-                    canEdit={canEditMixer}
-                    canUndo={Boolean(operatorsState.lastUnassignedOperatorId)}
-                    isAssigned={Boolean(editState.assignedOperator)}
-                    isPickerDisabled={!canEditMixer || isCleanlinessBlocking}
-                    noun="Operator"
-                    onOpenPicker={handleOpenOperatorModal}
-                    onOpenPlantModal={() => modals.setShowPlantModal(true)}
-                    onUnassign={actions.handleOperatorUnassign}
-                    onUndo={actions.handleOperatorUndoUnassign}
-                    plantDisplayText={plantDisplayText}
-                >
-                    {isCleanlinessBlocking && (
-                        <Notice className="mt-2">Cleanliness must be 3+ stars to assign an operator</Notice>
-                    )}
-                </AssetAssignmentCard>
-                <AssetVehicleInfoCard
-                    canEdit={canEditMixer}
-                    make={editState.make}
-                    model={editState.model}
-                    setMake={editState.setMake}
-                    setModel={editState.setModel}
-                    setVin={editState.setVin}
-                    setYear={editState.setYear}
-                    vin={editState.vin}
-                    vinProps={{ placeholder: 'VIN (no I, O, Q)' }}
-                    year={editState.year}
                 />
-            </DetailViewSection.Section>
-            <DetailViewSection.Section id="maintenance" title="Maintenance" icon="fas fa-wrench">
-                <MixerServiceInfoCard
-                    canEditMixer={canEditMixer}
-                    hours={editState.hours}
-                    lastChipDate={editState.lastChipDate}
-                    lastServiceDate={editState.lastServiceDate}
-                    setHours={editState.setHours}
-                    setLastChipDate={editState.setLastChipDate}
-                    setLastServiceDate={editState.setLastServiceDate}
-                />
-                <DetailViewSection.Card title="Cleanliness Rating">
-                    <AssetRatingField
-                        canEdit={canEditMixer}
-                        label="Cleanliness Rating"
-                        onChange={editState.setCleanlinessRating}
-                        value={editState.cleanlinessRating}
+                <div className={PAIR_CLASS}>
+                    <MixerNotesCard
+                        buttonLabel="Manage Issues"
+                        emptyText="No open issues."
+                        notes={data.issues}
+                        onOpen={() => modals.setShowIssues(true)}
+                        title="Open Issues"
                     />
-                </DetailViewSection.Card>
-            </DetailViewSection.Section>
-            <DetailViewSection.Section id="verification" title="Verification" icon="fas fa-clipboard-check">
-                <DetailViewSection.Card>
+                    <MixerNotesCard
+                        buttonLabel="Manage Comments"
+                        emptyText="No comments."
+                        notes={data.comments}
+                        onOpen={() => modals.setShowComments(true)}
+                        title="Comments"
+                    />
+                </div>
+                <div className={PAIR_CLASS}>
+                    <div className="flex min-w-0 flex-col gap-4">
+                        <MixerTruckDetailsCard
+                            canEditMixer={canEditMixer}
+                            isCleanlinessBlocking={isCleanlinessBlocking}
+                            onStatusChange={handleStatusChangeWithRefetch}
+                            onTruckNumberChange={editState.setTruckNumber}
+                            setShopStatus={editState.setShopStatus}
+                            shopStatus={editState.shopStatus}
+                            status={editState.status}
+                            truckNumber={editState.truckNumber}
+                        />
+                        <AssetVehicleInfoCard
+                            canEdit={canEditMixer}
+                            make={editState.make}
+                            model={editState.model}
+                            setMake={editState.setMake}
+                            setModel={editState.setModel}
+                            setVin={editState.setVin}
+                            setYear={editState.setYear}
+                            vin={editState.vin}
+                            vinProps={{ placeholder: 'VIN (no I, O, Q)' }}
+                            year={editState.year}
+                        />
+                    </div>
+                    <div className="flex min-w-0 flex-col gap-4">
+                        <AssetAssignmentCard
+                            assigneeText={
+                                editState.assignedOperator
+                                    ? actions.getOperatorName(editState.assignedOperator)
+                                    : 'None (Click to select)'
+                            }
+                            canEdit={canEditMixer}
+                            canUndo={Boolean(operatorsState.lastUnassignedOperatorId)}
+                            isAssigned={Boolean(editState.assignedOperator)}
+                            isPickerDisabled={!canEditMixer || isCleanlinessBlocking}
+                            noun="Operator"
+                            onOpenPicker={handleOpenOperatorModal}
+                            onOpenPlantModal={() => modals.setShowPlantModal(true)}
+                            onUnassign={actions.handleOperatorUnassign}
+                            onUndo={actions.handleOperatorUndoUnassign}
+                            plantDisplayText={plantDisplayText}
+                        >
+                            {isCleanlinessBlocking && (
+                                <Notice className="mt-2">Cleanliness must be 3+ stars to assign an operator</Notice>
+                            )}
+                        </AssetAssignmentCard>
+                        <MixerServiceInfoCard
+                            canEditMixer={canEditMixer}
+                            hours={editState.hours}
+                            lastChipDate={editState.lastChipDate}
+                            lastServiceDate={editState.lastServiceDate}
+                            setHours={editState.setHours}
+                            setLastChipDate={editState.setLastChipDate}
+                            setLastServiceDate={editState.setLastServiceDate}
+                        >
+                            <AssetRatingField
+                                canEdit={canEditMixer}
+                                label="Cleanliness Rating"
+                                onChange={editState.setCleanlinessRating}
+                                value={editState.cleanlinessRating}
+                            />
+                        </MixerServiceInfoCard>
+                    </div>
+                </div>
+                <DetailViewSection.Card title="Verification and Changes">
                     <VerificationCardSection
-                        isVerified={Mixer.ensureInstance(data.mixer).isVerified()}
+                        isVerified={isVerified}
                         verificationLabel={
                             !data.mixer.updatedLast || !data.mixer.updatedBy
                                 ? 'Needs Verification'
                                 : 'Verification Outdated'
                         }
                         verificationItems={verificationItems}
-                        onVerify={actions.handleVerifyMixer}
-                        canEdit={canEditMixer}
+                        verificationDisabled
                         lastVerifiedDate={data.mixer.updatedLast}
                         lastChangedDate={data.mixer.updatedAt}
                         assetId={mixerId}
                         assetType="mixer"
                     />
                 </DetailViewSection.Card>
-            </DetailViewSection.Section>
+            </div>
         </DetailViewSection>
     )
+}
+
+/** The values a list of trucks shows, for the ones a save can change. */
+function pickListValues(mixer) {
+    const keys = [
+        'assignedOperator',
+        'assignedPlant',
+        'cleanlinessRating',
+        'hours',
+        'id',
+        'lastChipDate',
+        'lastServiceDate',
+        'make',
+        'model',
+        'shopStatus',
+        'status',
+        'truckNumber',
+        'updatedAt',
+        'updatedBy',
+        'updatedLast',
+        'vin',
+        'year'
+    ]
+    return Object.fromEntries(keys.filter((key) => mixer[key] !== undefined).map((key) => [key, mixer[key]]))
 }
 
 function buildPlantDisplayText(plants, assignedPlant) {

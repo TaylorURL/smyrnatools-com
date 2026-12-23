@@ -7,10 +7,11 @@ import AssetServiceInfoCard from '../assets/AssetServiceInfoCard'
 
 const formatDate = (date) => (date ? DateUtility.toLocalDateString(date) : '')
 
-/** Service date, hours and chip date. Service is judged on the 180-day default
+/** Service date, hours and chip date, then `children`. Service is judged on the 180-day default
  *  while the chip date gets its own shorter window. */
 export default function MixerServiceInfoCard({
     canEditMixer,
+    children,
     hours,
     lastChipDate,
     lastServiceDate,
@@ -43,6 +44,7 @@ export default function MixerServiceInfoCard({
                     <div className="warning-text">Chip overdue</div>
                 )}
             </div>
+            {children}
         </AssetServiceInfoCard>
     )
 }
