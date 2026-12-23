@@ -109,7 +109,7 @@ const TrailerConfig = {
             { key: 'assignedPlant', label: 'Plant', type: 'plant' },
             { key: 'status', label: 'Status', type: 'status' },
             {
-                copyTitle: 'Copy trailer number',
+                copyTitle: 'Copy Trailer Number',
                 key: 'trailerNumber',
                 label: 'Trailer #',
                 type: 'truckNumber'

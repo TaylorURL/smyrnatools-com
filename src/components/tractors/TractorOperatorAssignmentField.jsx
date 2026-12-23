@@ -77,7 +77,7 @@ function TractorOperatorAssignmentField({
 
     return (
         <AssetAssignmentCard
-            assigneeText={assignedOperator ? getOperatorName(assignedOperator, operators) : 'None (Click to select)'}
+            assigneeText={assignedOperator ? getOperatorName(assignedOperator, operators) : 'None (Click to Select)'}
             canEdit={canEditTractor}
             canUndo={Boolean(lastUnassignedOperatorId)}
             isAssigned={Boolean(assignedOperator)}

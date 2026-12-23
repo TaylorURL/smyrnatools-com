@@ -176,7 +176,7 @@ const MixerConfig = {
         colWidths: ['10%', '9%', '13%', '20%', '10%', '7%', '13%', '8%', '10%'],
         columns: [
             { key: 'assignedPlant', label: 'Plant', type: 'plant' },
-            { copyTitle: 'Copy truck number', key: 'truckNumber', label: 'Truck #', type: 'truckNumber' },
+            { copyTitle: 'Copy Truck Number', key: 'truckNumber', label: 'Truck #', type: 'truckNumber' },
             {
                 getDisplayStatus: (item) => {
                     if (item.status !== 'In Shop') return item.status

@@ -130,7 +130,7 @@ export default function AssetListRow({
                                 <span className={`${TEXT_CLASS} font-medium`} title={operator.name}>
                                     {operator.name}
                                 </span>
-                                {copyButton(operator.name, 'Copy operator name')}
+                                {copyButton(operator.name, 'Copy Operator Name')}
                                 <span className="ml-auto inline-flex items-center border-l border-border-light pl-1">
                                     <button
                                         type="button"
@@ -229,7 +229,7 @@ export default function AssetListRow({
                                 event.stopPropagation()
                                 onVerify?.(item.id, config.getModalIdentifier(item))
                             }}
-                            title={isVerified ? 'Verified' : 'Click to verify'}
+                            title={isVerified ? 'Verified' : 'Click to Verify'}
                             aria-label={isVerified ? 'Verified' : 'Verify'}
                             className={isVerified ? '!cursor-default' : ''}
                         >

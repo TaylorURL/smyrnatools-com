@@ -147,7 +147,7 @@ const EquipmentConfig = {
             { key: 'equipmentType', label: 'Type' },
             {
                 bold: true,
-                copyTitle: 'Copy equipment number',
+                copyTitle: 'Copy Equipment Number',
                 key: 'identifyingNumber',
                 label: 'Equipment #',
                 type: 'truckNumber'

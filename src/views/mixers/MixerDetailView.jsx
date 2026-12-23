@@ -199,7 +199,7 @@ function MixerDetailView({ mixerId, onClose }) {
                     assigneeText={
                         editState.assignedOperator
                             ? actions.getOperatorName(editState.assignedOperator)
-                            : 'None (Click to select)'
+                            : 'None (Click to Select)'
                     }
                     canEdit={canEditMixer}
                     canUndo={Boolean(operatorsState.lastUnassignedOperatorId)}
