@@ -1,4 +1,5 @@
 import { MixerService } from '../../../services/mixers/MixerService'
+import { getStatusDays } from '../../../utils/assets/AssetStatusUtility'
 import CleanupUtility from '../../../utils/assets/CleanupUtility'
 import { groupMixers } from '../../../utils/mixers/MixerGroupUtility'
 import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
@@ -68,15 +69,12 @@ const MixerConfig = {
                 ['Active', 'In Shop', 'Spare'].includes(a.status) &&
                 ['Active', 'In Shop', 'Spare'].includes(b.status)
             ) {
-                const aDate = a.statusChangedAt || a.createdAt
-                const bDate = b.statusChangedAt || b.createdAt
-                const aDays = aDate ? Math.floor((Date.now() - new Date(aDate).getTime()) / 86400000) : 0
-                const bDays = bDate ? Math.floor((Date.now() - new Date(bDate).getTime()) / 86400000) : 0
-                return aDays - bDays
+                return (getStatusDays(a) ?? 0) - (getStatusDays(b) ?? 0)
             }
             return 0
         },
         'Truck #': (a, b) => (parseFloat(a.truckNumber) || 0) - (parseFloat(b.truckNumber) || 0),
+        VIN: (a, b) => ValidationUtility.compareVINs(a.vinNumber, b.vinNumber),
         Verified: (a, b) => {
             const aVal = a.status === 'Retired' ? 0 : a.isVerified?.() ? 2 : 1
             const bVal = b.status === 'Retired' ? 0 : b.isVerified?.() ? 2 : 1
@@ -140,7 +138,7 @@ const MixerConfig = {
     key: 'mixer',
 
     listConfig: {
-        colWidths: ['9%', '8%', '26%', '17%', '9%', '8%', '9%', '9%', '5%'],
+        colWidths: ['11%', '10%', '20%', '18%', '9%', '9%', '9%', '9%', '5%'],
         columns: [{ key: 'truckNumber', label: 'Truck #' }],
         headerLabels: ['Truck #', 'Plant', 'Driver', 'Status', 'Hours', 'Issues', 'Comments', 'Verified', 'More']
     },
@@ -209,6 +207,7 @@ const MixerConfig = {
     singularLabel: 'Mixer',
 
     sortMappings: {
+        Cleanliness: 'cleanlinessRating',
         Comments: 'commentsCount',
         Driver: 'assignedOperator',
         Hours: 'hours',
@@ -217,12 +216,15 @@ const MixerConfig = {
         Plant: 'assignedPlant',
         Status: 'status',
         'Truck #': 'truckNumber',
+        VIN: 'vinNumber',
         Verified: null
     },
 
+    sortMenu: ['Truck #', 'Plant', 'Driver', 'Status', 'Hours', 'Issues', 'Comments', 'Cleanliness', 'VIN'],
+
     specialStatusFilters: {
+        'At Shop': (item) => item.status === 'In Shop' && (item.shopStatus === 'in_shop' || !item.shopStatus),
         'Down In Yard': (item) => item.status === 'In Shop' && item.shopStatus === 'down_in_yard',
-        'In Shop': (item) => item.status === 'In Shop' && (item.shopStatus === 'in_shop' || !item.shopStatus),
         'Not Verified': (item) => !item.isVerified?.() && item.status !== 'Retired',
         'Open Issues': (item) => Number(item.openIssuesCount || 0) > 0,
         'Past Due Service': (item) => AssetStatsUtility.isServiceOverdue(item.lastServiceDate),
@@ -237,6 +239,7 @@ const MixerConfig = {
         'Active',
         'Spare',
         'In Shop',
+        'At Shop',
         'Waiting For Shop',
         'Down In Yard',
         'Third Party Work',

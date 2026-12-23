@@ -2,6 +2,7 @@ import React from 'react'
 
 import TopSection from '../../../components/sections/TopSection'
 import AssetExtraTypeFilter from './AssetExtraTypeFilter'
+import AssetSortMenu from './AssetSortMenu'
 import AssetTopActions from './AssetTopActions'
 
 const STATUS_PILLS = ['Active', 'In Shop', 'Spare']
@@ -44,6 +45,8 @@ export default function AssetTopSection({
 
     const customFilters = config.extraTypeFilter ? (
         <AssetExtraTypeFilter config={config} filters={filters} updateFilterRef={updateFilterRef} />
+    ) : config.sortMenu ? (
+        <AssetSortMenu filters={filters} options={config.sortMenu} />
     ) : undefined
 
     const handlePillClick = (label) => {

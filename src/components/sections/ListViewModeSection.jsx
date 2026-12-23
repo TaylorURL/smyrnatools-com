@@ -149,6 +149,7 @@ function ListViewModeSection({
                                               isFolded={foldedKeys.has(group.key)}
                                               label={group.label}
                                               onToggle={() => onToggleGroup(group.key)}
+                                              outOf={group.outOf}
                                               status={group.status}
                                           />
                                       </th>

@@ -113,7 +113,7 @@ function AssetGridCard({
                 {config.hasOperatorAssignment && operator?.name && (
                     <span className="-mr-3 inline-flex">
                         <AssignmentIconButton
-                            ariaLabel="Operator comments"
+                            ariaLabel="Operator Comments"
                             count={operator.commentsCount}
                             icon="fa-comment"
                             onActivate={() => onShowOperatorCommentModal?.(operator)}

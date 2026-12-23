@@ -304,7 +304,9 @@ export default function useAssetData({
             if (normalizedSearch.length >= 17 && /^[a-z0-9]+$/i.test(normalizedSearch)) {
                 setIsLoading(true)
                 try {
-                    const vinItems = await config.vinSearchFn(normalizedSearch)
+                    // A truck already in the list is used from there, with its counts and days.
+                    const found = await config.vinSearchFn(normalizedSearch)
+                    const vinItems = found.map((item) => allItems.find(({ id }) => id === item.id) ?? item)
                     const filtered = regionPlantCodes
                         ? vinItems.filter((m) =>
                               regionPlantCodes.has(

@@ -94,9 +94,13 @@ export default function useAssetFilters({
         if (sortKey === label) {
             setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'))
         } else {
-            setSortKey(label)
-            setSortDirection('asc')
+            handleSortChange(label)
         }
+    }
+
+    function handleSortChange(label) {
+        setSortKey(label)
+        setSortDirection('asc')
     }
 
     const showReset =
@@ -111,6 +115,7 @@ export default function useAssetFilters({
         extraTypeFilter,
         freightFilter,
         handleHeaderClick,
+        handleSortChange,
         handleViewModeChange,
         searchInput,
         searchText,

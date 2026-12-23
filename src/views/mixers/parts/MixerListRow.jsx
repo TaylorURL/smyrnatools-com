@@ -2,7 +2,8 @@ import React from 'react'
 
 import Badge from '../../../components/badges/Badge'
 import { getStatusTone } from '../../../constants/statuses/StatusPaletteConstants'
-import { getMixerStatus, getMixerStatusDays } from '../../../utils/mixers/MixerGroupUtility'
+import { getStatusDays } from '../../../utils/assets/AssetStatusUtility'
+import { getMixerStatus } from '../../../utils/mixers/MixerGroupUtility'
 import MixerRowMenu from './MixerRowMenu'
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent'
@@ -16,7 +17,7 @@ const only = (action) => (event) => {
 
 function StatusBadge({ item }) {
     const status = getMixerStatus(item)
-    const days = getMixerStatusDays(item)
+    const days = getStatusDays(item)
     return <Badge tone={getStatusTone(status)}>{`${status || '---'}${days ? ` · ${days}d` : ''}`}</Badge>
 }
 

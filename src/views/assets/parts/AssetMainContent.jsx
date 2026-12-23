@@ -3,11 +3,10 @@ import React, { useMemo, useState } from 'react'
 import GroupHeading from '../../../components/sections/GroupHeading'
 import ListViewModeSection from '../../../components/sections/ListViewModeSection'
 import { CARD_GRID } from '../../../constants/sections/TopSectionConstants'
+import { getStatusDays } from '../../../utils/assets/AssetStatusUtility'
 import AssetEmptyState from './AssetEmptyState'
 import AssetGridSection from './AssetGridSection'
 import AssetPotentialMatches from './AssetPotentialMatches'
-
-const ONE_DAY_MS = 86400000
 
 /** The results area: an empty state, the list or grid, and search hits outside the filters. A config
  *  with `groupItems` gets its results under headings that fold. */
@@ -49,11 +48,6 @@ export default function AssetMainContent({
 
     const statusCol = config.listConfig.columns.find((c) => c.type === 'status')
     const getDisplayStatus = (item) => (statusCol?.getDisplayStatus ? statusCol.getDisplayStatus(item) : item.status)
-    const getStatusDays = (item) => {
-        const dateToUse = item.statusChangedAt || item.createdAt
-        if (!dateToUse || item.status === 'Retired') return null
-        return Math.max(1, Math.floor((Date.now() - new Date(dateToUse).getTime()) / ONE_DAY_MS))
-    }
 
     const rowHandlers = {
         onComment: onShowCommentModal,
@@ -69,7 +63,7 @@ export default function AssetMainContent({
     )
 
     const renderGroupedCards = () =>
-        groups.map(({ items, key, label, status }) => (
+        groups.map(({ items, key, label, outOf, status }) => (
             <section key={key} aria-label={label}>
                 <div className="sticky top-[var(--sticky-cover-height,0px)] z-raised mb-2 bg-bg-secondary px-1 md:px-3">
                     <GroupHeading
@@ -77,6 +71,7 @@ export default function AssetMainContent({
                         isFolded={foldedKeys.has(key)}
                         label={label}
                         onToggle={() => toggleGroup(key)}
+                        outOf={outOf}
                         status={status}
                     />
                 </div>

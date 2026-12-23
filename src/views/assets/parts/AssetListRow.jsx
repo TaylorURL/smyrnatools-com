@@ -5,6 +5,7 @@ import CountBubble from '../../../components/badges/CountBubble'
 import StatusHistoryBar from '../../../components/histories/StatusHistoryBar'
 import StarRating from '../../../components/ratings/StarRating'
 import { getStatusTone } from '../../../constants/statuses/StatusPaletteConstants'
+import { getStatusDays } from '../../../utils/assets/AssetStatusUtility'
 
 /** Row buttons are 36px square with their margins pulled in, so a row stays one line tall unless
  *  the operator has trainees to list. */
@@ -70,11 +71,8 @@ export default function AssetListRow({
 
         if (col.type === 'status') {
             const displayStatus = col.getDisplayStatus ? col.getDisplayStatus(item) : item.status
-            const dateToUse = item.statusChangedAt || item.createdAt
-            const days = dateToUse
-                ? Math.max(1, Math.floor((Date.now() - new Date(dateToUse).getTime()) / 86400000))
-                : 1
-            const daysSuffix = displayStatus && displayStatus !== 'Retired' ? ` · ${days}d` : ''
+            const days = getStatusDays(item)
+            const daysSuffix = days ? ` · ${days}d` : ''
             return (
                 <td key={col.key} className={cellClass}>
                     <div className="flex flex-col gap-1">
@@ -130,8 +128,8 @@ export default function AssetListRow({
                                             onOperatorComment?.(operator)
                                         }}
                                         className={ICON_BUTTON_CLASS}
-                                        title={withCount('Operator comments', operator.commentsCount)}
-                                        aria-label={withCount('Operator comments', operator.commentsCount)}
+                                        title={withCount('Operator Comments', operator.commentsCount)}
+                                        aria-label={withCount('Operator Comments', operator.commentsCount)}
                                     >
                                         <i className="fas fa-comment" aria-hidden="true" />
                                         <CountBubble
