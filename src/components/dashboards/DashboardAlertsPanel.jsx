@@ -43,24 +43,24 @@ export default function DashboardAlertsPanel({ onOpenOperators, plantNotificatio
     const { pendingOperators, shopIssue, trainingOperators, unassignedOperators } = plantNotifications
     const rows = [
         shopIssue && {
-            message: 'More mixers in shop than spare',
+            message: 'More Mixers In Shop Than Spare',
             metric: `${shopIssue.inShopCount} In Shop, ${shopIssue.spareCount} Spare`,
             severity: 'danger'
         },
         unassignedOperators.length > 0 && {
-            message: 'Unassigned operators',
+            message: 'Unassigned Operators',
             metric: unassignedOperators.length,
             onClick: () => onOpenOperators('Unassigned Active'),
             severity: 'warning'
         },
         pendingOperators.length > 0 && {
-            message: 'Operators awaiting start date',
+            message: 'Operators Awaiting Start Date',
             metric: pendingOperators.length,
             onClick: () => onOpenOperators('Pending Start'),
             severity: 'info'
         },
         trainingOperators.length > 0 && {
-            message: 'Operators currently in training',
+            message: 'Operators Currently In Training',
             metric: trainingOperators.length,
             onClick: () => onOpenOperators('Training'),
             severity: 'info'
