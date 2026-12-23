@@ -41,7 +41,7 @@ const defaultPreferences = {
         searchText: '',
         selectedPlant: '',
         statusFilter: '',
-        viewMode: 'list'
+        viewMode: 'board'
     },
     navStyle: 'top_bar_basic',
     operatorFilters: {
@@ -181,7 +181,7 @@ export const PreferencesProvider = ({ children }) => {
                             mixerFilters: data.mixer_filters
                                 ? {
                                       ...data.mixer_filters,
-                                      viewMode: data.mixer_filters.viewMode || 'list'
+                                      viewMode: data.mixer_filters.viewMode || 'board'
                                   }
                                 : { ...defaultPreferences.mixerFilters },
                             navStyle: data.nav_style || defaultPreferences.navStyle,
