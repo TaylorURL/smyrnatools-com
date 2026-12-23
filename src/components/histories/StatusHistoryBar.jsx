@@ -13,7 +13,7 @@ import Skeleton from '../layout/Skeleton'
  * @param {string} props.currentStatus - The asset's current status value.
  * @param {string} [props.createdAt] - ISO date string for when the asset was created; used as the timeline start.
  * @param {boolean} [props.isTimeline] - Draws the statuses in the order they happened at full width, with their totals named underneath.
- * @param {Function} [props.onCurrentDays] - Gets how many days the asset has had its current status.
+ * @param {Function} [props.onCurrentDays] - Gets how many days the asset has had its current status, or null when no change to it is on record.
  */
 const StatusHistoryBar = memo(function StatusHistoryBar({
     itemId,
@@ -25,6 +25,7 @@ const StatusHistoryBar = memo(function StatusHistoryBar({
 }) {
     const [statusPercentages, setStatusPercentages] = useState(null)
     const [periods, setPeriods] = useState([])
+    const [currentDays, setCurrentDays] = useState(null)
     const [loading, setLoading] = useState(true)
     const [isRevealed, setIsRevealed] = useState(false)
     const [animateIn, setAnimateIn] = useState(false)
@@ -76,6 +77,7 @@ const StatusHistoryBar = memo(function StatusHistoryBar({
                 if (statusChanges.length === 0) {
                     const onlyPeriod = { days: totalDays, percentage: 100, status: currentStatus || 'Unknown' }
                     setPeriods([onlyPeriod])
+                    setCurrentDays(null)
                     setStatusPercentages([onlyPeriod])
                     setLoading(false)
                     return
@@ -92,7 +94,7 @@ const StatusHistoryBar = memo(function StatusHistoryBar({
                     previousStatus = change.new_value
                     previousDate = changeDate
                 }
-                const finalDays = Math.max(0, Math.round((now - previousDate) / (1000 * 60 * 60 * 24)))
+                const finalDays = Math.max(0, Math.floor((now - previousDate) / (1000 * 60 * 60 * 24)))
                 if (finalDays > 0 || statusPeriods.length === 0) {
                     statusPeriods.push({ days: Math.max(1, finalDays), status: currentStatus || previousStatus })
                 }
@@ -117,6 +119,7 @@ const StatusHistoryBar = memo(function StatusHistoryBar({
                     })
                 if (cancelled) return
                 setPeriods(statusPeriods)
+                setCurrentDays(Math.max(1, finalDays))
                 setStatusPercentages(percentages)
             } catch {
                 if (!cancelled) setStatusPercentages(null)
@@ -159,9 +162,8 @@ const StatusHistoryBar = memo(function StatusHistoryBar({
             window.removeEventListener('resize', reposition)
         }
     }, [isRevealed, computeTooltipPosition])
-    const currentDays = periods.at(-1)?.days
     useEffect(() => {
-        if (currentDays) onCurrentDays?.(currentDays)
+        onCurrentDays?.(currentDays)
     }, [currentDays, onCurrentDays])
     const totalDays = statusPercentages?.reduce((sum, s) => sum + s.days, 0) || 0
     if (isTimeline) {
