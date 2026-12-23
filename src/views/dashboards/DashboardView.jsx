@@ -128,6 +128,7 @@ export default function DashboardView() {
             equipment: allEquipmentRef,
             mixers: allMixersRef,
             operators: allOperatorsFullRef,
+            pickups: allPickupsRef,
             tractors: allTractorsRef,
             trailers: allTrailersRef
         },

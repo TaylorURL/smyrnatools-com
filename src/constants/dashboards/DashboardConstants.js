@@ -69,5 +69,5 @@ export const INITIAL_STATS = {
             'End Dump': { active: 0, shop: 0, spare: 0, total: 0 }
         }
     },
-    verificationAverage: 0
+    verifiedPercent: 0
 }

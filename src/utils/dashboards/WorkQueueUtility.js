@@ -30,6 +30,7 @@ export function buildWorkQueue({
     mixers,
     operators,
     pendingOperators,
+    pickups,
     statusDates,
     tractors,
     trailers,
@@ -43,6 +44,13 @@ export function buildWorkQueue({
         ...typed(trailers, 'Trailer', 'identifyingNumber'),
         ...typed(equipment, 'Equipment', 'identifyingNumber')
     ]
+    // A pickup has no number, so it goes by the person who has it.
+    const pickupTrucks = pickups.map((asset) => ({
+        asset,
+        id: asset.id,
+        name: asset.assigned || asset.vin || 'No Number',
+        type: 'Pickup'
+    }))
     const toRow = ({ asset, id, name, type }, rest) => ({ id, name, plantCode: asset.plantCode, type, ...rest })
 
     const assignedIds = new Set(
@@ -57,14 +65,14 @@ export function buildWorkQueue({
     const freeDriversFor = ({ asset, type }) =>
         freeDrivers.filter((o) => o.plantCode === asset.plantCode && o.position === DRIVER_POSITION[type]).length
 
-    const down = trucks
+    const down = [...everything, ...pickupTrucks]
         .filter(({ asset }) => asset.status === 'In Shop')
-        .map((truck) => {
-            const days = daysSince(statusDates[truck.id])
-            return toRow(truck, {
+        .map((vehicle) => {
+            const days = daysSince(statusDates[vehicle.id])
+            return toRow(vehicle, {
                 days,
-                stage: displayStatus(truck.asset),
-                statusChangedAt: statusDates[truck.id],
+                stage: displayStatus(vehicle.asset),
+                statusChangedAt: statusDates[vehicle.id],
                 when: days === null ? '' : days === 0 ? 'Today' : plural(days, 'Day')
             })
         })
@@ -123,7 +131,7 @@ export function buildWorkQueue({
     ]
 
     return [
-        { action: 'Open', id: 'down', label: 'Trucks Down', rows: down, unit: 'Truck' },
+        { action: 'Open', id: 'down', label: 'Vehicles Down', rows: down, unit: 'Vehicle' },
         { action: 'Assign', id: 'no-driver', label: 'Trucks Without a Driver', rows: withoutDriver, unit: 'Truck' },
         {
             action: 'Open',

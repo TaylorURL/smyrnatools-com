@@ -17,7 +17,7 @@ export default function DashboardTotals({ isAggregate, managerStats, stats }) {
         [sum('shop'), 'In Shop'],
         [sum('spare'), 'Spare'],
         [`${stats.overallAllocationPercent}%`, 'Allocated'],
-        [`${stats.verificationAverage}%`, 'Verified This Week'],
+        [`${stats.verifiedPercent}%`, 'Verified This Week'],
         [stats.openIssuesTotal, 'Open Issues'],
         [stats.operators.active, 'Active Operators']
     ].filter(([value, label]) => label !== 'Stationary' || value > 0)
