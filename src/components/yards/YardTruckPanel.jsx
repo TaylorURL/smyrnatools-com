@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react'
 
 import { getStatusTone } from '../../constants/statuses/StatusPaletteConstants'
-import { formatCentralDate } from '../../utils/plans/PlanUtility'
+import { formatStoredDay } from '../../utils/plans/PlanUtility'
 import Badge from '../badges/Badge'
 import { DIALOG_CLOSE_BUTTON, DIALOG_CLOSE_ICON } from '../dialogs/Dialog'
 
@@ -84,7 +84,7 @@ export default function YardTruckPanel({
                     {onVerify && <Fact label="Verified">{tag.unverified ? 'Not Verified' : 'Yes'}</Fact>}
                     {item?.lastServiceDate && (
                         <Fact label="Last Service">
-                            {formatCentralDate(item.lastServiceDate)}
+                            {formatStoredDay(item.lastServiceDate)}
                             {tag.serviceOverdue && (
                                 <span className="ml-2 font-medium text-status-warning">Overdue</span>
                             )}

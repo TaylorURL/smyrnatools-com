@@ -10,18 +10,26 @@ import AssetYardSection from './AssetYardSection'
 
 const ONE_DAY_MS = 86400000
 
+/** A group's count, as "120 of 186" when a group above holds some of the trucks its name covers. */
+const countOf = (covers, groupedItems, items) => {
+    const covered = covers ? items.filter(covers).length : groupedItems.length
+    return covered > groupedItems.length ? `${groupedItems.length} of ${covered}` : String(groupedItems.length)
+}
+
 /** Splits items into the config's headed groups, keeping their order within each. A group the config
  *  does not place goes last. */
-const groupItems = ({ listGroupOf, listGroupOrder }, items) => {
+const groupItems = ({ listGroupCovers, listGroupOf, listGroupOrder }, items) => {
     const byLabel = new Map(listGroupOrder.map((label) => [label, []]))
     items.forEach((item) => {
         const label = listGroupOf(item) || 'Other'
         if (!byLabel.has(label)) byLabel.set(label, [])
         byLabel.get(label).push(item)
     })
-    return Array.from(byLabel, ([label, groupedItems]) => ({ items: groupedItems, label })).filter(
-        (group) => group.items.length > 0
-    )
+    return Array.from(byLabel, ([label, groupedItems]) => ({
+        count: countOf(listGroupCovers?.[label], groupedItems, items),
+        items: groupedItems,
+        label
+    })).filter((group) => group.items.length > 0)
 }
 
 /** The results area: an empty state, the board, list or grid, and search hits outside the filters. */
@@ -53,7 +61,7 @@ export default function AssetMainContent({
     const statusCol = config.listConfig.columns.find((c) => c.type === 'status')
     const getDisplayStatus = (item) => (statusCol?.getDisplayStatus ? statusCol.getDisplayStatus(item) : item.status)
     const getStatusDays = (item) => {
-        const dateToUse = item.statusChangedAt || item.createdAt
+        const dateToUse = item.statusChangedAt
         if (!dateToUse || item.status === 'Retired') return null
         return Math.max(1, Math.floor((Date.now() - new Date(dateToUse).getTime()) / ONE_DAY_MS))
     }

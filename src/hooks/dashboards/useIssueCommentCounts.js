@@ -7,12 +7,13 @@ import { Database } from '../../services/database/DatabaseService'
 export function useIssueCommentCounts({
     allEquipmentRef,
     allMixersRef,
+    allPickupsRef,
     allTractorsRef,
     allTrailersRef,
     computeStats,
     countsRef: externalCountsRef
 }) {
-    const internalCountsRef = useRef({ equipment: {}, mixers: {}, tractors: {}, trailers: {} })
+    const internalCountsRef = useRef({ equipment: {}, mixers: {}, pickups: {}, tractors: {}, trailers: {} })
     const countsRef = externalCountsRef || internalCountsRef
     const [assetIssueDetails, setAssetIssueDetails] = useState([])
     const fetchIssueCommentCounts = useCallback(async () => {
@@ -21,8 +22,9 @@ export function useIssueCommentCounts({
             const tractorIds = allTractorsRef.current.map((t) => t.id).filter(Boolean)
             const trailerIds = allTrailersRef.current.map((t) => t.id).filter(Boolean)
             const equipmentIds = allEquipmentRef.current.map((e) => e.id).filter(Boolean)
-            if (!mixerIds.length && !tractorIds.length && !trailerIds.length && !equipmentIds.length) return
-            const [mMaint, mCom, tMaint, tCom, trMaint, trCom, eMaint, eCom] = await Promise.all([
+            const pickupIds = allPickupsRef.current.map((p) => p.id).filter(Boolean)
+            if (![mixerIds, tractorIds, trailerIds, equipmentIds, pickupIds].some((ids) => ids.length)) return
+            const [mMaint, mCom, tMaint, tCom, trMaint, trCom, eMaint, eCom, pMaint] = await Promise.all([
                 mixerIds.length
                     ? Database.from('mixers_maintenance').select('*').in('mixer_id', mixerIds)
                     : Promise.resolve({ data: [] }),
@@ -58,14 +60,18 @@ export function useIssueCommentCounts({
                           .select('id,equipment_id')
                           .in('equipment_id', equipmentIds)
                           .is('resolved_at', null)
+                    : Promise.resolve({ data: [] }),
+                pickupIds.length
+                    ? Database.from('pickup_trucks_maintenance').select('*').in('truck_id', pickupIds)
                     : Promise.resolve({ data: [] })
             ])
-            const counts = { equipment: {}, mixers: {}, tractors: {}, trailers: {} }
+            const counts = { equipment: {}, mixers: {}, pickups: {}, tractors: {}, trailers: {} }
             const issueDetails = []
             const mixersMap = new Map(allMixersRef.current.map((a) => [a.id, a]))
             const tractorsMap = new Map(allTractorsRef.current.map((a) => [a.id, a]))
             const trailersMap = new Map(allTrailersRef.current.map((a) => [a.id, a]))
             const equipmentMap = new Map(allEquipmentRef.current.map((a) => [a.id, a]))
+            const pickupsMap = new Map(allPickupsRef.current.map((a) => [a.id, a]))
             const processMaintenanceRecords = (records, assetMap, assetType, idField, identifierField) => {
                 const recordsList = records || []
                 recordsList.forEach((record) => {
@@ -103,6 +109,7 @@ export function useIssueCommentCounts({
             processCommentRecords(trCom.data, 'trailers', 'trailer_id')
             processMaintenanceRecords(eMaint.data, equipmentMap, 'equipment', 'equipment_id', 'identifyingNumber')
             processCommentRecords(eCom.data, 'equipment', 'equipment_id')
+            processMaintenanceRecords(pMaint.data, pickupsMap, 'pickups', 'truck_id', 'assigned')
             countsRef.current = counts
             setAssetIssueDetails(issueDetails)
             computeStats()

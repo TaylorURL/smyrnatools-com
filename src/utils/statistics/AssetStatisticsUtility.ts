@@ -20,7 +20,7 @@ const VALID_STATUSES = ['Active', 'Spare', 'In Shop', 'Retired']
  *  asset's `shopStatus` column. */
 export const SHOP_SUB_LABELS: Record<string, string> = {
     down_in_yard: 'Down In Yard',
-    in_shop: 'In Shop',
+    in_shop: 'At Shop',
     ready_for_pickup: 'Ready For Pickup',
     third_party: 'Third Party Work',
     waiting_for_shop: 'Waiting For Shop'

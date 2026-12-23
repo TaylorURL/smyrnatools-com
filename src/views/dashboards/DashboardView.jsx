@@ -121,6 +121,7 @@ export default function DashboardView() {
     const { assetIssueDetails, fetchIssueCommentCounts } = useIssueCommentCounts({
         allEquipmentRef,
         allMixersRef,
+        allPickupsRef,
         allTractorsRef,
         allTrailersRef,
         computeStats,

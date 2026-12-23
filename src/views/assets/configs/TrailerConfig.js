@@ -1,6 +1,6 @@
 import { TractorService } from '../../../services/tractors/TractorService'
 import { TrailerService } from '../../../services/trailers/TrailerService'
-import { formatCentralDate } from '../../../utils/plans/PlanUtility'
+import { formatStoredDay } from '../../../utils/plans/PlanUtility'
 import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
 import { ValidationUtility } from '../../../utils/validations/ValidationUtility'
 import TrailerAddView from '../../trailers/TrailerAddView'
@@ -65,7 +65,7 @@ const TrailerConfig = {
     gridCardFields: [
         { getValue: (_item, ctx) => ctx.plantName || '---', label: 'Plant' },
         {
-            getValue: (item) => (item.lastServiceDate ? formatCentralDate(item.lastServiceDate) : 'Unknown'),
+            getValue: (item) => (item.lastServiceDate ? formatStoredDay(item.lastServiceDate) : 'Unknown'),
             isOverdue: (item) => AssetStatsUtility.isServiceOverdue(item.lastServiceDate, 90),
             label: 'Last Service'
         },

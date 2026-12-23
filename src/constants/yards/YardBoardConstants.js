@@ -5,7 +5,6 @@ export const YARD_GROUPS = [
     { status: 'Stationary', word: 'Stationary' },
     { status: 'Spare', word: 'Spare' },
     { status: 'In Shop', word: 'In Shop' },
-    { status: 'Sold', word: 'Sold' },
     { status: 'Retired', word: 'Retired' }
 ]
 
@@ -60,9 +59,10 @@ export const YARD_FLEETS = {
         numberKey: 'truckNumber',
         running: 'Running',
         service: true,
+        shopStages: true,
         verified: true
     },
-    pickups: { label: 'Pickup Trucks', named: true, numberKey: 'assigned', running: 'Active' },
+    pickups: { issues: true, label: 'Pickup Trucks', named: true, numberKey: 'assigned', running: 'Active' },
     tractors: {
         driverPosition: 'Tractor Operator',
         issues: true,

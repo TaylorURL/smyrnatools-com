@@ -23,16 +23,13 @@ const SOURCES = {
 const NO_ITEMS = []
 const NO_RESULT = { filtered: NO_ITEMS }
 
-function Total({ label, note, value }) {
+function Total({ label, value }) {
     return (
         <span className="inline-flex items-baseline gap-2 whitespace-nowrap">
             <span className="font-heading text-[20px] font-semibold leading-none tabular-nums text-text-primary">
                 {value}
             </span>
-            <span className="text-[13px] text-text-secondary">
-                {label}
-                {note && <span className="font-medium text-[color:var(--notice-warning-strong)]">, {note}</span>}
-            </span>
+            <span className="text-[13px] text-text-secondary">{label}</span>
         </span>
     )
 }
@@ -63,7 +60,9 @@ export default function DashboardYard({
     const fullItems = fullAssetsRef.current[activeKey] || NO_ITEMS
 
     const tags = useMemo(() => {
-        const items = slimRefs[activeKey].current.filter((item) => item.status !== 'Retired' && inScope(item.plantCode))
+        const items = slimRefs[activeKey].current.filter(
+            (item) => !['Retired', 'Sold'].includes(item.status) && inScope(item.plantCode)
+        )
         const since = YardBoardUtility.statusSinceById(items, historyRecordsRef.current[activeKey] || [], idField)
         const driverById = new Map(operators.map((operator) => [operator.employeeId, operator]))
         const counts = countsRef.current[activeKey] || {}
@@ -102,7 +101,6 @@ export default function DashboardYard({
           ).length
         : null
     const running = countOf('Active')
-    const inUse = tags.filter((tag) => tag.status !== 'Sold').length
 
     return (
         <section aria-label="Yard Board" className="flex min-w-0 flex-col gap-3">
@@ -120,19 +118,13 @@ export default function DashboardYard({
                 </div>
                 <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
                     <Total
-                        label={`${fleet.running} (${inUse ? Math.round((running / inUse) * 100) : 0}%)`}
+                        label={`${fleet.running} (${tags.length ? Math.round((running / tags.length) * 100) : 0}%)`}
                         value={running}
                     />
                     {activeKey === 'pickups' && <Total label="Stationary" value={countOf('Stationary')} />}
                     <Total label="Spare" value={countOf('Spare')} />
                     <Total label="In Shop" value={countOf('In Shop')} />
-                    {drivers !== null && (
-                        <Total
-                            label="Drivers"
-                            note={drivers < running ? `${running - drivers} Short` : ''}
-                            value={drivers}
-                        />
-                    )}
+                    {drivers !== null && <Total label="Active Drivers" value={drivers} />}
                     {fleet.verified && <Total label="Verified" value={`${stats[activeKey]?.verifiedPercent ?? 0}%`} />}
                 </div>
             </div>

@@ -23,7 +23,7 @@ const createBaseTotals = () => ({
 export function useDashboardStats({ createFilterFn, dashboardRegionCode, updatePlantSet }) {
     const [stats, setStats] = useState(INITIAL_STATS)
     const prevSnapshotRef = useRef(null)
-    const countsRef = useRef({ equipment: {}, mixers: {}, tractors: {}, trailers: {} })
+    const countsRef = useRef({ equipment: {}, mixers: {}, pickups: {}, tractors: {}, trailers: {} })
     const allMixersRef = useRef([])
     const allTractorsRef = useRef([])
     const allTrailersRef = useRef([])
@@ -56,7 +56,7 @@ export function useDashboardStats({ createFilterFn, dashboardRegionCode, updateP
             }
         }
         const equipmentTotals = createBaseTotals()
-        const pickupsTotals = { active: 0, retired: 0, shop: 0, sold: 0, spare: 0, stationary: 0, total: 0 }
+        const pickupsTotals = { active: 0, issues: 0, retired: 0, shop: 0, sold: 0, spare: 0, stationary: 0, total: 0 }
         const operatorsTotals = {
             active: 0,
             assigned: 0,
@@ -144,11 +144,12 @@ export function useDashboardStats({ createFilterFn, dashboardRegionCode, updateP
         })
         allEquipmentRef.current.forEach((e) => {
             if (!consider(e.plantCode)) return
-            if (processAssetStatus(e, equipmentTotals)) equipmentAvailable++
+            if (processAssetStatus(e, equipmentTotals, 'equipment')) equipmentAvailable++
         })
         allPickupsRef.current.forEach((p) => {
             if (!consider(p.plantCode)) return
-            if (p.status !== 'Retired') {
+            if (p.status !== 'Retired' && p.status !== 'Sold') {
+                pickupsTotals.issues += counts.pickups?.[p.id]?.issues || 0
                 pickupsTotals.total++
                 pickupsAvailable++
             }
@@ -196,7 +197,7 @@ export function useDashboardStats({ createFilterFn, dashboardRegionCode, updateP
             ? Math.round(verifiedValues.reduce((a, b) => a + b, 0) / verifiedValues.length)
             : 0
         let openIssuesTotal = isAggregate ? 0 : mixersTotals.issues
-        openIssuesTotal += tractorsTotals.issues + trailersTotals.issues + equipmentTotals.issues
+        openIssuesTotal += tractorsTotals.issues + trailersTotals.issues + equipmentTotals.issues + pickupsTotals.issues
         let overdueTotal = isAggregate ? 0 : mixersTotals.overdue
         overdueTotal += tractorsTotals.overdue + trailersTotals.overdue + equipmentTotals.overdue
         let fleetTotal = isAggregate ? 0 : mixersTotals.total

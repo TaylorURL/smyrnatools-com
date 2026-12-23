@@ -1,5 +1,5 @@
 export const MIXER_SHOP_STATUS_OPTIONS = [
-    { label: 'In Shop', value: 'in_shop' },
+    { label: 'At Shop', value: 'in_shop' },
     { label: 'Waiting For Shop', value: 'waiting_for_shop' },
     { label: 'Down In Yard', value: 'down_in_yard' },
     { label: 'Third Party Work', value: 'third_party' },

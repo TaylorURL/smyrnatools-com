@@ -41,6 +41,14 @@ export const formatCentralCalendarDate = (
     return new Date(`${value}T00:00:00Z`).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' })
 }
 
+/** A service, chip or start date: the calendar day as stored, whatever time follows it. */
+export const formatStoredDay = (value: Date | string) =>
+    formatCentralCalendarDate((value instanceof Date ? value.toISOString() : String(value)).slice(0, 10), {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+    })
+
 /** An instant, written as the yard read it. */
 export const formatCentralDate = (
     value: Date | string | number,

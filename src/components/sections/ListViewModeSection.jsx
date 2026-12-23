@@ -87,7 +87,7 @@ const PINNED_COLUMN = [
 /** The table of every list page: one card, headings that stay in view and cells of one size.
  *  `renderRow` returns a `<tr>` whose cells set only their own weight and colour. `colWidths` are
  *  hints; a column grows when its content needs it. `pinnedColumn` is the index of the column that
- *  names the record. `groups`, as `{ label, items }`, puts a counted heading over each and is used
+ *  names the record. `groups`, as `{ label, count, items }`, puts a counted heading over each and is used
  *  in place of `items`. */
 function ListViewModeSection({
     colWidths,
@@ -143,7 +143,7 @@ function ListViewModeSection({
                                     <span className="sticky left-3">
                                         {group.label}
                                         <span className="ml-2 font-normal tabular-nums text-text-secondary">
-                                            {group.items.length}
+                                            {group.count}
                                         </span>
                                     </span>
                                 </th>

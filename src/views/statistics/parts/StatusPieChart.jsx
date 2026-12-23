@@ -7,6 +7,7 @@ import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 /** Chart colours by `displayStatus`, which includes shop sub-statuses. Others use `fallbackColors`. */
 const STATUS_PALETTE = {
     Active: 'var(--status-active)',
+    'At Shop': 'var(--status-shop)',
     'Down In Yard': 'var(--status-down-yard)',
     'In Shop': 'var(--status-shop)',
     'Ready For Pickup': 'var(--status-ready)',

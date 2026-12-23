@@ -233,7 +233,7 @@ export async function fetchWithDetailsBase({
     const processed = safeBase.map((item) => {
         const enriched = ensureDefaultCounts({
             ...item,
-            statusChangedAt: statusHistoryMap[item.id] || item.createdAt || null
+            statusChangedAt: statusHistoryMap[item.id] || null
         })
         return enrichFn ? enrichFn(enriched as ItemWithCounts & { statusChangedAt: string | null }) : enriched
     })

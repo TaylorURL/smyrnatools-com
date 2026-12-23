@@ -77,7 +77,6 @@ export default function YardFleet({
                 isPartial={isPartial}
                 onOpenPlant={onOpenPlant}
                 onSelect={setSelectedId}
-                operators={operators}
                 plants={plants}
                 selectedId={selectedId}
                 tags={tags}

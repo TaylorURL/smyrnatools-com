@@ -5,8 +5,8 @@ import { YARD_FLEETS } from '../../../constants/yards/YardBoardConstants'
 import YardBoardUtility from '../../../utils/yards/YardBoardUtility'
 
 /** The board view of an asset list: the filtered trucks at their plants. `isPartial` is true while
- *  a filter other than the plant hides some trucks, since a plant's running count and driver gap
- *  would then be wrong. */
+ *  a filter other than the plant hides some trucks, since a plant's running count would then
+ *  be wrong. */
 export default function AssetYardSection({
     fleetKey,
     isPartial,
@@ -26,7 +26,7 @@ export default function AssetYardSection({
                 comments: item.commentsCount,
                 driver: driverById.get(item.assignedOperator),
                 issues: Number(item.openIssuesCount || 0),
-                since: item.statusChangedAt || item.createdAt
+                since: item.statusChangedAt
             })
         )
     }, [fleet, items, operators])

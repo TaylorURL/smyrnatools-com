@@ -21,14 +21,11 @@ const placeTip = (rect) => ({
  *  the trucks they count and dim the rest. With one plant the tags become cards. Pointing at a tag
  *  or focusing it names its driver and state; choosing it calls `onSelect`. `isPartial` means the
  *  page has filtered trucks out, so plants say how many are shown instead of how many run. */
-export default function YardBoard({ fleet, isPartial, onOpenPlant, onSelect, operators, plants, selectedId, tags }) {
+export default function YardBoard({ fleet, isPartial, onOpenPlant, onSelect, plants, selectedId, tags }) {
     const [markId, setMarkId] = useState(null)
     const [tip, setTip] = useState(null)
     const marks = useMemo(() => YardBoardUtility.countMarks(fleet, tags), [fleet, tags])
-    const tiles = useMemo(
-        () => YardBoardUtility.groupByPlant(fleet, tags, plants, operators),
-        [fleet, tags, plants, operators]
-    )
+    const tiles = useMemo(() => YardBoardUtility.groupByPlant(tags, plants), [tags, plants])
     const tagById = useMemo(() => new Map(tags.map((tag) => [tag.id, tag])), [tags])
     const mark = marks.find(({ id }) => id === markId) || null
     const large = tiles.length === 1
@@ -52,7 +49,7 @@ export default function YardBoard({ fleet, isPartial, onOpenPlant, onSelect, ope
 
     return (
         <div className="flex min-w-0 flex-col gap-3">
-            <YardMarkSwitches activeId={markId} marks={marks} onChange={setMarkId} />
+            <YardMarkSwitches activeId={markId} marks={marks} onChange={setMarkId} vehicles={fleet.label} />
             <div
                 className="overflow-hidden rounded-card border border-solid border-border-light bg-bg-primary"
                 onPointerOver={(e) => e.pointerType === 'mouse' && showTip(e)}

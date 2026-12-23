@@ -66,12 +66,12 @@ export const computePerPlant = (
     return [...map.values()].sort((a, b) => b.total - a.total || a.code.localeCompare(b.code))
 }
 
-/** How long assets have held their status (since the last change, or creation). Every bucket is
+/** How long assets have held their status (since the last change). Every bucket is
  *  returned, even empty ones, so the bars keep their order. */
 export const computeTenureBuckets = (operationalItems: any[]): { count: number; label: string }[] => {
     const map = new Map<string, number>(TENURE_BUCKET_ORDER.map((label) => [label, 0]))
     operationalItems.forEach((item) => {
-        const bucket = tenureBucket(daysSince(item.statusChangedAt || item.createdAt))
+        const bucket = tenureBucket(daysSince(item.statusChangedAt))
         if (bucket) map.set(bucket, (map.get(bucket) || 0) + 1)
     })
     return TENURE_BUCKET_ORDER.map((label) => ({ count: map.get(label) || 0, label }))
@@ -86,7 +86,7 @@ export const computeLongestInStatus = (
 ): any[] =>
     operationalItems
         .map((item) => ({
-            days: daysSince(item.statusChangedAt || item.createdAt),
+            days: daysSince(item.statusChangedAt),
             displayStatus: displayStatus(item),
             id: item.id,
             identifier: itemDisplayId(item, config),

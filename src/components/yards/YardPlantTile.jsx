@@ -1,12 +1,10 @@
 import React from 'react'
 
-import YardBoardUtility from '../../utils/yards/YardBoardUtility'
 import YardTag from './YardTag'
 
 /** One plant on the board: its code, name and counts, then its trucks. `onOpenPlant` makes the
  *  heading a button that narrows the page to this plant. */
 export default function YardPlantTile({ fleet, isPartial, large, mark, onOpenPlant, onSelect, plant, selectedId }) {
-    const drivers = isPartial ? '' : YardBoardUtility.describeDrivers(plant.spareDrivers)
     const name = plant.name || (plant.code ? '' : 'No Plant')
     const heading = (
         <>
@@ -40,10 +38,8 @@ export default function YardPlantTile({ fleet, isPartial, large, mark, onOpenPla
                     <span>
                         {isPartial ? `${plant.shown} Shown` : `${plant.running} of ${plant.total} ${fleet.running}`}
                     </span>
-                    {drivers && (
-                        <span className={plant.spareDrivers < 0 ? 'font-medium text-status-warning' : ''}>
-                            {drivers}
-                        </span>
+                    {plant.withoutDriver > 0 && (
+                        <span className="font-medium text-status-warning">{plant.withoutDriver} No Driver</span>
                     )}
                 </p>
             </header>

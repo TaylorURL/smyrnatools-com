@@ -6,6 +6,7 @@ export {
     formatCentralDate,
     formatCentralDateTime,
     formatCentralTime,
+    formatStoredDay,
     getCentralDay,
     getTodayDate
 } from './PlanTimeUtility'

@@ -4,7 +4,7 @@ import { UNVERIFIED_LINE } from './YardTag'
 
 /** Counted switches over the board. Pressing one lights the trucks it counts; pressing it again
  *  puts the board back. The icons are the ones the tags carry. */
-export default function YardMarkSwitches({ activeId, marks, onChange }) {
+export default function YardMarkSwitches({ activeId, marks, onChange, vehicles }) {
     return (
         <div
             role="group"
@@ -45,6 +45,11 @@ export default function YardMarkSwitches({ activeId, marks, onChange }) {
                         )}
                         {mark.label}
                         <span className="font-semibold tabular-nums">{mark.count}</span>
+                        {mark.trucks > 0 && (
+                            <span className={`tabular-nums ${active ? '' : 'text-text-secondary'}`}>
+                                on {mark.trucks} {vehicles}
+                            </span>
+                        )}
                     </button>
                 )
             })}

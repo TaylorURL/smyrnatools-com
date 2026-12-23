@@ -56,7 +56,9 @@ export function usePlantNotifications({
                     Tractor: allTractorsRef,
                     Trailer: allTrailersRef
                 }
-                const asset = assetRefs[a.type]?.current?.find((item) => item.id === a.assetId)
+                // An alert opens its asset's list in a popup, and pickup trucks have none there.
+                if (!assetRefs[a.type]) return false
+                const asset = assetRefs[a.type].current?.find((item) => item.id === a.assetId)
                 return asset?.status !== 'Retired'
             })
             .reduce((acc, issue) => {

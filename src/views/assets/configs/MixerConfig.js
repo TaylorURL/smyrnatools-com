@@ -1,6 +1,6 @@
 import { MixerService } from '../../../services/mixers/MixerService'
 import CleanupUtility from '../../../utils/assets/CleanupUtility'
-import { formatCentralDate } from '../../../utils/plans/PlanUtility'
+import { formatStoredDay } from '../../../utils/plans/PlanUtility'
 import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
 import { ValidationUtility } from '../../../utils/validations/ValidationUtility'
 import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
@@ -10,7 +10,7 @@ import MixerDetailView from '../../mixers/MixerDetailView'
 const SHOP_GROUPS = [
     ['down_in_yard', 'In Shop: Down In Yard'],
     ['waiting_for_shop', 'In Shop: Waiting For Shop'],
-    ['in_shop', 'In Shop'],
+    ['in_shop', 'In Shop: At Shop'],
     ['third_party', 'In Shop: Third Party Work'],
     ['ready_for_pickup', 'In Shop: Ready For Pickup']
 ]
@@ -74,8 +74,8 @@ const MixerConfig = {
                 ['Active', 'In Shop', 'Spare'].includes(a.status) &&
                 ['Active', 'In Shop', 'Spare'].includes(b.status)
             ) {
-                const aDate = a.statusChangedAt || a.createdAt
-                const bDate = b.statusChangedAt || b.createdAt
+                const aDate = a.statusChangedAt
+                const bDate = b.statusChangedAt
                 const aDays = aDate ? Math.floor((Date.now() - new Date(aDate).getTime()) / 86400000) : 0
                 const bDays = bDate ? Math.floor((Date.now() - new Date(bDate).getTime()) / 86400000) : 0
                 return aDays - bDays
@@ -121,7 +121,7 @@ const MixerConfig = {
     gridCardFields: [
         { getValue: (_item, ctx) => ctx.plantName || '---', label: 'Plant' },
         {
-            getValue: (item) => (item.lastServiceDate ? formatCentralDate(item.lastServiceDate) : 'Unknown'),
+            getValue: (item) => (item.lastServiceDate ? formatStoredDay(item.lastServiceDate) : 'Unknown'),
             isOverdue: (item) => AssetStatsUtility.isServiceOverdue(item.lastServiceDate),
             label: 'Last Service'
         },
@@ -140,7 +140,7 @@ const MixerConfig = {
             label: 'Hours'
         },
         {
-            getValue: (item) => (item.lastChipDate ? formatCentralDate(item.lastChipDate) : 'Unknown'),
+            getValue: (item) => (item.lastChipDate ? formatStoredDay(item.lastChipDate) : 'Unknown'),
             isOverdue: (item) => AssetStatsUtility.isServiceOverdue(item.lastChipDate, 90),
             label: 'Last Chip'
         }
@@ -191,7 +191,7 @@ const MixerConfig = {
                             return 'Ready For Pickup'
                         case 'in_shop':
                         default:
-                            return 'In Shop'
+                            return 'At Shop'
                     }
                 },
                 inline: true,
@@ -233,9 +233,16 @@ const MixerConfig = {
         headerLabels: ['Plant', 'Truck #', 'Status', 'Operator', 'Cleanliness', 'Hours', 'VIN', 'Verified', 'More']
     },
 
+    /** How many trucks a group's name covers, where some of them are listed in a group above it. */
+    listGroupCovers: {
+        'Active and Verified': (item) => item.status === 'Active' && Boolean(item.isVerified?.()),
+        'Not Verified': (item) => item.status !== 'Retired' && !item.isVerified?.(),
+        Spare: (item) => item.status === 'Spare'
+    },
+
     // The trucks that need something come first, by where they are stuck.
     listGroupOf: (item) => {
-        if (item.status === 'In Shop') return SHOP_GROUP_BY_STAGE.get(item.shopStatus) || 'In Shop'
+        if (item.status === 'In Shop') return SHOP_GROUP_BY_STAGE.get(item.shopStatus || 'in_shop')
         if (item.status === 'Active' && !item.assignedOperator) return 'No Driver'
         if (item.status !== 'Retired' && !item.isVerified?.()) return 'Not Verified'
         return item.status === 'Active' ? 'Active and Verified' : item.status
@@ -319,8 +326,8 @@ const MixerConfig = {
     },
 
     specialStatusFilters: {
+        'At Shop': (item) => item.status === 'In Shop' && (item.shopStatus === 'in_shop' || !item.shopStatus),
         'Down In Yard': (item) => item.status === 'In Shop' && item.shopStatus === 'down_in_yard',
-        'In Shop': (item) => item.status === 'In Shop' && (item.shopStatus === 'in_shop' || !item.shopStatus),
         'Not Verified': (item) => !item.isVerified?.() && item.status !== 'Retired',
         'Open Issues': (item) => Number(item.openIssuesCount || 0) > 0,
         'Past Due Service': (item) => AssetStatsUtility.isServiceOverdue(item.lastServiceDate),
@@ -335,6 +342,7 @@ const MixerConfig = {
         'Active',
         'Spare',
         'In Shop',
+        'At Shop',
         'Waiting For Shop',
         'Down In Yard',
         'Third Party Work',

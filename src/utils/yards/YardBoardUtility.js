@@ -11,6 +11,10 @@ const daysSince = (date) => {
     return Number.isFinite(time) ? Math.max(1, Math.floor((Date.now() - time) / MS_PER_DAY)) : null
 }
 
+/** The shop stage in words, for the fleet types that record one. */
+const shopLabelOf = (fleet, item) =>
+    fleet.shopStages ? SHOP_SUB_LABELS[item.shopStatus || 'in_shop'] || 'In Shop' : 'In Shop'
+
 /** One truck as the board draws it. `since` is when it took its current status, and `driver` the
  *  operator record behind `assignedOperator`, when they are known. */
 const createTag = (fleet, item, { comments = 0, driver, issues = 0, since }) => {
@@ -29,7 +33,7 @@ const createTag = (fleet, item, { comments = 0, driver, issues = 0, since }) => 
         serviceOverdue:
             Boolean(fleet.service) && inUse && Boolean(AssetStatsUtility.isServiceOverdue(item.lastServiceDate)),
         status,
-        statusLabel: status === 'In Shop' ? SHOP_SUB_LABELS[item.shopStatus] || 'In Shop' : status,
+        statusLabel: status === 'In Shop' ? shopLabelOf(fleet, item) : status,
         unverified:
             Boolean(fleet.verified) &&
             inUse &&
@@ -49,27 +53,15 @@ const statusSinceById = (items, historyRows, idField) => {
     return since
 }
 
-/** Operators in the fleet's driver position who are Active, counted per plant. */
-const countDrivers = (operators, position) => {
-    const counts = new Map()
-    operators.forEach((operator) => {
-        if (operator.status !== 'Active' || operator.position !== position) return
-        const code = String(operator.plantCode || '').trim()
-        counts.set(code, (counts.get(code) || 0) + 1)
-    })
-    return counts
-}
-
 /** The board's tiles: one per plant that has tags, in plant order, each with its tags grouped by
- *  status. `spareDrivers` is Active drivers less running trucks, or null when drivers don't apply. */
-const groupByPlant = (fleet, tags, plants, operators) => {
+ *  status. `withoutDriver` counts its running trucks that nobody is assigned to. */
+const groupByPlant = (tags, plants) => {
     const tagsByPlant = new Map()
     tags.forEach((tag) => {
         if (!tagsByPlant.has(tag.plantCode)) tagsByPlant.set(tag.plantCode, [])
         tagsByPlant.get(tag.plantCode).push(tag)
     })
     const nameByCode = new Map(plants.map((plant) => [plant.code, plant.name]))
-    const drivers = fleet.driverPosition && operators.length ? countDrivers(operators, fleet.driverPosition) : null
     return Array.from(tagsByPlant, ([code, plantTags]) => {
         const running = plantTags.filter((tag) => tag.status === 'Active').length
         return {
@@ -83,18 +75,21 @@ const groupByPlant = (fleet, tags, plants, operators) => {
             name: nameByCode.get(code) || '',
             running,
             shown: plantTags.length,
-            spareDrivers: drivers ? (drivers.get(code) || 0) - running : null,
-            total: plantTags.filter((tag) => tag.status !== 'Retired' && tag.status !== 'Sold').length
+            total: plantTags.filter((tag) => tag.status !== 'Retired').length,
+            withoutDriver: plantTags.filter((tag) => tag.driverMissing).length
         }
     }).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }))
 }
 
-/** The marks that apply to a fleet type, each with how many of the tags carry it. */
+/** The marks that apply to a fleet type, each with how many of the tags carry it. Open issues are
+ *  counted themselves, with the trucks they are on as `trucks`. */
 const countMarks = (fleet, tags) =>
-    YARD_MARKS.filter((mark) => !mark.needs || fleet[mark.needs]).map((mark) => ({
-        ...mark,
-        count: tags.filter(mark.test).length
-    }))
+    YARD_MARKS.filter((mark) => !mark.needs || fleet[mark.needs]).map((mark) => {
+        const marked = tags.filter(mark.test)
+        return mark.id === 'issues'
+            ? { ...mark, count: marked.reduce((total, tag) => total + tag.issues, 0), trucks: marked.length }
+            : { ...mark, count: marked.length }
+    })
 
 /** Plants from any of the app's plant shapes, as code and name. */
 const toPlantList = (plants) =>
@@ -103,18 +98,9 @@ const toPlantList = (plants) =>
         name: plant.plantName || plant.plant_name || plant.name || ''
     }))
 
-/** How far a plant is from one driver per running truck, in words. */
-const describeDrivers = (spareDrivers) => {
-    if (spareDrivers === null) return ''
-    if (spareDrivers === 0) return 'Drivers Even'
-    const count = Math.abs(spareDrivers)
-    return `${count} Driver${count === 1 ? '' : 's'} ${spareDrivers < 0 ? 'Short' : 'Over'}`
-}
-
 const YardBoardUtility = {
     countMarks,
     createTag,
-    describeDrivers,
     groupByPlant,
     statusSinceById,
     toPlantList

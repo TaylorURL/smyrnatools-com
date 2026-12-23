@@ -14,12 +14,12 @@ export default function AssetPhoneList({ fleetKey, groups, onSelectItem, operato
             {groups.map((group) => (
                 <section key={group.label} aria-label={group.label}>
                     <h2 className="sticky top-[var(--sticky-cover-height,0px)] z-10 m-0 flex justify-between border-b border-solid border-border-light bg-bg-tertiary px-3 py-2 text-xs font-medium text-text-primary">
-                        {group.label} <span className="tabular-nums">{group.items.length}</span>
+                        {group.label} <span className="tabular-nums">{group.count}</span>
                     </h2>
                     {group.items.map((item) => {
                         const tag = YardBoardUtility.createTag(YARD_FLEETS[fleetKey], item, {
                             issues: Number(item.openIssuesCount || 0),
-                            since: item.statusChangedAt || item.createdAt
+                            since: item.statusChangedAt
                         })
                         return (
                             <button

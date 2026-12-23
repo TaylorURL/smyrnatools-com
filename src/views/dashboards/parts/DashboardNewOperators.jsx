@@ -1,7 +1,7 @@
 import React from 'react'
 
 import { Panel } from '../../../components/layout/Panel'
-import { formatCentralDate } from '../../../utils/plans/PlanUtility'
+import { formatStoredDay } from '../../../utils/plans/PlanUtility'
 
 const byDate = (a, b) => (a.pendingDate || '9999').localeCompare(b.pendingDate || '9999')
 const byName = (a, b) => a.operatorName.localeCompare(b.operatorName)
@@ -45,7 +45,7 @@ export default function DashboardNewOperators({ onOpen, pending, training }) {
                     {[...pending].sort(byDate).map((person) => (
                         <PersonRow
                             key={person.id}
-                            note={person.pendingDate ? formatCentralDate(person.pendingDate) : 'No Start Date'}
+                            note={person.pendingDate ? formatStoredDay(person.pendingDate) : 'No Start Date'}
                             onOpen={onOpen}
                             person={person}
                         />
