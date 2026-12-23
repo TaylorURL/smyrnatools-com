@@ -242,10 +242,7 @@ export default function DashboardView() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [activeCreateFilterFn, stats]
     )
-    const boardPlants = useMemo(
-        () => YardBoardUtility.toPlantList(regionPlants.length ? regionPlants : allPlants),
-        [allPlants, regionPlants]
-    )
+    const boardPlants = useMemo(() => YardBoardUtility.toPlantList(allPlants), [allPlants])
     const boardOperators = useMemo(
         () => (allOperatorsFullRef.current.length ? allOperatorsFullRef.current : allOperatorsRef.current),
         // eslint-disable-next-line react-hooks/exhaustive-deps

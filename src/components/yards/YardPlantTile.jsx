@@ -7,17 +7,18 @@ import YardTag from './YardTag'
  *  heading a button that narrows the page to this plant. */
 export default function YardPlantTile({ fleet, isPartial, large, mark, onOpenPlant, onSelect, plant, selectedId }) {
     const drivers = isPartial ? '' : YardBoardUtility.describeDrivers(plant.spareDrivers)
+    const name = plant.name || (plant.code ? '' : 'No Plant')
     const heading = (
         <>
             <span className="font-mono text-[13px] font-semibold text-text-primary">{plant.code || '—'}</span>{' '}
             <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-text-primary">
-                {plant.name || 'No Plant'}
+                {name}
             </span>
         </>
     )
     return (
         <section
-            aria-label={`Plant ${plant.code} ${plant.name}`}
+            aria-label={`Plant ${plant.code} ${name}`}
             className="flex min-w-0 flex-col gap-2 border-b border-r border-solid border-border-light bg-bg-primary p-2 max-md:p-3"
         >
             <header className="flex flex-col">
@@ -26,7 +27,7 @@ export default function YardPlantTile({ fleet, isPartial, large, mark, onOpenPla
                         <button
                             type="button"
                             onClick={() => onOpenPlant(plant.code)}
-                            aria-label={`${plant.code} ${plant.name}, show only this plant`}
+                            aria-label={`${[plant.code || '—', name].filter(Boolean).join(' ')}, show only this plant`}
                             className="flex min-w-0 flex-1 cursor-pointer items-baseline gap-2 rounded-[3px] border-none bg-transparent p-0 text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent max-md:min-h-9 max-md:items-center"
                         >
                             {heading}
