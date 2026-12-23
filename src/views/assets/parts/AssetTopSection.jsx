@@ -4,6 +4,8 @@ import TopSection from '../../../components/sections/TopSection'
 import AssetExtraTypeFilter from './AssetExtraTypeFilter'
 import AssetTopActions from './AssetTopActions'
 
+/** The operator counts open the operators list with this status. */
+const OPERATOR_PILL_MAP = { 'Active Operators': 'Active', 'Unassigned Operators': 'Unassigned Active' }
 const STATUS_PILL_MAP = { Active: 'Active', Shop: 'In Shop', Spare: 'Spare' }
 
 /** `TopSection` for assets: badge, recap and export buttons, the extra filter, and saved filters. */
@@ -47,8 +49,8 @@ export default function AssetTopSection({
     ) : undefined
 
     const handlePillClick = (label) => {
-        if (label === 'Unassigned' && canShowOperatorBadge) {
-            onOpenEmbeddedOperators()
+        if (OPERATOR_PILL_MAP[label] && canShowOperatorBadge) {
+            onOpenEmbeddedOperators(OPERATOR_PILL_MAP[label])
         } else if (label === 'Total') {
             filters.setStatusFilter('')
             updateFilter?.('statusFilter', '')
@@ -116,6 +118,7 @@ export default function AssetTopSection({
             title={pageTitle}
             userPlantCode={userPlantCode}
             viewMode={filters.viewMode}
+            viewModes={config.viewModes}
         />
     )
 }

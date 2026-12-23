@@ -9,11 +9,12 @@ const FOCUS =
 
 const statusColorOf = (tag) => getStatusColor(tag.status === 'In Shop' ? tag.statusLabel : tag.status)
 
+const shopDays = (tag) => (tag.status === 'In Shop' && tag.days >= SHOP_DAYS_SHOWN_FROM ? ` ${tag.days}d` : '')
+
 /** Everything a tag says, as one line, for its accessible name. */
 export const describeTag = (tag) =>
     [
-        tag.number,
-        tag.days && tag.status !== 'Active' ? `${tag.statusLabel} ${tag.days} days` : tag.statusLabel,
+        `${tag.number} ${tag.statusLabel}${shopDays(tag)}`,
         tag.driver || (tag.driverMissing ? 'No Driver' : ''),
         tag.unverified && 'Not Verified',
         tag.serviceOverdue && 'Service Overdue',
@@ -22,7 +23,8 @@ export const describeTag = (tag) =>
         .filter(Boolean)
         .join(', ')
 
-function Marks({ muted, tag }) {
+/** The small icons for what is wrong with a truck, drawn as the switches draw them. */
+export function YardMarks({ muted, tag }) {
     return YARD_MARKS.filter((mark) => mark.icon && mark.test(tag)).map((mark) => (
         <i
             key={mark.id}
@@ -31,6 +33,11 @@ function Marks({ muted, tag }) {
         />
     ))
 }
+
+/** Most trucks wait for verification early in the week, so it is a line under the number and not one
+ *  more icon on every tag. */
+export const UNVERIFIED_LINE =
+    'underline decoration-dotted decoration-2 underline-offset-[3px] decoration-text-tertiary'
 
 /** One truck on the board, carrying its number. A truck in the shop takes a whole line, with its
  *  stage and days. `large` is the card used when the board holds one plant. `lit` is true or false
@@ -48,12 +55,12 @@ function YardTag({ large, lit, onSelect, selected, tag }) {
           : muted
             ? 'border-border-light bg-bg-primary'
             : 'border-border-medium bg-bg-primary hover:bg-bg-hover'
-    const days = tag.days >= SHOP_DAYS_SHOWN_FROM ? `${tag.days}d` : ''
+    const days = shopDays(tag)
     const number = (
         <span
             className={`min-w-0 truncate tabular-nums ${/\d/.test(tag.number) ? 'font-mono' : ''} ${
                 large ? 'text-[15px] font-semibold' : 'text-xs font-medium'
-            } ${muted ? 'text-text-tertiary' : 'text-text-primary'}`}
+            } ${muted ? 'text-text-tertiary' : 'text-text-primary'} ${tag.unverified ? UNVERIFIED_LINE : ''}`}
         >
             {tag.number}
         </span>
@@ -73,7 +80,7 @@ function YardTag({ large, lit, onSelect, selected, tag }) {
                     <span className="flex items-center gap-2">
                         {number}
                         <span className="ml-auto flex items-center gap-2">
-                            <Marks muted={muted} tag={tag} />
+                            <YardMarks muted={muted} tag={tag} />
                         </span>
                     </span>
                     <span
@@ -97,8 +104,8 @@ function YardTag({ large, lit, onSelect, selected, tag }) {
                             {tag.statusLabel}
                         </span>
                     )}
-                    <Marks muted={muted} tag={tag} />
-                    {inShop && days && (
+                    <YardMarks muted={muted} tag={tag} />
+                    {days && (
                         <span
                             className={`shrink-0 text-xs font-medium tabular-nums ${muted ? 'text-text-tertiary' : 'text-text-primary'}`}
                         >

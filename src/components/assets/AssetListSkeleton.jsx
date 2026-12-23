@@ -28,7 +28,7 @@ function SkeletonAssetCard() {
 export default function AssetListSkeleton({ viewMode, columnCount = 8, rowClass = 'h-12' }) {
     const isMobile = useIsMobile()
     const status = { 'aria-busy': true, 'aria-live': 'polite', role: 'status' }
-    if (viewMode === 'grid') {
+    if (viewMode === 'grid' || viewMode === 'board') {
         return (
             <div {...status} className={CARD_GRID}>
                 <span className="sr-only">Loading…</span>

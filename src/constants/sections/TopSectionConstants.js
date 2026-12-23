@@ -1,5 +1,6 @@
 export const BADGE_PILL_TINTS = {
     Active: '#16a34a',
+    'Active Operators': '#2563eb',
     Aggregate: '#d97706',
     Concrete: '#2563eb',
     'Due Soon': '#d97706',
@@ -13,7 +14,7 @@ export const BADGE_PILL_TINTS = {
     Shop: '#dc2626',
     Spare: '#7c3aed',
     Total: '#475569',
-    Unassigned: '#a16207'
+    'Unassigned Operators': '#a16207'
 }
 
 /** Every toolbar field: 36px tall, 4px corners. */

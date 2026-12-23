@@ -25,12 +25,11 @@ export const YARD_MARKS = [
         tone: 'text-status-warning'
     },
     {
-        icon: 'fa-circle-question',
+        icon: '',
         id: 'unverified',
         label: 'Not Verified',
         needs: 'verified',
-        test: (tag) => tag.unverified,
-        tone: 'text-text-secondary'
+        test: (tag) => tag.unverified
     },
     {
         icon: 'fa-oil-can',
@@ -45,7 +44,7 @@ export const YARD_MARKS = [
         id: 'issues',
         label: 'Open Issues',
         needs: 'issues',
-        test: (tag) => tag.issues > 0,
+        test: (tag) => tag.issues > 0 && tag.status !== 'Retired',
         tone: 'text-status-danger'
     }
 ]

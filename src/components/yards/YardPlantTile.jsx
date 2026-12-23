@@ -5,8 +5,8 @@ import YardTag from './YardTag'
 
 /** One plant on the board: its code, name and counts, then its trucks. `onOpenPlant` makes the
  *  heading a button that narrows the page to this plant. */
-export default function YardPlantTile({ fleet, large, mark, onOpenPlant, onSelect, plant, selectedId }) {
-    const drivers = YardBoardUtility.describeDrivers(plant.spareDrivers)
+export default function YardPlantTile({ fleet, isPartial, large, mark, onOpenPlant, onSelect, plant, selectedId }) {
+    const drivers = isPartial ? '' : YardBoardUtility.describeDrivers(plant.spareDrivers)
     const heading = (
         <>
             <span className="font-mono text-[13px] font-semibold text-text-primary">{plant.code || '—'}</span>
@@ -26,7 +26,7 @@ export default function YardPlantTile({ fleet, large, mark, onOpenPlant, onSelec
                         <button
                             type="button"
                             onClick={() => onOpenPlant(plant.code)}
-                            aria-label={`Show only plant ${plant.code} ${plant.name}`}
+                            aria-label={`${plant.code} ${plant.name}, show only this plant`}
                             className="flex min-w-0 flex-1 cursor-pointer items-baseline gap-2 rounded-[3px] border-none bg-transparent p-0 text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent max-md:min-h-9 max-md:items-center"
                         >
                             {heading}
@@ -35,9 +35,11 @@ export default function YardPlantTile({ fleet, large, mark, onOpenPlant, onSelec
                         <span className="flex min-w-0 flex-1 items-baseline gap-2">{heading}</span>
                     )}
                 </h3>
-                <p className="m-0 flex flex-wrap justify-between gap-x-2 text-xs tabular-nums text-text-secondary">
+                <p
+                    className={`m-0 flex flex-wrap text-xs tabular-nums text-text-secondary ${large ? 'gap-x-6' : 'justify-between gap-x-2'}`}
+                >
                     <span>
-                        {plant.running} of {plant.total} {fleet.running}
+                        {isPartial ? `${plant.shown} Shown` : `${plant.running} of ${plant.total} ${fleet.running}`}
                     </span>
                     {drivers && (
                         <span className={plant.spareDrivers < 0 ? 'font-medium text-status-warning' : ''}>

@@ -1,13 +1,30 @@
 import React from 'react'
 
 import ListViewModeSection from '../../../components/sections/ListViewModeSection'
+import { useIsMobile } from '../../../hooks/devices/useIsMobile'
 import AssetEmptyState from './AssetEmptyState'
 import AssetGridSection from './AssetGridSection'
+import AssetPhoneList from './AssetPhoneList'
 import AssetPotentialMatches from './AssetPotentialMatches'
+import AssetYardSection from './AssetYardSection'
 
 const ONE_DAY_MS = 86400000
 
-/** The results area: an empty state, the list or grid, and search hits outside the filters. */
+/** Splits items into the config's headed groups, keeping their order within each. A group the config
+ *  does not place goes last. */
+const groupItems = ({ listGroupOf, listGroupOrder }, items) => {
+    const byLabel = new Map(listGroupOrder.map((label) => [label, []]))
+    items.forEach((item) => {
+        const label = listGroupOf(item) || 'Other'
+        if (!byLabel.has(label)) byLabel.set(label, [])
+        byLabel.get(label).push(item)
+    })
+    return Array.from(byLabel, ([label, groupedItems]) => ({ items: groupedItems, label })).filter(
+        (group) => group.items.length > 0
+    )
+}
+
+/** The results area: an empty state, the board, list or grid, and search hits outside the filters. */
 export default function AssetMainContent({
     config,
     data,
@@ -19,6 +36,7 @@ export default function AssetMainContent({
     renderRow,
     verification
 }) {
+    const isMobile = useIsMobile()
     const hasPotential = filteredResult.potentialMatches.length > 0
     const hasFiltered = filteredResult.filtered.length > 0
 
@@ -47,8 +65,33 @@ export default function AssetMainContent({
         onVerify: config.hasVerification ? verification.handleVerify : undefined
     }
 
-    const renderViewSection = (itemsToRender) =>
-        filters.viewMode === 'grid' ? (
+    const renderViewSection = (itemsToRender) => {
+        if (filters.viewMode === 'board' && config.yardFleet) {
+            return (
+                <AssetYardSection
+                    fleetKey={config.yardFleet}
+                    isPartial={Boolean(filters.searchText || filters.statusFilter)}
+                    items={itemsToRender}
+                    modalsRef={modalsRef}
+                    onSelectItem={handleSelectItem}
+                    onVerify={verification.handleVerify}
+                    operators={data.operators}
+                    plants={data.plants}
+                />
+            )
+        }
+        const groups = config.listGroupOf && filters.viewMode !== 'grid' ? groupItems(config, itemsToRender) : null
+        if (groups && isMobile) {
+            return (
+                <AssetPhoneList
+                    fleetKey={config.yardFleet}
+                    groups={groups}
+                    onSelectItem={handleSelectItem}
+                    operators={data.operators}
+                />
+            )
+        }
+        return filters.viewMode === 'grid' ? (
             <AssetGridSection
                 config={config}
                 getDisplayStatus={getDisplayStatus}
@@ -67,6 +110,7 @@ export default function AssetMainContent({
         ) : (
             <ListViewModeSection
                 colWidths={config.listConfig.colWidths}
+                groups={groups}
                 items={itemsToRender}
                 labels={config.listConfig.headerLabels}
                 onSort={filters.handleHeaderClick}
@@ -76,6 +120,7 @@ export default function AssetMainContent({
                 sortKey={filters.sortKey}
             />
         )
+    }
 
     return (
         <>

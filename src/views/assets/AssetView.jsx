@@ -258,16 +258,16 @@ function AssetView({
     const selectedIdValue = config.selectsFullObject ? selectedId?.id : selectedId
 
     const badge = canShowOperatorBadge
-        ? `${totalCount} Total · ${activeOperatorsCount + unassignedActiveOperatorsCount} Active · ${spareCount} Spare · ${unassignedActiveOperatorsCount} Unassigned · ${shopCount} Shop`
+        ? `${totalCount} Total · ${activeCount} Active · ${spareCount} Spare · ${shopCount} Shop · ${activeOperatorsCount + unassignedActiveOperatorsCount} Active Operators · ${unassignedActiveOperatorsCount} Unassigned Operators`
         : canShowAssetBadge
           ? `${totalCount} Total · ${activeCount} Active · ${spareCount} Spare · ${shopCount} Shop`
           : null
 
-    const handleOpenEmbeddedOperators = () =>
+    const handleOpenEmbeddedOperators = (statusFilter) =>
         setEmbeddedModal({
             props: {
                 initialPositionFilter: config.operatorConfig.positionLabel,
-                initialStatusFilter: 'Unassigned Active'
+                initialStatusFilter: statusFilter
             },
             view: 'operators'
         })

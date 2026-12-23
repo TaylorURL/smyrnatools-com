@@ -1,8 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useMemo, useRef, useState } from 'react'
 
 import Switcher from '../../../components/layout/Switcher'
-import YardBoard from '../../../components/yards/YardBoard'
-import YardTruckPanel from '../../../components/yards/YardTruckPanel'
+import YardFleet from '../../../components/yards/YardFleet'
 import { YARD_FLEETS } from '../../../constants/yards/YardBoardConstants'
 import useAssetVerification from '../../../hooks/assets/useAssetVerification'
 import YardBoardUtility from '../../../utils/yards/YardBoardUtility'
@@ -58,14 +57,11 @@ export default function DashboardYard({
     stats
 }) {
     const [fleetKey, setFleetKey] = useState('mixers')
-    const [selectedId, setSelectedId] = useState(null)
     const modalsRef = useRef(null)
     const activeKey = isAggregate && fleetKey === 'mixers' ? 'tractors' : fleetKey
     const fleet = YARD_FLEETS[activeKey]
     const { config, idField } = SOURCES[activeKey]
     const fullItems = fullAssetsRef.current[activeKey] || NO_ITEMS
-
-    useEffect(() => setSelectedId(null), [activeKey, plants])
 
     const tags = useMemo(() => {
         const items = slimRefs[activeKey].current.filter((item) => item.status !== 'Retired' && inScope(item.plantCode))
@@ -109,38 +105,6 @@ export default function DashboardYard({
     const running = countOf('Active')
     const inUse = tags.filter((tag) => tag.status !== 'Sold').length
 
-    const selectedTag = tags.find((tag) => tag.id === selectedId)
-    const selectedItem = fullItems.find((item) => item.id === selectedId)
-    const closePanel = useCallback(() => setSelectedId(null), [])
-    const actions =
-        selectedTag && selectedItem
-            ? [
-                  {
-                      count: selectedTag.issues,
-                      icon: 'fa-tools',
-                      label: 'Issues',
-                      onClick: () => modalsRef.current?.openIssueModal(selectedId, selectedTag.number)
-                  },
-                  {
-                      count: selectedTag.comments,
-                      icon: 'fa-comments',
-                      label: 'Comments',
-                      onClick: () => modalsRef.current?.openCommentModal(selectedId, selectedTag.number)
-                  },
-                  {
-                      icon: 'fa-history',
-                      label: 'History',
-                      onClick: () => modalsRef.current?.openHistoryModal(selectedItem)
-                  },
-                  {
-                      icon: 'fa-paper-plane',
-                      label: 'Send as Message',
-                      onClick: () => modalsRef.current?.openSendMessageModal(selectedItem, selectedTag.number)
-                  }
-              ]
-            : NO_ITEMS
-    const plant = plants.find(({ code }) => code === selectedTag?.plantCode)
-
     return (
         <section aria-label="Yard Board" className="flex min-w-0 flex-col gap-3">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -173,29 +137,22 @@ export default function DashboardYard({
                     {fleet.verified && <Total label="Verified" value={`${stats[activeKey]?.verifiedPercent ?? 0}%`} />}
                 </div>
             </div>
-            <YardBoard
+            <YardFleet
                 fleet={fleet}
+                issueTextsOf={(id) =>
+                    assetIssueDetails
+                        .filter((issue) => issue.assetId === id && !issue.resolved)
+                        .map((issue) => issue.description)
+                }
+                items={fullItems}
+                modalsRef={modalsRef}
                 onOpenPlant={onOpenPlant}
-                onSelect={setSelectedId}
+                onOpenRecord={(id) => onOpenRecord({ config, id })}
+                onVerify={verification.handleVerify}
                 operators={operators}
                 plants={plants}
-                selectedId={selectedId}
                 tags={tags}
             />
-            {selectedTag && (
-                <YardTruckPanel
-                    actions={actions}
-                    issueTexts={assetIssueDetails
-                        .filter((issue) => issue.assetId === selectedId && !issue.resolved)
-                        .map((issue) => issue.description)}
-                    item={selectedItem}
-                    onClose={closePanel}
-                    onOpenRecord={() => onOpenRecord({ config, id: selectedId })}
-                    onVerify={fleet.verified && selectedItem ? () => verification.handleVerify(selectedId) : undefined}
-                    plantLabel={[plant?.code, plant?.name].filter(Boolean).join(' ')}
-                    tag={selectedTag}
-                />
-            )}
             <AssetModals
                 ref={modalsRef}
                 config={config}

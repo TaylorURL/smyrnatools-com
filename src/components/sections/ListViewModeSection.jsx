@@ -87,9 +87,11 @@ const PINNED_COLUMN = [
 /** The table of every list page: one card, headings that stay in view and cells of one size.
  *  `renderRow` returns a `<tr>` whose cells set only their own weight and colour. `colWidths` are
  *  hints; a column grows when its content needs it. `pinnedColumn` is the index of the column that
- *  names the record. */
+ *  names the record. `groups`, as `{ label, items }`, puts a counted heading over each and is used
+ *  in place of `items`. */
 function ListViewModeSection({
     colWidths,
+    groups,
     items,
     labels,
     onSort,
@@ -100,13 +102,22 @@ function ListViewModeSection({
 }) {
     const cardRef = useRef(null)
     const boxHeight = useBoxHeight(cardRef)
+    const drawRow = (item, index) => {
+        const row = renderRow(item)
+        return React.cloneElement(row, {
+            className: `animate-slide-in-row cursor-pointer bg-bg-primary transition-colors duration-150 motion-reduce:animate-none hover:bg-bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&:not(:last-child)>td]:border-b [&>td]:bg-inherit`,
+            style: { animationDelay: `${getRowDelay(index)}ms` }
+        })
+    }
     return (
         <div
             ref={cardRef}
             className={`isolate mx-4 mb-6 rounded-card border border-border-light bg-bg-primary md:mx-6 ${boxHeight ? `overflow-auto overscroll-auto ${PINNED_COLUMN[pinnedColumn]}` : 'overflow-clip'}`}
             style={{ '--heading-top': boxHeight ? '0px' : 'var(--sticky-cover-height, 0px)', maxHeight: boxHeight }}
         >
-            <table className="w-full border-separate border-spacing-0 text-left text-text-primary [&_td]:h-10 [&_td:has(button)]:h-12 [&_td]:border-border-light [&_td]:px-2 [&_td]:py-2 [&_td]:align-middle [&_td]:text-[13px]">
+            <table
+                className={`w-full border-separate border-spacing-0 text-left text-text-primary [&_td]:h-10 ${groups ? '' : '[&_td:has(button)]:h-12'} [&_td]:border-border-light [&_td]:px-2 [&_td]:py-2 [&_td]:align-middle [&_td]:text-[13px]`}
+            >
                 <thead>
                     <tr>
                         {labels.map((label, index) => (
@@ -120,15 +131,29 @@ function ListViewModeSection({
                         ))}
                     </tr>
                 </thead>
-                <tbody>
-                    {items.map((item, index) => {
-                        const row = renderRow(item)
-                        return React.cloneElement(row, {
-                            className: `animate-slide-in-row cursor-pointer bg-bg-primary transition-colors duration-150 motion-reduce:animate-none hover:bg-bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&:not(:last-child)>td]:border-b [&>td]:bg-inherit`,
-                            style: { animationDelay: `${getRowDelay(index)}ms` }
-                        })
-                    })}
-                </tbody>
+                {groups ? (
+                    groups.map((group, groupIndex) => (
+                        <tbody key={group.label}>
+                            <tr>
+                                <th
+                                    scope="colgroup"
+                                    colSpan={labels.length}
+                                    className={`border-b border-border-light bg-bg-tertiary px-3 py-2 text-[13px] font-semibold text-text-primary ${groupIndex > 0 ? 'border-t' : ''}`}
+                                >
+                                    <span className="sticky left-3">
+                                        {group.label}
+                                        <span className="ml-2 font-normal tabular-nums text-text-secondary">
+                                            {group.items.length}
+                                        </span>
+                                    </span>
+                                </th>
+                            </tr>
+                            {group.items.map(drawRow)}
+                        </tbody>
+                    ))
+                ) : (
+                    <tbody>{items.map(drawRow)}</tbody>
+                )}
             </table>
         </div>
     )

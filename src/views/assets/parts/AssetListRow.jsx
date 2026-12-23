@@ -77,8 +77,18 @@ export default function AssetListRow({
             const daysSuffix = displayStatus && displayStatus !== 'Retired' ? ` · ${days}d` : ''
             return (
                 <td key={col.key} className={cellClass}>
-                    <div className="flex flex-col gap-1">
-                        <Badge tone={getStatusTone(displayStatus)} size="sm" className="self-start">
+                    <div
+                        className={
+                            col.inline
+                                ? 'flex items-center gap-2 [&>:last-child]:mt-0 [&>:last-child]:w-14'
+                                : 'flex flex-col gap-1'
+                        }
+                    >
+                        <Badge
+                            tone={getStatusTone(displayStatus)}
+                            size="sm"
+                            className={col.inline ? 'whitespace-nowrap' : 'self-start'}
+                        >
                             {`${displayStatus || '---'}${daysSuffix}`}
                         </Badge>
                         <StatusHistoryBar
@@ -189,7 +199,7 @@ export default function AssetListRow({
                     {showNAForRetired ? (
                         <span className="text-text-secondary">N/A</span>
                     ) : (
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <div className={`flex items-center gap-x-2 gap-y-1 ${col.inline ? '' : 'flex-wrap'}`}>
                             <StarRating value={rating} tone="warning" size="xs" />
                             {col.dirtyWarning && rating > 0 && rating < 3 && (
                                 <Badge tone="danger" variant="soft" size="xs">

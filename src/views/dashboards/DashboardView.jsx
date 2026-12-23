@@ -322,15 +322,17 @@ export default function DashboardView() {
                         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 xl:grid-cols-3">
                             {!showSkeleton && (
                                 <>
-                                    <DashboardNewOperators
-                                        onOpen={(name) => {
-                                            setEmbeddedView('operators')
-                                            setEmbeddedViewSearch(name)
-                                            setEmbeddedViewProps(null)
-                                        }}
-                                        pending={plantNotifications.pendingOperators}
-                                        training={plantNotifications.trainingOperators}
-                                    />
+                                    <div className="min-w-0 self-stretch lg:relative">
+                                        <DashboardNewOperators
+                                            onOpen={(name) => {
+                                                setEmbeddedView('operators')
+                                                setEmbeddedViewSearch(name)
+                                                setEmbeddedViewProps(null)
+                                            }}
+                                            pending={plantNotifications.pendingOperators}
+                                            training={plantNotifications.trainingOperators}
+                                        />
+                                    </div>
                                     <div className="flex min-w-0 flex-col gap-4">
                                         <DashboardAlertsPanel
                                             plantNotifications={plantNotifications}

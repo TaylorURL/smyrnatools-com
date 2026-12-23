@@ -7,6 +7,15 @@ import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
 import MixerAddView from '../../mixers/MixerAddView'
 import MixerDetailView from '../../mixers/MixerDetailView'
 
+const SHOP_GROUPS = [
+    ['down_in_yard', 'In Shop: Down In Yard'],
+    ['waiting_for_shop', 'In Shop: Waiting For Shop'],
+    ['in_shop', 'In Shop'],
+    ['third_party', 'In Shop: Third Party Work'],
+    ['ready_for_pickup', 'In Shop: Ready For Pickup']
+]
+const SHOP_GROUP_BY_STAGE = new Map(SHOP_GROUPS)
+
 const MixerConfig = {
     AddView: MixerAddView,
 
@@ -185,6 +194,7 @@ const MixerConfig = {
                             return 'In Shop'
                     }
                 },
+                inline: true,
                 key: 'status',
                 label: 'Status',
                 type: 'status'
@@ -197,6 +207,7 @@ const MixerConfig = {
             },
             {
                 dirtyWarning: true,
+                inline: true,
                 key: 'cleanlinessRating',
                 label: 'Cleanliness',
                 naForRetired: true,
@@ -221,6 +232,16 @@ const MixerConfig = {
         ],
         headerLabels: ['Plant', 'Truck #', 'Status', 'Operator', 'Cleanliness', 'Hours', 'VIN', 'Verified', 'More']
     },
+
+    // The trucks that need something come first, by where they are stuck.
+    listGroupOf: (item) => {
+        if (item.status === 'In Shop') return SHOP_GROUP_BY_STAGE.get(item.shopStatus) || 'In Shop'
+        if (item.status === 'Active' && !item.assignedOperator) return 'No Driver'
+        if (item.status !== 'Retired' && !item.isVerified?.()) return 'Not Verified'
+        return item.status === 'Active' ? 'Active and Verified' : item.status
+    },
+
+    listGroupOrder: [...SHOP_GROUP_BY_STAGE.values(), 'No Driver', 'Not Verified', 'Active and Verified', 'Spare'],
 
     operatorConfig: {
         assignedField: 'assignedOperator',
@@ -357,7 +378,11 @@ const MixerConfig = {
 
     viewModeStorageKey: 'mixers_last_view_mode',
 
-    vinSearchFn: (query) => MixerService.searchMixersByVinProcessed(query)
+    viewModes: ['board', 'list', 'grid'],
+
+    vinSearchFn: (query) => MixerService.searchMixersByVinProcessed(query),
+
+    yardFleet: 'mixers'
 }
 
 export default MixerConfig

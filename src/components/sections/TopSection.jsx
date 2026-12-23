@@ -13,13 +13,16 @@ import { SearchInput } from './top-section/SearchInput'
 import TopSectionBadge from './top-section/TopSectionBadge'
 import TopSectionSkeleton from './top-section/TopSectionSkeleton'
 
-const VIEW_OPTIONS = [
-    { icon: 'fa-list', label: 'List', value: 'list' },
-    { icon: 'fa-grip', label: 'Grid', value: 'grid' }
-]
+const VIEW_OPTIONS = {
+    board: { icon: 'fa-table-cells-large', label: 'Board', value: 'board' },
+    grid: { icon: 'fa-grip', label: 'Grid', value: 'grid' },
+    list: { icon: 'fa-list', label: 'List', value: 'list' }
+}
+const DEFAULT_VIEW_MODES = ['list', 'grid']
 
 /** The toolbar above every list: counts and actions, then search and filters. It stays at the top
- *  while the list scrolls. With a `title` it draws the page header too, which scrolls away. */
+ *  while the list scrolls. With a `title` it draws the page header too, which scrolls away.
+ *  `viewModes` names the views the list can switch between, in order. */
 function TopSection({
     title,
     badge,
@@ -31,6 +34,7 @@ function TopSection({
     onClearSearch,
     searchPlaceholder,
     viewMode,
+    viewModes = DEFAULT_VIEW_MODES,
     onViewModeChange,
     plants,
     regionPlantCodes,
@@ -102,11 +106,11 @@ function TopSection({
         !hideViewModeToggle && {
             control: (
                 <Switcher
-                    options={VIEW_OPTIONS}
+                    options={viewModes.map((mode) => VIEW_OPTIONS[mode])}
                     value={viewMode}
                     onChange={onViewModeChange}
                     ariaLabel="View mode"
-                    iconOnly={!isMobile}
+                    iconOnly={!isMobile && viewModes === DEFAULT_VIEW_MODES}
                 />
             ),
             fullWidth: true,

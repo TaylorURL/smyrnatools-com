@@ -19,8 +19,9 @@ const placeTip = (rect) => ({
 
 /** The yard board: a tile per plant with a tag per truck, under a row of counted switches that light
  *  the trucks they count and dim the rest. With one plant the tags become cards. Pointing at a tag
- *  or focusing it names its driver and state; choosing it calls `onSelect`. */
-export default function YardBoard({ fleet, onOpenPlant, onSelect, operators, plants, selectedId, tags }) {
+ *  or focusing it names its driver and state; choosing it calls `onSelect`. `isPartial` means the
+ *  page has filtered trucks out, so plants say how many are shown instead of how many run. */
+export default function YardBoard({ fleet, isPartial, onOpenPlant, onSelect, operators, plants, selectedId, tags }) {
     const [markId, setMarkId] = useState(null)
     const [tip, setTip] = useState(null)
     const marks = useMemo(() => YardBoardUtility.countMarks(fleet, tags), [fleet, tags])
@@ -66,6 +67,7 @@ export default function YardBoard({ fleet, onOpenPlant, onSelect, operators, pla
                         <YardPlantTile
                             key={plant.code}
                             fleet={fleet}
+                            isPartial={isPartial}
                             large={large}
                             mark={mark}
                             onOpenPlant={large ? undefined : onOpenPlant}
@@ -91,7 +93,7 @@ export default function YardBoard({ fleet, onOpenPlant, onSelect, operators, pla
                             {tip.tag.days && `, ${tip.tag.days} day${tip.tag.days === 1 ? '' : 's'}`}
                         </div>
                         {marks
-                            .filter((entry) => entry.icon && entry.id !== 'driver' && entry.test(tip.tag))
+                            .filter((entry) => !['driver', 'shop'].includes(entry.id) && entry.test(tip.tag))
                             .map((entry) => (
                                 <div key={entry.id}>
                                     {entry.id === 'issues' ? `${entry.label}: ${tip.tag.issues}` : entry.label}

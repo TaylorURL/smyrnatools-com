@@ -1,5 +1,7 @@
 import React from 'react'
 
+import { UNVERIFIED_LINE } from './YardTag'
+
 /** Counted switches over the board. Pressing one lights the trucks it counts; pressing it again
  *  puts the board back. The icons are the ones the tags carry. */
 export default function YardMarkSwitches({ activeId, marks, onChange }) {
@@ -30,7 +32,16 @@ export default function YardMarkSwitches({ activeId, marks, onChange }) {
                                 aria-hidden="true"
                             />
                         ) : (
-                            <span className="h-3 w-[3px] rounded-sm bg-status-shop" aria-hidden="true" />
+                            <span
+                                className={
+                                    mark.id === 'shop'
+                                        ? 'h-3 w-[3px] rounded-sm bg-status-shop'
+                                        : `font-mono text-xs ${UNVERIFIED_LINE}`
+                                }
+                                aria-hidden="true"
+                            >
+                                {mark.id === 'shop' ? '' : '00'}
+                            </span>
                         )}
                         {mark.label}
                         <span className="font-semibold tabular-nums">{mark.count}</span>

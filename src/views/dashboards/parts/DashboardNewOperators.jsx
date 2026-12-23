@@ -31,7 +31,11 @@ function Heading({ count, label }) {
 /** Operators who have a start date ahead of them, soonest first, and those in training. */
 export default function DashboardNewOperators({ onOpen, pending, training }) {
     return (
-        <Panel title="New Operators" innerClassName="max-h-[420px] overflow-y-auto">
+        <Panel
+            title="New Operators"
+            className="flex flex-col max-lg:max-h-[420px] lg:absolute lg:inset-0"
+            innerClassName="min-h-0 flex-1 overflow-y-auto"
+        >
             {pending.length + training.length === 0 && (
                 <p className="m-0 p-4 text-[13px] text-text-secondary">No operators are starting or in training.</p>
             )}

@@ -24,17 +24,12 @@ const createTag = (fleet, item, { comments = 0, driver, issues = 0, since }) => 
         hasDriver: Boolean(fleet.driverPosition && item.assignedOperator),
         id: item.id,
         issues,
-        number: String(item[fleet.numberKey] || '').trim() || 'No Number',
+        number: String(item[fleet.numberKey] || '').trim() || (fleet.named ? 'Unassigned' : 'No Number'),
         plantCode: String(item.assignedPlant || item.plantCode || '').trim(),
         serviceOverdue:
             Boolean(fleet.service) && inUse && Boolean(AssetStatsUtility.isServiceOverdue(item.lastServiceDate)),
         status,
-        statusLabel:
-            status === 'In Shop'
-                ? SHOP_SUB_LABELS[item.shopStatus] || 'In Shop'
-                : status === 'Active'
-                  ? fleet.running
-                  : status,
+        statusLabel: status === 'In Shop' ? SHOP_SUB_LABELS[item.shopStatus] || 'In Shop' : status,
         unverified:
             Boolean(fleet.verified) &&
             inUse &&
@@ -87,8 +82,9 @@ const groupByPlant = (fleet, tags, plants, operators) => {
             })).filter((group) => group.tags.length > 0),
             name: nameByCode.get(code) || '',
             running,
+            shown: plantTags.length,
             spareDrivers: drivers ? (drivers.get(code) || 0) - running : null,
-            total: plantTags.length
+            total: plantTags.filter((tag) => tag.status !== 'Retired' && tag.status !== 'Sold').length
         }
     }).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }))
 }
