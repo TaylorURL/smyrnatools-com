@@ -88,7 +88,7 @@ function PlantsAddView({ onClose, onPlantAdded }) {
                         />
                     </div>
                 </FormGroup>
-                <AddViewActions isSaving={isSaving} label="Add plant" onCancel={onClose} />
+                <AddViewActions isSaving={isSaving} label="Add Plant" onCancel={onClose} />
             </form>
         </AddViewSection>
     )

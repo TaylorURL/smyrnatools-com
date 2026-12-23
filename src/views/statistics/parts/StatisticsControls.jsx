@@ -10,8 +10,8 @@ const OPTION_OFF = 'bg-transparent hover:bg-bg-hover'
 /** Plant filter for this page only, apart from the list's saved filter. Empty means all plants. */
 function PlantFilterMenu({ availablePlants, noPlantsMessage, selectedPlant, setSelectedPlant }) {
     const [open, setOpen] = useState(false)
-    const selectedLabel = selectedPlant ? `Plant · ${selectedPlant}` : 'All plants'
-    const options = [{ code: '', label: 'All plants' }, ...availablePlants]
+    const selectedLabel = selectedPlant ? `Plant · ${selectedPlant}` : 'All Plants'
+    const options = [{ code: '', label: 'All Plants' }, ...availablePlants]
     return (
         <div className="relative">
             <button

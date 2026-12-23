@@ -195,7 +195,7 @@ function PlantDropdownModal({
                             onClose()
                         }}
                     >
-                        All plants
+                        All Plants
                     </PickerRow>
                 )}
                 {showMyPlants && !allowMultiple && (
@@ -206,7 +206,7 @@ function PlantDropdownModal({
                             onClose()
                         }}
                     >
-                        My plants
+                        My Plants
                     </PickerRow>
                 )}
 
@@ -313,7 +313,7 @@ function PlantDropdownModal({
                                 }}
                                 count={userDistrict.plantCodes.length}
                             >
-                                My district
+                                My District
                             </PickerRow>
                         )}
                         {districtGroups.map((district) => (
@@ -420,7 +420,7 @@ function RowCount({ children }) {
 }
 
 /** A single-select row: a plant (with `code`), or a choice above the plants
- *  such as All plants or a district (with an optional `count`). */
+ *  such as All Plants or a district (with an optional `count`). */
 function PickerRow({ children, code, count, indent = false, onClick, selected = false }) {
     return (
         <DialogListRow
