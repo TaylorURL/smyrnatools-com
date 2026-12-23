@@ -147,7 +147,7 @@ function PickupTrucksAddView({ onClose, onAdded }) {
                         </DialogField>
                     </div>
                 </FormGroup>
-                <AddViewActions isSaving={isSaving} label="Add pickup truck" onCancel={onClose} />
+                <AddViewActions isSaving={isSaving} label="Add Pickup Truck" onCancel={onClose} />
             </form>
         </AddViewSection>
     )

@@ -96,7 +96,7 @@ function TrailerAddView({ plants, onClose, onTrailerAdded }) {
                         </select>
                     </DialogField>
                 </FormGroup>
-                <AddViewActions isSaving={isSaving} label="Add trailer" onCancel={onClose} />
+                <AddViewActions isSaving={isSaving} label="Add Trailer" onCancel={onClose} />
             </form>
         </AddViewSection>
     )

@@ -133,7 +133,7 @@ function TractorAddView({ plants, onClose, onTractorAdded }) {
                         </select>
                     </DialogField>
                 </FormGroup>
-                <AddViewActions isSaving={isSaving} label="Add tractor" onCancel={onClose} />
+                <AddViewActions isSaving={isSaving} label="Add Tractor" onCancel={onClose} />
             </form>
         </AddViewSection>
     )

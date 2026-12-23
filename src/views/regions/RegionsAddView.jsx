@@ -96,7 +96,7 @@ function RegionsAddView({ onClose, onRegionAdded }) {
                         </select>
                     </div>
                 </FormGroup>
-                <AddViewActions isSaving={isSaving} label="Add region" onCancel={onClose} />
+                <AddViewActions isSaving={isSaving} label="Add Region" onCancel={onClose} />
             </form>
         </AddViewSection>
     )

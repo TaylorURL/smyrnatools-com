@@ -295,7 +295,7 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
                             </span>
                         </div>
                     </FormGroup>
-                    <AddViewActions isSaving={isSaving} label="Add operator" onCancel={onClose} />
+                    <AddViewActions isSaving={isSaving} label="Add Operator" onCancel={onClose} />
                 </form>
             </AddViewSection>
             <ConfirmDialog

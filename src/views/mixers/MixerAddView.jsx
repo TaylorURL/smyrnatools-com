@@ -110,7 +110,7 @@ function MixerAddView({ plants, onClose, onMixerAdded }) {
                         </select>
                     </DialogField>
                 </FormGroup>
-                <AddViewActions isSaving={isSaving} label="Add mixer" onCancel={onClose} />
+                <AddViewActions isSaving={isSaving} label="Add Mixer" onCancel={onClose} />
             </form>
         </AddViewSection>
     )
