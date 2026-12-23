@@ -19,7 +19,9 @@ function QueueRow({ action, onOpen, plantName, row }) {
     return (
         <li className="relative grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 border-t border-border-light px-4 py-1 text-[13px] transition-colors duration-150 hover:bg-bg-hover [@container(min-width:640px)]:grid-cols-[minmax(0,5fr)_minmax(0,5fr)_minmax(0,5fr)_minmax(0,3fr)_72px]">
             <span className="flex min-w-0 items-baseline gap-2">
-                <span className={`truncate font-medium text-text-primary ${isPerson ? '' : 'font-mono'}`}>
+                <span
+                    className={`truncate font-medium text-text-primary ${isPerson || row.type === 'Pickup' ? '' : 'font-mono'}`}
+                >
                     {row.name}
                 </span>
                 {!isPerson && <span className="shrink-0 text-xs text-text-secondary">{row.type}</span>}
