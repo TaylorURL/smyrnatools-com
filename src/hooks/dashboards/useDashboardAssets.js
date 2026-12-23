@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { DASHBOARD_CACHE_KEY, DASHBOARD_CACHE_TTL_MS } from '../../constants/dashboards/DashboardConstants'
 import { EquipmentService } from '../../services/equipment/EquipmentService'
@@ -27,6 +27,9 @@ export function useDashboardAssets({
     const [trainingOperators, setTrainingOperators] = useState([])
     const [pendingStartOperators, setPendingStartOperators] = useState([])
     const allOperatorsFullRef = useRef([])
+    // The whole records, for a truck's panel and its dialogs. Empty until the live load, since only
+    // the trimmed ones are cached.
+    const fullAssetsRef = useRef({ equipment: [], mixers: [], pickups: [], tractors: [], trailers: [] })
     const initialLoadRef = useRef(true)
     useEffect(() => {
         let cancelled = false
@@ -65,6 +68,13 @@ export function useDashboardAssets({
                     OperatorService.getAllOperators().catch(() => [])
                 ])
                 if (cancelled) return
+                fullAssetsRef.current = {
+                    equipment: equip,
+                    mixers: mix,
+                    pickups: pick,
+                    tractors: trac,
+                    trailers: trail
+                }
                 allMixersRef.current = mix.map(DashboardUtility.slimMixer)
                 allTractorsRef.current = trac.map(DashboardUtility.slimTractor)
                 allTrailersRef.current = trail.map(DashboardUtility.slimTrailer)
@@ -143,12 +153,24 @@ export function useDashboardAssets({
         allTractorsRef,
         allTrailersRef
     ])
+    /** Puts changed mixers or tractors in place, the two types that can be verified here. */
+    const replaceAssets = useCallback(
+        (key, items) => {
+            fullAssetsRef.current = { ...fullAssetsRef.current, [key]: items }
+            if (key === 'mixers') allMixersRef.current = items.map(DashboardUtility.slimMixer)
+            if (key === 'tractors') allTractorsRef.current = items.map(DashboardUtility.slimTractor)
+            computeStats()
+        },
+        [allMixersRef, allTractorsRef, computeStats]
+    )
     return {
         allOperatorsFullRef,
         dataReady,
         error,
+        fullAssetsRef,
         loading,
         pendingStartOperators,
+        replaceAssets,
         trainingOperators
     }
 }

@@ -4,13 +4,14 @@ import { formatCentralDate } from '../../utils/plans/PlanUtility'
 import PageHeader from '../layout/PageHeader'
 
 /** Dashboard header: the title, the region and today's date, and the plant filter and refresh
- *  button. */
+ *  button. `onShowAllPlants` is set while the page is narrowed to some plants. */
 export default function DashboardHeader({
     heroRegionSub,
     isLoading = false,
     isMobile,
     onPlantFilterClick,
     onRefresh,
+    onShowAllPlants,
     refreshing,
     regionDisplayName
 }) {
@@ -31,6 +32,11 @@ export default function DashboardHeader({
             }
             actions={
                 <>
+                    {onShowAllPlants && (
+                        <button type="button" onClick={onShowAllPlants} className="btn-secondary">
+                            All Plants
+                        </button>
+                    )}
                     {onPlantFilterClick && (
                         <button
                             type="button"

@@ -49,8 +49,8 @@ function CountGroup({ emptyText, label, meta, rows, total, totalLabel }) {
 
 /** People panel: operators by type and managers by role, one row per category. The halves stack
  *  when the panel is narrow. */
-export default function DashboardPeopleSection({ displayStats, isAggregate, managerStats }) {
-    const ops = displayStats.operators || {}
+export default function DashboardPeopleSection({ isAggregate, managerStats, operatorStats }) {
+    const ops = operatorStats || {}
     const mixerOps = ops.mixerAssigned || 0
     const tractorOps = ops.tractorAssigned || 0
     const lightDuty = ops.lightDuty || 0

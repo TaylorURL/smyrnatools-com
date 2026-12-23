@@ -1,4 +1,4 @@
-export const DASHBOARD_CACHE_KEY = 'dashboard_assets_cache_v1'
+export const DASHBOARD_CACHE_KEY = 'dashboard_assets_cache_v2'
 export const DASHBOARD_CACHE_TTL_MS = 120000 // 2 minutes
 export const DASHBOARD_REFRESH_INTERVAL_MS = 600000 // 10 minutes
 /** Per-user key prefixes for the old-notes prompt: notes kept (localStorage, lasting) and whether

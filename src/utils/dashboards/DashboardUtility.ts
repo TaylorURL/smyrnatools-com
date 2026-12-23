@@ -28,6 +28,7 @@ interface MixerAsset extends VehicleAsset {
     cleanlinessRating?: number
     down_in_yard?: boolean
     downInYard?: boolean
+    shopStatus?: string | null
 }
 
 interface TractorAsset extends VehicleAsset {
@@ -59,7 +60,6 @@ interface OperatorRecord {
 }
 
 interface HistoryRecord {
-    asset_id?: string
     changed_at: string
     equipment_id?: string
     field_name?: string
@@ -131,7 +131,8 @@ const slimMixer = (asset: MixerAsset) => ({
     ...BASE_ASSET_FIELDS(asset),
     ...VEHICLE_FIELDS(asset),
     cleanlinessRating: asset.cleanlinessRating || asset.cleanliness_rating || 0,
-    downInYard: asset.downInYard || asset.down_in_yard || false
+    downInYard: asset.shopStatus === 'down_in_yard' || asset.downInYard || asset.down_in_yard || false,
+    shopStatus: asset.shopStatus || null
 })
 
 const slimTractor = (asset: TractorAsset) => ({
@@ -359,17 +360,11 @@ interface ShopAsset extends BaseAsset {
     updatedAt?: string
 }
 
-interface ShopHistory {
-    asset_id: string
-    changed_at: string
-    new_value?: string
-}
-
 /** Assets In Shop longer than `daysThreshold`, timed from the latest move to In Shop (else the
  *  last update). Assets with no known date are left out. */
 const getLongTermShopAssets = (
     assets: ShopAsset[],
-    history: ShopHistory[],
+    history: HistoryRecord[],
     type: string,
     identifierField: string,
     considerFn: (plantCode: string | undefined) => boolean,
@@ -381,7 +376,7 @@ const getLongTermShopAssets = (
         .filter((a) => a.status === 'In Shop' && considerFn(a.plantCode))
         .map((asset) => {
             const latestShopEntry = history
-                .filter((h) => h.asset_id === asset.id && h.new_value === 'In Shop')
+                .filter((h) => ASSET_ID_FIELDS.some((field) => h[field] === asset.id) && h.new_value === 'In Shop')
                 .sort((a, b) => new Date(b.changed_at).getTime() - new Date(a.changed_at).getTime())[0]
             const shopEntryDate = latestShopEntry
                 ? new Date(latestShopEntry.changed_at)

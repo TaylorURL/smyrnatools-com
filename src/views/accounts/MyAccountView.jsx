@@ -12,6 +12,7 @@ import AccountSecurityTab from '../../components/accounts/tabs/AccountSecurityTa
 import { DIALOG_CLOSE_BUTTON, DIALOG_CLOSE_ICON } from '../../components/dialogs/Dialog'
 import Notice from '../../components/layout/Notice'
 import { ACCOUNT_TABS, AUTH_FUNCTION, TAB_SECTIONS } from '../../constants/accounts/MyAccountConstants'
+import { DASHBOARD_CACHE_KEY } from '../../constants/dashboards/DashboardConstants'
 import { useMyAccountLoad } from '../../hooks/accounts/useMyAccountLoad'
 import { useAuth } from '../../hooks/auth/useAuth'
 import { useSharedMessages } from '../../hooks/messages/useSharedMessages'
@@ -186,7 +187,7 @@ function MyAccountView({ onSelectView, userId }) {
             CacheUtility.clear()
             UserService.clearCache()
             DashboardUtility.clearAISummaryCache()
-            sessionStorage.removeItem('dashboard_assets_cache_v1')
+            sessionStorage.removeItem(DASHBOARD_CACHE_KEY)
             localStorage.removeItem('srm_history_ai_summaries')
             localStorage.removeItem('cachedOperators')
             localStorage.removeItem('cachedOperatorsDate')

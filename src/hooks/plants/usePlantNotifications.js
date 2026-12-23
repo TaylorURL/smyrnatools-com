@@ -45,11 +45,8 @@ export function usePlantNotifications({
             )
             .slice(0, 10)
             .map((m) => ({ id: m.id, plantCode: m.plantCode, truckNumber: m.truckNumber, type: 'Mixer' }))
-        const pendingOps = filterByPlantSet(pendingStartOperators, plantSet, 'operatorPlant', 'trainerPlant').slice(
-            0,
-            5
-        )
-        const trainingOps = filterByPlantSet(trainingOperators, plantSet, 'operatorPlant', 'trainerPlant').slice(0, 5)
+        const pendingOps = filterByPlantSet(pendingStartOperators, plantSet, 'operatorPlant', 'trainerPlant')
+        const trainingOps = filterByPlantSet(trainingOperators, plantSet, 'operatorPlant', 'trainerPlant')
         const assetsWithIssues = assetIssueDetails
             .filter((a) => {
                 if (!consider(a.plant)) return false
@@ -110,9 +107,7 @@ export function usePlantNotifications({
                 'truckNumber',
                 consider
             )
-        ]
-            .sort((a, b) => b.daysInShop - a.daysInShop)
-            .slice(0, 5)
+        ].sort((a, b) => b.daysInShop - a.daysInShop)
         const filteredMixers = allMixersRef.current.filter((m) => m.status !== 'Retired' && consider(m.plantCode))
         const spareMixers = filteredMixers.filter((m) => m.status === 'Spare').length
         const inShopMixers = filteredMixers.filter((m) => m.status === 'In Shop').length
@@ -138,7 +133,6 @@ export function usePlantNotifications({
         ])
         const unassignedOps = filteredOperators
             .filter((o) => !assignedOperatorIds.has(o.employeeId))
-            .slice(0, 5)
             .map((o) => ({ id: o.employeeId, name: o.name, plantCode: o.plantCode, position: o.position }))
         setPlantNotifications((prev) => ({
             ...prev,
