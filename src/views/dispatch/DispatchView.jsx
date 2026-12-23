@@ -389,31 +389,28 @@ export default function DispatchView() {
                                             <DispatchColumnHead
                                                 className="w-[min(198px,13cqw)] pl-4"
                                                 label="Plant"
-                                                note="The plant's number and name."
+                                                note="Number and name"
                                             />
                                             <DispatchColumnHead
                                                 className="w-[min(234px,14.5cqw)]"
                                                 label="Trucks in Rotation"
-                                                note="Trucks running right now. In the yard, a truck is idle until it has a ticket for its next load, loading until that ticket has a load time, then slumping until it leaves."
+                                                note="Running now, by stage"
                                             />
-                                            <DispatchColumnHead
-                                                label="In Yard (Longest First)"
-                                                note="Running trucks in the yard, each with its rotation stage and a clock that turns red at 20 minutes."
-                                            />
+                                            <DispatchColumnHead label="In Yard" note="Longest wait first" />
                                             <DispatchColumnHead
                                                 className="w-[min(229px,14.2cqw)]"
                                                 label="Delayed Operators"
-                                                note="Running trucks that have stayed at one job site for more than an hour."
+                                                note="Over 1 hour on site"
                                             />
                                             <DispatchColumnHead
                                                 className="w-[min(234px,14.5cqw)]"
                                                 label="Status"
-                                                note="Whether the plant has trucks working, the yards it still has to load and where it stands on the AUJS schedule."
+                                                note="Against the schedule"
                                             />
                                             <DispatchColumnHead
                                                 className="w-[min(234px,11cqw)]"
                                                 label="Loaded per Hour"
-                                                note="Yards and trucks the plant has loaded an hour today, from its first truck to its last."
+                                                note="Yards and trucks today"
                                             />
                                         </tr>
                                     </thead>
