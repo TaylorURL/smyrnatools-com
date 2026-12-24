@@ -31,7 +31,7 @@ yarn-error.log*
 public/changelog.txt
 .intelligence/
 INTELLIGENCE.md
-.agents/
+.agents/skills/
 .bot/
 .mcp.json
 skills-lock.json
