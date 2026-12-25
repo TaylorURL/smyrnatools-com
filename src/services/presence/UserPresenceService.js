@@ -1,84 +1,32 @@
 import { detectDeviceType } from '../../utils/devices/DeviceUtility'
-import APIUtility, { SESSION_INVALID_EVENT } from '../../utils/network/APIUtility'
+import { SESSION_INVALID_EVENT } from '../../utils/network/APIUtility'
 import { getCentralDay } from '../../utils/plans/PlanUtility'
 import {
     ACTIVITY_THROTTLE_MS,
     buildRoleColorMap,
-    CLEANUP_INTERVAL_MS,
-    extractRegionCode,
-    extractRoleNames,
     getActiveDevices,
-    HEARTBEAT_INTERVAL_MS,
     HEARTBEAT_MAX_RETRIES,
     HEARTBEAT_TIMEOUT_MS,
-    ONLINE_LIST_RECOVERY_ATTEMPTS,
-    ONLINE_LIST_RECOVERY_DELAY_MS,
     ONLINE_LIST_RETRY_DELAY_MS,
     STALE_THRESHOLD
 } from '../../utils/presence/UserPresenceUtility'
 import { Database } from '../database/DatabaseService'
-import { PlantService } from '../plants/PlantService'
 import { UserService } from '../users/UserService'
-
-const PRESENCE_FUNCTION = '/user-presence-service'
-
-/** Activity writes use `keepalive` so a click that leaves the page can't cancel them, and no
- *  retries, since the next activity replaces them anyway. */
-const ACTIVITY_WRITE_OPTIONS = { keepalive: true, maxRetries: 0 }
-
-/** Posts to a presence endpoint and says whether it worked. Offline it returns false without
- *  sending; the next tick will catch up. */
-async function postPresence(endpoint, body = {}, options) {
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return false
-    const { res } = await APIUtility.post(`${PRESENCE_FUNCTION}${endpoint}`, body, options)
-    return res.ok
-}
-
-let _hasActiveDevicesCol = null
-/** Checks once whether `users_presence` has `active_devices`; device tracking is skipped if not.
- *  Only an answer from the server is remembered: a read lost to a dropped connection says nothing
- *  about the column, and remembering it as absent would turn device tracking off for the rest of
- *  the visit. */
-async function checkActiveDevicesCol() {
-    if (_hasActiveDevicesCol !== null) return _hasActiveDevicesCol
-    try {
-        const { error } = await Database.from('users_presence').select('active_devices').limit(0)
-        _hasActiveDevicesCol = !error
-        return _hasActiveDevicesCol
-    } catch (err) {
-        console.error('Failed to check active_devices column:', err)
-        return false
-    }
-}
-
-async function mergeActiveDevice(userId, device, options) {
-    const hasCol = await checkActiveDevicesCol()
-    if (!hasCol) return
-    try {
-        await postPresence('/merge-device', { device, userId }, options)
-    } catch (err) {
-        console.error('Failed to merge active device:', err)
-    }
-}
-
-/** Reads the presence rows for the online list. A dropped connection comes back from `Database`
- *  either as an `error` or as a thrown fetch failure, so both are returned in the one shape the
- *  caller retries on. */
-async function readPresenceRows(cols, activeSince) {
-    try {
-        return await Database.from('users_presence')
-            .select(cols)
-            .or(`is_online.eq.true,last_activity.gte.${activeSince}`)
-            .order('last_activity', { ascending: false })
-    } catch (err) {
-        return { data: null, error: err }
-    }
-}
+import { OnlineListRecoveryService } from './OnlineListRecoveryService'
+import { addRegionNames, fetchUserMeta } from './OnlineUserDetailService'
+import {
+    ACTIVITY_WRITE_OPTIONS,
+    checkActiveDevicesCol,
+    mergeActiveDevice,
+    postPresence,
+    readPresenceRows,
+    sendOfflineOnClose
+} from './PresenceRequestService'
+import { PresenceTimerService } from './PresenceTimerService'
 
 /** Presence: reports this user online, active or offline, and loads the list of who is online. */
 class UserPresenceService {
     constructor() {
-        /* ── Write-side (presence tracking) state ── */
         this.listeners = []
         this.subscriptions = []
         this.isSetup = false
@@ -86,9 +34,6 @@ class UserPresenceService {
         // can't finish.
         this.pageIsGoingAway = false
         this.currentUserId = null
-        this.heartbeatInterval = null
-        this.cleanupInterval = null
-        this.activityRefreshInterval = null
         this.lastActivityUpdate = 0
         this.lastLoginDateWritten = null
         this.onPresenceChange = this.handlePresenceChange.bind(this)
@@ -100,7 +45,6 @@ class UserPresenceService {
         this.onUserActivity = this.handleUserActivity.bind(this)
         this.onSessionEnd = this.cleanup.bind(this)
 
-        /* ── Read-side (online users list) state ── */
         this.onlineUsers = []
         this.regionNames = {}
         this.roleColorMap = {}
@@ -110,9 +54,17 @@ class UserPresenceService {
         this._refreshing = false
         this._refreshQueued = false
         this._refreshRun = 0
-        this._recoveryTimer = null
-        this._recoveryAttempts = 0
         this._userMetaCache = {}
+
+        this.isGoingAway = () => this.pageIsGoingAway
+        this.timers = new PresenceTimerService({
+            onHeartbeat: () => this.updateHeartbeat(),
+            onRefresh: () => this.notifyListeners()
+        })
+        this.onlineListRecovery = new OnlineListRecoveryService({
+            isGoingAway: this.isGoingAway,
+            onRecover: () => this.refreshOnlineUsers(true)
+        })
     }
 
     /* Reporting this user's presence */
@@ -213,26 +165,15 @@ class UserPresenceService {
         }
     }
 
-    startActivityRefresh() {
-        this._clearInterval('activityRefreshInterval')
-        this.activityRefreshInterval = setInterval(() => {
-            this.notifyListeners()
-        }, CLEANUP_INTERVAL_MS)
-    }
-
     /** Starts all background timers. Always start and stop them together with this pair, so none
      *  is left running. */
     _startPollers() {
-        this.startHeartbeat()
-        this.startCleanup()
-        this.startActivityRefresh()
+        this.timers.start()
     }
 
     _stopPollers() {
-        this._clearInterval('heartbeatInterval')
-        this._clearInterval('cleanupInterval')
-        this._clearInterval('activityRefreshInterval')
-        this._cancelOnlineListRecovery()
+        this.timers.stop()
+        this.onlineListRecovery.cancel()
     }
 
     async setUserOnline(userId) {
@@ -243,16 +184,6 @@ class UserPresenceService {
             return true
         } catch (err) {
             console.error('Failed to set user online:', err)
-            return false
-        }
-    }
-
-    async setUserOffline(userId) {
-        if (!userId) return false
-        try {
-            return await postPresence('/set-offline', { userId })
-        } catch (err) {
-            console.error('Failed to set user offline:', err)
             return false
         }
     }
@@ -275,31 +206,9 @@ class UserPresenceService {
         }
     }
 
-    startHeartbeat() {
-        this._clearInterval('heartbeatInterval')
-        this.heartbeatInterval = setInterval(() => this.updateHeartbeat(), HEARTBEAT_INTERVAL_MS)
-    }
-
-    startCleanup() {
-        this._clearInterval('cleanupInterval')
-        this.cleanupInterval = setInterval(async () => {
-            try {
-                if (!(await postPresence('/cleanup', {}))) return
-                this.notifyListeners()
-            } catch (err) {
-                console.error('Failed to clean up stale presence records:', err)
-            }
-        }, CLEANUP_INTERVAL_MS)
-    }
-
-    /** Marks the user offline as the page closes, with `sendBeacon` (no CORS preflight needed), or
-     *  `fetch` if the beacon isn't available. */
     handleBeforeUnload() {
         if (!this.currentUserId) return
-        if (APIUtility.beacon(`${PRESENCE_FUNCTION}/set-offline`, { userId: this.currentUserId })) return
-        postPresence('/set-offline', { userId: this.currentUserId }, { keepalive: true, maxRetries: 0 }).catch((err) =>
-            console.error('Failed to set offline on beforeunload:', err)
-        )
+        sendOfflineOnClose(this.currentUserId)
     }
 
     /** Stops background requests as the page closes or is frozen. The flag also blocks list reloads
@@ -326,33 +235,16 @@ class UserPresenceService {
             this._startPollers()
             // The connection is back, so the list is read now rather than at the next minute tick:
             // a read lost to the drop would otherwise show who was online before it for a minute.
-            this._cancelOnlineListRecovery()
+            this.onlineListRecovery.cancel()
             this.refreshOnlineUsers(true)
         } else {
             this._stopPollers()
         }
     }
 
-    async getOnlineCount() {
-        try {
-            const { count, error } = await Database.from('users_presence')
-                .select('user_id', { count: 'exact', head: true })
-                .eq('is_online', true)
-            if (error) return 0
-            return count || 0
-        } catch (err) {
-            console.error('Failed to get online count:', err)
-            return 0
-        }
-    }
-
     /** Presence-change listeners (write side) */
     addListener(callback) {
         if (typeof callback === 'function') this.listeners.push(callback)
-    }
-
-    removeListener(callback) {
-        this.listeners = this.listeners.filter((listener) => listener !== callback)
     }
 
     notifyListeners() {
@@ -363,37 +255,6 @@ class UserPresenceService {
                 console.error('Presence listener threw:', err)
             }
         })
-    }
-
-    _clearInterval(name) {
-        if (this[name]) {
-            clearInterval(this[name])
-            this[name] = null
-        }
-    }
-
-    /** Reads the online list again shortly after a read that already failed twice, so a drop of a
-     *  few seconds doesn't leave the list as it was until the minute timer comes round. A run of
-     *  failures gets ONLINE_LIST_RECOVERY_ATTEMPTS of these and then waits for that timer, so a
-     *  connection that stays down is not read over and over. */
-    _scheduleOnlineListRecovery() {
-        if (this._recoveryTimer || this.pageIsGoingAway) return
-        if (this._recoveryAttempts >= ONLINE_LIST_RECOVERY_ATTEMPTS) return
-        this._recoveryAttempts += 1
-        this._recoveryTimer = setTimeout(() => {
-            this._recoveryTimer = null
-            if (this.pageIsGoingAway) return
-            this.refreshOnlineUsers(true)
-        }, ONLINE_LIST_RECOVERY_DELAY_MS)
-    }
-
-    /** Drops a pending recovery read and lets the next run of failures have the full set again. */
-    _cancelOnlineListRecovery() {
-        if (this._recoveryTimer) {
-            clearTimeout(this._recoveryTimer)
-            this._recoveryTimer = null
-        }
-        this._recoveryAttempts = 0
     }
 
     cleanup() {
@@ -480,10 +341,10 @@ class UserPresenceService {
             if (error) {
                 this.isOnlineUsersLoading = false
                 this._notifyOnlineUsersListeners()
-                this._scheduleOnlineListRecovery()
+                this.onlineListRecovery.schedule()
                 return
             }
-            this._cancelOnlineListRecovery()
+            this.onlineListRecovery.cancel()
             let presenceList = presences || []
             if (this.currentUserId && !presenceList.some((p) => p.user_id === this.currentUserId)) {
                 presenceList = [
@@ -520,7 +381,8 @@ class UserPresenceService {
                 })
                 .sort((a, b) => (b.roleWeight || 0) - (a.roleWeight || 0))
             this.isOnlineUsersLoading = false
-            await this._resolveRegionNames(this.onlineUsers)
+            if (await addRegionNames(this.regionNames, this.onlineUsers, this.isGoingAway))
+                this._notifyOnlineUsersListeners()
             this._notifyOnlineUsersListeners()
         } catch (err) {
             console.error('Failed to refresh online users:', err)
@@ -541,50 +403,9 @@ class UserPresenceService {
      *  page may start closing while this waits. */
     async _fetchAndCacheMeta(userId) {
         if (this.pageIsGoingAway) return
-        try {
-            const [name, rolesData, profile, roleWeight] = await Promise.all([
-                UserService.getUserDisplayName(userId),
-                UserService.getUserRoles(userId),
-                UserService.getUserProfile(userId).catch(() => null),
-                UserService.getUserWeight(userId).catch(() => 0)
-            ])
-            let regionCode = extractRegionCode(profile)
-            if (!regionCode && profile?.plant_code && !this.pageIsGoingAway) {
-                try {
-                    const regions = await PlantService.fetchRegionsByPlantCode(profile.plant_code)
-                    if (regions?.length > 0) regionCode = regions[0].regionCode || regions[0].region_code
-                } catch (err) {
-                    console.error(`Failed to resolve region for plant ${profile.plant_code}:`, err)
-                }
-            }
-            this._userMetaCache[userId] = {
-                name,
-                regionCode,
-                roleWeight: roleWeight || 0,
-                roles: extractRoleNames(rolesData)
-            }
-        } catch (err) {
-            console.error(`Failed to fetch metadata for user ${userId}:`, err)
-            this._userMetaCache[userId] = { name: 'Unknown User', regionCode: null, roleWeight: 0, roles: [] }
-        }
-    }
-
-    async _resolveRegionNames(users) {
-        const codes = [...new Set(users.map((u) => u.regionCode).filter(Boolean))]
-        let changed = false
-        for (const code of codes) {
-            if (this.pageIsGoingAway) break
-            if (this.regionNames[code]) continue
-            try {
-                const region = await PlantService.fetchRegionByCode(code)
-                this.regionNames[code] = region?.regionName || region?.region_name || code
-            } catch (err) {
-                console.error(`Failed to resolve region name for ${code}:`, err)
-                this.regionNames[code] = code
-            }
-            changed = true
-        }
-        if (changed) this._notifyOnlineUsersListeners()
+        const meta = await fetchUserMeta(userId, this.isGoingAway)
+        // Read after the wait, since `cleanup` replaces the cache.
+        this._userMetaCache[userId] = meta
     }
 
     getOnlineUsers() {
