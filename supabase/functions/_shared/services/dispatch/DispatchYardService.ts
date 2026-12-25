@@ -43,7 +43,11 @@ export async function saveYardSnapshot(
     ] = await Promise.all([
         supabase.from('plants').select('plant_code, colocated_alias_codes'),
         supabase.from('mixers').select('id, truck_number, status').neq('status', 'Retired'),
-        supabase.from('dispatch_yard_trucks').select('*'),
+        supabase
+            .from('dispatch_yard_trucks')
+            .select(
+                'samsara_id, truck_name, mixer_id, plant_code, last_plant_code, place_name, in_yard, engine_on, is_moving, active, timer_started_at, yard_since, location_at, shut_off_at, engine_off_since, location_label, site_since, site_address, created_at, updated_at'
+            ),
         supabase.from('dispatch_feed').select('aujs_plants').eq('id', 1).maybeSingle()
     ])
     if (plantsError || mixersError || existingError || feedError) {
