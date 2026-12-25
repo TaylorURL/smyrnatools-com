@@ -1,0 +1,14 @@
+export const INTERACTIONS_TABLE = 'customer_interactions'
+export const CONTACTS_TABLE = 'customer_contacts'
+export const ACCOUNTS_TABLE = 'crm_accounts'
+export const PROFILES_TABLE = 'users_profiles'
+export const FOLLOWUPS_TABLE = 'customer_followups'
+export const OPPORTUNITIES_TABLE = 'customer_opportunities'
+export const NOTIFICATIONS_TABLE = 'notifications'
+export const PINS_TABLE = 'crm_pins'
+export const VALID_OUTCOMES = new Set(['no_answer', 'booked', 'not_interested', 'will_book_again', 'note'])
+export const VALID_TYPES = new Set(['call', 'site_visit', 'meeting', 'email', 'text', 'note'])
+export const VALID_LENSES = new Set(['sales', 'plant', 'dispatch', 'general'])
+export const VALID_STAGES = new Set(['prospect', 'customer', 'lost'])
+export const VALID_FOLLOWUP_STATUS = new Set(['open', 'done', 'snoozed', 'cancelled'])
+export const VALID_STAGES_OPP = new Set(['new', 'contacted', 'quoted', 'won', 'lost'])
