@@ -61,7 +61,11 @@ Deno.serve(async (req) => {
   const written: { doc: string; id: string; edited: number }[] = up.map((u) => ({ doc: u.doc, id: u.id, edited: ed(u.data) }));
   for (const doc of ["sites", "links"] as const) for (const [id, d] of Object.entries(toArtifact[doc])) written.push({ doc, id, edited: ed(d) });
   if (toArtifact.settings) written.push({ doc: "settings", id: "_", edited: ed(toArtifact.settings) });
+  // A failed read or write of ml_rewrites would switch the repeat stop off in silence, so the run fails
+  // and names it. The new rows go in before the old ones go, so a failed insert loses no count.
+  const recordErrors: string[] = [];
   const p = await fetch(`${URL_}/rest/v1/ml_rewrites?select=doc,id,edited,runs`, { headers: H });
+  if (!p.ok) recordErrors.push(`ml_rewrites read failed: ${p.status} ${await p.text()}`);
   const before = new Map<string, { edited: number; runs: number }>((p.ok ? await p.json() : []).map((row: { doc: string; id: string; edited: number; runs: number }) => [`${row.doc}/${row.id}`, row]));
   const stamp = new Date().toISOString();
   const rows = written.map((w) => {
@@ -69,8 +73,12 @@ Deno.serve(async (req) => {
     return { ...w, runs: last && Number(last.edited) === w.edited ? last.runs + 1 : 1, updated_at: stamp };
   });
   if (p.ok) {
-    await fetch(`${URL_}/rest/v1/ml_rewrites?doc=not.is.null`, { method: "DELETE", headers: H });
-    if (rows.length) await fetch(`${URL_}/rest/v1/ml_rewrites`, { method: "POST", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify(rows) });
+    const i = rows.length ? await fetch(`${URL_}/rest/v1/ml_rewrites`, { method: "POST", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify(rows) }) : null;
+    if (i && !i.ok) recordErrors.push(`ml_rewrites insert failed: ${i.status} ${await i.text()}`);
+    else {
+      const x = await fetch(`${URL_}/rest/v1/ml_rewrites?updated_at=neq.${encodeURIComponent(stamp)}`, { method: "DELETE", headers: H });
+      if (!x.ok) recordErrors.push(`ml_rewrites delete failed: ${x.status} ${await x.text()}`);
+    }
   }
   const stuck = rows.filter((row) => row.runs >= 3).map((row) => `${row.doc}/${row.id}`);
 
@@ -88,6 +96,8 @@ Deno.serve(async (req) => {
       if (w.ok) released = version;
     }
   }
+  // A failed answer still carries every item the artifact must take, so one stuck item holds back no other.
+  if (recordErrors.length) return json({ error: "the repeat record could not be kept", detail: recordErrors, stuck, savedHere: up.length, toArtifact, released }, 502);
   if (stuck.length) return json({ error: "written three runs running with the same edit time", stuck, savedHere: up.length, toArtifact, released }, 409);
   return json({ savedHere: up.length, toArtifact, released });
 });
