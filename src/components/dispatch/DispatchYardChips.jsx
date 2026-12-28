@@ -25,7 +25,7 @@ export default function DispatchYardChips({ chips, stages, mixerInfo, now }) {
     const shown = open ? chips : chips.slice(0, SHOWN)
     return (
         <div className="flex flex-wrap items-center gap-x-1">
-            <div className="grid min-w-[138px] flex-1 grid-cols-[repeat(auto-fill,minmax(min(138px,100%),1fr))] items-center gap-1">
+            <div className="grid min-w-[138px] max-w-[480px] flex-1 grid-cols-[repeat(auto-fill,minmax(min(138px,100%),1fr))] items-center gap-1">
                 {shown.map(([truck, kind]) => (
                     <DispatchYardChip
                         key={truck.samsara_id}
