@@ -1,5 +1,5 @@
 // @ts-ignore
-import { NEW_TRIP_MS, TICKET_LEAD_MS, TICKET_READ_MS } from '../../constants/dispatch/DispatchYardConstants.ts'
+import { NEW_TRIP_MS, TICKET_READ_MS } from '../../constants/dispatch/DispatchYardConstants.ts'
 // @ts-ignore
 import type { PlantLoads } from '../../models/dispatch/DispatchSchedule.ts'
 // @ts-ignore
@@ -32,23 +32,27 @@ export function lastLoadTimes(
     return times
 }
 
-/** When a truck last came in from outside and when it last left, from its yard stays today, newest first.
- *  A restart in the yard, or a short step over the edge of it, is part of the same time in. */
-function lastTimeIn(stays: YardStay[]): { arrived: number; left: number } | null {
+/** When a truck last left a yard, and when it left on the trip before that, from its yard stays today,
+ *  newest first. A restart in the yard, or a short step over the edge of it, is part of the same time in. */
+function departures(stays: YardStay[]): { last: number; before: number | null } | null {
     const [latest, ...earlier] = stays
     if (!latest?.ended_at) return null
+    const last = Date.parse(latest.ended_at)
     let first = latest
     for (const stay of earlier) {
-        const away = Date.parse(first.started_at) - Date.parse(stay.ended_at ?? first.started_at)
-        if (first.started_by !== 'engine_on' && away >= NEW_TRIP_MS) break
+        const left = Date.parse(stay.ended_at ?? first.started_at)
+        if (first.started_by !== 'engine_on' && Date.parse(first.started_at) - left >= NEW_TRIP_MS) {
+            return { before: left, last }
+        }
         first = stay
     }
-    return { arrived: Date.parse(first.started_at), left: Date.parse(latest.ended_at) }
+    return { before: null, last }
 }
 
-/** True for a truck out of the yards that left the last one without a load: AUJS gave it no ticket from
- *  when it came in, so it is done there or on its way to another plant. False until AUJS has been read
- *  since it left, and when its time in the yard is not known. */
+/** True for a truck out of the yards that left the last one without a load: AUJS gave it no ticket after
+ *  it left on the trip before, or none all day, so it is done there or on its way to another plant. A
+ *  ticket counts however long before the truck arrives it was written. False until AUJS has been read
+ *  since the truck left, and when its time in the yard is not known. */
 export function leftWithoutLoad(
     truckName: string,
     stays: YardStay[],
@@ -57,7 +61,8 @@ export function leftWithoutLoad(
     now: Date
 ): boolean {
     if (!loadTimes.size || !aujsReadAt || !sameLocalDay(aujsReadAt, now)) return false
-    const timeIn = lastTimeIn(stays)
-    if (!timeIn || Date.parse(aujsReadAt) - timeIn.left < TICKET_READ_MS) return false
-    return (loadTimes.get(truckNumber(truckName)) ?? 0) < timeIn.arrived - TICKET_LEAD_MS
+    const left = departures(stays)
+    if (!left || Date.parse(aujsReadAt) - left.last < TICKET_READ_MS) return false
+    const ticketed = loadTimes.get(truckNumber(truckName))
+    return !ticketed || (left.before !== null && ticketed <= left.before)
 }

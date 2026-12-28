@@ -21,6 +21,11 @@ describe('leftWithoutLoad', () => {
         expect(left([stay('11:00', '11:30')], '10:50')).toBe(false)
     })
 
+    it('keeps a truck ticketed well before it came in, on its first trip or a later one', () => {
+        expect(left([stay('11:20', '12:11')], '08:45')).toBe(false)
+        expect(left([stay('11:20', '12:11'), stay('08:00', '08:30')], '11:05')).toBe(false)
+    })
+
     it('takes out a truck that came back from its last load and left with no new ticket', () => {
         expect(left([stay('12:45', '13:00'), stay('09:00', '09:30')], '09:05')).toBe(true)
     })
