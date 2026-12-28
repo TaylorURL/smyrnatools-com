@@ -19,27 +19,29 @@ export function MoreButton({ open, hidden, onToggle }) {
     )
 }
 
-/** A plant's trucks in the yard, longest first: three of them, wrapped to the column, and the rest behind More. */
+/** A plant's trucks in the yard, longest first: three of them, in equal columns, and the rest behind More. */
 export default function DispatchYardChips({ chips, stages, mixerInfo, now }) {
     const [open, setOpen] = useState(false)
     const shown = open ? chips : chips.slice(0, SHOWN)
     return (
-        <div className="flex flex-wrap items-center gap-1">
-            {shown.map(([truck, kind]) => (
-                <DispatchYardChip
-                    key={truck.samsara_id}
-                    truck={truck}
-                    kind={kind}
-                    stage={stages.get(truck.samsara_id)}
-                    operatorName={mixerInfo.get(truck.mixer_id)?.operatorName}
-                    now={now}
-                />
-            ))}
-            {chips.length > SHOWN && (
-                <span className="ml-1">
+        <div className="flex flex-wrap items-center gap-x-1">
+            <div className="grid min-w-[138px] flex-1 grid-cols-[repeat(auto-fill,minmax(min(138px,100%),1fr))] items-center gap-1">
+                {shown.map(([truck, kind]) => (
+                    <DispatchYardChip
+                        key={truck.samsara_id}
+                        truck={truck}
+                        kind={kind}
+                        stage={stages.get(truck.samsara_id)}
+                        operatorName={mixerInfo.get(truck.mixer_id)?.operatorName}
+                        now={now}
+                    />
+                ))}
+            </div>
+            <span className="w-11 shrink-0">
+                {chips.length > SHOWN && (
                     <MoreButton open={open} hidden={chips.length - SHOWN} onToggle={() => setOpen(!open)} />
-                </span>
-            )}
+                )}
+            </span>
         </div>
     )
 }

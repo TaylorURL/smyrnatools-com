@@ -2,8 +2,6 @@
 export const YARD_LIMIT_MS = 20 * 60 * 1000
 /** A feed that has not posted for this long reads as stopped. */
 export const FEED_STALE_MS = 90 * 1000
-/** From this long in the yard a clock reads as close to its limit. */
-const WARNING_MS = 15 * 60 * 1000
 
 const TIME_ZONE = 'America/Chicago'
 
@@ -53,11 +51,10 @@ export function formatDuration(ms) {
     return `${Math.floor(minutes / 60)} h ${minutes % 60} min`
 }
 
-/** 'over', 'warning', 'running' or 'parked'. */
+/** 'over', 'running' or 'parked'. */
 export function timerState(ms) {
     if (ms === null) return 'parked'
     if (ms >= YARD_LIMIT_MS) return 'over'
-    if (ms >= WARNING_MS) return 'warning'
     return 'running'
 }
 

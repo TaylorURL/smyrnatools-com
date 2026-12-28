@@ -30,7 +30,15 @@ module.exports = {
                 'status-warning': themeColor('status-warning'),
                 'status-danger': themeColor('status-danger'),
                 'status-shop': themeColor('status-shop'),
-                'status-spare': themeColor('status-spare')
+                'status-spare': themeColor('status-spare'),
+                'stage-idle': themeColor('stage-idle'),
+                'stage-idle-ink': themeColor('stage-idle-ink'),
+                'stage-loading': themeColor('stage-loading'),
+                'stage-loading-ink': themeColor('stage-loading-ink'),
+                'stage-road': themeColor('stage-road'),
+                'stage-site': themeColor('stage-site'),
+                'stage-slumping': themeColor('stage-slumping'),
+                'stage-slumping-ink': themeColor('stage-slumping-ink')
             },
             fontFamily: {
                 sans: ['var(--font-body)', 'system-ui', 'sans-serif'],
