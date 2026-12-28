@@ -4,7 +4,6 @@ import react from '@vitejs/plugin-react'
 import { visualizer } from 'rollup-plugin-visualizer'
 import { defineConfig, loadEnv } from 'vite'
 
-import dispatchFeedPlugin from './scripts/vite/dispatch-feed-plugin'
 import pageScriptPlugin from './scripts/vite/PageScriptService'
 import prerenderPlugin from './scripts/vite/prerender-plugin'
 
@@ -18,7 +17,7 @@ export default defineConfig(({ mode }) => {
             .map(([key, value]) => [`process.env.${key}`, JSON.stringify(value)])
     )
 
-    const plugins = [react(), pageScriptPlugin(), prerenderPlugin(), dispatchFeedPlugin()]
+    const plugins = [react(), pageScriptPlugin(), prerenderPlugin()]
 
     if (process.env.ANALYZE === 'true') {
         plugins.push(
