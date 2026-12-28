@@ -1,9 +1,39 @@
-import React, { useState } from 'react'
+import React, { useLayoutEffect, useRef, useState } from 'react'
 
 import DispatchYardChip from './DispatchYardChip'
 
-/** How many trucks a plant's yard shows before the rest fold behind a More button. */
-const SHOWN = 3
+/** The most trucks a plant's yard shows before the rest fold behind a More button. */
+const MOST_SHOWN = 3
+/** The narrowest a truck's card can be with its longest stage name whole, the space between two, and the
+ *  space the More button takes beside them, in pixels. */
+const CARD_WIDTH = 138
+const GAP = 4
+const MORE_WIDTH = 44
+const COLUMNS_CLS = {
+    1: 'max-w-[158px] grid-cols-1',
+    2: 'max-w-[318px] grid-cols-2',
+    3: 'max-w-[480px] grid-cols-3'
+}
+
+function cardsIn(width) {
+    return Math.min(MOST_SHOWN, Math.max(1, Math.floor((width + GAP) / (CARD_WIDTH + GAP))))
+}
+
+/** How many cards fit on one line of the column, given how many there are to show. The line gives up room
+ *  for the More button only when it needs one. */
+function useCardsPerLine(count) {
+    const ref = useRef(null)
+    const [width, setWidth] = useState(0)
+    useLayoutEffect(() => {
+        const update = () => setWidth(ref.current.clientWidth)
+        update()
+        const observer = new ResizeObserver(update)
+        observer.observe(ref.current)
+        return () => observer.disconnect()
+    }, [])
+    const whole = cardsIn(width)
+    return [ref, count <= whole ? whole : cardsIn(width - MORE_WIDTH - GAP)]
+}
 
 /** Opens and closes the rest of a list kept short. Its reach is taller than its text, for a finger. */
 export function MoreButton({ open, hidden, onToggle }) {
@@ -19,13 +49,16 @@ export function MoreButton({ open, hidden, onToggle }) {
     )
 }
 
-/** A plant's trucks in the yard, longest first: three of them, in equal columns, and the rest behind More. */
+/** A plant's trucks in the yard, longest first, on one line however narrow the column: as many as fit, up
+ *  to three, and the rest behind More. */
 export default function DispatchYardChips({ chips, stages, mixerInfo, now }) {
     const [open, setOpen] = useState(false)
-    const shown = open ? chips : chips.slice(0, SHOWN)
+    const [ref, perLine] = useCardsPerLine(chips.length)
+    const hidden = chips.length - perLine
+    const shown = open ? chips : chips.slice(0, perLine)
     return (
-        <div className="flex flex-wrap items-center gap-x-1">
-            <div className="grid min-w-[138px] max-w-[480px] flex-1 grid-cols-[repeat(auto-fill,minmax(min(138px,100%),1fr))] items-center gap-1">
+        <div ref={ref} className={open && hidden > 0 ? '' : 'flex items-center gap-x-1'}>
+            <div className={`grid min-w-0 flex-1 items-center gap-1 ${COLUMNS_CLS[perLine]}`}>
                 {shown.map(([truck, kind]) => (
                     <DispatchYardChip
                         key={truck.samsara_id}
@@ -37,11 +70,11 @@ export default function DispatchYardChips({ chips, stages, mixerInfo, now }) {
                     />
                 ))}
             </div>
-            <span className="w-11 shrink-0">
-                {chips.length > SHOWN && (
-                    <MoreButton open={open} hidden={chips.length - SHOWN} onToggle={() => setOpen(!open)} />
-                )}
-            </span>
+            {hidden > 0 && (
+                <div className={open ? 'mt-1' : 'w-11 shrink-0'}>
+                    <MoreButton open={open} hidden={hidden} onToggle={() => setOpen(!open)} />
+                </div>
+            )}
         </div>
     )
 }
