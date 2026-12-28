@@ -7,6 +7,7 @@ import DispatchPlantName from '../../components/dispatch/DispatchPlantName'
 import DispatchPlantStatus from '../../components/dispatch/DispatchPlantStatus'
 import DispatchRotationCell from '../../components/dispatch/DispatchRotationCell'
 import { BoardNumber, BoardSwitch, SettingsHeading, SettingsMenu } from '../../components/dispatch/DispatchSettingsMenu'
+import DispatchStageLegend from '../../components/dispatch/DispatchStageLegend'
 import DispatchYardChips, { MoreButton } from '../../components/dispatch/DispatchYardChips'
 import PageHeader from '../../components/layout/PageHeader'
 import Switcher from '../../components/layout/Switcher'
@@ -17,6 +18,7 @@ import { usePreferences } from '../../hooks/preferences/usePreferences'
 import {
     aujsState,
     compareTrucks,
+    elapsedMs,
     formatClockTime,
     isOnYardClock,
     isSameDispatchDay,
@@ -25,6 +27,7 @@ import {
     lateLoadsByPlant,
     loadingRate,
     rotationStage,
+    timerState,
     yardsByPlant
 } from '../../utils/dispatch/DispatchTimerUtility'
 import APIUtility from '../../utils/network/APIUtility'
@@ -263,9 +266,11 @@ export default function DispatchView() {
             const code = String(plant || '').toUpperCase()
             if (!code) continue
             if (!groups.has(code))
-                groups.set(code, { idle: 0, loading: 0, road: 0, site: 0, slumping: 0, trucks: [], yard: 0 })
+                groups.set(code, { idle: 0, loading: 0, over: 0, road: 0, site: 0, slumping: 0, trucks: [], yard: 0 })
             const g = groups.get(code)
             g[stage] += 1
+            const onClock = truck.in_yard && isOnYardClock(truck, now)
+            if (onClock && timerState(elapsedMs(truck.timer_started_at, now)) === 'over') g.over += 1
             g.trucks.push({ stage, truck })
         }
         return groups
@@ -313,6 +318,7 @@ export default function DispatchView() {
         (n, p) => n + (rotationByPlant.get(String(p.plant_code).toUpperCase())?.trucks.length || 0),
         0
     )
+    const stageUnknown = orderedPlants.some((p) => rotationByPlant.get(String(p.plant_code).toUpperCase())?.yard)
     const danger = (n) => (n ? 'text-status-danger' : undefined)
 
     return (
@@ -373,6 +379,7 @@ export default function DispatchView() {
                         <Count label="Trucks in Rotation" value={rotationTotal} />
                         <Count label="Plants Behind Schedule" value={behind} tone={danger(behind)} />
                         <Count label="Trucks Delayed (1+ Hour on Site)" value={siteCount} tone={danger(siteCount)} />
+                        <DispatchStageLegend showYard={stageUnknown} />
                     </div>
                     <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 md:px-6">
                         {!isLoading && orderedPlants.length === 0 ? (
@@ -398,12 +405,12 @@ export default function DispatchView() {
                                             />
                                             <DispatchColumnHead label="In Yard" note="Longest wait first" />
                                             <DispatchColumnHead
-                                                className="w-[min(229px,14.2cqw)]"
+                                                className="w-[min(185px,11.6cqw)]"
                                                 label="Delayed Operators"
                                                 note="Over 1 hour on site"
                                             />
                                             <DispatchColumnHead
-                                                className="w-[min(234px,14.5cqw)]"
+                                                className="w-[min(210px,13cqw)]"
                                                 label="Status"
                                                 note="Against the schedule"
                                             />

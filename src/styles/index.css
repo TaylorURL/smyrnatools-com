@@ -220,6 +220,17 @@
     --tint-purple-ink: #9333ea;
     --bg-sunken: #efeee9;
 
+    /* Dispatch truck stages, told apart by colour-blind readers too. None is red, which marks a truck past
+     * its time. An ink is its stage's name written on a chip. */
+    --stage-idle: #7b8188;
+    --stage-loading: #1d4ed8;
+    --stage-slumping: #a970e0;
+    --stage-road: #0f9d8f;
+    --stage-site: #d99a06;
+    --stage-idle-ink: #4b5158;
+    --stage-loading-ink: #1d4ed8;
+    --stage-slumping-ink: #7c33b8;
+
     /* Focus rings, applied as `box-shadow: var(--ring)`. */
     --ring: none;
     --ring-accent: 0 0 0 1px var(--accent);
@@ -305,6 +316,14 @@ html.dark {
     --tint-info-ink-deep: #93c5fd;
     --tint-purple-ink: #c084fc;
     --bg-sunken: #121314;
+    --stage-idle: #8b9097;
+    --stage-loading: #4f83f1;
+    --stage-slumping: #c08bf0;
+    --stage-road: #22b3a4;
+    --stage-site: #dca23e;
+    --stage-idle-ink: #b6babf;
+    --stage-loading-ink: #8fb2ff;
+    --stage-slumping-ink: #d3aef7;
     --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23a1a1aa'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
     --select-chevron-sm: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23a1a1aa' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
 }
@@ -900,6 +919,11 @@ html.dark textarea::placeholder {
     /* Static, so a late plant's bar runs the height of the row instead of its name. */
     .dispatch-board tbody td:first-child {
         position: static;
+        grid-column: 1 / -1;
+    }
+    /* The yard's trucks need more room than a column, so they take the last line of the plant. */
+    .dispatch-board tbody td[data-label='In Yard'] {
+        order: 1;
         grid-column: 1 / -1;
     }
     .dispatch-board tbody td[data-label]::before {
