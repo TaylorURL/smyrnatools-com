@@ -14,6 +14,10 @@ export const PLACE_CODE_PATTERN = /^RMX_[A-Z]{2}_(\d{3,5})_/
 /** A truck that has loaded today may stand in a shop's area until its yard clock reaches this, since
  *  drivers stop there between loads. One that has not loaded today is at the shop once it stops. */
 export const SHOP_GRACE_MS = 45 * 60_000
+/** AUJS tickets are read every 2 minutes, so a truck's ticket is in the feed this long after it leaves. */
+export const TICKET_READ_MS = 5 * 60_000
+/** A truck out of a yard for less than this only stepped over its edge; it made no trip. */
+export const NEW_TRIP_MS = 15 * 60_000
 
 /** Degrees, about 10 m: a truck already in a shop's area leaves it only once this far out, so a parked
  *  truck whose GPS drifts over the edge stays put. */

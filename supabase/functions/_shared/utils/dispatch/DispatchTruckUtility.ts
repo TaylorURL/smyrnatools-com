@@ -155,8 +155,9 @@ export function nextRow(
 }
 
 /** The one rule for whether a truck counts in any group: heard from by Samsara in the last 10
- *  minutes, engine not off for 15 minutes or more, and not at a plant's shop. Its answer is saved as
- *  `active` on each truck, which the Dispatch page and the plant readings job both read. */
+ *  minutes, engine not off for 15 minutes or more, and not at a plant's shop. The feed then takes out a
+ *  truck that left its yard without a load (`leftWithoutLoad`). The answer is saved as `active` on each
+ *  truck, which the Dispatch page and the plant readings job both read. */
 export function isActiveRow(row: YardRow, now: Date): boolean {
     if (!row.location_at || now.getTime() - Date.parse(row.location_at) >= NO_SIGNAL_MS) return false
     if (!row.engine_on && row.engine_off_since && now.getTime() - Date.parse(row.engine_off_since) >= SHUT_OFF_MS) {
