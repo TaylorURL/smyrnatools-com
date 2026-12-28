@@ -11,7 +11,8 @@ const DEFAULT_MODEL = 'grok-4'
 const DEFAULT_TEMPERATURE = 0.3
 
 // Claude is the backup when Grok isn't set up or fails. It ignores the caller's Grok settings.
-const CLAUDE_MODEL = 'claude-opus-5-5'
+// It asks for the newest Opus, or for this one when the list of models can't be read.
+const CLAUDE_MODEL = 'claude-opus-5-6'
 const CLAUDE_MAX_TOKENS = 16000
 
 type GenerateRequest = {
@@ -59,6 +60,21 @@ async function generateWithGrok(
     }
 }
 
+let newestOpus: Promise<string> | undefined
+
+/** The id of the newest Opus, looked up once for as long as this instance runs. */
+function getNewestOpus(client: Anthropic): Promise<string> {
+    newestOpus ??= client.models
+        .list({ lifecycle: ['active'], limit: 100 }, { timeout: 5_000 })
+        .then(({ data }) => data.find(({ line }) => line === 'opus')?.id ?? CLAUDE_MODEL)
+        .catch((error) => {
+            console.error('[ai-service] Could not list the models:', error)
+            newestOpus = undefined
+            return CLAUDE_MODEL
+        })
+    return newestOpus
+}
+
 /** Asks Claude for text, or returns null if it fails. A user-level key must name a workspace in
  *  `anthropic-workspace-id`. */
 async function generateWithClaude(
@@ -78,7 +94,7 @@ async function generateWithClaude(
             fallbacks: 'default',
             max_tokens: CLAUDE_MAX_TOKENS,
             messages,
-            model: CLAUDE_MODEL,
+            model: await getNewestOpus(client),
             output_config: { effort: 'low' },
             system: systemPrompt
         })
