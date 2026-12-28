@@ -76,7 +76,8 @@ export default function useDispatchYard(regionCode) {
                 })
             })
             .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'dispatch_feed' }, (payload) => {
-                setFeed(payload.new)
+                // Postgres leaves a large column out of an update that did not change it, so what is held stays.
+                setFeed((prev) => ({ ...prev, ...payload.new }))
             })
         subscribeRealtimeChannel(channel, null, load)
         return () => {
