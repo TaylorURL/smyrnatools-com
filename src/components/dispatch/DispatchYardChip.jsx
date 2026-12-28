@@ -4,7 +4,7 @@ import {
     elapsedMs,
     formatClockTime,
     formatElapsed,
-    NO_SIGNAL_MS,
+    hasSignal,
     timerState
 } from '../../utils/dispatch/DispatchTimerUtility'
 import DispatchStageTrack from './DispatchStageTrack'
@@ -15,9 +15,10 @@ const TIMER_TEXT_CLS = {
     running: 'text-text-primary'
 }
 
-function noSignalNote(truck, now) {
-    if (!truck.location_at || now - new Date(truck.location_at).getTime() < NO_SIGNAL_MS) return null
-    return `No signal since ${formatClockTime(truck.location_at)}`
+/** Since when a truck is off: its engine is off, or Samsara has stopped hearing from it. */
+function offNote(truck) {
+    const since = (!truck.engine_on && truck.engine_off_since) || truck.location_at
+    return since ? `off since ${formatClockTime(since)}` : 'off'
 }
 
 /** "Jovanny G." from "Jovanny Galarza". */
@@ -37,13 +38,11 @@ const CHIP_CLS = {
 export default function DispatchYardChip({ truck, kind, stage, operatorName, now }) {
     const ms = kind === 'clock' ? elapsedMs(truck.timer_started_at, now) : null
     const state = timerState(ms)
-    const signal = noSignalNote(truck, now)
-    const sub = signal ? 'No Signal' : !truck.engine_on ? 'Engine Off' : shortName(operatorName)
+    const off = !truck.engine_on || !hasSignal(truck, now)
     const title = [
         operatorName || 'No operator',
         kind === 'clock' && `in since ${formatClockTime(truck.timer_started_at)}`,
-        kind === 'parked' && 'parked, clock not started',
-        signal
+        off ? offNote(truck) : kind === 'parked' && 'parked, clock not started'
     ]
         .filter(Boolean)
         .join(', ')
@@ -54,10 +53,8 @@ export default function DispatchYardChip({ truck, kind, stage, operatorName, now
         >
             <div className="flex items-baseline gap-1 leading-none">
                 <span className="shrink-0 font-mono text-[12px] font-medium text-text-primary">{truck.truck_name}</span>
-                <span
-                    className={`min-w-0 truncate text-[12px] leading-4 ${signal ? 'font-medium text-[var(--notice-warning-strong)]' : 'text-text-secondary'}`}
-                >
-                    {sub}
+                <span className="min-w-0 truncate text-[12px] leading-4 text-text-secondary">
+                    {off ? 'Off' : shortName(operatorName)}
                 </span>
                 {kind === 'clock' && (
                     <span
