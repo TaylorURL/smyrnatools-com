@@ -41,6 +41,14 @@ export interface YardRow {
     updated_at: string
 }
 
+/** One saved yard stay, as read back to tell how a truck left. */
+export interface YardStay {
+    samsara_id: string
+    started_at: string
+    ended_at: string | null
+    started_by: 'arrived' | 'engine_on' | null
+}
+
 export interface YardVisit {
     samsara_id: string
     started_at: string

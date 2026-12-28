@@ -399,7 +399,7 @@ export default function DispatchView() {
                                                 note="Number and name"
                                             />
                                             <DispatchColumnHead
-                                                className="w-[min(234px,14.5cqw)]"
+                                                className="w-[min(234px,16cqw)]"
                                                 label="Trucks in Rotation"
                                                 note="Running now, by stage"
                                             />

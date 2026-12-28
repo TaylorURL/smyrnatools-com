@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest'
+
+import { lastLoadTimes, leftWithoutLoad } from '../DispatchRotationUtility.ts'
+
+const at = (time) => `2026-01-05T${time}:00-06:00`
+const NOW = new Date(at('14:00'))
+const stay = (from, to, startedBy = 'arrived') => ({
+    ended_at: to && at(to),
+    samsara_id: '1',
+    started_at: at(from),
+    started_by: startedBy
+})
+const left = (stays, ticket, { name = 'BAY26', readAt = '13:59' } = {}) => {
+    const trucks = { 7: at('08:00'), ...(ticket && { 26: at(ticket) }) }
+    return leftWithoutLoad(name, stays, lastLoadTimes({ 405: { trucks } }, null, NOW), at(readAt), NOW)
+}
+
+describe('leftWithoutLoad', () => {
+    it('keeps a truck that left with the load it came for', () => {
+        expect(left([stay('11:00', '11:30')], '11:05')).toBe(false)
+        expect(left([stay('11:00', '11:30')], '10:50')).toBe(false)
+    })
+
+    it('takes out a truck that came back from its last load and left with no new ticket', () => {
+        expect(left([stay('12:45', '13:00'), stay('09:00', '09:30')], '09:05')).toBe(true)
+    })
+
+    it('takes out a truck that left a yard with no ticket all day', () => {
+        expect(left([stay('12:45', '13:00')], null)).toBe(true)
+    })
+
+    it('keeps a loaded truck that restarted or stepped over the edge of the yard before leaving', () => {
+        expect(left([stay('12:00', '12:10', 'engine_on'), stay('11:00', '11:20')], '11:05')).toBe(false)
+        expect(left([stay('11:35', '11:40'), stay('11:00', '11:30')], '11:05')).toBe(false)
+    })
+
+    it('waits for AUJS to be read after the truck left', () => {
+        expect(left([stay('13:30', '13:57')], '09:05')).toBe(false)
+    })
+
+    it('keeps a truck whose time in the yard is not known', () => {
+        expect(left([], '09:05')).toBe(false)
+    })
+
+    it('matches West Texas trucks that Samsara writes with a leading 9', () => {
+        const times = lastLoadTimes({ 14115: { trucks: { 5478: at('11:05') } } }, null, NOW)
+        expect(leftWithoutLoad('VUL95478', [stay('11:00', '11:30')], times, at('13:59'), NOW)).toBe(false)
+    })
+})

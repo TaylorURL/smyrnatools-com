@@ -1,13 +1,15 @@
 // @ts-ignore
 import { PLACE_CODE_PATTERN } from '../../constants/dispatch/DispatchYardConstants.ts'
 // @ts-ignore
-import type { YardRow, YardVisit } from '../../models/dispatch/DispatchYard.ts'
+import type { YardRow, YardStay, YardVisit } from '../../models/dispatch/DispatchYard.ts'
 // @ts-ignore
-import { isOperatingHours } from '../../utils/dispatch/DispatchClockUtility.ts'
+import { isOperatingHours, sameLocalDay } from '../../utils/dispatch/DispatchClockUtility.ts'
 // @ts-ignore
 import { hasLoadedToday } from '../../utils/dispatch/DispatchLoadUtility.ts'
 // @ts-ignore
 import { digitsOf, matchMixer, plantsBySamsaraCode } from '../../utils/dispatch/DispatchPlantUtility.ts'
+// @ts-ignore
+import { lastLoadTimes, leftWithoutLoad } from '../../utils/dispatch/DispatchRotationUtility.ts'
 // @ts-ignore
 import {
     isActiveRow,
@@ -21,6 +23,27 @@ import {
 import { uniqueVisits, visitChanges } from '../../utils/dispatch/DispatchVisitUtility.ts'
 // @ts-ignore
 import { errorResponse, jsonResponse } from '../../utils/CORSUtility.ts'
+
+/** Today's yard stays of each of these trucks, newest first. Empty when they cannot be read, which
+ *  leaves every truck counted as before. */
+async function staysByTruck(supabase: any, ids: string[], now: Date): Promise<Map<string, YardStay[]>> {
+    const stays = new Map<string, YardStay[]>()
+    if (!ids.length) return stays
+    const { data, error } = await supabase
+        .from('dispatch_yard_visits')
+        .select('samsara_id, started_at, ended_at, started_by')
+        .in('samsara_id', ids)
+        .gte('started_at', new Date(now.getTime() - 24 * 3600_000).toISOString())
+        .order('started_at', { ascending: false })
+    if (error) console.error('Could not read yard stays', error.message)
+    for (const stay of (data ?? []) as YardStay[]) {
+        if (!sameLocalDay(stay.started_at, now)) continue
+        const list = stays.get(stay.samsara_id)
+        if (list) list.push(stay)
+        else stays.set(stay.samsara_id, [stay])
+    }
+    return stays
+}
 
 /** Saves one Samsara snapshot: where every matched mixer is, and the yard stays it changes. */
 export async function saveYardSnapshot(
@@ -48,7 +71,7 @@ export async function saveYardSnapshot(
             .select(
                 'samsara_id, truck_name, mixer_id, plant_code, last_plant_code, place_name, in_yard, engine_on, is_moving, active, timer_started_at, yard_since, location_at, shut_off_at, engine_off_since, location_label, site_since, site_address, created_at, updated_at'
             ),
-        supabase.from('dispatch_feed').select('aujs_plants').eq('id', 1).maybeSingle()
+        supabase.from('dispatch_feed').select('aujs_plants, aujs_loaded, aujs_yards_at').eq('id', 1).maybeSingle()
     ])
     if (plantsError || mixersError || existingError || feedError) {
         return errorResponse('Could not read plants, mixers or yard state', headers, 500)
@@ -95,6 +118,19 @@ export async function saveYardSnapshot(
         if (plantCode && next.active) inYard += 1
         visits.push(...visitChanges(prev, next, now, operating))
         upserts.push(next)
+    }
+    const outside = upserts.filter((row) => row.active && !row.in_yard)
+    const stays = await staysByTruck(
+        supabase,
+        outside.map((row) => row.samsara_id),
+        now
+    )
+    const loadTimes = lastLoadTimes(feed?.aujs_plants, feed?.aujs_loaded, now)
+    for (const row of outside) {
+        const own = stays.get(row.samsara_id) ?? []
+        if (!leftWithoutLoad(row.truck_name, own, loadTimes, feed?.aujs_yards_at, now)) continue
+        row.active = false
+        samsaraActive.set(row.samsara_id, { reason: 'left_without_load', truck: row.truck_name })
     }
     for (const row of previous.values()) {
         if (seen.has(row.samsara_id)) continue
