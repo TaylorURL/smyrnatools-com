@@ -1,7 +1,7 @@
 import { offsetIso } from '../plans/PlanStatisticsDateUtility'
 
 /** The first day each kind of figure was kept. Nothing before it can be shown, which is not the same as zero. */
-export const YARD_HISTORY_START = '2026-10-01'
+export const YARD_HISTORY_START = '2026-08-01'
 export const STAFFING_HISTORY_START = '2026-11-30'
 
 /** The figures by day cover this many days, up to the end of the chosen period. */
