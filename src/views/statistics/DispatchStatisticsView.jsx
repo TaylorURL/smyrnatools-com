@@ -44,7 +44,7 @@ const SECTIONS = [
 export default function DispatchStatisticsView({ isLoading, limit, plants, refreshKey }) {
     const [activeSection, setActiveSection] = useState(SECTIONS[0].id)
     const [selectedPlant, setSelectedPlant] = useState('')
-    const periodState = useStatisticsPeriod('month')
+    const periodState = useStatisticsPeriod('day')
     const chosen = periodState.range.current
     const today = getTodayDate()
     const yardWindow = useMemo(() => dispatchWindow(chosen, YARD_HISTORY_START, today), [chosen, today])
