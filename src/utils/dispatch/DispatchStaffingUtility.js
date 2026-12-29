@@ -1,8 +1,8 @@
 /** A plant used this many more operators than it needed before the day counts as overstaffed. */
 const EXTRA_OPERATORS = 2
 /** A plant is regularly short once it was short on this share of the days it ran, over at least this many. */
-const REGULAR_SHARE = 1 / 3
-const REGULAR_DAYS = 10
+export const REGULAR_SHARE = 1 / 3
+export const REGULAR_DAYS = 10
 
 function median(values) {
     if (!values.length) return null
@@ -32,7 +32,7 @@ function staffingDay({ day, loads, needed, own, plant_code: code, used, yards })
 }
 
 /** One row per plant in the order given. Its figures cover the days from `sinceDay` on; whether it is regularly
- *  short, and by how many, is judged on every day passed in, so a short period never decides it. */
+ *  short is judged on every day passed in, so a short period never decides it. */
 export function staffingRows(plants, days, sinceDay) {
     const byPlant = new Map()
     for (const row of days) {
@@ -44,9 +44,11 @@ export function staffingRows(plants, days, sinceDay) {
         const all = byPlant.get(code) || []
         const shown = all.filter((day) => day.day >= sinceDay)
         const shortDays = all.filter((day) => day.short)
+        const shownShort = shown.filter((day) => day.short)
         const withYards = shown.filter((day) => day.yards !== null)
         const operatorDays = withYards.reduce((total, day) => total + day.used, 0)
         return {
+            allDays: all,
             code,
             days: shown,
             daysRun: shown.length,
@@ -56,15 +58,26 @@ export function staffingRows(plants, days, sinceDay) {
             needed: average(shown.map((day) => day.needed)),
             own: all.length ? all[0].own : null,
             regularlyShort: all.length >= REGULAR_DAYS && shortDays.length / all.length >= REGULAR_SHARE,
-            shortBy: median(shortDays.map((day) => day.short)),
-            shortDays: shown.filter((day) => day.short).length,
-            trend: { daysRun: all.length, shortDays: shortDays.length },
+            shortBy: median(shownShort.map((day) => day.short)),
+            shortDays: shownShort.length,
+            shortShare: shown.length ? Math.round((shownShort.length / shown.length) * 100) : null,
             used: average(shown.map((day) => day.used)),
             yardsPerOperator: operatorDays
                 ? withYards.reduce((total, day) => total + day.yards, 0) / operatorDays
                 : null
         }
     })
+}
+
+/** The plants that ran in the period, most often short first, each in the band its share of short days puts it in. */
+export function staffingStandings(rows) {
+    return rows
+        .filter((row) => row.daysRun)
+        .map((row) => {
+            const often = row.shortDays / row.daysRun >= REGULAR_SHARE
+            return { ...row, band: often ? 'often' : row.shortDays ? 'some' : 'never' }
+        })
+        .sort((a, b) => b.shortDays / b.daysRun - a.shortDays / a.daysRun || (b.shortBy || 0) - (a.shortBy || 0))
 }
 
 /** The rows added up, counting one plant on one day as a plant day. */

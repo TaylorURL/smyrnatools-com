@@ -3,7 +3,7 @@ import React from 'react'
 import { Stat, StatGroup } from '../../../components/layout/Panel'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 
-/** The headline staffing estimates for the plants and period in view. Plants regularly short always go by the last
+/** The headline staffing estimates for the region and period in view. Plants regularly short always go by the last
  *  30 days. */
 export function DispatchStatisticsStaffingKPIStrip({ staffing }) {
     const { extraDays, needed, plantDays, regularlyShort, shortDays, used } = staffing.summary

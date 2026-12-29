@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { staffingRows, staffingSummary } from '../DispatchStaffingUtility'
+import { staffingRows, staffingStandings, staffingSummary } from '../DispatchStaffingUtility'
 
 const plants = [{ plant_code: '401', plant_name: 'Longhorn' }]
 const day = (number, needed, used = needed) => ({
@@ -31,4 +31,22 @@ it('judges regularly short on every day given while the figures cover only the p
     const rows = staffingRows(plants, days, '2026-12-12')
     expect(rows[0]).toMatchObject({ daysRun: 1, regularlyShort: true })
     expect(staffingSummary(rows)).toMatchObject({ needed: 9, plantDays: 1, shortDays: 1, used: 9 })
+})
+
+it('lists the plants that ran by how often they were short, in the band that share puts them in', () => {
+    const at = (code, days) => days.map((entry) => ({ ...entry, plant_code: code }))
+    const rows = staffingRows(
+        ['401', '402', '403', '405'].map((code) => ({ plant_code: code })),
+        [
+            ...at('401', [day(1, 5), day(2, 5)]),
+            ...at('402', [day(1, 8), day(2, 5), day(3, 5)]),
+            ...at('403', [day(1, 8), day(2, 5), day(3, 5), day(4, 5)])
+        ],
+        '2026-12-01'
+    )
+    expect(staffingStandings(rows).map(({ band, code }) => [code, band])).toEqual([
+        ['402', 'often'],
+        ['403', 'some'],
+        ['401', 'never']
+    ])
 })

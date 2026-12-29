@@ -7,7 +7,7 @@ import useDispatchScores from '../../hooks/dispatch/useDispatchScores'
 import useDispatchStaffing from '../../hooks/dispatch/useDispatchStaffing'
 import useIsITAccess from '../../hooks/roles/useIsITAccess'
 import { yardScoreRows, yardScoreSummary, yardStandings } from '../../utils/dispatch/DispatchScoreUtility'
-import { staffingRows, staffingSummary } from '../../utils/dispatch/DispatchStaffingUtility'
+import { staffingRows, staffingStandings, staffingSummary } from '../../utils/dispatch/DispatchStaffingUtility'
 import { DispatchStatisticsKPIStrip } from './parts/DispatchStatisticsKPIStrip'
 import { DispatchStatisticsStaffingKPIStrip } from './parts/DispatchStatisticsStaffingKPIStrip'
 import { DispatchStatisticsStaffingPage } from './parts/DispatchStatisticsStaffingPage'
@@ -86,7 +86,12 @@ export default function DispatchStatisticsView({ isLoading, limit, plants, refre
     } = useDispatchStaffing({ enabled: isIT, period, plantCodes, refreshKey: refreshKey?.slice(0, 15) })
     const staffing = useMemo(() => {
         const staffed = staffingRows(plants, days, sinceDay)
-        return { failed, rows: staffed, summary: staffingSummary(staffed) }
+        return {
+            failed,
+            rows: staffed,
+            standings: staffingStandings(staffed),
+            summary: staffingSummary(staffed)
+        }
     }, [days, failed, plants, sinceDay])
 
     // A plant that leaves the region in view would otherwise keep filtering the page down to nothing.
