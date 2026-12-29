@@ -37,6 +37,7 @@ module.exports = {
                 'stage-ticketed-ink': themeColor('stage-ticketed-ink'),
                 'stage-loading': themeColor('stage-loading'),
                 'stage-loading-ink': themeColor('stage-loading-ink'),
+                'stage-return': themeColor('stage-return'),
                 'stage-road': themeColor('stage-road'),
                 'stage-site': themeColor('stage-site'),
                 'stage-slumping': themeColor('stage-slumping'),

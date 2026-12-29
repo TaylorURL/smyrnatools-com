@@ -149,18 +149,41 @@ export const STAGES = [
     ['slumping', 'Slumping'],
     ['yard', 'In\u00a0Yard'],
     ['road', 'On\u00a0Road'],
-    ['site', 'On\u00a0Site']
+    ['toJob', 'To\u00a0Job'],
+    ['site', 'On\u00a0Site'],
+    ['toPlant', 'To\u00a0Plant'],
+    ['empty', 'On\u00a0Road\u00a0Empty']
 ]
 export const STAGE_LABELS = Object.fromEntries(STAGES)
 
+/** A truck standing away from the yards for less than this is at a light, not on a job site. */
+const SITE_STOP_MS = 2 * 60 * 1000
+
+/** The stage for each way the feed says a truck on the road is headed. */
+const ROAD_STAGES = { to_job: 'toJob', to_plant: 'toPlant' }
+
+/** Whether a truck is stopped away from the yards for longer than a light. One that shut off has stopped. */
+function isStopped(truck, now) {
+    if (!truck.site_since) return false
+    return !truck.engine_on || now - new Date(truck.site_since).getTime() >= SITE_STOP_MS
+}
+
 /** Where a truck is in its plant's rotation right now: `idle`, `loading`, `slumping` or `yard` running in the
- *  yard, `road` running between the yard and a job, `site` on a job site. Null for a truck that is shut off
- *  or parked in a yard, at a shop, or not heard from, so a driver who swaps trucks counts once. */
+ *  yard, `toJob` or `toPlant` running on the road (`road` when its way is not known), `site` on a job site.
+ *  Null for a truck that is shut off or parked in a yard, at a shop, or not heard from, so a driver who swaps
+ *  trucks counts once. */
 export function rotationStage(truck, tickets, now) {
     if (!isTruckActive(truck, now)) return null
     if (truck.in_yard) return truck.engine_on ? yardStage(truck, tickets) : null
-    if (truck.site_since) return 'site'
-    return truck.engine_on ? 'road' : null
+    if (isStopped(truck, now)) return 'site'
+    return truck.engine_on ? ROAD_STAGES[truck.road_leg] || 'road' : null
+}
+
+/** True for a truck driving with no load after leaving its yard without one. It is out of that plant's rotation,
+ *  so the feed does not call it active. */
+export function isOnRoadEmpty(truck, now) {
+    if (truck.road_leg !== 'empty' || truck.in_yard || !truck.engine_on || isStopped(truck, now)) return false
+    return isSameDispatchDay(truck.updated_at, now) && hasSignal(truck, now)
 }
 
 /** When a truck became `loading`: when its ticket was written, or when it got to the yard if that was later. */

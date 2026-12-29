@@ -227,6 +227,7 @@
     --stage-loading: #1d4ed8;
     --stage-slumping: #a970e0;
     --stage-road: #0f9d8f;
+    --stage-return: #8c5a2b;
     --stage-site: #d99a06;
     --stage-idle-ink: #4b5158;
     --stage-ticketed-ink: #0b6a9e;
@@ -323,6 +324,7 @@ html.dark {
     --stage-loading: #4f83f1;
     --stage-slumping: #c08bf0;
     --stage-road: #22b3a4;
+    --stage-return: #b9824f;
     --stage-site: #dca23e;
     --stage-idle-ink: #b6babf;
     --stage-ticketed-ink: #9ad8fb;

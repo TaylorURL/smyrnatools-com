@@ -20,6 +20,14 @@ export const SHOP_GRACE_MS = 45 * 60_000
 export const TICKET_READ_MS = 5 * 60_000
 /** A truck out of a yard for less than this only stepped over its edge; it made no trip. */
 export const NEW_TRIP_MS = 15 * 60_000
+/** A truck out of the yards that stands at one address this long was on its job. Trucks wait up to
+ *  7 minutes on the way to a longer stop. */
+export const JOB_STOP_MS = 8 * 60_000
+/** Samsara moves a truck on one job between the house numbers around it. Numbers this close on one street are
+ *  one job site. */
+export const SAME_SITE_NUMBERS = 20
+/** Past this long without a reading, a truck may have been to its job unseen. */
+export const MISSED_TRIP_MS = 10 * 60_000
 
 /** Degrees, about 10 m: a truck already in a shop's area leaves it only once this far out, so a parked
  *  truck whose GPS drifts over the edge stays put. */

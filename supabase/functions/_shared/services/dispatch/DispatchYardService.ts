@@ -75,7 +75,7 @@ export async function saveYardSnapshot(
         supabase
             .from('dispatch_yard_trucks')
             .select(
-                'samsara_id, truck_name, mixer_id, plant_code, last_plant_code, place_name, in_yard, engine_on, is_moving, active, timer_started_at, yard_since, location_at, shut_off_at, engine_off_since, location_label, site_since, site_address, created_at, updated_at'
+                'samsara_id, truck_name, mixer_id, plant_code, last_plant_code, place_name, in_yard, engine_on, is_moving, active, timer_started_at, yard_since, location_at, shut_off_at, engine_off_since, location_label, site_since, site_address, road_leg, created_at, updated_at'
             ),
         supabase
             .from('dispatch_feed')
@@ -140,6 +140,7 @@ export async function saveYardSnapshot(
         const own = stays.get(row.samsara_id) ?? []
         if (!leftWithoutLoad(row.truck_name, own, loadTimes, feed?.aujs_yards_at, now)) continue
         row.active = false
+        row.road_leg = 'empty'
         samsaraActive.set(row.samsara_id, { reason: 'left_without_load', truck: row.truck_name })
     }
     for (const row of previous.values()) {
