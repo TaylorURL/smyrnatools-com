@@ -14,6 +14,14 @@ export function isTestOrder(l: any): boolean {
     return customer.length < 2 || /\btest\b/i.test(customer) || /\btest\b/i.test(String(l?.notes ?? ''))
 }
 
+/** The ids of the day's test orders, from the orders and the load schedule. */
+export function testOrderIds(body: any): Set<string> {
+    const ids = new Set<string>()
+    for (const o of body.orders ?? []) if (isTestOrder(o)) ids.add(String(o?.id))
+    for (const l of body.loads ?? []) if (isTestOrder(l)) ids.add(String(l?.orderId))
+    return ids
+}
+
 export function parseLoads(body: any): ScheduledLoad[] | null {
     if (!Array.isArray(body?.loads)) return null
     const loads: ScheduledLoad[] = []

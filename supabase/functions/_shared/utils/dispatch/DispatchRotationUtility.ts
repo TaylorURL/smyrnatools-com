@@ -7,13 +7,7 @@ import type { YardStay } from '../../models/dispatch/DispatchYard.ts'
 // @ts-ignore
 import { sameLocalDay } from './DispatchClockUtility.ts'
 // @ts-ignore
-import { digitsOf } from './DispatchPlantUtility.ts'
-
-/** A truck's number without the leading 9 Samsara writes on some West Texas units (VUL95478 is 5478). */
-function truckNumber(name: string): string {
-    const digits = digitsOf(name)
-    return digits.length === 5 && digits.startsWith('9') ? digits.slice(1) : digits
-}
+import { truckNumber } from './DispatchPlantUtility.ts'
 
 /** When each truck last got an AUJS ticket or finished loading today at any plant, by truck number. */
 export function lastLoadTimes(
