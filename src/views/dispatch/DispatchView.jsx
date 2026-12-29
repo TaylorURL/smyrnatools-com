@@ -22,6 +22,7 @@ import {
     formatClockTime,
     isOnYardClock,
     isSameDispatchDay,
+    isShutDownForDay,
     isTruckActive,
     lastTickets,
     lateLoadsByPlant,
@@ -123,16 +124,25 @@ function LateJobs({ late }) {
     )
 }
 
-function PlantRow({ plant, yard, sites, late, rotation, rate, yards, aujsLive, mixerInfo, now }) {
+/** A gray film over the whole row of a plant that is done for the day. It lets clicks and hovers through. It
+ *  sits in a cell but fills the row, the nearest positioned box: drawn on the row itself it adds a column. */
+function ShutDownFilm({ shown }) {
+    return (
+        <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 bg-text-tertiary/20 transition-opacity duration-300 ease-out motion-reduce:transition-none ${shown ? 'opacity-100' : 'opacity-0'}`}
+        />
+    )
+}
+
+function PlantRow({ plant, shutDown, yard, sites, late, rotation, rate, yards, aujsLive, mixerInfo, now }) {
     const ordered = yards?.[plant.plant_code]
     const noOrders = aujsLive && !!yards && !ordered
     const complete = aujsLive && !!ordered && ordered.remaining <= 0
     const stages = new Map(rotation?.trucks.map(({ truck, stage }) => [truck.samsara_id, stage]))
     const chips = [...yard.clocks.map((t) => [t, 'clock']), ...yard.parkedShown.map((t) => [t, 'parked'])]
     return (
-        <tr
-            className={`border-b border-border-light text-[13px] transition-colors duration-300 ease-out animate-fade-in motion-reduce:animate-none last:border-b-0 ${complete ? 'bg-bg-secondary' : ''}`}
-        >
+        <tr className="relative border-b border-border-light text-[13px] animate-fade-in motion-reduce:animate-none last:border-b-0">
             <td
                 className={`py-1 pl-4 pr-3 align-top [@container_(min-width:860px)]:pr-0 ${late.length ? "relative before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-status-danger before:content-['']" : ''}`}
             >
@@ -186,6 +196,7 @@ function PlantRow({ plant, yard, sites, late, rotation, rate, yards, aujsLive, m
             </td>
             <td data-label="Loaded per Hour" className="px-3 py-1 align-top">
                 <DispatchLoadingRateCell rate={rate} />
+                <ShutDownFilm shown={shutDown} />
             </td>
         </tr>
     )
@@ -426,6 +437,9 @@ export default function DispatchView() {
                                         {!isLoading &&
                                             orderedPlants.map((plant) => {
                                                 const yard = yardByPlant.get(plant.plant_code) || empty
+                                                const rotation = rotationByPlant.get(
+                                                    String(plant.plant_code).toUpperCase()
+                                                )
                                                 return (
                                                     <PlantRow
                                                         key={plant.plant_code}
@@ -437,8 +451,12 @@ export default function DispatchView() {
                                                         }
                                                         late={lateByPlant.get(plant.plant_code) || []}
                                                         yards={yards}
-                                                        rotation={rotationByPlant.get(
-                                                            String(plant.plant_code).toUpperCase()
+                                                        rotation={rotation}
+                                                        shutDown={isShutDownForDay(
+                                                            feed,
+                                                            plant.plant_code,
+                                                            !!rotation?.trucks.length,
+                                                            now
                                                         )}
                                                         rate={loadingRate(feed, plant.plant_code, now)}
                                                         aujsLive={aujs === 'live'}
