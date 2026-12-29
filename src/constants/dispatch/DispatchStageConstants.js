@@ -6,6 +6,7 @@ export const STAGE_FILL_CLS = {
     road: 'bg-stage-road',
     site: 'bg-stage-site',
     slumping: 'bg-stage-slumping',
+    ticketed: 'bg-stage-ticketed',
     yard: 'bg-border-medium'
 }
 
@@ -13,5 +14,6 @@ export const STAGE_INK_CLS = {
     idle: 'text-stage-idle-ink',
     loading: 'text-stage-loading-ink',
     slumping: 'text-stage-slumping-ink',
+    ticketed: 'text-stage-ticketed-ink',
     yard: 'text-text-secondary'
 }

@@ -33,6 +33,8 @@ module.exports = {
                 'status-spare': themeColor('status-spare'),
                 'stage-idle': themeColor('stage-idle'),
                 'stage-idle-ink': themeColor('stage-idle-ink'),
+                'stage-ticketed': themeColor('stage-ticketed'),
+                'stage-ticketed-ink': themeColor('stage-ticketed-ink'),
                 'stage-loading': themeColor('stage-loading'),
                 'stage-loading-ink': themeColor('stage-loading-ink'),
                 'stage-road': themeColor('stage-road'),

@@ -27,6 +27,7 @@ import {
     lastTickets,
     lateLoadsByPlant,
     loadingRate,
+    queueLoading,
     rotationStage,
     timerState,
     yardsByPlant
@@ -276,13 +277,15 @@ export default function DispatchView() {
                 : truck.last_plant_code || mixerInfo.get(truck.mixer_id)?.assignedPlant
             const code = String(plant || '').toUpperCase()
             if (!code) continue
-            if (!groups.has(code))
-                groups.set(code, { idle: 0, loading: 0, over: 0, road: 0, site: 0, slumping: 0, trucks: [], yard: 0 })
+            if (!groups.has(code)) groups.set(code, { over: 0, trucks: [] })
             const g = groups.get(code)
-            g[stage] += 1
             const onClock = truck.in_yard && isOnYardClock(truck, now)
             if (onClock && timerState(elapsedMs(truck.timer_started_at, now)) === 'over') g.over += 1
             g.trucks.push({ stage, truck })
+        }
+        for (const g of groups.values()) {
+            g.trucks = queueLoading(g.trucks, tickets)
+            for (const { stage } of g.trucks) g[stage] = (g[stage] || 0) + 1
         }
         return groups
     }, [trucks, feed, now, mixerInfo])

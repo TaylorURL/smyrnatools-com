@@ -144,6 +144,7 @@ function yardStage(truck, tickets) {
  *  count and its words on one line. */
 export const STAGES = [
     ['idle', 'Idle'],
+    ['ticketed', 'Pre-Ticketed'],
     ['loading', 'Loading'],
     ['slumping', 'Slumping'],
     ['yard', 'In\u00a0Yard'],
@@ -160,6 +161,24 @@ export function rotationStage(truck, tickets, now) {
     if (truck.in_yard) return truck.engine_on ? yardStage(truck, tickets) : null
     if (truck.site_since) return 'site'
     return truck.engine_on ? 'road' : null
+}
+
+/** When a truck became `loading`: when its ticket was written, or when it got to the yard if that was later. */
+function loadingSince(truck, tickets) {
+    const ticketed = tickets.ticketed.get(truckNumber(truck.truck_name))
+    return Math.max(ticketed, new Date(truck.yard_since).getTime())
+}
+
+/** One plant's trucks, `[{ stage, truck }]`, with only the first of its `loading` trucks still loading and the
+ *  ones ticketed behind it `ticketed`. The next moves up once the first has its loaded time or leaves. */
+export function queueLoading(trucks, tickets) {
+    const [first] = trucks
+        .filter(({ stage }) => stage === 'loading')
+        .map(({ truck }) => ({ name: String(truck.truck_name), since: loadingSince(truck, tickets), truck }))
+        .sort((a, b) => a.since - b.since || a.name.localeCompare(b.name))
+    return trucks.map((entry) =>
+        entry.stage === 'loading' && entry.truck !== first.truck ? { ...entry, stage: 'ticketed' } : entry
+    )
 }
 
 /** Whether a truck counts anywhere on the Dispatch page: the feed's own answer (`active`: heard from
