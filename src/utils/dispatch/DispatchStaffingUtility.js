@@ -31,9 +31,9 @@ function staffingDay({ day, loads, needed, own, plant_code: code, used, yards })
     }
 }
 
-/** One row per plant in the order given. Its figures cover the days from `sinceDay` on; whether it is regularly
- *  short is judged on every day passed in, so a short period never decides it. */
-export function staffingRows(plants, days, sinceDay) {
+/** One row per plant in the order given. Its figures cover the window's days; whether it is regularly short is
+ *  judged on the 30 days up to its end, so a short period never decides it. */
+export function staffingRows(plants, days, { end, recentStart, start }) {
     const byPlant = new Map()
     for (const row of days) {
         const day = staffingDay(row)
@@ -41,14 +41,14 @@ export function staffingRows(plants, days, sinceDay) {
         else byPlant.set(day.code, [day])
     }
     return plants.map(({ plant_code: code, plant_name: name }) => {
-        const all = byPlant.get(code) || []
-        const shown = all.filter((day) => day.day >= sinceDay)
-        const shortDays = all.filter((day) => day.short)
+        const all = (byPlant.get(code) || []).filter((day) => day.day <= end)
+        const recent = all.filter((day) => day.day >= recentStart)
+        const shown = all.filter((day) => day.day >= start)
+        const recentShort = recent.filter((day) => day.short)
         const shownShort = shown.filter((day) => day.short)
         const withYards = shown.filter((day) => day.yards !== null)
         const operatorDays = withYards.reduce((total, day) => total + day.used, 0)
         return {
-            allDays: all,
             code,
             days: shown,
             daysRun: shown.length,
@@ -57,7 +57,8 @@ export function staffingRows(plants, days, sinceDay) {
             name: name || code,
             needed: average(shown.map((day) => day.needed)),
             own: all.length ? all[0].own : null,
-            regularlyShort: all.length >= REGULAR_DAYS && shortDays.length / all.length >= REGULAR_SHARE,
+            recentDays: recent,
+            regularlyShort: recent.length >= REGULAR_DAYS && recentShort.length / recent.length >= REGULAR_SHARE,
             shortBy: median(shownShort.map((day) => day.short)),
             shortDays: shownShort.length,
             shortShare: shown.length ? Math.round((shownShort.length / shown.length) * 100) : null,

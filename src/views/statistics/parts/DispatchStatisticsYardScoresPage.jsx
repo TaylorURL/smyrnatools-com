@@ -106,9 +106,21 @@ function PlantRow({ columns, days, onOpen, region, row, scores }) {
 
 /** Yard Efficiency: every plant on one scale, best first, measured from the region's score. Of every visit on a yard
  *  clock, a score is the share that left within `limit` minutes. A plant opens to its figures by day. */
-export function DispatchStatisticsYardScoresPage({ limit, rows, scoreDays, selectedPlant, standings, summary }) {
+export function DispatchStatisticsYardScoresPage({
+    failed,
+    limit,
+    rows,
+    scoreDays,
+    selectedPlant,
+    standings,
+    summary,
+    yardWindow
+}) {
     const [openCode, setOpenCode] = useState(null)
     const { byPlant, days } = scoreDays
+    const { cutShort, hasHistory, historyLabel, recentLabel } = yardWindow
+    if (failed) return <AssetStatisticsEmpty message="Yard figures could not be loaded." />
+    if (!hasHistory) return <AssetStatisticsEmpty message={`No yard history before ${historyLabel}.`} />
     const region = summary.score
     const inView = (row) => !selectedPlant || row.code === selectedPlant
     const shown = standings.filter(inView)
@@ -157,6 +169,7 @@ export function DispatchStatisticsYardScoresPage({ limit, rows, scoreDays, selec
                                 from it is near the region.
                             </ChartNote>
                         )}
+                        {cutShort && <ChartNote>Yard history starts {historyLabel}.</ChartNote>}
                         {idle.length > 0 && (
                             <ChartNote>
                                 No yard visits in this period: {idle.map((row) => `${row.code} ${row.name}`).join(', ')}
@@ -171,6 +184,7 @@ export function DispatchStatisticsYardScoresPage({ limit, rows, scoreDays, selec
                     days={days}
                     limit={limit}
                     onClose={() => setOpenCode(null)}
+                    recentLabel={recentLabel}
                     region={region}
                     row={open}
                     scores={byPlant.get(open.code)}

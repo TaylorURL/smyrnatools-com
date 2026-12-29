@@ -55,7 +55,7 @@ function Heading() {
 }
 
 function PlantRow({ days, onOpen, row }) {
-    const byDay = new Map(row.allDays.map((entry) => [entry.day, entry]))
+    const byDay = new Map(row.recentDays.map((entry) => [entry.day, entry]))
     return (
         <button
             type="button"
@@ -67,7 +67,7 @@ function PlantRow({ days, onOpen, row }) {
                 <span className="font-heading text-[15px] font-semibold leading-tight text-text-primary">
                     {row.name}
                 </span>
-                {row.allDays.length < REGULAR_DAYS && (
+                {row.recentDays.length < REGULAR_DAYS && (
                     <span className="whitespace-nowrap rounded-[3px] bg-bg-tertiary px-1 text-[12px] text-text-secondary">
                         Few Days
                     </span>
@@ -103,14 +103,16 @@ function PlantRow({ days, onOpen, row }) {
 
 /** Operator Staffing: every plant on one scale by how often it needed more operators than it has, most often first.
  *  A plant opens to its operators needed by day. */
-export function DispatchStatisticsStaffingPage({ selectedPlant, staffing }) {
+export function DispatchStatisticsStaffingPage({ selectedPlant, staffing, staffingWindow }) {
     const [openCode, setOpenCode] = useState(null)
     const { failed, rows, standings } = staffing
+    const { cutShort, hasHistory, historyLabel, recentLabel } = staffingWindow
     const days = useMemo(
-        () => [...new Set(rows.flatMap((row) => row.allDays.map(({ day }) => day)))].sort().slice(-RECENT_DAYS),
+        () => [...new Set(rows.flatMap((row) => row.recentDays.map(({ day }) => day)))].sort().slice(-RECENT_DAYS),
         [rows]
     )
     if (failed) return <AssetStatisticsEmpty message="Staffing figures could not be loaded." />
+    if (!hasHistory) return <AssetStatisticsEmpty message={`No staffing history before ${historyLabel}.`} />
     const inView = (row) => !selectedPlant || row.code === selectedPlant
     const shown = standings.filter(inView)
     const idle = rows.filter((row) => !row.daysRun && inView(row))
@@ -150,6 +152,7 @@ export function DispatchStatisticsStaffingPage({ selectedPlant, staffing }) {
                                 short, yellow when overstaffed and green when just enough.
                             </ChartNote>
                         )}
+                        {cutShort && <ChartNote>Staffing history starts {historyLabel}.</ChartNote>}
                         {idle.length > 0 && (
                             <ChartNote>
                                 No loads in this period: {idle.map((row) => `${row.code} ${row.name}`).join(', ')}.
@@ -158,7 +161,7 @@ export function DispatchStatisticsStaffingPage({ selectedPlant, staffing }) {
                     </div>
                 )}
             </ListPanel>
-            {open && <StaffingDialog onClose={() => setOpenCode(null)} row={open} />}
+            {open && <StaffingDialog onClose={() => setOpenCode(null)} recentLabel={recentLabel} row={open} />}
         </>
     )
 }

@@ -3,12 +3,13 @@ import React from 'react'
 
 import Dialog from '../../../components/dialogs/Dialog'
 import { Stat, StatGroup } from '../../../components/layout/Panel'
+import { dayLabel } from '../../../utils/dispatch/DispatchPeriodUtility'
 import { yardHours, yardMinutes } from '../../../utils/dispatch/DispatchScoreUtility'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
-import { bandColor, dayColor, dayLabel } from './YardScoreMarks'
+import { bandColor, dayColor } from './YardScoreMarks'
 
-/** One plant's figures for the period, then its score on each of the last 30 days any plant ran. */
-export default function YardScoreDialog({ days, limit, onClose, region, row, scores }) {
+/** One plant's figures for the period, then its score on each of the 30 days before its end that any plant ran. */
+export default function YardScoreDialog({ days, limit, onClose, recentLabel, region, row, scores }) {
     return (
         <Dialog
             bodyLabel="Yard efficiency by day"
@@ -43,7 +44,7 @@ export default function YardScoreDialog({ days, limit, onClose, region, row, sco
                             Visits Under {limit} Minutes by Day
                         </h3>
                         <p className="m-0 text-[12px] text-text-secondary">
-                            Last 30 days. The line is the region at {region}%.
+                            Over the {recentLabel}. The line is the region at {region}%.
                         </p>
                         {[...days].reverse().map((day) => {
                             const entry = scores?.get(day)

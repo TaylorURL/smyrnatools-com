@@ -3,13 +3,13 @@ import React from 'react'
 
 import Dialog from '../../../components/dialogs/Dialog'
 import { Stat, StatGroup } from '../../../components/layout/Panel'
+import { dayLabel } from '../../../utils/dispatch/DispatchPeriodUtility'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { dayResult, staffingBand } from './StaffingMarks'
-import { dayLabel } from './YardScoreMarks'
 
-/** One plant's staffing for the period, then the operators it needed on each of the last 30 days it ran. */
-export default function StaffingDialog({ onClose, row }) {
-    const days = [...row.allDays].sort((a, b) => b.day.localeCompare(a.day))
+/** One plant's staffing for the period, then the operators it needed on each of the 30 days before its end that it ran. */
+export default function StaffingDialog({ onClose, recentLabel, row }) {
+    const days = [...row.recentDays].sort((a, b) => b.day.localeCompare(a.day))
     const most = Math.max(row.own, ...days.map((day) => Math.max(day.needed, day.used)))
     return (
         <Dialog
@@ -44,7 +44,7 @@ export default function StaffingDialog({ onClose, row }) {
                         Operators Needed by Day
                     </h3>
                     <p className="m-0 text-[12px] text-text-secondary">
-                        Last 30 days. The line is the plant&apos;s own {fmtInt(row.own)}{' '}
+                        Over the {recentLabel}. The line is the plant&apos;s own {fmtInt(row.own)}{' '}
                         {row.own === 1 ? 'operator' : 'operators'}.
                     </p>
                     {days.map((day) => {

@@ -1,6 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
+import { dayLabel } from '../../../utils/dispatch/DispatchPeriodUtility'
 import { FEW_DAY_VISITS } from '../../../utils/dispatch/DispatchScoreUtility'
 
 /** How a plant stands against the region, in the order the page lists them. */
@@ -12,11 +13,6 @@ export const YARD_BANDS = [
 
 export const bandColor = (id) => YARD_BANDS.find((band) => band.id === id).color
 export const dayColor = (score, region) => (score >= region ? 'var(--status-active)' : 'var(--status-danger)')
-
-/** "Dec 28" for "2026-12-28", whatever time zone the browser is in. */
-export function dayLabel(day) {
-    return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { day: 'numeric', month: 'short', timeZone: 'UTC' })
-}
 
 /** Where a score sits from 0 to 100, joined to the region's line so the side and the distance both show. */
 export function ScoreTrack({ band, region, score }) {

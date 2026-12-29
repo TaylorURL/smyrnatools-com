@@ -55,13 +55,7 @@ function PlantFilterMenu({ availablePlants, noPlantsMessage, selectedPlant, setS
 }
 
 /** The plant menu with the rule before it and a way to clear it, for the end of a row of controls. */
-export function StatisticsPlantFilter({
-    availablePlantCodes,
-    noPlantsMessage,
-    plantNames,
-    selectedPlant,
-    setSelectedPlant
-}) {
+function StatisticsPlantFilter({ availablePlantCodes, noPlantsMessage, plantNames, selectedPlant, setSelectedPlant }) {
     const availablePlants = useMemo(
         () =>
             availablePlantCodes.map((code) => ({
