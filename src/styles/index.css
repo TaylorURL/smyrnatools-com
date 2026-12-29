@@ -223,11 +223,13 @@
     /* Dispatch truck stages, told apart by colour-blind readers too. None is red, which marks a truck past
      * its time. An ink is its stage's name written on a chip. */
     --stage-idle: #7b8188;
+    --stage-ticketed: #62b5ee;
     --stage-loading: #1d4ed8;
     --stage-slumping: #a970e0;
     --stage-road: #0f9d8f;
     --stage-site: #d99a06;
     --stage-idle-ink: #4b5158;
+    --stage-ticketed-ink: #0b6a9e;
     --stage-loading-ink: #1d4ed8;
     --stage-slumping-ink: #7c33b8;
 
@@ -317,11 +319,13 @@ html.dark {
     --tint-purple-ink: #c084fc;
     --bg-sunken: #121314;
     --stage-idle: #8b9097;
+    --stage-ticketed: #8fd3fb;
     --stage-loading: #4f83f1;
     --stage-slumping: #c08bf0;
     --stage-road: #22b3a4;
     --stage-site: #dca23e;
     --stage-idle-ink: #b6babf;
+    --stage-ticketed-ink: #9ad8fb;
     --stage-loading-ink: #8fb2ff;
     --stage-slumping-ink: #d3aef7;
     --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23a1a1aa'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");

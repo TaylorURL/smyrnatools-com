@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { isShutDownForDay } from '../DispatchTimerUtility'
+import { isShutDownForDay, lastTickets, queueLoading } from '../DispatchTimerUtility'
 
 const at = (iso) => new Date(iso).getTime()
 const NOON = at('2026-01-05T18:00:00Z')
@@ -37,4 +37,19 @@ it('goes by trucks alone after close, and starts the next day clear', () => {
     expect(isShutDownForDay(feedAt(EVENING, closed), '404', false, EVENING)).toBe(true)
     expect(isShutDownForDay(feedAt(EVENING, closed), '404', true, EVENING)).toBe(false)
     expect(isShutDownForDay(feedAt(NEXT_MORNING, closed), '403', false, NEXT_MORNING)).toBe(false)
+})
+
+it('keeps only the first truck loading at a plant and calls the ones ticketed behind it pre-ticketed', () => {
+    const minutesAgo = (n) => new Date(NOON - n * 60_000).toISOString()
+    const yardTruck = (name, inYard) => ({ truck_name: name, yard_since: minutesAgo(inYard) })
+    // 5101 was ticketed on the way in, so it queues from when it arrived, behind 5102.
+    const feed = feedAt(NOON, { aujs_plants: { 403: { trucks: { 5101: minutesAgo(12), 5102: minutesAgo(9) } } } })
+    const first = { stage: 'loading', truck: yardTruck('5102', 30) }
+    const second = { stage: 'loading', truck: yardTruck('5101', 5) }
+    const idle = { stage: 'idle', truck: yardTruck('5103', 40) }
+    const stages = (trucks) => queueLoading(trucks, lastTickets(feed, NOON)).map(({ stage }) => stage)
+
+    expect(stages([idle, second, first])).toEqual(['idle', 'ticketed', 'loading'])
+    expect(stages([idle, second, { ...first, stage: 'slumping' }])).toEqual(['idle', 'loading', 'slumping'])
+    expect(queueLoading([{ ...idle, stage: 'yard' }], null)).toEqual([{ ...idle, stage: 'yard' }])
 })
