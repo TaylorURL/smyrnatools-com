@@ -54,16 +54,13 @@ function PlantFilterMenu({ availablePlants, noPlantsMessage, selectedPlant, setS
     )
 }
 
-/** Plant and date controls for the whole page, on asset and people statistics alike. For assets the
- *  date range keeps those whose last activity (`updatedAt`, `updatedLast` or `createdAt`) falls
- *  inside it. */
-export function StatisticsControls({
+/** The plant menu with the rule before it and a way to clear it, for the end of a row of controls. */
+export function StatisticsPlantFilter({
     availablePlantCodes,
     noPlantsMessage,
     plantNames,
     selectedPlant,
-    setSelectedPlant,
-    ...periodProps
+    setSelectedPlant
 }) {
     const availablePlants = useMemo(
         () =>
@@ -75,8 +72,7 @@ export function StatisticsControls({
     )
 
     return (
-        <div className="flex flex-wrap items-center gap-2">
-            <StatisticsTimeRange {...periodProps} />
+        <>
             <span className="mx-1 hidden h-5 w-px bg-border-light md:inline-block" aria-hidden="true" />
             <PlantFilterMenu
                 availablePlants={availablePlants}
@@ -93,6 +89,31 @@ export function StatisticsControls({
                     Clear plant
                 </button>
             )}
+        </>
+    )
+}
+
+/** Plant and date controls for the whole page, on asset and people statistics alike. For assets the
+ *  date range keeps those whose last activity (`updatedAt`, `updatedLast` or `createdAt`) falls
+ *  inside it. */
+export function StatisticsControls({
+    availablePlantCodes,
+    noPlantsMessage,
+    plantNames,
+    selectedPlant,
+    setSelectedPlant,
+    ...periodProps
+}) {
+    return (
+        <div className="flex flex-wrap items-center gap-2">
+            <StatisticsTimeRange {...periodProps} />
+            <StatisticsPlantFilter
+                availablePlantCodes={availablePlantCodes}
+                noPlantsMessage={noPlantsMessage}
+                plantNames={plantNames}
+                selectedPlant={selectedPlant}
+                setSelectedPlant={setSelectedPlant}
+            />
         </div>
     )
 }

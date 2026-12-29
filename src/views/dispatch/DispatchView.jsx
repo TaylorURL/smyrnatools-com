@@ -10,9 +10,7 @@ import { BoardNumber, BoardSwitch, SettingsHeading, SettingsMenu } from '../../c
 import DispatchStageLegend from '../../components/dispatch/DispatchStageLegend'
 import DispatchYardChips, { MoreButton } from '../../components/dispatch/DispatchYardChips'
 import PageHeader from '../../components/layout/PageHeader'
-import Switcher from '../../components/layout/Switcher'
 import TabFadeIn from '../../components/layout/TabFadeIn'
-import useDispatchScores from '../../hooks/dispatch/useDispatchScores'
 import useDispatchYard from '../../hooks/dispatch/useDispatchYard'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import {
@@ -34,7 +32,7 @@ import {
     yardsByPlant
 } from '../../utils/dispatch/DispatchTimerUtility'
 import APIUtility from '../../utils/network/APIUtility'
-import DispatchScoresView from './DispatchScoresView'
+import DispatchStatisticsView from '../statistics/DispatchStatisticsView'
 
 const COLUMNS = ['Trucks in Rotation', 'In Yard', 'Delayed Operators', 'Status', 'Loaded per Hour']
 const SHOW_PARKED_KEY = 'dispatch.showParked'
@@ -42,15 +40,9 @@ const SHOW_PARKED_KEY = 'dispatch.showParked'
  *  the Live tab's. */
 const DEFAULT_SCORE_MINUTES = YARD_LIMIT_MS / 60000
 const TAB_KEY = 'dispatch.tab'
-const SCORE_PERIOD_KEY = 'dispatch.scorePeriod'
 const TABS = [
     { id: 'live', label: 'Live' },
-    { id: 'scores', label: 'Yard Scores' }
-]
-const PERIODS = [
-    { label: 'Today', value: 'today' },
-    { label: '7 Days', value: 'week' },
-    { label: '30 Days', value: 'month' }
+    { id: 'statistics', label: 'Statistics' }
 ]
 
 /** A list kept to one line: its first row, with a More button at the end of that row that opens the
@@ -243,19 +235,16 @@ function Count({ label, value, tone }) {
 export default function DispatchView() {
     const { preferences } = usePreferences()
     const { feed, isLoading, mixerInfo, now, plants, trucks } = useDispatchYard(preferences.selectedRegion?.code || '')
-    const [fitRef, fitHeight] = useFitToScreen()
+    const [fitRef, screenHeight] = useFitToScreen()
     const [showParked, setShowParked] = useState(() => localStorage.getItem(SHOW_PARKED_KEY) === 'true')
     const scoreMinutes = feed?.score_minutes ?? DEFAULT_SCORE_MINUTES
 
-    const [tab, setTab] = useState(() => (localStorage.getItem(TAB_KEY) === 'scores' ? 'scores' : 'live'))
-    const [period, setPeriod] = useState(() => localStorage.getItem(SCORE_PERIOD_KEY) || 'today')
+    const [tab, setTab] = useState(() => (localStorage.getItem(TAB_KEY) === 'statistics' ? 'statistics' : 'live'))
+    // The board fits one screen. Statistics runs longer and scrolls with the page.
+    const fitHeight = tab === 'live' ? screenHeight : null
     const changeTab = (value) => {
         setTab(value)
         localStorage.setItem(TAB_KEY, value)
-    }
-    const changePeriod = (value) => {
-        setPeriod(value)
-        localStorage.setItem(SCORE_PERIOD_KEY, value)
     }
 
     const changeShowParked = (value) => {
@@ -332,8 +321,6 @@ export default function DispatchView() {
     const aujs = aujsState(feed, now)
 
     const orderedPlants = useMemo(() => plants.filter((p) => p.plant_code !== 'HQ').sort(byPlantCode), [plants])
-    const plantCodes = useMemo(() => orderedPlants.map((p) => p.plant_code), [orderedPlants])
-    const { scores, isLoading: scoresLoading } = useDispatchScores(plantCodes, period, feed?.last_push_at, scoreMinutes)
 
     const empty = { clocks: [], parked: [] }
     const parkedCount = orderedPlants.reduce((n, p) => n + (yardByPlant.get(p.plant_code) || empty).parked.length, 0)
@@ -365,9 +352,7 @@ export default function DispatchView() {
             <PageHeader
                 title="Dispatch"
                 actions={
-                    tab === 'scores' ? (
-                        <Switcher ariaLabel="Period" options={PERIODS} value={period} onChange={changePeriod} />
-                    ) : (
+                    tab === 'live' && (
                         <SettingsMenu>
                             <SettingsHeading>Show on the Board</SettingsHeading>
                             <BoardSwitch
@@ -378,7 +363,7 @@ export default function DispatchView() {
                             />
                             {feed?.score_minutes && (
                                 <>
-                                    <SettingsHeading>Yard Score for Everyone</SettingsHeading>
+                                    <SettingsHeading>Yard Efficiency for Everyone</SettingsHeading>
                                     <BoardNumber
                                         label="Counts Stays Under"
                                         unit="minutes"
@@ -396,13 +381,13 @@ export default function DispatchView() {
                 activeTab={tab}
                 onTabChange={changeTab}
             />
-            {tab === 'scores' ? (
-                <TabFadeIn animationKey="scores" className="flex min-h-0 flex-1 flex-col">
-                    <DispatchScoresView
-                        plants={orderedPlants}
-                        scores={scores}
-                        isLoading={isLoading || scoresLoading}
+            {tab === 'statistics' ? (
+                <TabFadeIn animationKey="statistics" className="flex flex-1 flex-col">
+                    <DispatchStatisticsView
+                        isLoading={isLoading}
                         limit={scoreMinutes}
+                        plants={orderedPlants}
+                        refreshKey={feed?.last_push_at}
                     />
                 </TabFadeIn>
             ) : (
