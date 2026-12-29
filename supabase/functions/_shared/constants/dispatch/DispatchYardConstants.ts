@@ -7,6 +7,8 @@ export const MAX_LOCATION_LAG_MS = 120_000
 export const SHUT_OFF_MS = 15 * 60_000
 /** A truck Samsara has not heard from this long is no longer counted as waiting in the yard. */
 export const NO_SIGNAL_MS = 10 * 60_000
+/** A truck with nothing new is still saved this often, so its last update never falls far behind. */
+export const UNCHANGED_SAVE_MS = 5 * 60_000
 /** Samsara places that are never a job site: ready-mix yards (RMX_TX_<code>_<town>) and shops. */
 export const NOT_A_SITE_PATTERN = /^(RMX|SHOP)_/
 /** Samsara names its yards RMX_TX_<code>_<town>. */
