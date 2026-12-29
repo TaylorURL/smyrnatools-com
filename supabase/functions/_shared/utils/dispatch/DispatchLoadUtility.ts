@@ -3,7 +3,7 @@ import type { PlantLoads } from '../../models/dispatch/DispatchSchedule.ts'
 // @ts-ignore
 import { isoOrNull, sameLocalDay } from './DispatchClockUtility.ts'
 // @ts-ignore
-import { isTestOrder } from './DispatchOrderUtility.ts'
+import { isTestOrder, testOrderIds } from './DispatchOrderUtility.ts'
 // @ts-ignore
 import { digitsOf } from './DispatchPlantUtility.ts'
 
@@ -15,10 +15,7 @@ const TICKET_PLANT_PATTERN = /^(\d{5})(?!\d)/
  *  tickets were not sent. */
 export function loadsByPlant(body: any, plantBySamsaraCode: Map<string, string>): Record<string, PlantLoads> | null {
     if (!Array.isArray(body?.tickets)) return null
-    const testOrders = new Set<string>()
-    for (const o of body.orders ?? []) if (isTestOrder(o)) testOrders.add(String(o?.id))
-    for (const l of body.loads ?? []) if (isTestOrder(l)) testOrders.add(String(l?.orderId))
-
+    const testOrders = testOrderIds(body)
     const plants: Record<string, PlantLoads> = {}
     for (const t of body.tickets) {
         const code = String(t?.plant ?? '').match(TICKET_PLANT_PATTERN)?.[1]

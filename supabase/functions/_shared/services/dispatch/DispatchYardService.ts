@@ -1,6 +1,8 @@
 // @ts-ignore
 import { PLACE_CODE_PATTERN } from '../../constants/dispatch/DispatchYardConstants.ts'
 // @ts-ignore
+import { SPOT_GAP_MS } from '../../constants/dispatch/LoadingSpotConstants.ts'
+// @ts-ignore
 import type { YardRow, YardStay, YardVisit } from '../../models/dispatch/DispatchYard.ts'
 // @ts-ignore
 import { isOperatingHours, sameLocalDay } from '../../utils/dispatch/DispatchClockUtility.ts'
@@ -25,6 +27,8 @@ import { needsSave } from '../../utils/dispatch/DispatchSaveUtility.ts'
 import { uniqueVisits, visitChanges } from '../../utils/dispatch/DispatchVisitUtility.ts'
 // @ts-ignore
 import { errorResponse, jsonResponse } from '../../utils/CORSUtility.ts'
+// @ts-ignore
+import { saveSpotStays } from './DispatchBatchingService.ts'
 
 /** Today's yard stays of each of these trucks, newest first. Empty when they cannot be read, which
  *  leaves every truck counted as before. */
@@ -73,7 +77,11 @@ export async function saveYardSnapshot(
             .select(
                 'samsara_id, truck_name, mixer_id, plant_code, last_plant_code, place_name, in_yard, engine_on, is_moving, active, timer_started_at, yard_since, location_at, shut_off_at, engine_off_since, location_label, site_since, site_address, created_at, updated_at'
             ),
-        supabase.from('dispatch_feed').select('aujs_plants, aujs_loaded, aujs_yards_at').eq('id', 1).maybeSingle()
+        supabase
+            .from('dispatch_feed')
+            .select('aujs_plants, aujs_loaded, aujs_yards_at, last_push_at, status')
+            .eq('id', 1)
+            .maybeSingle()
     ])
     if (plantsError || mixersError || existingError || feedError) {
         return errorResponse('Could not read plants, mixers or yard state', headers, 500)
@@ -183,6 +191,14 @@ export async function saveYardSnapshot(
         })
     )
 
+    const following =
+        feed?.status === 'live' && !!feed.last_push_at && now.getTime() - Date.parse(feed.last_push_at) <= SPOT_GAP_MS
+    await saveSpotStays(
+        supabase,
+        vehicles.filter((vehicle) => seen.has(vehicle.id)),
+        new Set(following ? previous.keys() : []),
+        now
+    )
     if (changed.length) {
         const { error } = await supabase.from('dispatch_yard_trucks').upsert(changed, { onConflict: 'samsara_id' })
         if (error) return errorResponse('Could not save yard state', headers, 500)

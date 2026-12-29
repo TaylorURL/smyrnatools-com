@@ -232,6 +232,12 @@ export function loadingRate(feed, plantCode, now) {
     return { ...loaded, loadsPerHour: perHour(loaded.loads), yardsPerHour: perHour(loaded.yards) }
 }
 
+/** A batching metric's `{ yes, no }` as a whole percent of the loads that could be told. Null when none could. */
+export function batchingScore(count) {
+    const loads = (count?.yes || 0) + (count?.no || 0)
+    return loads ? { loads, percent: Math.round((count.yes / loads) * 100), yes: count.yes } : null
+}
+
 /** Loads that have missed the time their truck had to leave the plant, the way AUJS works it out:
  *  time on the job less batch, yard wash and travel. A first load is late with the first truck, a
  *  later one late on spacing. By plant code, most late first. */

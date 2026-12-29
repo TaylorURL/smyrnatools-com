@@ -10,6 +10,8 @@ import { dayOrders, parseLoads, yardsByPlant } from '../../utils/dispatch/Dispat
 import { plantsBySamsaraCode } from '../../utils/dispatch/DispatchPlantUtility.ts'
 // @ts-ignore
 import { errorResponse, jsonResponse } from '../../utils/CORSUtility.ts'
+// @ts-ignore
+import { saveBatching } from './DispatchBatchingService.ts'
 
 /** A snapshot with the day's orders stands this long against ones sent without them. */
 const YARDS_STAND_MS = 10 * 60_000
@@ -60,7 +62,13 @@ export async function saveSchedule(
         if (Array.isArray(body.tickets)) {
             const { data: plants, error } = await supabase.from('plants').select('plant_code, colocated_alias_codes')
             if (error) return errorResponse('Could not read plants', headers, 500)
-            update.aujs_plants = loadsByPlant(body, plantsBySamsaraCode(plants))
+            const byCode = plantsBySamsaraCode(plants)
+            const plantLoads = loadsByPlant(body, byCode) ?? {}
+            const batching = await saveBatching(supabase, body, loaded ?? {}, byCode, now)
+            for (const [code, plant] of Object.entries(plantLoads)) {
+                if (batching?.[code]) plant.batching = batching[code]
+            }
+            update.aujs_plants = plantLoads
         }
     }
     const { error } = await supabase

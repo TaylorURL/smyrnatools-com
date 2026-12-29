@@ -23,6 +23,12 @@ export function digitsOf(value: string): string {
     return String(value || '').replace(/\D/g, '')
 }
 
+/** A truck's number without the leading 9 Samsara writes on some West Texas units (VUL95478 is 5478). */
+export function truckNumber(name: string): string {
+    const digits = digitsOf(name)
+    return digits.length === 5 && digits.startsWith('9') ? digits.slice(1) : digits
+}
+
 /** Finds the Smyrna Tools mixer for a Samsara vehicle name. Samsara prefixes units (BAY35, TX176,
  *  MM8160) and writes some West Texas units with a leading 9 (VUL95478 for 5478). A name with
  *  letters after its number (13ARM) belongs to another fleet and never matches. */
