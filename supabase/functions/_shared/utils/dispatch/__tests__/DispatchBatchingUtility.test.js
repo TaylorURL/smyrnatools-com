@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { LOADING_SPOTS } from '../../../constants/dispatch/LoadingSpotConstants.ts'
+import { finishedByTruck } from '../DispatchLoadUtility.ts'
 import { batchingByPlant, mergeLoads, spotStayChanges, spotUnder, ticketedLoads } from '../DispatchBatchingUtility.ts'
 
 const at = (time) => new Date(`2026-01-05T${time.length === 5 ? `${time}:00` : time}-06:00`).toISOString()
@@ -114,6 +115,14 @@ describe('batchingByPlant', () => {
     })
 })
 
+describe('finishedByTruck', () => {
+    it('leaves out a truck whose time is only when it left the plant', () => {
+        const loaded = { BAY26: at('08:09'), TX8091: at('08:20') }
+        expect(finishedByTruck({ loaded, loadedGuessed: ['TX8091'] })).toEqual({ 26: at('08:09') })
+        expect(finishedByTruck({ loaded })).toEqual({ 26: at('08:09'), 8091: at('08:20') })
+    })
+})
+
 describe('mergeLoads', () => {
     it('keeps one load when AUJS drops the seconds from its ticket time', () => {
         const reading = (iso) => ({ tickets: [{ orderId: 1, plant: '14001 - LONGHORN', trucks: { TX8505: iso } }] })
@@ -121,6 +130,8 @@ describe('mergeLoads', () => {
         const now = new Date(at('09:00'))
         const first = ticketedLoads(reading(at('08:35:54')), codes, now)
         expect(mergeLoads(first, ticketedLoads(reading(at('08:35')), codes, now), {}).changed).toEqual([])
+        const twice = [load('8505', '08:35', null), load('8505', '08:35:54', '08:44')]
+        expect(mergeLoads(twice, [], {}).loads).toEqual([twice[1]])
     })
 
     it("gives a finish time to the truck's last ticket before it, and keeps the earliest", () => {

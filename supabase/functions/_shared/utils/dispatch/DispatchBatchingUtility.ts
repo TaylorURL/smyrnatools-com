@@ -109,7 +109,8 @@ export function ticketedLoads(body: any, plantBySamsaraCode: Map<string, string>
     return loads
 }
 
-const loadKey = (load: TicketedLoad) => `${load.truck}|${Date.parse(load.ticketed_at)}`
+/** By the minute, as a ticket's time may be saved with and without its seconds. */
+const loadKey = (load: TicketedLoad) => `${load.truck}|${minuteOf(load.ticketed_at)}`
 
 /** The day's loads with a new reading's tickets and finish times added, and which of them are new or changed.
  *  A finish time goes to the truck's last ticket before it. The earliest one stands: after the feed restarts,
@@ -119,7 +120,12 @@ export function mergeLoads(
     ticketed: TicketedLoad[],
     finishedByTruck: Record<string, string>
 ): { changed: TicketedLoad[]; loads: TicketedLoad[] } {
-    const loads = new Map(saved.map((load) => [loadKey(load), load]))
+    const loads = new Map<string, TicketedLoad>()
+    for (const load of saved) {
+        const same = loads.get(loadKey(load))
+        const earlier = load.finished_at && !(same?.finished_at && same.finished_at <= load.finished_at)
+        if (!same || earlier) loads.set(loadKey(load), load)
+    }
     const changed = new Map<string, TicketedLoad>()
     const put = (load: TicketedLoad) => {
         loads.set(loadKey(load), load)

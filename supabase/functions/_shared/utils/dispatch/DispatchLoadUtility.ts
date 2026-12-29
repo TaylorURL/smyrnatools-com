@@ -53,6 +53,15 @@ export function loadedByTruck(body: any): Record<string, string> | null {
     return trucks
 }
 
+/** The trucks' finish times that AUJS really gave. After the AUJS page reloads, a truck already on its way is sent
+ *  with the time it left, and named in `loadedGuessed`. */
+export function finishedByTruck(body: any): Record<string, string> {
+    const guessed = Array.isArray(body?.loadedGuessed) ? body.loadedGuessed : []
+    const loaded = { ...loadedByTruck(body) }
+    for (const name of guessed) delete loaded[digitsOf(String(name))]
+    return loaded
+}
+
 /** True when a truck has an AUJS ticket today at any plant. */
 export function hasLoadedToday(plants: Record<string, PlantLoads> | null, truckName: string, now: Date): boolean {
     const number = digitsOf(truckName)
