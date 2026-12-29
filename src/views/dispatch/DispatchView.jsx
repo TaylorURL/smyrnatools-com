@@ -236,7 +236,7 @@ function Count({ label, value, tone }) {
 }
 
 /** Every plant on one row: its trucks in rotation, trucks waiting in its yard on a clock that turns
- *  red at 20 minutes, its mixers on one job site over an hour, its status against the AUJS
+ *  red at 30 minutes, its mixers on one job site over an hour, its status against the AUJS
  *  schedule, and what it loads an hour. Sized to fit one screen. */
 export default function DispatchView() {
     const { preferences } = usePreferences()

@@ -1,5 +1,5 @@
 /** How long a truck may sit in the yard before its clock turns red. */
-export const YARD_LIMIT_MS = 20 * 60 * 1000
+export const YARD_LIMIT_MS = 30 * 60 * 1000
 /** A feed that has not posted for this long reads as stopped. */
 export const FEED_STALE_MS = 90 * 1000
 
