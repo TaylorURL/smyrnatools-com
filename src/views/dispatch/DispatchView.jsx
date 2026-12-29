@@ -418,9 +418,9 @@ export default function DispatchView() {
                                                         note="Against the schedule"
                                                     />
                                                     <DispatchColumnHead
-                                                        className="w-[min(234px,11cqw)]"
+                                                        className="w-[clamp(140px,34cqw_-_300px,260px)]"
                                                         label="Loaded per Hour"
-                                                        note="Yards and trucks today"
+                                                        note="Yards, trucks and batching today"
                                                     />
                                                 </tr>
                                             </thead>

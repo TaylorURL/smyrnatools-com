@@ -1,3 +1,6 @@
+// @ts-ignore
+import type { PlantBatching } from './DispatchBatching.ts'
+
 export interface ScheduledLoad {
     plant: string
     order: string
@@ -30,4 +33,5 @@ export interface PlantLoads {
     last: string
     /** When each truck last loaded, by the number in its name: AUJS writes "bay28" or "28" for BAY28. */
     trucks?: Record<string, string>
+    batching?: PlantBatching
 }
