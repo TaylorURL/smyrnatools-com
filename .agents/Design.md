@@ -72,7 +72,7 @@ IBM Plex, self-hosted from `public/fonts`: `font-heading` (Sans Condensed) for t
 
 Reach for these first. Files are in `src/components`.
 
-- Shell: a dark left rail tinted with the user's accent (`sidebarBackground(accent)` in `NavigationSidebar.jsx`), grouped into Fleet, People and Admin, beside a `bg-bg-secondary` page. The active item takes `bg-white/[0.11] text-white`: no edge bar, check mark or icon tile.
+- Shell: a dark left rail tinted with the user's accent (`sidebarBackground(accent)` in `NavigationSidebar.jsx`), grouped into Tools, Materials, Fleet, People and Admin with every page listed and no folding groups, beside a `bg-bg-secondary` page. The active item takes `bg-white/[0.11] text-white`: no edge bar, check mark or icon tile. A long menu scrolls with the slim bar in `RAIL_SCROLL`, never the browser's own.
 - Menus, pickers and sub-navs: plain rows; the selected one takes `bg-bg-tertiary` and medium weight. No check, coloured edge, accent tint or icon tile.
 - Switchers (`layout/Switcher.jsx`): joined buttons in one `border-border-medium` outline, the chosen one marked the same way. No accent-filled pill.
 - On and off: `layout/Toggle.jsx`, `size="small"` in menus.

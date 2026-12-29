@@ -75,5 +75,14 @@ export async function saveSchedule(
         })
         if (ordersError) return errorResponse("Could not save the day's orders", headers, 500)
     }
+    // Each plant's loads and yards build the Operator Staffing history. The board does not wait on them, so a
+    // failure is only logged.
+    if (update.aujs_plants) {
+        const { error: loadsError } = await supabase.rpc('record_dispatch_loads', {
+            day: localClock(now).day,
+            plants: update.aujs_plants
+        })
+        if (loadsError) console.error("Could not save the day's loads", loadsError.message)
+    }
     return jsonResponse({ ok: true }, headers)
 }

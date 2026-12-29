@@ -18,17 +18,8 @@ import CountBubble from '../badges/CountBubble'
 export const sidebarBackground = (accentColor) => `color-mix(in srgb, ${accentColor} 20%, #0e0f11)`
 
 const GROUPS = [
-    {
-        items: TOOLS_ITEMS,
-        key: 'hasTools',
-        label: 'Tools',
-        submenu: {
-            icon: ICONS['Material Logistics'],
-            items: MATERIAL_LOGISTICS_ITEMS,
-            key: 'hasLogistics',
-            label: 'Materials'
-        }
-    },
+    { items: TOOLS_ITEMS, key: 'hasTools', label: 'Tools' },
+    { items: MATERIAL_LOGISTICS_ITEMS, key: 'hasLogistics', label: 'Materials' },
     { items: ASSET_ITEMS, key: 'hasAssets', label: 'Fleet' },
     { items: PEOPLE_ITEMS, key: 'hasPeople', label: 'People' },
     { items: ADMIN_ITEMS, key: 'hasAdmin', label: 'Admin' }
@@ -41,6 +32,19 @@ const regionNameOf = (r) => r.regionName || r.region_name
  *  and an accent ring would not show. */
 export const RAIL_FOCUS =
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/[0.8]'
+
+/** The menu's scroll bar: a slim thumb in the rail's own colours with no track. With a mouse it sits in
+ *  the 12 px right margin, which is always kept, so rows never shift when it appears. Touch screens
+ *  scroll without one. */
+const RAIL_SCROLL = [
+    '[color-scheme:dark] [&::-webkit-scrollbar]:w-0',
+    'mouse:overflow-y-scroll mouse:pr-0 mouse:[&::-webkit-scrollbar]:w-3',
+    '[&::-webkit-scrollbar-track]:bg-transparent',
+    '[&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-4 [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-white/[0.16] [&::-webkit-scrollbar-thumb]:bg-clip-padding',
+    '[&:hover::-webkit-scrollbar-thumb]:bg-white/[0.28] [&::-webkit-scrollbar-thumb:hover]:bg-white/[0.45]',
+    // Firefox has no way to size the thumb, so it gets its own thin bar in the same colours.
+    '[@supports_not_selector(::-webkit-scrollbar)]:[scrollbar-width:thin] [@supports_not_selector(::-webkit-scrollbar)]:[scrollbar-color:rgb(255_255_255/0.28)_transparent]'
+].join(' ')
 
 /** A row of the rail. The side padding puts the icon at the same place in the open and the compact
  *  rail. `touch` is the phone drawer, where rows are tall enough for a thumb. */
@@ -75,55 +79,6 @@ function SidebarItem({ icon, label, isActive, compact, touch, onClick, count = 0
                 className={compact ? 'absolute right-0.5 top-0.5' : 'shrink-0'}
             />
         </button>
-    )
-}
-
-/** A rail item that opens a list of pages under it. It starts closed; while closed, it is highlighted
- *  when one of its pages is open. In compact mode it opens its first page instead. */
-function SidebarSubmenu({ icon, label, items, selectedView, compact, touch, onMenuClick }) {
-    const [open, setOpen] = useState(false)
-    const holdsActive = items.some((item) => item.id === selectedView)
-    return (
-        <>
-            <button
-                type="button"
-                onClick={() => (compact ? onMenuClick(items[0].id) : setOpen((value) => !value))}
-                className={itemClass(holdsActive && (compact || !open), touch)}
-                aria-expanded={compact ? undefined : open}
-                aria-label={compact ? label : undefined}
-                title={label}
-            >
-                <i className={iconClass(icon, holdsActive)} aria-hidden="true" />
-                {!compact && (
-                    <span className={`min-w-0 flex-1 truncate ${holdsActive ? 'font-medium' : ''}`}>{label}</span>
-                )}
-                {!compact && (
-                    <i
-                        className={`fas fa-chevron-right w-4 text-center text-xs text-white/[0.6] transition-transform duration-200 ease-out motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}
-                        aria-hidden="true"
-                    />
-                )}
-            </button>
-            {!compact && open && (
-                <div className="flex animate-fade-in-fast flex-col gap-px motion-reduce:animate-none">
-                    {items.map((item) => {
-                        const isActive = item.id === selectedView
-                        return (
-                            <button
-                                key={item.id}
-                                type="button"
-                                onClick={() => onMenuClick(item.id)}
-                                className={`${itemClass(isActive, touch)} pl-10`}
-                                aria-current={isActive ? 'page' : undefined}
-                                title={item.text}
-                            >
-                                <span className="min-w-0 flex-1 truncate">{item.text}</span>
-                            </button>
-                        )
-                    })}
-                </div>
-            )}
-        </>
     )
 }
 
@@ -258,6 +213,13 @@ export function SidebarContent({
     const otherStandalone = standaloneItems.filter((i) => i.id !== 'Dashboard')
     const loading = visibleMenuItems.length === 0
     const touch = Boolean(onClose)
+    const navRef = useRef(null)
+
+    // The open page's row can sit below the fold of a long menu, so it is brought into view.
+    useEffect(() => {
+        navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+    }, [selectedView, loading])
+
     return (
         <div className="flex h-full min-h-0 flex-col text-white" style={{ background: sidebarBackground(accentColor) }}>
             {/* The logo sits in the middle of the rail; the drawer's close
@@ -294,7 +256,8 @@ export function SidebarContent({
 
             <nav
                 aria-label="Primary"
-                className={`min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-3 [color-scheme:dark] ${compact ? '[scrollbar-width:none]' : '[scrollbar-width:thin]'}`}
+                ref={navRef}
+                className={`min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain scroll-py-3 p-3 ${RAIL_SCROLL}`}
             >
                 {loading && (
                     <div className="flex flex-col gap-2 px-1 pt-1" aria-hidden="true">
@@ -317,8 +280,8 @@ export function SidebarContent({
                         onClick={() => onMenuClick('Dashboard')}
                     />
                 )}
-                {GROUPS.map(({ items, key, label, submenu }) =>
-                    groupFlags[key] || (submenu && groupFlags[submenu.key]) ? (
+                {GROUPS.map(({ items, key, label }) =>
+                    groupFlags[key] ? (
                         <div key={key} className={compact ? 'mt-3 border-t border-white/[0.08] pt-3' : 'mt-4'}>
                             {!compact && <div className="px-3 pb-1 text-xs font-medium text-white/[0.6]">{label}</div>}
                             <div className="flex flex-col gap-px">
@@ -337,19 +300,6 @@ export function SidebarContent({
                                         />
                                     )
                                 })}
-                                {submenu && groupFlags[submenu.key] && (
-                                    <SidebarSubmenu
-                                        icon={submenu.icon}
-                                        label={submenu.label}
-                                        items={submenu.items
-                                            .map((id) => visibleMenuItems.find((i) => i.id === id))
-                                            .filter(Boolean)}
-                                        selectedView={selectedView}
-                                        compact={compact}
-                                        touch={touch}
-                                        onMenuClick={onMenuClick}
-                                    />
-                                )}
                             </div>
                         </div>
                     ) : null
