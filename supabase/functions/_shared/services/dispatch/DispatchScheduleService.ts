@@ -3,7 +3,12 @@ import type { DayOrder } from '../../models/dispatch/DispatchSchedule.ts'
 // @ts-ignore
 import { isOperatingHours, localClock } from '../../utils/dispatch/DispatchClockUtility.ts'
 // @ts-ignore
-import { finishedByTruck, loadedByTruck, loadsByPlant } from '../../utils/dispatch/DispatchLoadUtility.ts'
+import {
+    finishedByTruck,
+    loadedByTruck,
+    loadsByPlant,
+    ticketTimesByPlant
+} from '../../utils/dispatch/DispatchLoadUtility.ts'
 // @ts-ignore
 import { dayOrders, parseLoads, yardsByPlant } from '../../utils/dispatch/DispatchOrderUtility.ts'
 // @ts-ignore
@@ -33,6 +38,7 @@ export async function saveSchedule(
 ): Promise<Response> {
     let update: Record<string, unknown>
     let orders: DayOrder[] | null = null
+    let dayLoads: Record<string, unknown> | null = null
     if (body.status) {
         update = {
             aujs_detail: String(body.detail || '').slice(0, 300),
@@ -69,6 +75,13 @@ export async function saveSchedule(
                 if (batching?.[code]) plant.batching = batching[code]
             }
             update.aujs_plants = plantLoads
+            const times = ticketTimesByPlant(body, byCode)
+            dayLoads = Object.fromEntries(
+                Object.entries(plantLoads).map(([code, { loads, yards }]) => [
+                    code,
+                    { loads, trucks: times[code] ?? {}, yards }
+                ])
+            )
         }
     }
     const { error } = await supabase
@@ -83,12 +96,12 @@ export async function saveSchedule(
         })
         if (ordersError) return errorResponse("Could not save the day's orders", headers, 500)
     }
-    // Each plant's loads and yards build the Operator Staffing history. The board does not wait on them, so a
-    // failure is only logged.
-    if (update.aujs_plants) {
+    // Each plant's yards and every ticket time build the Operator Staffing history. The board does not wait on
+    // them, so a failure is only logged.
+    if (dayLoads) {
         const { error: loadsError } = await supabase.rpc('record_dispatch_loads', {
             day: localClock(now).day,
-            plants: update.aujs_plants
+            plants: dayLoads
         })
         if (loadsError) console.error("Could not save the day's loads", loadsError.message)
     }
