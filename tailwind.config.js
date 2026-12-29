@@ -203,5 +203,8 @@ module.exports = {
             }
         }
     },
-    plugins: []
+    plugins: [
+        // `mouse:` is for a computer with a mouse or trackpad, where scroll bars take up room.
+        ({ addVariant }) => addVariant('mouse', '@media (hover: hover) and (pointer: fine)')
+    ]
 }
