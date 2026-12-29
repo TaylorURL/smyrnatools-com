@@ -4,7 +4,7 @@ Read this before any visual change, so every view looks like one product.
 
 - Style with Tailwind v3 only: no hardcoded hex colour, no raw CSS, no raw palette classes (`bg-white`, `text-gray-500`). The one exception is the sign-in page (`src/views/auth`): it sits on a video, so it keeps its white palette and its own type.
 - Use the theme tokens (`bg-bg-primary`, `text-text-primary`, `border-border-light`, `bg-accent`), defined in `tailwind.config.js` and backed by CSS variables in `src/styles/index.css`.
-- Dispatch's truck stages have their own colours (`stage-idle`, `stage-loading` and so on). Red there marks only a truck past its time, so no stage is ever red or pink.
+- Dispatch's truck stages have their own colours (`stage-idle`, `stage-loading` and so on). Red there marks only a truck past its time or a plant behind schedule, so no stage is ever red or pink.
 
 ## Motion
 
