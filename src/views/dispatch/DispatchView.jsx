@@ -365,7 +365,7 @@ export default function DispatchView() {
                                 <>
                                     <SettingsHeading>Yard Efficiency for Everyone</SettingsHeading>
                                     <BoardNumber
-                                        label="Counts Stays Under"
+                                        label="Counts Visits Under"
                                         unit="minutes"
                                         value={scoreMinutes}
                                         min={1}

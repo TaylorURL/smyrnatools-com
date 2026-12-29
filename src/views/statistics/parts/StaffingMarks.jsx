@@ -1,8 +1,9 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
+import { dayLabel } from '../../../utils/dispatch/DispatchPeriodUtility'
 import { REGULAR_SHARE } from '../../../utils/dispatch/DispatchStaffingUtility'
-import { dayLabel, ScoreTrack } from './YardScoreMarks'
+import { ScoreTrack } from './YardScoreMarks'
 
 /** How often a plant is short, in the order the page lists them. `track` is the yard band with the same color. */
 export const STAFFING_BANDS = [
