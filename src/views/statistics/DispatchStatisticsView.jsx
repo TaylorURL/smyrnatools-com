@@ -3,23 +3,17 @@ import React, { useEffect, useMemo, useState } from 'react'
 import TabFadeIn from '../../components/layout/TabFadeIn'
 import useDispatchScoreDays from '../../hooks/dispatch/useDispatchScoreDays'
 import useDispatchScores from '../../hooks/dispatch/useDispatchScores'
-import useDispatchStaffing from '../../hooks/dispatch/useDispatchStaffing'
-import useIsITAccess from '../../hooks/roles/useIsITAccess'
 import useStatisticsPeriod from '../../hooks/statistics/useStatisticsPeriod'
-import { dispatchWindow, STAFFING_HISTORY_START, YARD_HISTORY_START } from '../../utils/dispatch/DispatchPeriodUtility'
+import { dispatchWindow, YARD_HISTORY_START } from '../../utils/dispatch/DispatchPeriodUtility'
 import { yardScoreRows, yardScoreSummary, yardStandings } from '../../utils/dispatch/DispatchScoreUtility'
-import { staffingRows, staffingStandings, staffingSummary } from '../../utils/dispatch/DispatchStaffingUtility'
 import { getTodayDate } from '../../utils/plans/PlanUtility'
 import { DispatchStatisticsKPIStrip } from './parts/DispatchStatisticsKPIStrip'
-import { DispatchStatisticsStaffingKPIStrip } from './parts/DispatchStatisticsStaffingKPIStrip'
-import { DispatchStatisticsStaffingPage } from './parts/DispatchStatisticsStaffingPage'
 import { DispatchStatisticsYardScoresPage } from './parts/DispatchStatisticsYardScoresPage'
 import { StatisticsControls } from './parts/StatisticsControls'
 import { StatisticsSectionTabs, StatisticsSidebar } from './parts/StatisticsSidebar'
 import { StatisticsSkeleton } from './parts/StatisticsSkeleton'
 
-/** Every Dispatch statistics page in menu order, each with its own headline figures. A new page is one more entry; one
- *  marked `itOnly` shows for the IT Access role alone. */
+/** Every Dispatch statistics page in menu order, each with its own headline figures. A new page is one more entry. */
 const SECTIONS = [
     {
         KPIStrip: DispatchStatisticsKPIStrip,
@@ -27,15 +21,6 @@ const SECTIONS = [
         describe: (limit) => `How often each plant gets trucks back out of its yard in under ${limit} minutes.`,
         id: 'yardScores',
         label: 'Yard Efficiency'
-    },
-    {
-        KPIStrip: DispatchStatisticsStaffingKPIStrip,
-        Page: DispatchStatisticsStaffingPage,
-        describe: () =>
-            "An estimate of whether each plant used just enough operators for the day's loads, and which plants need more.",
-        id: 'operatorStaffing',
-        itOnly: true,
-        label: 'Operator Staffing'
     }
 ]
 
@@ -48,7 +33,6 @@ export default function DispatchStatisticsView({ isLoading, limit, plants, refre
     const chosen = periodState.range.current
     const today = getTodayDate()
     const yardWindow = useMemo(() => dispatchWindow(chosen, YARD_HISTORY_START, today), [chosen, today])
-    const staffingWindow = useMemo(() => dispatchWindow(chosen, STAFFING_HISTORY_START, today), [chosen, today])
     // The feed pushes every few seconds; the figures by day are read again every ten minutes of it.
     const slowKey = refreshKey?.slice(0, 15)
 
@@ -71,30 +55,14 @@ export default function DispatchStatisticsView({ isLoading, limit, plants, refre
         window: yardWindow
     })
 
-    const isIT = useIsITAccess()
     const sections = useMemo(
         () =>
-            SECTIONS.filter((section) => isIT || !section.itOnly).map((section) => ({
+            SECTIONS.map((section) => ({
                 ...section,
                 description: section.describe(limit)
             })),
-        [isIT, limit]
+        [limit]
     )
-    const {
-        days,
-        failed,
-        isLoading: staffingLoading,
-        isStale: staffingStale
-    } = useDispatchStaffing({ enabled: isIT, plantCodes, refreshKey: slowKey, window: staffingWindow })
-    const staffing = useMemo(() => {
-        const staffed = staffingRows(plants, days, staffingWindow)
-        return {
-            failed,
-            rows: staffed,
-            standings: staffingStandings(staffed),
-            summary: staffingSummary(staffed)
-        }
-    }, [days, failed, plants, staffingWindow])
 
     // A plant that leaves the region in view would otherwise keep filtering the page down to nothing.
     useEffect(() => {
@@ -107,13 +75,10 @@ export default function DispatchStatisticsView({ isLoading, limit, plants, refre
 
     if (isLoading || scoresLoading) return <StatisticsSkeleton />
 
-    const { KPIStrip, Page, description, id, label } =
+    const { KPIStrip, Page, description, label } =
         sections.find((section) => section.id === activeSection) || sections[0]
-    const isStaffing = id === 'operatorStaffing'
-    if (isStaffing && staffingLoading) return <StatisticsSkeleton />
     // Figures for the dates before stay in view, dimmed, until the ones for the new dates arrive.
-    const isStale = isStaffing ? staffingStale : scoresStale
-    const dimmed = isStale ? 'opacity-50' : ''
+    const dimmed = scoresStale ? 'opacity-50' : ''
 
     return (
         <div className="flex-1 animate-fade-in-fast">
@@ -135,12 +100,10 @@ export default function DispatchStatisticsView({ isLoading, limit, plants, refre
                     setSelectedPlant={setSelectedPlant}
                 />
 
-                <div className={dimmed} aria-busy={isStale}>
+                <div className={dimmed} aria-busy={scoresStale}>
                     <KPIStrip
                         failed={scoresFailed}
                         limit={limit}
-                        staffing={staffing}
-                        staffingWindow={staffingWindow}
                         standings={standings}
                         summary={summary}
                         yardWindow={yardWindow}
@@ -158,15 +121,13 @@ export default function DispatchStatisticsView({ isLoading, limit, plants, refre
                             </h2>
                             <span className="text-[13px] text-text-secondary">{description}</span>
                         </div>
-                        <div className={`flex flex-col gap-4 ${dimmed}`} aria-busy={isStale}>
+                        <div className={`flex flex-col gap-4 ${dimmed}`} aria-busy={scoresStale}>
                             <Page
                                 failed={scoresFailed}
                                 limit={limit}
                                 rows={rows}
                                 scoreDays={scoreDays}
                                 selectedPlant={selectedPlant}
-                                staffing={staffing}
-                                staffingWindow={staffingWindow}
                                 standings={standings}
                                 summary={summary}
                                 yardWindow={yardWindow}
