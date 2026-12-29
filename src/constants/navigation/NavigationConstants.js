@@ -5,9 +5,7 @@ export const MATERIAL_LOGISTICS_PAGES = {
     'Logistics Overview': 'overview',
     'Logistics Plants': 'plants',
     'Logistics Routes': 'lanes',
-    'Logistics Settings': 'settings',
-    'Logistics Suppliers': 'suppliers',
-    'Supplier Ranking': 'ranking'
+    'Logistics Suppliers': 'suppliers'
 }
 /** Menu items visible only for Office-type regions. */
 export const OFFICE_VISIBLE_ITEMS = [
@@ -39,11 +37,9 @@ export const ICONS = {
     'Logistics Overview': 'fa-chart-pie',
     'Logistics Plants': 'fa-industry',
     'Logistics Routes': 'fa-route',
-    'Logistics Settings': 'fa-sliders-h',
     'Logistics Suppliers': 'fa-mountain',
     Logout: 'fa-sign-out-alt',
     Managers: 'fa-user-tie',
-    'Material Logistics': 'fa-route',
     Mixers: 'fa-truck',
     MyAccount: 'fa-user',
     Notifications: 'fa-envelope',
@@ -53,7 +49,6 @@ export const ICONS = {
     Plants: 'fa-industry',
     Regions: 'fa-map-marker-alt',
     Roles: 'fa-lock',
-    'Supplier Ranking': 'fa-list-ol',
     Tools: 'fa-toolbox',
     Tractors: 'fa-tractor',
     Trailers: 'fa-trailer'
@@ -74,13 +69,11 @@ export const MENU_ITEMS = [
     { id: 'Regions', permission: 'regions.view', text: 'Regions' },
     { id: 'Roles', permission: 'roles.view', text: 'Roles' },
     { id: 'Logistics Overview', permission: 'material_logistics.view', text: 'Overview' },
-    { id: 'Supplier Ranking', permission: 'material_logistics.view', text: 'Supplier Ranking' },
     { id: 'Logistics Materials', permission: 'material_logistics.view', text: 'Coverage' },
     { id: 'Logistics Map', permission: 'material_logistics.view', text: 'Map' },
     { id: 'Logistics Routes', permission: 'material_logistics.view', text: 'Routes' },
     { id: 'Logistics Plants', permission: 'material_logistics.view', text: 'Plants' },
-    { id: 'Logistics Suppliers', permission: 'material_logistics.view', text: 'Suppliers' },
-    { id: 'Logistics Settings', permission: 'material_logistics.view', text: 'Settings' }
+    { id: 'Logistics Suppliers', permission: 'material_logistics.view', text: 'Suppliers' }
 ]
 
 /** Navigation item IDs grouped under the "Assets" dropdown. */
@@ -93,12 +86,10 @@ export const TOOLS_ITEMS = ['Dispatch']
 export const MATERIAL_LOGISTICS_ITEMS = [
     'Logistics Map',
     'Logistics Overview',
-    'Supplier Ranking',
     'Logistics Materials',
     'Logistics Routes',
     'Logistics Plants',
-    'Logistics Suppliers',
-    'Logistics Settings'
+    'Logistics Suppliers'
 ]
 /** Navigation item IDs grouped under the "Admin" category (two-level mode). */
 export const ADMIN_ITEMS = ['Plants', 'Regions', 'Roles']
