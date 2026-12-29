@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { yardScoreRows, yardScoreSummary } from '../DispatchScoreUtility'
+import { yardScoreRows, yardScoreSummary, yardStandings } from '../DispatchScoreUtility'
 
 const plants = ['401', '402', '403', '404'].map((code) => ({ plant_code: code, plant_name: `Plant ${code}` }))
 const scores = new Map([
@@ -26,4 +26,14 @@ it('scores the whole fleet from its stays, not from the plant scores', () => {
         score: 87,
         visits: 120
     })
+})
+
+it('puts a plant ahead or behind from ten points off the region, and leaves out one with no stays', () => {
+    const standings = yardStandings(yardScoreRows(plants, scores), 80)
+    expect(standings.map(({ band, code, gap }) => [code, gap, band])).toEqual([
+        ['404', 10, 'ahead'],
+        ['401', 10, 'ahead'],
+        ['402', -30, 'behind']
+    ])
+    expect(yardStandings(yardScoreRows(plants, scores), 81)[0].band).toBe('near')
 })

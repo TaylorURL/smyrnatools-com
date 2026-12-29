@@ -363,7 +363,7 @@ export default function DispatchView() {
                             />
                             {feed?.score_minutes && (
                                 <>
-                                    <SettingsHeading>Yard Score for Everyone</SettingsHeading>
+                                    <SettingsHeading>Yard Efficiency for Everyone</SettingsHeading>
                                     <BoardNumber
                                         label="Counts Stays Under"
                                         unit="minutes"
