@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { isShutDownForDay, lastTickets, queueLoading } from '../DispatchTimerUtility'
+import { batchingScore, isShutDownForDay, lastTickets, queueLoading } from '../DispatchTimerUtility'
 
 const at = (iso) => new Date(iso).getTime()
 const NOON = at('2026-01-05T18:00:00Z')
@@ -52,4 +52,11 @@ it('keeps only the first truck loading at a plant and calls the ones ticketed be
     expect(stages([idle, second, first])).toEqual(['idle', 'ticketed', 'loading'])
     expect(stages([idle, second, { ...first, stage: 'slumping' }])).toEqual(['idle', 'loading', 'slumping'])
     expect(queueLoading([{ ...idle, stage: 'yard' }], null)).toEqual([{ ...idle, stage: 'yard' }])
+})
+
+it('scores batching only when enough of the loads could have gone either way', () => {
+    expect(batchingScore({ loads: 10, missing: 2, no: 2, yes: 6 })).toEqual({ loads: 8, percent: 75, yes: 6 })
+    expect(batchingScore({ loads: 10, missing: 3, no: 0, yes: 7 })).toBeNull()
+    expect(batchingScore({ loads: 4, missing: 0, no: 1, yes: 3 })).toBeNull()
+    expect(batchingScore({ no: 0, yes: 9 })).toBeNull()
 })

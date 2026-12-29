@@ -10,11 +10,17 @@ import {
     UNDER_PLANT_M
 } from '../../constants/dispatch/LoadingSpotConstants.ts'
 // @ts-ignore
-import type { LoadingSpot, PlantBatching, SpotStay, TicketedLoad } from '../../models/dispatch/DispatchBatching.ts'
+import type {
+    LoadingSpot,
+    PlantBatching,
+    RateCount,
+    SpotStay,
+    TicketedLoad
+} from '../../models/dispatch/DispatchBatching.ts'
 // @ts-ignore
 import type { SnapshotVehicle } from '../../models/dispatch/DispatchYard.ts'
 // @ts-ignore
-import { isoOrNull, localClock, sameLocalDay } from './DispatchClockUtility.ts'
+import { isOperatingHours, isoOrNull, localClock, sameLocalDay } from './DispatchClockUtility.ts'
 // @ts-ignore
 import { isTestOrder, testOrderIds } from './DispatchOrderUtility.ts'
 // @ts-ignore
@@ -24,6 +30,8 @@ const METRES_PER_DEGREE = 111_320
 const MINUTE_MS = 60_000
 /** AUJS writes the side that loaded a ticket first: "14004 - BAYTOWN", or "14008B" at Conroe. */
 const SIDE_PATTERN = /^((\d{5})[A-Z]?)(?![A-Z\d])/i
+
+const minuteOf = (iso: string) => Math.floor(Date.parse(iso) / MINUTE_MS) * MINUTE_MS
 
 function metresApart(spot: LoadingSpot, latitude: number, longitude: number): number {
     const north = (latitude - spot.latitude) * METRES_PER_DEGREE
@@ -92,7 +100,8 @@ export function ticketedLoads(body: any, plantBySamsaraCode: Map<string, string>
                 plant_code: plantCode,
                 ship_date: localClock(now).day,
                 side: side.toUpperCase(),
-                ticketed_at: at,
+                // AUJS gives a new ticket's seconds at first and drops them minutes later
+                ticketed_at: new Date(minuteOf(at)).toISOString(),
                 truck
             })
         }
@@ -132,23 +141,20 @@ export function mergeLoads(
 
 type Answer = 'yes' | 'no' | null
 
-const minuteOf = (iso: string) => Math.floor(Date.parse(iso) / MINUTE_MS) * MINUTE_MS
-
 /** Whether one finished load was pre-loaded (ticketed before its truck pulled under the plant) and fast batched
  *  (ticketed before the truck ahead finished loading), null when it can't be told. `stays` are its truck's under
  *  its side of the plant and `previousFinish` is when the load before it on that side finished: null when there
- *  was none, and undefined when AUJS gave no finish time for a load that was ahead of it. */
+ *  was none, and undefined when AUJS gave no finish time for a load that was ahead of it. `seen` is whether its
+ *  truck's time under the plant is known, so whether the load could have come out as not pre-loaded. */
 export function batchingOf(
     load: TicketedLoad,
     previousFinish: string | null | undefined,
     stays: SpotStay[]
-): { fastBatched: Answer; preLoaded: Answer } {
+): { fastBatched: Answer; preLoaded: Answer; seen: boolean } {
     const ticketed = minuteOf(load.ticketed_at)
     const finished = Date.parse(load.finished_at!)
     const underAtTicket = stays.some((s) => Date.parse(s.started_at) < ticketed && Date.parse(s.last_at) >= ticketed)
-    if (underAtTicket) return { fastBatched: 'no', preLoaded: 'no' }
-    if (previousFinish && minuteOf(previousFinish) > ticketed) return { fastBatched: 'yes', preLoaded: 'yes' }
-    const fastBatched = previousFinish === undefined ? null : 'no'
+    if (underAtTicket) return { fastBatched: 'no', preLoaded: 'no', seen: true }
     const latestFirst = [...stays].sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at))
     const pulledIn =
         latestFirst.find(
@@ -163,10 +169,13 @@ export function batchingOf(
                 Date.parse(s.last_at) < finished &&
                 Date.parse(s.last_at) - Date.parse(s.started_at) >= LEAST_LOADING_MS
         )
-    if (!pulledIn) return { fastBatched, preLoaded: null }
+    const seen = !!pulledIn?.arrival_seen
+    if (previousFinish && minuteOf(previousFinish) > ticketed) return { fastBatched: 'yes', preLoaded: 'yes', seen }
+    const fastBatched = previousFinish === undefined ? null : 'no'
+    if (!pulledIn) return { fastBatched, preLoaded: null, seen }
     const start = Date.parse(pulledIn.started_at)
-    if (start < ticketed) return { fastBatched: 'no', preLoaded: 'no' }
-    return { fastBatched, preLoaded: pulledIn.arrival_seen && start - ticketed >= AFTER_TICKET_MS ? 'yes' : null }
+    if (start < ticketed) return { fastBatched: 'no', preLoaded: 'no', seen: true }
+    return { fastBatched, preLoaded: seen && start - ticketed >= AFTER_TICKET_MS ? 'yes' : null, seen }
 }
 
 /** When the load before this one on its side finished, as `batchingOf` takes it. `last` is the last finish known
@@ -227,22 +236,53 @@ function sideOfStay(stay: SpotStay, loads: TicketedLoad[]): string | undefined {
 }
 
 /** Each plant's pre-loaded and fast batched loads today. The two sides of a double-sided plant load on their
- *  own, so each load is judged against its own side, then both count as one plant. */
+ *  own, so each load is judged against its own side, then both count as one plant. A yes can be told from less
+ *  than a no can, so a rate built on loads with times missing leans to 100%: `missing` counts those loads. */
 export function batchingByPlant(loads: TicketedLoad[], stays: SpotStay[]): Record<string, PlantBatching> {
     const plants: Record<string, PlantBatching> = {}
     const lastFinish = new Map<string, string>()
+    const count = (rate: RateCount, answer: Answer, missing: boolean) => {
+        rate.loads += 1
+        if (missing) rate.missing += 1
+        if (answer) rate[answer] += 1
+    }
+    const plantOf = (load: TicketedLoad) => {
+        const plant = (plants[load.plant_code] ??= { fastBatched: noLoads(), preLoaded: null })
+        if (spotOfSide(load.side)) plant.preLoaded ??= noLoads()
+        return plant
+    }
     const finished = loads
         .filter((load) => load.finished_at)
         .sort((a, b) => Date.parse(a.finished_at!) - Date.parse(b.finished_at!))
     for (const load of finished) {
         const own = staysFor(load, stays).map((stay) => behindTruckAhead(stay, load, stays, loads))
-        const { fastBatched, preLoaded } = batchingOf(load, finishBefore(load, lastFinish.get(load.side), loads), own)
+        const previous = finishBefore(load, lastFinish.get(load.side), loads)
+        const { fastBatched, preLoaded, seen } = batchingOf(load, previous, own)
         lastFinish.set(load.side, load.finished_at!)
-        const plant = (plants[load.plant_code] ??= { fastBatched: { no: 0, yes: 0 }, preLoaded: null })
-        if (fastBatched) plant.fastBatched[fastBatched] += 1
-        if (!spotOfSide(load.side)) continue
-        plant.preLoaded ??= { no: 0, yes: 0 }
-        if (preLoaded) plant.preLoaded[preLoaded] += 1
+        const plant = plantOf(load)
+        const noTimeAhead = aheadUnfinished(load, loads)
+        count(plant.fastBatched, fastBatched, noTimeAhead)
+        if (plant.preLoaded) count(plant.preLoaded, preLoaded, !seen)
+    }
+    for (const load of loads) {
+        // AUJS sends nothing outside plant hours, so a load from before them is left out, not missing
+        if (load.finished_at || !isOperatingHours(new Date(load.ticketed_at))) continue
+        if (!finished.some((l) => l.side === load.side && isAfter(l, load))) continue
+        const plant = plantOf(load)
+        count(plant.fastBatched, null, true)
+        if (plant.preLoaded) count(plant.preLoaded, null, true)
     }
     return plants
+}
+
+const noLoads = (): RateCount => ({ loads: 0, missing: 0, no: 0, yes: 0 })
+
+const isAfter = (a: TicketedLoad, b: TicketedLoad) => Date.parse(a.ticketed_at) > Date.parse(b.ticketed_at)
+
+/** Whether AUJS gave no finish time for the load ticketed just ahead of this one on its side. */
+function aheadUnfinished(load: TicketedLoad, loads: TicketedLoad[]): boolean {
+    const [ahead] = loads
+        .filter((l) => l.side === load.side && isAfter(load, l))
+        .sort((a, b) => Date.parse(b.ticketed_at) - Date.parse(a.ticketed_at))
+    return !!ahead && !ahead.finished_at
 }

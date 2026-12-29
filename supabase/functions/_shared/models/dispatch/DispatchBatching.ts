@@ -29,6 +29,9 @@ export interface TicketedLoad {
 export interface RateCount {
     yes: number
     no: number
+    loads: number
+    /** Loads with a time missing that a no would have needed. */
+    missing: number
 }
 
 /** A plant's loads today by whether each was pre-loaded and fast batched. Loads that can't be told either way

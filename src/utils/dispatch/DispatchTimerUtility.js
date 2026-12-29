@@ -232,10 +232,16 @@ export function loadingRate(feed, plantCode, now) {
     return { ...loaded, loadsPerHour: perHour(loaded.loads), yardsPerHour: perHour(loaded.yards) }
 }
 
-/** A batching metric's `{ yes, no }` as a whole percent of the loads that could be told. Null when none could. */
+/** A share of fewer loads than this swings too far to mean anything. */
+const LEAST_SCORED_LOADS = 5
+/** With more than this share of a plant's loads missing times, the rate leans to 100%. */
+const MOST_MISSING = 0.2
+
+/** A batching metric's counts as a whole percent of the loads that could be told. Null when too few could. */
 export function batchingScore(count) {
     const loads = (count?.yes || 0) + (count?.no || 0)
-    return loads ? { loads, percent: Math.round((count.yes / loads) * 100), yes: count.yes } : null
+    if (loads < LEAST_SCORED_LOADS || !(count.missing <= count.loads * MOST_MISSING)) return null
+    return { loads, percent: Math.round((count.yes / loads) * 100), yes: count.yes }
 }
 
 /** Loads that have missed the time their truck had to leave the plant, the way AUJS works it out:
