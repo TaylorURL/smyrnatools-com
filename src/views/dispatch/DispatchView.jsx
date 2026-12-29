@@ -30,6 +30,7 @@ import {
     queueLoading,
     rotationStage,
     timerState,
+    YARD_LIMIT_MS,
     yardsByPlant
 } from '../../utils/dispatch/DispatchTimerUtility'
 import APIUtility from '../../utils/network/APIUtility'
@@ -37,8 +38,9 @@ import DispatchScoresView from './DispatchScoresView'
 
 const COLUMNS = ['Trucks in Rotation', 'In Yard', 'Delayed Operators', 'Status', 'Loaded per Hour']
 const SHOW_PARKED_KEY = 'dispatch.showParked'
-/** The yard score's limit until the feed row, which holds the one everybody shares, has been read. */
-const DEFAULT_SCORE_MINUTES = 30
+/** The yard score's limit until the feed row, which holds the one everybody shares, has been read: the same as
+ *  the Live tab's. */
+const DEFAULT_SCORE_MINUTES = YARD_LIMIT_MS / 60000
 const TAB_KEY = 'dispatch.tab'
 const SCORE_PERIOD_KEY = 'dispatch.scorePeriod'
 const TABS = [
