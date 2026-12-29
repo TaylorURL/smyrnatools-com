@@ -5,14 +5,17 @@ import { STAGE_LABELS, STAGES } from '../../utils/dispatch/DispatchTimerUtility'
 
 /** How many trucks a plant has working its jobs right now, as a strip where each stage is as wide as its
  *  share of them, with each colour's count and stage named under it, and how many of those in the yard are
- *  past their time. */
+ *  past their time. Trucks on the road empty are named last: they are out of the rotation, so neither the total
+ *  nor the strip has them. */
 export default function DispatchRotationCell({ rotation }) {
-    if (!rotation?.trucks.length) return <span className="text-[13px] text-text-secondary">None</span>
+    if (!rotation?.trucks.length && !rotation?.emptyTrucks.length)
+        return <span className="text-[13px] text-text-secondary">None</span>
     const present = STAGES.filter(([stage]) => rotation[stage])
+    const named = present.map(([stage, label]) => [stage, label, rotation[stage]])
+    if (rotation.emptyTrucks.length) named.push(['empty', STAGE_LABELS.empty, rotation.emptyTrucks.length])
+    const stages = [...rotation.trucks, ...rotation.emptyTrucks.map((truck) => ({ stage: 'empty', truck }))]
     return (
-        <div
-            title={rotation.trucks.map(({ truck, stage }) => `${truck.truck_name}: ${STAGE_LABELS[stage]}`).join('\n')}
-        >
+        <div title={stages.map(({ truck, stage }) => `${truck.truck_name}: ${STAGE_LABELS[stage]}`).join('\n')}>
             <div className="flex items-center gap-2">
                 <span
                     key={rotation.trucks.length}
@@ -37,10 +40,10 @@ export default function DispatchRotationCell({ rotation }) {
                 )}
             </div>
             <div className="mt-1 flex flex-wrap gap-x-2 text-[12px] leading-4 text-text-secondary">
-                {present.map(([stage, label]) => (
+                {named.map(([stage, label, count]) => (
                     <span key={stage} className="inline-flex items-center gap-1 whitespace-nowrap">
                         <span aria-hidden="true" className={`h-2 w-2 rounded-[2px] ${STAGE_FILL_CLS[stage]}`} />
-                        <span className="font-semibold tabular-nums text-text-primary">{rotation[stage]}</span>
+                        <span className="font-semibold tabular-nums text-text-primary">{count}</span>
                         {label}
                     </span>
                 ))}

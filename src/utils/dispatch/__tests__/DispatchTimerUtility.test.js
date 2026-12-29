@@ -1,6 +1,13 @@
 import { expect, it } from 'vitest'
 
-import { batchingScore, isShutDownForDay, lastTickets, queueLoading } from '../DispatchTimerUtility'
+import {
+    batchingScore,
+    isOnRoadEmpty,
+    isShutDownForDay,
+    lastTickets,
+    queueLoading,
+    rotationStage
+} from '../DispatchTimerUtility'
 
 const at = (iso) => new Date(iso).getTime()
 const NOON = at('2026-01-05T18:00:00Z')
@@ -59,4 +66,21 @@ it('scores batching only when enough of the loads could have gone either way', (
     expect(batchingScore({ loads: 10, missing: 3, no: 0, yes: 7 })).toBeNull()
     expect(batchingScore({ loads: 4, missing: 0, no: 1, yes: 3 })).toBeNull()
     expect(batchingScore({ no: 0, yes: 9 })).toBeNull()
+})
+
+it('tells trucks headed to the job, back to the plant and empty apart', () => {
+    const ago = (seconds) => new Date(NOON - seconds * 1000).toISOString()
+    const truck = (extra) => ({ active: true, engine_on: true, location_at: ago(20), updated_at: ago(20), ...extra })
+    const stage = (extra) => rotationStage(truck(extra), null, NOON)
+    expect(stage({ road_leg: 'to_job' })).toBe('toJob')
+    expect(stage({ road_leg: 'to_job', site_since: ago(60) })).toBe('toJob')
+    expect(stage({ road_leg: 'to_job', site_since: ago(180) })).toBe('site')
+    expect(stage({ road_leg: 'to_plant' })).toBe('toPlant')
+    expect(stage({ road_leg: null })).toBe('road')
+
+    const empty = truck({ active: false, road_leg: 'empty' })
+    expect(rotationStage(empty, null, NOON)).toBe(null)
+    expect(isOnRoadEmpty(empty, NOON)).toBe(true)
+    expect(isOnRoadEmpty({ ...empty, site_since: ago(180) }, NOON)).toBe(false)
+    expect(isOnRoadEmpty({ ...empty, engine_on: false }, NOON)).toBe(false)
 })

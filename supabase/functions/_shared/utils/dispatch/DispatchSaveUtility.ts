@@ -23,6 +23,7 @@ const VALUE_FIELDS = [
     'mixer_id',
     'place_name',
     'plant_code',
+    'road_leg',
     'site_address',
     'truck_name'
 ] as const

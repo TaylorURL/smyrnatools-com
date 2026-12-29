@@ -1,9 +1,9 @@
 import React from 'react'
 
 import { STAGE_FILL_CLS, STAGE_INK_CLS } from '../../constants/dispatch/DispatchStageConstants'
-import { STAGE_LABELS, STAGES } from '../../utils/dispatch/DispatchTimerUtility'
+import { STAGE_LABELS } from '../../utils/dispatch/DispatchTimerUtility'
 
-const TRACK = STAGES.map(([stage]) => stage).filter((stage) => stage !== 'yard')
+const TRACK = ['idle', 'ticketed', 'loading', 'slumping', 'road', 'site']
 
 function dotClass(index, current) {
     if (index === current) return `h-2.5 w-2.5 ${STAGE_FILL_CLS[TRACK[index]]}`

@@ -20,6 +20,7 @@ import {
     aujsState,
     compareTrucks,
     elapsedMs,
+    isOnRoadEmpty,
     isOnYardClock,
     isSameDispatchDay,
     isShutDownForDay,
@@ -249,15 +250,20 @@ export default function DispatchView() {
         const groups = new Map()
         const tickets = lastTickets(feed, now)
         for (const truck of trucks) {
+            const isEmpty = isOnRoadEmpty(truck, now)
             const stage = rotationStage(truck, tickets, now)
-            if (!stage) continue
+            if (!stage && !isEmpty) continue
             const plant = truck.in_yard
                 ? truck.plant_code
                 : truck.last_plant_code || mixerInfo.get(truck.mixer_id)?.assignedPlant
             const code = String(plant || '').toUpperCase()
             if (!code) continue
-            if (!groups.has(code)) groups.set(code, { over: 0, trucks: [] })
+            if (!groups.has(code)) groups.set(code, { emptyTrucks: [], over: 0, trucks: [] })
             const g = groups.get(code)
+            if (isEmpty) {
+                g.emptyTrucks.push(truck)
+                continue
+            }
             const onClock = truck.in_yard && isOnYardClock(truck, now)
             if (onClock && timerState(elapsedMs(truck.timer_started_at, now)) === 'over') g.over += 1
             g.trucks.push({ stage, truck })
@@ -309,7 +315,9 @@ export default function DispatchView() {
         (n, p) => n + (rotationByPlant.get(String(p.plant_code).toUpperCase())?.trucks.length || 0),
         0
     )
-    const stageUnknown = orderedPlants.some((p) => rotationByPlant.get(String(p.plant_code).toUpperCase())?.yard)
+    const unknownStages = ['yard', 'road'].filter((stage) =>
+        orderedPlants.some((p) => rotationByPlant.get(String(p.plant_code).toUpperCase())?.[stage])
+    )
     const danger = (n) => (n ? 'text-status-danger' : undefined)
 
     const actions = (
@@ -380,7 +388,7 @@ export default function DispatchView() {
                                         value={siteCount}
                                         tone={danger(siteCount)}
                                     />
-                                    <DispatchStageLegend showYard={stageUnknown} />
+                                    <DispatchStageLegend unknown={unknownStages} />
                                 </div>
                                 {isFull && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
                             </div>

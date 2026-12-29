@@ -1,15 +1,18 @@
 // @ts-ignore
 import {
+    JOB_STOP_MS,
     MAX_LOCATION_LAG_MS,
+    MISSED_TRIP_MS,
     NO_SIGNAL_MS,
     NOT_A_SITE_PATTERN,
+    SAME_SITE_NUMBERS,
     SHOP_AREAS,
     SHOP_EDGE_DEG,
     SHOP_GRACE_MS,
     SHUT_OFF_MS
 } from '../../constants/dispatch/DispatchYardConstants.ts'
 // @ts-ignore
-import type { ShopArea, SnapshotVehicle, YardRow } from '../../models/dispatch/DispatchYard.ts'
+import type { RoadLeg, ShopArea, SnapshotVehicle, YardRow } from '../../models/dispatch/DispatchYard.ts'
 // @ts-ignore
 import { sameLocalDay } from './DispatchClockUtility.ts'
 
@@ -61,6 +64,26 @@ function startTime(vehicle: SnapshotVehicle, now: Date): string {
     const t = vehicle.locationTime
     if (t && t <= now.getTime() && now.getTime() - t <= MAX_LOCATION_LAG_MS) return new Date(t).toISOString()
     return now.toISOString()
+}
+
+/** True when two addresses are one job site: the same address, or house numbers close together on one street. */
+function isSameSite(a: string | null, b: string): boolean {
+    if (!a || a === b) return a === b
+    const [from, to] = [a, b].map((address) => address.match(/^(\d+)\s+(.+)$/))
+    if (!from || !to || from[2] !== to[2]) return false
+    return Math.abs(Number(from[1]) - Number(to[1])) <= SAME_SITE_NUMBERS
+}
+
+/** Which way a truck out of the yards is headed: to its job from when it leaves the yard, and back to a plant
+ *  once it has stood at one address long enough to have been on the job. Null when it was not followed from
+ *  the yard, so nobody can tell. */
+function roadLeg(prev: YardRow | undefined, now: Date): RoadLeg | null {
+    if (!prev || now.getTime() - Date.parse(prev.updated_at) >= MISSED_TRIP_MS) return null
+    // A long road with no house numbers keeps one address while a truck drives it, so it must be standing too.
+    if (prev.site_since && !prev.is_moving && now.getTime() - Date.parse(prev.site_since) >= JOB_STOP_MS) {
+        return 'to_plant'
+    }
+    return prev.in_yard || prev.road_leg === 'empty' ? 'to_job' : (prev.road_leg ?? null)
 }
 
 /** The next state of one mixer. In a yard, its stay runs from when it rolled in, or from when its
@@ -120,11 +143,11 @@ export function nextRow(
         else if (prevToday?.in_yard && sameLocalDay(prevToday.shut_off_at, now)) shutOff = prevToday.shut_off_at
     }
     // A job site is where a mixer stops away from the yards and shops. Its clock keeps running while
-    // the truck stays at the same street address, so moving around the site does not reset it.
+    // the truck stays at or beside the address it stopped at, so moving around the site does not reset it.
     let siteSince: string | null = null
     let siteAddress: string | null = null
     if (!plantCode && !NOT_A_SITE_PATTERN.test(vehicle.placeName) && vehicle.address) {
-        if (prevToday?.site_since && prevToday.site_address === vehicle.address) {
+        if (prevToday?.site_since && isSameSite(prevToday.site_address, vehicle.address)) {
             siteSince = prevToday.site_since
             siteAddress = prevToday.site_address
         } else if (!vehicle.isMoving) {
@@ -143,6 +166,7 @@ export function nextRow(
         mixer_id: mixerId,
         place_name: vehicle.placeName || null,
         plant_code: plantCode,
+        road_leg: plantCode ? null : roadLeg(prevToday, now),
         samsara_id: vehicle.id,
         shut_off_at: shutOff,
         site_address: siteAddress,

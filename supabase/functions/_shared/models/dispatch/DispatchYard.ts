@@ -19,6 +19,9 @@ export interface SnapshotVehicle {
     locationTime: number | null
 }
 
+/** Which way a truck out of the yards is headed. `empty` left its yard without a load. */
+export type RoadLeg = 'to_job' | 'to_plant' | 'empty'
+
 export interface YardRow {
     samsara_id: string
     truck_name: string
@@ -38,6 +41,7 @@ export interface YardRow {
     location_label: string | null
     site_since: string | null
     site_address: string | null
+    road_leg?: RoadLeg | null
     updated_at: string
 }
 
