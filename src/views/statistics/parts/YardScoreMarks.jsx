@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { FEW_DAY_STAYS } from '../../../utils/dispatch/DispatchScoreUtility'
+import { FEW_DAY_VISITS } from '../../../utils/dispatch/DispatchScoreUtility'
 
 /** How a plant stands against the region, in the order the page lists them. */
 export const YARD_BANDS = [
@@ -44,13 +44,13 @@ export function ScoreTrack({ band, region, score }) {
     )
 }
 
-/** A small bar per day, as tall as the day's score. A day with few stays is faint. */
+/** A small bar per day, as tall as the day's score. A day with few visits is faint. */
 export function DayBars({ days, region, scores }) {
     return (
         <span aria-hidden="true" className="flex h-7 items-end gap-1">
             {days.map((day) => {
                 const entry = scores?.get(day)
-                const title = entry ? `${entry.score}%, ${entry.visits} yard stays` : 'No yard stays'
+                const title = entry ? `${entry.score}%, ${entry.visits} yard visits` : 'No yard visits'
                 return (
                     <span
                         key={day}
@@ -63,7 +63,7 @@ export function DayBars({ days, region, scores }) {
                                 style={{
                                     background: dayColor(entry.score, region),
                                     height: `${Math.max(entry.score, 5)}%`,
-                                    opacity: entry.visits < FEW_DAY_STAYS ? 0.35 : 0.85
+                                    opacity: entry.visits < FEW_DAY_VISITS ? 0.35 : 0.85
                                 }}
                             />
                         )}

@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useState } from 'react'
 
-import { FEW_STAYS, NEAR_POINTS, yardHours } from '../../../utils/dispatch/DispatchScoreUtility'
+import { FEW_VISITS, NEAR_POINTS, yardHours } from '../../../utils/dispatch/DispatchScoreUtility'
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 import { AssetStatisticsEmpty } from './AssetStatisticsEmpty'
 import { ChartNote, ListPanel } from './StatisticsPanels'
@@ -37,16 +37,16 @@ function Heading({ columns, hasDays, limit, region }) {
                 </span>
                 {region < 70 && <span className="absolute right-0">100%</span>}
             </span>
-            <span className="text-right" title={`The share of yard stays that ended in under ${limit} minutes.`}>
+            <span className="text-right" title={`The share of yard visits that ended in under ${limit} minutes.`}>
                 Score
             </span>
             <span className="text-right" title="Points above or below the region's score.">
                 Vs Region
             </span>
-            <span className="hidden text-right xl:block" title={`Yard stays that ran past ${limit} minutes.`}>
+            <span className="hidden text-right xl:block" title={`Yard visits that ran past ${limit} minutes.`}>
                 Over Limit
             </span>
-            <span className="hidden text-right xl:block" title={`Time past ${limit} minutes, all stays added up.`}>
+            <span className="hidden text-right xl:block" title={`Time past ${limit} minutes, all visits added up.`}>
                 Time Lost
             </span>
             {hasDays && (
@@ -71,9 +71,9 @@ function PlantRow({ columns, days, onOpen, region, row, scores }) {
                 <span className="font-heading text-[15px] font-semibold leading-tight text-text-primary">
                     {row.name}
                 </span>
-                {row.visits < FEW_STAYS && (
+                {row.visits < FEW_VISITS && (
                     <span className="whitespace-nowrap rounded-[3px] bg-bg-tertiary px-1 text-[12px] text-text-secondary">
-                        Few Stays
+                        Few Visits
                     </span>
                 )}
             </span>
@@ -104,7 +104,7 @@ function PlantRow({ columns, days, onOpen, region, row, scores }) {
     )
 }
 
-/** Yard Efficiency: every plant on one scale, best first, measured from the region's score. Of every stay on a yard
+/** Yard Efficiency: every plant on one scale, best first, measured from the region's score. Of every visit on a yard
  *  clock, a score is the share that left within `limit` minutes. A plant opens to its figures by day. */
 export function DispatchStatisticsYardScoresPage({ limit, rows, scoreDays, selectedPlant, standings, summary }) {
     const [openCode, setOpenCode] = useState(null)
@@ -117,11 +117,11 @@ export function DispatchStatisticsYardScoresPage({ limit, rows, scoreDays, selec
     const columns = `${COLUMNS} ${days.length ? WIDE_WITH_DAYS : WIDE}`
     return (
         <>
-            <ListPanel title="Plant Standings" note={`Stays under ${limit} minutes, best first`}>
+            <ListPanel title="Plant Standings" note={`Visits under ${limit} minutes, best first`}>
                 {shown.length ? (
                     <Heading columns={columns} hasDays={days.length > 0} limit={limit} region={region} />
                 ) : (
-                    <AssetStatisticsEmpty message="No yard stays in this period." />
+                    <AssetStatisticsEmpty message="No yard visits in this period." />
                 )}
                 {YARD_BANDS.map(({ color, id, label }) => {
                     const plants = shown.filter((row) => row.band === id)
@@ -153,13 +153,14 @@ export function DispatchStatisticsYardScoresPage({ limit, rows, scoreDays, selec
                     <div className="border-t border-border-light px-4 pb-3 pt-1">
                         {shown.length > 0 && (
                             <ChartNote>
-                                The line is every plant&apos;s stays together. A plant less than {NEAR_POINTS} points
+                                The line is the score for all plants combined. A plant less than {NEAR_POINTS} points
                                 from it is near the region.
                             </ChartNote>
                         )}
                         {idle.length > 0 && (
                             <ChartNote>
-                                No yard stays in this period: {idle.map((row) => `${row.code} ${row.name}`).join(', ')}.
+                                No yard visits in this period: {idle.map((row) => `${row.code} ${row.name}`).join(', ')}
+                                .
                             </ChartNote>
                         )}
                     </div>

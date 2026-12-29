@@ -6,7 +6,7 @@ import { dispatchDayStart } from '../../utils/dispatch/DispatchTimerUtility'
 /** Days before today each scoring period reaches back. */
 export const SCORE_PERIODS = { month: 29, today: 0, week: 6 }
 
-/** Each plant's yard stays over the period: how many there were, how many ran past `limitMinutes`
+/** Each plant's yard visits over the period: how many there were, how many ran past `limitMinutes`
  *  on the clock, and their average, longest and total minutes past it. Read again whenever
  *  `refreshKey` changes, which the page ties to each push from the yard feed. */
 export default function useDispatchScores(plantCodes, period, refreshKey, limitMinutes) {

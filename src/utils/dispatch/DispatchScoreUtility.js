@@ -1,15 +1,15 @@
-/** Share of yard stays that left the clock within the limit, as a whole percent. Null with no stays. */
+/** Share of yard visits that left the clock within the limit, as a whole percent. Null with no visits. */
 export function yardScore(visits, over) {
     return visits ? Math.round((100 * (visits - over)) / visits) : null
 }
 
 /** Points either side of the region's score within which a plant still counts as near it. */
 export const NEAR_POINTS = 10
-/** Fewer stays than this over a period, or a day, are too few to say much, so the page marks them. */
-export const FEW_STAYS = 10
-export const FEW_DAY_STAYS = 5
+/** Fewer visits than this over a period, or a day, are too few to say much, so the page marks them. */
+export const FEW_VISITS = 10
+export const FEW_DAY_VISITS = 5
 
-/** "14m" or "1h 05m". Time over the limit rounds up, so any stay past it shows. */
+/** "14m" or "1h 05m". Time over the limit rounds up, so any visit past it shows. */
 export function yardMinutes(minutes, roundUp = false) {
     const value = Number(minutes) || 0
     const total = roundUp ? Math.ceil(value) : Math.round(value)
@@ -17,12 +17,12 @@ export function yardMinutes(minutes, roundUp = false) {
     return `${Math.floor(total / 60)}h ${String(total % 60).padStart(2, '0')}m`
 }
 
-/** "68h", or "28m" under an hour, for time added up over many stays. */
+/** "68h", or "28m" under an hour, for time added up over many visits. */
 export function yardHours(minutes) {
     return minutes < 60 ? yardMinutes(minutes, true) : `${Math.round(minutes / 60).toLocaleString()}h`
 }
 
-/** One row per plant in the order given, with its score and its rank among the plants that had stays. Equal
+/** One row per plant in the order given, with its score and its rank among the plants that had visits. Equal
  *  scores rank by the least time over the limit. */
 export function yardScoreRows(plants, scores) {
     const rows = plants.map(({ plant_code: code, plant_name: name }) => {
@@ -47,7 +47,7 @@ export function yardScoreRows(plants, scores) {
     return rows
 }
 
-/** The rows added up. The score comes from the stays themselves, not from an average of plant scores. */
+/** The rows added up. The score comes from the visits themselves, not from an average of plant scores. */
 export function yardScoreSummary(rows) {
     const sum = (field) => rows.reduce((total, row) => total + row[field], 0)
     const visits = sum('visits')
@@ -62,7 +62,7 @@ export function yardScoreSummary(rows) {
 }
 
 /** The ranked rows, best first, each with how many points it is from the region's score and the `band` that puts it
- *  in: ahead, near or behind. Plants with no stays are left out. */
+ *  in: ahead, near or behind. Plants with no visits are left out. */
 export function yardStandings(rows, regionScore) {
     return rows
         .filter((row) => row.rank)
@@ -74,7 +74,7 @@ export function yardStandings(rows, regionScore) {
         })
 }
 
-/** Each plant's scores by day, and every day any plant had stays, oldest first, from `{ day, idle, plant_code,
+/** Each plant's scores by day, and every day any plant had visits, oldest first, from `{ day, idle, plant_code,
  *  visits }` rows. */
 export function yardScoreDays(data) {
     const byPlant = new Map()

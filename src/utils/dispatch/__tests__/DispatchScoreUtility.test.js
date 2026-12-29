@@ -9,7 +9,7 @@ const scores = new Map([
     ['404', { idle: 10, over_minutes: '4', visits: 100 }]
 ])
 
-it('ranks plants by score, then by the least time over, and leaves out a plant with no stays', () => {
+it('ranks plants by score, then by the least time over, and leaves out a plant with no visits', () => {
     expect(yardScoreRows(plants, scores).map(({ code, rank, score }) => [code, rank, score])).toEqual([
         ['401', 2, 90],
         ['402', 3, 50],
@@ -18,7 +18,7 @@ it('ranks plants by score, then by the least time over, and leaves out a plant w
     ])
 })
 
-it('scores the whole fleet from its stays, not from the plant scores', () => {
+it('scores the whole fleet from its visits, not from the plant scores', () => {
     expect(yardScoreSummary(yardScoreRows(plants, scores))).toEqual({
         over: 16,
         overMinutes: 53.5,
@@ -28,7 +28,7 @@ it('scores the whole fleet from its stays, not from the plant scores', () => {
     })
 })
 
-it('puts a plant ahead or behind from ten points off the region, and leaves out one with no stays', () => {
+it('puts a plant ahead or behind from ten points off the region, and leaves out one with no visits', () => {
     const standings = yardStandings(yardScoreRows(plants, scores), 80)
     expect(standings.map(({ band, code, gap }) => [code, gap, band])).toEqual([
         ['404', 10, 'ahead'],

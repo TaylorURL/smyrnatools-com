@@ -28,10 +28,10 @@ export default function YardScoreDialog({ days, limit, onClose, region, row, sco
                     <Stat
                         label={`Over ${limit} Minutes`}
                         value={fmtInt(row.over)}
-                        hint={`of ${fmtInt(row.visits)} ${row.visits === 1 ? 'stay' : 'stays'}`}
+                        hint={`of ${fmtInt(row.visits)} ${row.visits === 1 ? 'visit' : 'visits'}`}
                     />
                     <Stat
-                        label="Average Stay"
+                        label="Average Yard Time"
                         value={yardMinutes(row.average)}
                         hint={`longest ${yardMinutes(row.longest)}`}
                     />
@@ -40,7 +40,7 @@ export default function YardScoreDialog({ days, limit, onClose, region, row, sco
                 {days.length > 0 && (
                     <div className="flex flex-col gap-2">
                         <h3 className="m-0 font-heading text-[15px] font-semibold text-text-primary">
-                            Stays Under {limit} Minutes by Day
+                            Visits Under {limit} Minutes by Day
                         </h3>
                         <p className="m-0 text-[12px] text-text-secondary">
                             Last 30 days. The line is the region at {region}%.
@@ -73,8 +73,8 @@ export default function YardScoreDialog({ days, limit, onClose, region, row, sco
                                     </span>
                                     <span className="text-right text-text-secondary">
                                         {entry
-                                            ? `${fmtInt(entry.visits)} ${entry.visits === 1 ? 'stay' : 'stays'}`
-                                            : 'No stays'}
+                                            ? `${fmtInt(entry.visits)} ${entry.visits === 1 ? 'visit' : 'visits'}`
+                                            : 'No visits'}
                                     </span>
                                 </div>
                             )
