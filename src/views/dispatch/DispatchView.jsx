@@ -136,6 +136,23 @@ function ShutDownFilm({ shown }) {
     )
 }
 
+/** Puts every flashing row on the same beat, whenever each one started. */
+function flashTogether(film) {
+    for (const animation of film?.getAnimations?.() || []) animation.startTime = 0
+}
+
+/** A slight red flash over the whole row of a plant that is behind while trucks sit idle in its yard. It fills
+ *  the row the way ShutDownFilm does, and holds a steady tint for anyone who has motion turned down. */
+function IdleWhileBehindFilm() {
+    return (
+        <span
+            ref={flashTogether}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-status-danger/15 animate-row-flash motion-reduce:animate-none motion-reduce:opacity-60"
+        />
+    )
+}
+
 function PlantRow({ plant, shutDown, yard, sites, late, rotation, rate, yards, aujsLive, mixerInfo, now }) {
     const ordered = yards?.[plant.plant_code]
     const noOrders = aujsLive && !!yards && !ordered
@@ -198,6 +215,7 @@ function PlantRow({ plant, shutDown, yard, sites, late, rotation, rate, yards, a
             <td data-label="Loaded per Hour" className="px-3 py-1 align-top">
                 <DispatchLoadingRateCell rate={rate} />
                 <ShutDownFilm shown={shutDown} />
+                {late.length > 0 && rotation?.idle > 0 && <IdleWhileBehindFilm />}
             </td>
         </tr>
     )
