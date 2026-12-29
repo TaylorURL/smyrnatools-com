@@ -16,11 +16,11 @@ function centralClock(date) {
     return { minutes: Number(get('hour')) * 60 + Number(get('minute')) }
 }
 
-/** Midnight plant time at the start of the day `daysBack` days before `now`. */
-export function dispatchDayStart(now, daysBack = 0) {
-    const date = new Date(now)
-    const sinceMidnight = centralClock(date).minutes * 60000 + date.getSeconds() * 1000 + date.getMilliseconds()
-    return new Date(date.getTime() - sinceMidnight - daysBack * 86400000)
+/** Midnight plant time at the start of an ISO day. 6 AM UTC is midnight or 1 AM there, so a clock change later that
+ *  day never moves it. */
+export function centralDayStart(day) {
+    const date = new Date(`${day}T06:00:00Z`)
+    return new Date(date.getTime() - centralClock(date).minutes * 60000)
 }
 
 /** Every day, 6 AM to 5 PM plant time. */

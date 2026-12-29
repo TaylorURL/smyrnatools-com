@@ -1,7 +1,8 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import { FEW_DAY_STAYS } from '../../../utils/dispatch/DispatchScoreUtility'
+import { dayLabel } from '../../../utils/dispatch/DispatchPeriodUtility'
+import { FEW_DAY_VISITS } from '../../../utils/dispatch/DispatchScoreUtility'
 
 /** How a plant stands against the region, in the order the page lists them. */
 export const YARD_BANDS = [
@@ -12,11 +13,6 @@ export const YARD_BANDS = [
 
 export const bandColor = (id) => YARD_BANDS.find((band) => band.id === id).color
 export const dayColor = (score, region) => (score >= region ? 'var(--status-active)' : 'var(--status-danger)')
-
-/** "Dec 28" for "2026-12-28", whatever time zone the browser is in. */
-export function dayLabel(day) {
-    return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { day: 'numeric', month: 'short', timeZone: 'UTC' })
-}
 
 /** Where a score sits from 0 to 100, joined to the region's line so the side and the distance both show. */
 export function ScoreTrack({ band, region, score }) {
@@ -44,13 +40,13 @@ export function ScoreTrack({ band, region, score }) {
     )
 }
 
-/** A small bar per day, as tall as the day's score. A day with few stays is faint. */
+/** A small bar per day, as tall as the day's score. A day with few visits is faint. */
 export function DayBars({ days, region, scores }) {
     return (
         <span aria-hidden="true" className="flex h-7 items-end gap-1">
             {days.map((day) => {
                 const entry = scores?.get(day)
-                const title = entry ? `${entry.score}%, ${entry.visits} yard stays` : 'No yard stays'
+                const title = entry ? `${entry.score}%, ${entry.visits} yard visits` : 'No yard visits'
                 return (
                     <span
                         key={day}
@@ -63,7 +59,7 @@ export function DayBars({ days, region, scores }) {
                                 style={{
                                     background: dayColor(entry.score, region),
                                     height: `${Math.max(entry.score, 5)}%`,
-                                    opacity: entry.visits < FEW_DAY_STAYS ? 0.35 : 0.85
+                                    opacity: entry.visits < FEW_DAY_VISITS ? 0.35 : 0.85
                                 }}
                             />
                         )}
