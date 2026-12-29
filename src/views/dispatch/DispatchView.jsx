@@ -2,22 +2,24 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import { LoadingRows, NoPlants } from '../../components/dispatch/DispatchBoardStates'
 import DispatchColumnHead from '../../components/dispatch/DispatchColumnHead'
+import DispatchDelayedTrucks from '../../components/dispatch/DispatchDelayedTrucks'
+import DispatchFullScreenButton from '../../components/dispatch/DispatchFullScreenButton'
 import DispatchLoadingRateCell from '../../components/dispatch/DispatchLoadingRateCell'
 import DispatchPlantName from '../../components/dispatch/DispatchPlantName'
 import DispatchPlantStatus from '../../components/dispatch/DispatchPlantStatus'
 import DispatchRotationCell from '../../components/dispatch/DispatchRotationCell'
 import { BoardNumber, BoardSwitch, SettingsHeading, SettingsMenu } from '../../components/dispatch/DispatchSettingsMenu'
 import DispatchStageLegend from '../../components/dispatch/DispatchStageLegend'
-import DispatchYardChips, { MoreButton } from '../../components/dispatch/DispatchYardChips'
+import DispatchYardChips from '../../components/dispatch/DispatchYardChips'
 import PageHeader from '../../components/layout/PageHeader'
 import TabFadeIn from '../../components/layout/TabFadeIn'
+import useDispatchFullScreen from '../../hooks/dispatch/useDispatchFullScreen'
 import useDispatchYard from '../../hooks/dispatch/useDispatchYard'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import {
     aujsState,
     compareTrucks,
     elapsedMs,
-    formatClockTime,
     isOnYardClock,
     isSameDispatchDay,
     isShutDownForDay,
@@ -44,21 +46,6 @@ const TABS = [
     { id: 'live', label: 'Live' },
     { id: 'statistics', label: 'Statistics' }
 ]
-
-/** A list kept to one line: its first row, with a More button at the end of that row that opens the
- *  rest, and Show Less at the end of the last row to close them. */
-function InlineMoreList({ items, itemKey, itemTitle, renderItem }) {
-    const [open, setOpen] = useState(false)
-    const shown = open ? items : items.slice(0, 1)
-    return shown.map((item, index) => (
-        <div key={itemKey(item)} className="flex flex-wrap items-baseline gap-x-2 text-[13px]" title={itemTitle(item)}>
-            {renderItem(item)}
-            {items.length > 1 && index === shown.length - 1 && (
-                <MoreButton open={open} hidden={items.length - 1} onToggle={() => setOpen(!open)} />
-            )}
-        </div>
-    ))
-}
 
 /** Scrolling areas narrower than this leave the board's card under the 860px where index.css stacks
  *  its plants: 860 plus the page's gutters and the card's border. */
@@ -88,13 +75,6 @@ function byPlantCode(a, b) {
 
 /** A mixer stopped at one job site this long is listed under its plant. */
 const JOB_SITE_LIMIT_MS = 60 * 60 * 1000
-
-/** "47m" or "1h 05m". */
-function shortDuration(ms) {
-    const minutes = Math.max(0, Math.round(ms / 60000))
-    if (minutes < 60) return `${minutes}m`
-    return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`
-}
 
 /** Saves the yard score's limit for everybody. The new value comes back to every open page on the feed row. */
 async function saveScoreMinutes(minutes) {
@@ -147,7 +127,7 @@ function IdleWhileBehindFilm() {
     )
 }
 
-function PlantRow({ plant, shutDown, yard, sites, late, rotation, rate, yards, aujsLive, mixerInfo, now }) {
+function PlantRow({ plant, shutDown, yard, sites, late, rotation, rate, yards, aujsLive, mixerInfo, now, showAll }) {
     const ordered = yards?.[plant.plant_code]
     const noOrders = aujsLive && !!yards && !ordered
     const complete = aujsLive && !!ordered && ordered.remaining <= 0
@@ -165,31 +145,19 @@ function PlantRow({ plant, shutDown, yard, sites, late, rotation, rate, yards, a
             </td>
             <td data-label="In Yard" className="px-3 py-1 align-top">
                 {chips.length ? (
-                    <DispatchYardChips chips={chips} stages={stages} mixerInfo={mixerInfo} now={now} />
+                    <DispatchYardChips
+                        chips={chips}
+                        stages={stages}
+                        mixerInfo={mixerInfo}
+                        now={now}
+                        showAll={showAll}
+                    />
                 ) : (
                     <span className="text-[13px] text-text-secondary">Yard Clear</span>
                 )}
             </td>
             <td data-label="Delayed Operators" className="px-3 py-1 align-top">
-                {sites.length ? (
-                    <InlineMoreList
-                        items={sites}
-                        itemKey={(truck) => truck.samsara_id}
-                        itemTitle={(truck) =>
-                            `${mixerInfo.get(truck.mixer_id)?.operatorName || 'No operator'}, ${truck.site_address || 'job site'}, since ${formatClockTime(truck.site_since)}`
-                        }
-                        renderItem={(truck) => (
-                            <>
-                                <span className="min-w-9 shrink-0 font-mono text-text-primary">{truck.truck_name}</span>
-                                <span className="font-medium tabular-nums text-status-danger">
-                                    {shortDuration(now - new Date(truck.site_since).getTime())}
-                                </span>
-                            </>
-                        )}
-                    />
-                ) : (
-                    <span className="text-[13px] text-text-secondary">None</span>
-                )}
+                <DispatchDelayedTrucks trucks={sites} mixerInfo={mixerInfo} now={now} showAll={showAll} />
             </td>
             <td data-label="Status" className="px-3 py-1 align-top">
                 <DispatchPlantStatus running={!!rotation?.trucks.length} yardsLeft={ordered?.remaining}>
@@ -231,11 +199,13 @@ function Count({ label, value, tone }) {
 
 /** Every plant on one row: its trucks in rotation, trucks waiting in its yard on a clock that turns
  *  red at 20 minutes, its mixers on one job site over an hour, its status against the AUJS
- *  schedule, and what it loads an hour. Sized to fit one screen. */
+ *  schedule, and what it loads an hour. Sized to fit one screen; Full Screen scales it until every plant and
+ *  truck shows with nothing to scroll. */
 export default function DispatchView() {
     const { preferences } = usePreferences()
     const { feed, isLoading, mixerInfo, now, plants, trucks } = useDispatchYard(preferences.selectedRegion?.code || '')
     const [fitRef, screenHeight] = useFitToScreen()
+    const { boxRef, contentRef, enter, exit, isFull } = useDispatchFullScreen()
     const [showParked, setShowParked] = useState(() => localStorage.getItem(SHOW_PARKED_KEY) === 'true')
     const scoreMinutes = feed?.score_minutes ?? DEFAULT_SCORE_MINUTES
 
@@ -342,6 +312,34 @@ export default function DispatchView() {
     const stageUnknown = orderedPlants.some((p) => rotationByPlant.get(String(p.plant_code).toUpperCase())?.yard)
     const danger = (n) => (n ? 'text-status-danger' : undefined)
 
+    const actions = (
+        <>
+            <SettingsMenu>
+                <SettingsHeading>Show on the Board</SettingsHeading>
+                <BoardSwitch
+                    label="Parked Trucks"
+                    count={parkedCount}
+                    checked={showParked}
+                    onChange={changeShowParked}
+                />
+                {feed?.score_minutes && (
+                    <>
+                        <SettingsHeading>Yard Efficiency for Everyone</SettingsHeading>
+                        <BoardNumber
+                            label="Counts Visits Under"
+                            unit="minutes"
+                            value={scoreMinutes}
+                            min={1}
+                            max={120}
+                            onChange={saveScoreMinutes}
+                        />
+                    </>
+                )}
+            </SettingsMenu>
+            <DispatchFullScreenButton isFull={isFull} onClick={isFull ? exit : enter} />
+        </>
+    )
+
     return (
         <div
             ref={fitRef}
@@ -349,137 +347,130 @@ export default function DispatchView() {
             // eslint-disable-next-line react/forbid-dom-props
             style={fitHeight ? { height: fitHeight } : undefined}
         >
-            <PageHeader
-                title="Dispatch"
-                actions={
-                    tab === 'live' && (
-                        <SettingsMenu>
-                            <SettingsHeading>Show on the Board</SettingsHeading>
-                            <BoardSwitch
-                                label="Parked Trucks"
-                                count={parkedCount}
-                                checked={showParked}
-                                onChange={changeShowParked}
+            <div ref={boxRef} className={isFull ? 'fixed inset-0 z-panel overflow-hidden bg-bg-secondary' : 'contents'}>
+                <div ref={contentRef} className={isFull ? 'absolute left-0 top-0 origin-top-left' : 'contents'}>
+                    {!isFull && (
+                        <PageHeader
+                            title="Dispatch"
+                            actions={tab === 'live' && actions}
+                            tabs={TABS}
+                            activeTab={tab}
+                            onTabChange={changeTab}
+                        />
+                    )}
+                    {tab === 'statistics' ? (
+                        <TabFadeIn animationKey="statistics" className="flex flex-1 flex-col">
+                            <DispatchStatisticsView
+                                isLoading={isLoading}
+                                limit={scoreMinutes}
+                                plants={orderedPlants}
+                                refreshKey={feed?.last_push_at}
                             />
-                            {feed?.score_minutes && (
-                                <>
-                                    <SettingsHeading>Yard Efficiency for Everyone</SettingsHeading>
-                                    <BoardNumber
-                                        label="Counts Visits Under"
-                                        unit="minutes"
-                                        value={scoreMinutes}
-                                        min={1}
-                                        max={120}
-                                        onChange={saveScoreMinutes}
+                        </TabFadeIn>
+                    ) : (
+                        <TabFadeIn animationKey="live" className="flex min-h-0 flex-1 flex-col">
+                            <div className="flex shrink-0 items-center gap-4 px-4 pb-3 pt-3 md:px-6">
+                                <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-4 gap-y-1 xl:gap-x-8">
+                                    <Count label="Total Yardage" value={yardage('total')} />
+                                    <Count label="Remaining Yardage" value={yardage('remaining')} />
+                                    <Count label="Trucks in Rotation" value={rotationTotal} />
+                                    <Count label="Plants Behind Schedule" value={behind} tone={danger(behind)} />
+                                    <Count
+                                        label="Trucks Delayed (1+ Hour on Site)"
+                                        value={siteCount}
+                                        tone={danger(siteCount)}
                                     />
-                                </>
-                            )}
-                        </SettingsMenu>
-                    )
-                }
-                tabs={TABS}
-                activeTab={tab}
-                onTabChange={changeTab}
-            />
-            {tab === 'statistics' ? (
-                <TabFadeIn animationKey="statistics" className="flex flex-1 flex-col">
-                    <DispatchStatisticsView
-                        isLoading={isLoading}
-                        limit={scoreMinutes}
-                        plants={orderedPlants}
-                        refreshKey={feed?.last_push_at}
-                    />
-                </TabFadeIn>
-            ) : (
-                <TabFadeIn animationKey="live" className="flex min-h-0 flex-1 flex-col">
-                    <div className="flex shrink-0 flex-wrap items-baseline gap-x-4 gap-y-1 px-4 pb-3 pt-3 xl:gap-x-8 md:px-6">
-                        <Count label="Total Yardage" value={yardage('total')} />
-                        <Count label="Remaining Yardage" value={yardage('remaining')} />
-                        <Count label="Trucks in Rotation" value={rotationTotal} />
-                        <Count label="Plants Behind Schedule" value={behind} tone={danger(behind)} />
-                        <Count label="Trucks Delayed (1+ Hour on Site)" value={siteCount} tone={danger(siteCount)} />
-                        <DispatchStageLegend showYard={stageUnknown} />
-                    </div>
-                    <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 md:px-6">
-                        {!isLoading && orderedPlants.length === 0 ? (
-                            <NoPlants />
-                        ) : (
-                            <section
-                                aria-label="Live"
-                                tabIndex={0}
-                                className="dispatch-board min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-card border border-border-light bg-bg-primary animate-fade-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
-                            >
-                                <table className="w-full border-collapse">
-                                    <thead className="sticky top-0 z-[1] bg-bg-primary">
-                                        <tr>
-                                            <DispatchColumnHead
-                                                className="w-[min(198px,13cqw)] pl-4"
-                                                label="Plant"
-                                                note="Number and name"
-                                            />
-                                            <DispatchColumnHead
-                                                className="w-[min(234px,16cqw)]"
-                                                label="Trucks in Rotation"
-                                                note="Running now, by stage"
-                                            />
-                                            <DispatchColumnHead label="In Yard" note="Longest wait first" />
-                                            <DispatchColumnHead
-                                                className="w-[min(185px,11.6cqw)]"
-                                                label="Delayed Operators"
-                                                note="Over 1 hour on site"
-                                            />
-                                            <DispatchColumnHead
-                                                className="w-[min(210px,13cqw)]"
-                                                label="Status"
-                                                note="Against the schedule"
-                                            />
-                                            <DispatchColumnHead
-                                                className="w-[min(234px,11cqw)]"
-                                                label="Loaded per Hour"
-                                                note="Yards and trucks today"
-                                            />
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {isLoading && <LoadingRows labels={COLUMNS} />}
-                                        {!isLoading &&
-                                            orderedPlants.map((plant) => {
-                                                const yard = yardByPlant.get(plant.plant_code) || empty
-                                                const rotation = rotationByPlant.get(
-                                                    String(plant.plant_code).toUpperCase()
-                                                )
-                                                return (
-                                                    <PlantRow
-                                                        key={plant.plant_code}
-                                                        plant={plant}
-                                                        yard={{ ...yard, parkedShown: showParked ? yard.parked : [] }}
-                                                        sites={
-                                                            sitesByPlant.get(String(plant.plant_code).toUpperCase()) ||
-                                                            []
-                                                        }
-                                                        late={lateByPlant.get(plant.plant_code) || []}
-                                                        yards={yards}
-                                                        rotation={rotation}
-                                                        shutDown={isShutDownForDay(
-                                                            feed,
-                                                            plant.plant_code,
-                                                            !!rotation?.trucks.length,
-                                                            now
-                                                        )}
-                                                        rate={loadingRate(feed, plant.plant_code, now)}
-                                                        aujsLive={aujs === 'live'}
-                                                        mixerInfo={mixerInfo}
-                                                        now={now}
+                                    <DispatchStageLegend showYard={stageUnknown} />
+                                </div>
+                                {isFull && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+                            </div>
+                            <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 md:px-6">
+                                {!isLoading && orderedPlants.length === 0 ? (
+                                    <NoPlants />
+                                ) : (
+                                    <section
+                                        aria-label="Live"
+                                        tabIndex={isFull ? undefined : 0}
+                                        className="dispatch-board min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-card border border-border-light bg-bg-primary animate-fade-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
+                                    >
+                                        <table className="w-full border-collapse">
+                                            <thead className="sticky top-0 z-[1] bg-bg-primary">
+                                                <tr>
+                                                    <DispatchColumnHead
+                                                        className="w-[min(198px,13cqw)] pl-4"
+                                                        label="Plant"
+                                                        note="Number and name"
                                                     />
-                                                )
-                                            })}
-                                    </tbody>
-                                </table>
-                            </section>
-                        )}
-                    </div>
-                </TabFadeIn>
-            )}
+                                                    <DispatchColumnHead
+                                                        className="w-[min(234px,16cqw)]"
+                                                        label="Trucks in Rotation"
+                                                        note="Running now, by stage"
+                                                    />
+                                                    <DispatchColumnHead label="In Yard" note="Longest wait first" />
+                                                    <DispatchColumnHead
+                                                        className="w-[min(185px,11.6cqw)]"
+                                                        label="Delayed Operators"
+                                                        note="Over 1 hour on site"
+                                                    />
+                                                    <DispatchColumnHead
+                                                        className="w-[min(210px,13cqw)]"
+                                                        label="Status"
+                                                        note="Against the schedule"
+                                                    />
+                                                    <DispatchColumnHead
+                                                        className="w-[min(234px,11cqw)]"
+                                                        label="Loaded per Hour"
+                                                        note="Yards and trucks today"
+                                                    />
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {isLoading && <LoadingRows labels={COLUMNS} />}
+                                                {!isLoading &&
+                                                    orderedPlants.map((plant) => {
+                                                        const yard = yardByPlant.get(plant.plant_code) || empty
+                                                        const rotation = rotationByPlant.get(
+                                                            String(plant.plant_code).toUpperCase()
+                                                        )
+                                                        return (
+                                                            <PlantRow
+                                                                key={plant.plant_code}
+                                                                plant={plant}
+                                                                yard={{
+                                                                    ...yard,
+                                                                    parkedShown: showParked ? yard.parked : []
+                                                                }}
+                                                                sites={
+                                                                    sitesByPlant.get(
+                                                                        String(plant.plant_code).toUpperCase()
+                                                                    ) || []
+                                                                }
+                                                                late={lateByPlant.get(plant.plant_code) || []}
+                                                                yards={yards}
+                                                                rotation={rotation}
+                                                                shutDown={isShutDownForDay(
+                                                                    feed,
+                                                                    plant.plant_code,
+                                                                    !!rotation?.trucks.length,
+                                                                    now
+                                                                )}
+                                                                rate={loadingRate(feed, plant.plant_code, now)}
+                                                                aujsLive={aujs === 'live'}
+                                                                mixerInfo={mixerInfo}
+                                                                now={now}
+                                                                showAll={isFull}
+                                                            />
+                                                        )
+                                                    })}
+                                            </tbody>
+                                        </table>
+                                    </section>
+                                )}
+                            </div>
+                        </TabFadeIn>
+                    )}
+                </div>
+            </div>
         </div>
     )
 }

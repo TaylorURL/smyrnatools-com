@@ -50,15 +50,17 @@ export function MoreButton({ open, hidden, onToggle }) {
 }
 
 /** A plant's trucks in the yard, longest first, on one line however narrow the column: as many as fit, up
- *  to three, and the rest behind More. */
-export default function DispatchYardChips({ chips, stages, mixerInfo, now }) {
+ *  to three, and the rest behind More. `showAll` shows every truck instead, on more lines when it has to. */
+export default function DispatchYardChips({ chips, stages, mixerInfo, now, showAll }) {
     const [open, setOpen] = useState(false)
     const [ref, perLine] = useCardsPerLine(chips.length)
-    const hidden = chips.length - perLine
-    const shown = open ? chips : chips.slice(0, perLine)
+    const hidden = showAll ? 0 : chips.length - perLine
+    const shown = open || showAll ? chips : chips.slice(0, perLine)
     return (
         <div ref={ref} className={open && hidden > 0 ? '' : 'flex items-center gap-x-1'}>
-            <div className={`grid min-w-0 flex-1 items-center gap-1 ${COLUMNS_CLS[perLine]}`}>
+            <div
+                className={`grid min-w-0 flex-1 items-center gap-1 ${showAll ? 'grid-cols-[repeat(auto-fill,150px)]' : COLUMNS_CLS[perLine]}`}
+            >
                 {shown.map(([truck, kind]) => (
                     <DispatchYardChip
                         key={truck.samsara_id}
