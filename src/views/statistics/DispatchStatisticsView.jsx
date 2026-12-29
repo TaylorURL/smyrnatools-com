@@ -2,8 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react'
 
 import Switcher from '../../components/layout/Switcher'
 import TabFadeIn from '../../components/layout/TabFadeIn'
+import useDispatchScoreDays from '../../hooks/dispatch/useDispatchScoreDays'
 import useDispatchScores from '../../hooks/dispatch/useDispatchScores'
-import { yardScoreRows, yardScoreSummary } from '../../utils/dispatch/DispatchScoreUtility'
+import { yardScoreRows, yardScoreSummary, yardStandings } from '../../utils/dispatch/DispatchScoreUtility'
 import { DispatchStatisticsKPIStrip } from './parts/DispatchStatisticsKPIStrip'
 import { DispatchStatisticsYardScoresPage } from './parts/DispatchStatisticsYardScoresPage'
 import { StatisticsPlantFilter } from './parts/StatisticsControls'
@@ -24,12 +25,12 @@ const SECTIONS = [
         Page: DispatchStatisticsYardScoresPage,
         describe: (limit) => `How often each plant gets trucks back out of its yard in under ${limit} minutes.`,
         id: 'yardScores',
-        label: 'Yard Scores'
+        label: 'Yard Efficiency'
     }
 ]
 
 /** Statistics for Dispatch, laid out like the asset statistics. The period and plant at the top apply to every
- *  section; a plant keeps its rank among all plants when it is the only one shown. */
+ *  section; the headline figures stay the region's, and a plant keeps its rank among all plants. */
 export default function DispatchStatisticsView({ isLoading, limit, plants, refreshKey }) {
     const [activeSection, setActiveSection] = useState(SECTIONS[0].id)
     const [selectedPlant, setSelectedPlant] = useState('')
@@ -46,11 +47,11 @@ export default function DispatchStatisticsView({ isLoading, limit, plants, refre
     const plantNames = useMemo(() => new Map(plants.map((plant) => [plant.plant_code, plant.plant_name])), [plants])
     const { scores, isLoading: scoresLoading } = useDispatchScores(plantCodes, period, refreshKey, limit)
 
-    const rows = useMemo(
-        () => yardScoreRows(plants, scores).filter((row) => !selectedPlant || row.code === selectedPlant),
-        [plants, scores, selectedPlant]
-    )
+    const rows = useMemo(() => yardScoreRows(plants, scores), [plants, scores])
     const summary = useMemo(() => yardScoreSummary(rows), [rows])
+    const standings = useMemo(() => yardStandings(rows, summary.score), [rows, summary])
+    // The feed pushes every few seconds; the days are read again every ten minutes of it.
+    const scoreDays = useDispatchScoreDays(plantCodes, refreshKey?.slice(0, 15), limit)
 
     // A plant that leaves the region in view would otherwise keep filtering the page down to nothing.
     useEffect(() => {
@@ -85,7 +86,7 @@ export default function DispatchStatisticsView({ isLoading, limit, plants, refre
                     />
                 </div>
 
-                <KPIStrip limit={limit} summary={summary} />
+                <KPIStrip limit={limit} standings={standings} summary={summary} />
 
                 <StatisticsSectionTabs activeSection={activeSection} onSelect={setActiveSection} sections={sections} />
 
@@ -98,7 +99,14 @@ export default function DispatchStatisticsView({ isLoading, limit, plants, refre
                             </h2>
                             <span className="text-[13px] text-text-secondary">{describe(limit)}</span>
                         </div>
-                        <Page limit={limit} rows={rows} />
+                        <Page
+                            limit={limit}
+                            rows={rows}
+                            scoreDays={scoreDays}
+                            selectedPlant={selectedPlant}
+                            standings={standings}
+                            summary={summary}
+                        />
                     </TabFadeIn>
                 </div>
             </div>

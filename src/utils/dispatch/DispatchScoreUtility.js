@@ -3,12 +3,11 @@ export function yardScore(visits, over) {
     return visits ? Math.round((100 * (visits - over)) / visits) : null
 }
 
-export function yardScoreTone(score) {
-    if (score === null) return 'var(--text-secondary)'
-    if (score >= 90) return 'var(--status-active)'
-    if (score >= 75) return 'var(--notice-warning-strong)'
-    return 'var(--status-danger)'
-}
+/** Points either side of the region's score within which a plant still counts as near it. */
+export const NEAR_POINTS = 10
+/** Fewer stays than this over a period, or a day, are too few to say much, so the page marks them. */
+export const FEW_STAYS = 10
+export const FEW_DAY_STAYS = 5
 
 /** "14m" or "1h 05m". Time over the limit rounds up, so any stay past it shows. */
 export function yardMinutes(minutes, roundUp = false) {
@@ -16,6 +15,11 @@ export function yardMinutes(minutes, roundUp = false) {
     const total = roundUp ? Math.ceil(value) : Math.round(value)
     if (total < 60) return `${total}m`
     return `${Math.floor(total / 60)}h ${String(total % 60).padStart(2, '0')}m`
+}
+
+/** "68h", or "28m" under an hour, for time added up over many stays. */
+export function yardHours(minutes) {
+    return minutes < 60 ? yardMinutes(minutes, true) : `${Math.round(minutes / 60).toLocaleString()}h`
 }
 
 /** One row per plant in the order given, with its score and its rank among the plants that had stays. Equal
@@ -55,4 +59,28 @@ export function yardScoreSummary(rows) {
         score: yardScore(visits, over),
         visits
     }
+}
+
+/** The ranked rows, best first, each with how many points it is from the region's score and the `band` that puts it
+ *  in: ahead, near or behind. Plants with no stays are left out. */
+export function yardStandings(rows, regionScore) {
+    return rows
+        .filter((row) => row.rank)
+        .sort((a, b) => a.rank - b.rank)
+        .map((row) => {
+            const gap = row.score - regionScore
+            const band = Math.abs(gap) < NEAR_POINTS ? 'near' : gap > 0 ? 'ahead' : 'behind'
+            return { ...row, band, gap }
+        })
+}
+
+/** Each plant's scores by day, and every day any plant had stays, oldest first, from `{ day, idle, plant_code,
+ *  visits }` rows. */
+export function yardScoreDays(data) {
+    const byPlant = new Map()
+    for (const { day, idle, plant_code: code, visits } of data) {
+        if (!byPlant.has(code)) byPlant.set(code, new Map())
+        byPlant.get(code).set(day, { score: yardScore(visits, idle), visits })
+    }
+    return { byPlant, days: [...new Set(data.map((row) => row.day))].sort() }
 }
