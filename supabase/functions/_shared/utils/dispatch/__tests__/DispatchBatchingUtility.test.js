@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { LOADING_SPOTS } from '../../../constants/dispatch/LoadingSpotConstants.ts'
-import { batchingByPlant, mergeLoads, spotStayChanges, spotUnder } from '../DispatchBatchingUtility.ts'
+import { batchingByPlant, mergeLoads, spotStayChanges, spotUnder, ticketedLoads } from '../DispatchBatchingUtility.ts'
 
 const at = (time) => new Date(`2026-01-05T${time.length === 5 ? `${time}:00` : time}-06:00`).toISOString()
 const load = (truck, ticketed, finished, side = '14001', plant = '401') => ({
@@ -46,7 +46,10 @@ describe('batchingByPlant', () => {
             stay('8552', '13:28:04', '13:34:30')
         ]
         expect(batchingByPlant(loads, stays)).toEqual({
-            401: { fastBatched: { no: 5, yes: 1 }, preLoaded: { no: 1, yes: 2 } }
+            401: {
+                fastBatched: { loads: 6, missing: 0, no: 5, yes: 1 },
+                preLoaded: { loads: 6, missing: 0, no: 1, yes: 2 }
+            }
         })
     })
 
@@ -57,15 +60,15 @@ describe('batchingByPlant', () => {
         ]
         const stays = [stay('1', '07:58', '08:10', '14003'), stay('2', '08:03', '08:12', '14004')]
         expect(batchingByPlant(loads, stays)[403]).toEqual({
-            fastBatched: { no: 2, yes: 0 },
-            preLoaded: { no: 2, yes: 0 }
+            fastBatched: { loads: 2, missing: 0, no: 2, yes: 0 },
+            preLoaded: { loads: 2, missing: 0, no: 2, yes: 0 }
         })
     })
 
     const preLoadedOf = (loads, stays, plant) => batchingByPlant(loads, stays)[plant].preLoaded
 
     it('finds the stay when AUJS finishes a load long after the truck drove off', () => {
-        expect(preLoadedOf([load('1', '08:00', '08:25')], [stay('1', '08:05', '08:14')], 401)).toEqual({
+        expect(preLoadedOf([load('1', '08:00', '08:25')], [stay('1', '08:05', '08:14')], 401)).toMatchObject({
             no: 0,
             yes: 1
         })
@@ -74,15 +77,28 @@ describe('batchingByPlant', () => {
     it('counts a truck waiting right behind the one loading as pulled in once that one leaves', () => {
         const loads = [load('1', '07:40', '08:01'), load('2', '08:01', '08:12')]
         const stays = [stay('1', '07:45', '08:03'), stay('2', '07:59', '08:12')]
-        expect(preLoadedOf(loads, stays, 401)).toEqual({ no: 0, yes: 2 })
+        expect(preLoadedOf(loads, stays, 401)).toMatchObject({ no: 0, yes: 2 })
         const conroe = [load('1', '07:40', '08:01', '14008B', '408'), load('2', '08:01', '08:12', '14008', '408')]
         const shared = stays.map((s) => ({ ...s, spot: '14008' }))
-        expect(preLoadedOf(conroe, shared, 408)).toEqual({ no: 1, yes: 1 })
+        expect(preLoadedOf(conroe, shared, 408)).toMatchObject({ no: 1, yes: 1 })
     })
 
     it('looks at the other side of Baytown when the truck never stood at its own', () => {
         const loads = [load('1', '08:00', '08:12', '14004', '403')]
-        expect(preLoadedOf(loads, [stay('1', '08:04', '08:12', '14003')], 403)).toEqual({ no: 0, yes: 1 })
+        expect(preLoadedOf(loads, [stay('1', '08:04', '08:12', '14003')], 403)).toMatchObject({ no: 0, yes: 1 })
+    })
+
+    it('counts a yes told without the times a no would have needed as missing them', () => {
+        const loads = [load('1', '07:00', null), load('2', '08:00', '08:20'), load('3', '08:11', '08:32')]
+        expect(batchingByPlant(loads, [])[401]).toEqual({
+            fastBatched: { loads: 3, missing: 2, no: 0, yes: 1 },
+            preLoaded: { loads: 3, missing: 3, no: 0, yes: 1 }
+        })
+    })
+
+    it('leaves out loads from before the live feed starts, when no finish time could come in', () => {
+        const loads = [load('1', '05:00', null), load('2', '05:30', null), load('3', '07:00', '07:10')]
+        expect(batchingByPlant(loads, [])[401].fastBatched).toEqual({ loads: 1, missing: 1, no: 0, yes: 0 })
     })
 
     it('gives no pre-loading at a plant with no known loading spot', () => {
@@ -92,13 +108,21 @@ describe('batchingByPlant', () => {
     it('does not guess when a load ahead has no finish time, or the arrival was missed', () => {
         const loads = [load('1', '08:00', null), load('2', '08:05', '08:20')]
         expect(batchingByPlant(loads, [stay('2', '08:10', '08:20', '14001', false)])[401]).toEqual({
-            fastBatched: { no: 0, yes: 0 },
-            preLoaded: { no: 0, yes: 0 }
+            fastBatched: { loads: 2, missing: 2, no: 0, yes: 0 },
+            preLoaded: { loads: 2, missing: 2, no: 0, yes: 0 }
         })
     })
 })
 
 describe('mergeLoads', () => {
+    it('keeps one load when AUJS drops the seconds from its ticket time', () => {
+        const reading = (iso) => ({ tickets: [{ orderId: 1, plant: '14001 - LONGHORN', trucks: { TX8505: iso } }] })
+        const codes = new Map([['14001', '401']])
+        const now = new Date(at('09:00'))
+        const first = ticketedLoads(reading(at('08:35:54')), codes, now)
+        expect(mergeLoads(first, ticketedLoads(reading(at('08:35')), codes, now), {}).changed).toEqual([])
+    })
+
     it("gives a finish time to the truck's last ticket before it, and keeps the earliest", () => {
         const saved = [load('26', '08:00', '08:08')]
         const { changed } = mergeLoads(saved, [load('26', '10:00', null)], { BAY26: at('10:09') })

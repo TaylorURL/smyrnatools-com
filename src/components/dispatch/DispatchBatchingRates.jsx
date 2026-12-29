@@ -17,7 +17,11 @@ export default function DispatchBatchingRates({ batching }) {
                     <div
                         key={key}
                         className="contents"
-                        title={score ? `${score.yes} of ${score.loads} loads ${meaning}` : undefined}
+                        title={
+                            score
+                                ? `${score.yes} of ${score.loads} loads ${meaning}`
+                                : 'Not enough loads with times yet'
+                        }
                     >
                         <dt className="whitespace-nowrap">{label}</dt>
                         <dd className="text-right font-semibold tabular-nums text-text-primary">
