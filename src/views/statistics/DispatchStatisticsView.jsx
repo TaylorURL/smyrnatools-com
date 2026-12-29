@@ -4,8 +4,13 @@ import Switcher from '../../components/layout/Switcher'
 import TabFadeIn from '../../components/layout/TabFadeIn'
 import useDispatchScoreDays from '../../hooks/dispatch/useDispatchScoreDays'
 import useDispatchScores from '../../hooks/dispatch/useDispatchScores'
+import useDispatchStaffing from '../../hooks/dispatch/useDispatchStaffing'
+import useIsITAccess from '../../hooks/roles/useIsITAccess'
 import { yardScoreRows, yardScoreSummary, yardStandings } from '../../utils/dispatch/DispatchScoreUtility'
+import { staffingRows, staffingStandings, staffingSummary } from '../../utils/dispatch/DispatchStaffingUtility'
 import { DispatchStatisticsKPIStrip } from './parts/DispatchStatisticsKPIStrip'
+import { DispatchStatisticsStaffingKPIStrip } from './parts/DispatchStatisticsStaffingKPIStrip'
+import { DispatchStatisticsStaffingPage } from './parts/DispatchStatisticsStaffingPage'
 import { DispatchStatisticsYardScoresPage } from './parts/DispatchStatisticsYardScoresPage'
 import { StatisticsPlantFilter } from './parts/StatisticsControls'
 import { StatisticsSectionTabs, StatisticsSidebar } from './parts/StatisticsSidebar'
@@ -18,7 +23,8 @@ const PERIODS = [
     { label: '30 Days', value: 'month' }
 ]
 
-/** Every Dispatch statistics page in menu order, each with its own headline figures. A new page is one more entry. */
+/** Every Dispatch statistics page in menu order, each with its own headline figures. A new page is one more entry; one
+ *  marked `itOnly` shows for the IT Access role alone. */
 const SECTIONS = [
     {
         KPIStrip: DispatchStatisticsKPIStrip,
@@ -26,6 +32,15 @@ const SECTIONS = [
         describe: (limit) => `How often each plant gets trucks back out of its yard in under ${limit} minutes.`,
         id: 'yardScores',
         label: 'Yard Efficiency'
+    },
+    {
+        KPIStrip: DispatchStatisticsStaffingKPIStrip,
+        Page: DispatchStatisticsStaffingPage,
+        describe: () =>
+            "An estimate of whether each plant used just enough operators for the day's loads, and which plants need more.",
+        id: 'operatorStaffing',
+        itOnly: true,
+        label: 'Operator Staffing'
     }
 ]
 
@@ -53,6 +68,32 @@ export default function DispatchStatisticsView({ isLoading, limit, plants, refre
     // The feed pushes every few seconds; the days are read again every ten minutes of it.
     const scoreDays = useDispatchScoreDays(plantCodes, refreshKey?.slice(0, 15), limit)
 
+    const isIT = useIsITAccess()
+    const sections = useMemo(
+        () =>
+            SECTIONS.filter((section) => isIT || !section.itOnly).map((section) => ({
+                ...section,
+                description: section.describe(limit)
+            })),
+        [isIT, limit]
+    )
+    // The feed pushes every few seconds; staffing is read again every ten minutes of it.
+    const {
+        days,
+        failed,
+        isLoading: staffingLoading,
+        sinceDay
+    } = useDispatchStaffing({ enabled: isIT, period, plantCodes, refreshKey: refreshKey?.slice(0, 15) })
+    const staffing = useMemo(() => {
+        const staffed = staffingRows(plants, days, sinceDay)
+        return {
+            failed,
+            rows: staffed,
+            standings: staffingStandings(staffed),
+            summary: staffingSummary(staffed)
+        }
+    }, [days, failed, plants, sinceDay])
+
     // A plant that leaves the region in view would otherwise keep filtering the page down to nothing.
     useEffect(() => {
         if (selectedPlant && !plantNames.has(selectedPlant)) setSelectedPlant('')
@@ -64,8 +105,9 @@ export default function DispatchStatisticsView({ isLoading, limit, plants, refre
 
     if (isLoading || scoresLoading) return <StatisticsSkeleton />
 
-    const { KPIStrip, Page, describe, label } = SECTIONS.find((section) => section.id === activeSection)
-    const sections = SECTIONS.map((section) => ({ ...section, description: section.describe(limit) }))
+    const { KPIStrip, Page, description, id, label } =
+        sections.find((section) => section.id === activeSection) || sections[0]
+    if (id === 'operatorStaffing' && staffingLoading) return <StatisticsSkeleton />
 
     return (
         <div className="flex-1 animate-fade-in-fast">
@@ -86,7 +128,7 @@ export default function DispatchStatisticsView({ isLoading, limit, plants, refre
                     />
                 </div>
 
-                <KPIStrip limit={limit} standings={standings} summary={summary} />
+                <KPIStrip limit={limit} staffing={staffing} standings={standings} summary={summary} />
 
                 <StatisticsSectionTabs activeSection={activeSection} onSelect={setActiveSection} sections={sections} />
 
@@ -97,13 +139,14 @@ export default function DispatchStatisticsView({ isLoading, limit, plants, refre
                             <h2 className="m-0 font-heading text-[15px] md:text-[20px] font-semibold leading-tight text-text-primary">
                                 {label}
                             </h2>
-                            <span className="text-[13px] text-text-secondary">{describe(limit)}</span>
+                            <span className="text-[13px] text-text-secondary">{description}</span>
                         </div>
                         <Page
                             limit={limit}
                             rows={rows}
                             scoreDays={scoreDays}
                             selectedPlant={selectedPlant}
+                            staffing={staffing}
                             standings={standings}
                             summary={summary}
                         />
