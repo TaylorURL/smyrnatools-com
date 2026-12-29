@@ -190,6 +190,15 @@ export function yardsByPlant(feed, now) {
     return Object.keys(feed.aujs_yards || {}).length ? feed.aujs_yards : null
 }
 
+/** Whether a plant is done for the day: none of its trucks are running and it has no yards left to load.
+ *  AUJS sends no yards once the plants close, so from then on having no trucks running is enough. False while
+ *  today's orders are not known, so a plant never reads as done only because AUJS went quiet. */
+export function isShutDownForDay(feed, plantCode, running, now) {
+    const yards = yardsByPlant(feed, now)
+    if (running || !yards || !isSameDispatchDay(feed.aujs_yards_at, now)) return false
+    return aujsState(feed, now) === 'closed' || !(yards[plantCode]?.remaining > 0)
+}
+
 /** An hourly rate needs at least this long between a plant's first load and its last. */
 const LOADING_RATE_MIN_MS = 30 * 60 * 1000
 
