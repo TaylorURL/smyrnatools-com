@@ -3,7 +3,7 @@ import type { DayOrder } from '../../models/dispatch/DispatchSchedule.ts'
 // @ts-ignore
 import { isOperatingHours, localClock } from '../../utils/dispatch/DispatchClockUtility.ts'
 // @ts-ignore
-import { loadedByTruck, loadsByPlant } from '../../utils/dispatch/DispatchLoadUtility.ts'
+import { finishedByTruck, loadedByTruck, loadsByPlant } from '../../utils/dispatch/DispatchLoadUtility.ts'
 // @ts-ignore
 import { dayOrders, parseLoads, yardsByPlant } from '../../utils/dispatch/DispatchOrderUtility.ts'
 // @ts-ignore
@@ -64,7 +64,7 @@ export async function saveSchedule(
             if (error) return errorResponse('Could not read plants', headers, 500)
             const byCode = plantsBySamsaraCode(plants)
             const plantLoads = loadsByPlant(body, byCode) ?? {}
-            const batching = await saveBatching(supabase, body, loaded ?? {}, byCode, now)
+            const batching = await saveBatching(supabase, body, finishedByTruck(body), byCode, now)
             for (const [code, plant] of Object.entries(plantLoads)) {
                 if (batching?.[code]) plant.batching = batching[code]
             }
