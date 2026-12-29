@@ -20,6 +20,8 @@ import {
     shopAreaOf
 } from '../../utils/dispatch/DispatchTruckUtility.ts'
 // @ts-ignore
+import { needsSave } from '../../utils/dispatch/DispatchSaveUtility.ts'
+// @ts-ignore
 import { uniqueVisits, visitChanges } from '../../utils/dispatch/DispatchVisitUtility.ts'
 // @ts-ignore
 import { errorResponse, jsonResponse } from '../../utils/CORSUtility.ts'
@@ -166,6 +168,8 @@ export async function saveYardSnapshot(
         else if (!row.active && !samsara.reason && (row.in_yard || row.site_since))
             heldOutWhileActive.push(samsara.truck)
     }
+    // Every saved truck is sent to every open Dispatch page, so one with nothing new is left out.
+    const changed = upserts.filter((row) => needsSave(previous.get(row.samsara_id), row, now))
     console.log(
         JSON.stringify({
             active: upserts.filter((row) => row.active).length,
@@ -174,12 +178,13 @@ export async function saveYardSnapshot(
             held_out_while_active: heldOutWhileActive,
             in_yard: inYard,
             samsara_inactive: [...samsaraActive.values()].filter((v) => v.reason).length,
+            saved: changed.length,
             trucks: upserts.length
         })
     )
 
-    if (upserts.length) {
-        const { error } = await supabase.from('dispatch_yard_trucks').upsert(upserts, { onConflict: 'samsara_id' })
+    if (changed.length) {
+        const { error } = await supabase.from('dispatch_yard_trucks').upsert(changed, { onConflict: 'samsara_id' })
         if (error) return errorResponse('Could not save yard state', headers, 500)
     }
     if (visits.length) {
