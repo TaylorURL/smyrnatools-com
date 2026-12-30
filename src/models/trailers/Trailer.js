@@ -1,5 +1,5 @@
 /** One trailer, with a new UUID if it has none. `latestHistoryDate`, `openIssuesCount` and
- *  `commentsCount` are added by the service, not columns, so `toApiFormat` leaves them out. */
+ *  `commentsCount` are added by the service, not columns. */
 class Trailer {
     constructor({
         id = null,
@@ -52,21 +52,6 @@ class Trailer {
     }
     static ensureInstance(data) {
         return data instanceof Trailer ? data : Trailer.fromApiFormat(data)
-    }
-    toApiFormat() {
-        return {
-            assigned_plant: this.assignedPlant,
-            assigned_tractor: this.assignedTractor,
-            cleanliness_rating: this.cleanlinessRating,
-            created_at: this.createdAt,
-            id: this.id,
-            status: this.status,
-            trailer_number: this.trailerNumber,
-            trailer_type: this.trailerType,
-            updated_at: this.updatedAt,
-            updated_by: this.updatedBy,
-            updated_last: this.updatedLast
-        }
     }
     /** True if verified this week (from Sunday midnight, local) with no history entry since. Other
      *  assets use `VerifiedUtility` and its Monday 5 PM Central cutoff instead.

@@ -85,10 +85,6 @@ const TractorConfig = {
         { getValue: (item) => (item.hasBlower ? 'Yes' : 'No'), label: 'Has Blower' }
     ],
 
-    hasEmbeddedMode: true,
-
-    hasFilterPersistence: true,
-
     hasOperatorAssignment: true,
 
     hasPotentialMatches: true,
@@ -154,8 +150,6 @@ const TractorConfig = {
     postFetchCleanup: (items) => TractorService.cleanupNullOperators(items),
 
     primaryField: 'truckNumber',
-
-    primaryLabel: 'Truck #',
 
     realtimeFieldMap: {
         assigned_operator: 'assignedOperator',

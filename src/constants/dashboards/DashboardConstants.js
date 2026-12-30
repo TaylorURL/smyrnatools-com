@@ -73,17 +73,11 @@ export const INITIAL_STATS = {
 }
 /** Same contract as INITIAL_STATS, for the per-plant alerts panel. */
 export const INITIAL_PLANT_NOTIFICATIONS = {
-    aiSummary: null,
-    aiSummaryFailed: false,
-    aiSummaryLoading: false,
-    assetsWithMostIssues: [],
     longTermShopAssets: [],
     overdueService: [],
     pendingOperators: [],
     shopIssue: null,
     totalOpenIssues: 0,
-    totalResolvedIssues: 0,
     trainingOperators: [],
-    unassignedOperators: [],
-    unverifiedMixers: []
+    unassignedOperators: []
 }

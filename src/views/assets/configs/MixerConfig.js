@@ -137,10 +137,6 @@ const MixerConfig = {
         }
     ],
 
-    hasEmbeddedMode: true,
-
-    hasFilterPersistence: true,
-
     hasOperatorAssignment: true,
 
     hasPotentialMatches: true,
@@ -233,8 +229,6 @@ const MixerConfig = {
     postFetchCleanup: (items) => MixerService.cleanupNullOperators(items),
 
     primaryField: 'truckNumber',
-
-    primaryLabel: 'Truck #',
 
     realtimeFieldMap: {
         assigned_operator: 'assignedOperator',

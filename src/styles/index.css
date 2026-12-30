@@ -211,7 +211,6 @@
     --status-spare: #6e7178;
     --notice-danger: #dc2626;
     --notice-warning-icon: #d97706;
-    --notice-warning-strong: #92400e;
     --notice-success: #16a34a;
     --notice-success-border: #bbf7d0;
     --tint-emerald-ink: #059669;
@@ -311,7 +310,6 @@ html.dark {
     --success: #22c55e;
     --notice-danger: #f87171;
     --notice-warning-icon: #fbbf24;
-    --notice-warning-strong: #fcd34d;
     --notice-success: #4ade80;
     --notice-success-border: #153d15;
     --tint-emerald-ink: #34d399;

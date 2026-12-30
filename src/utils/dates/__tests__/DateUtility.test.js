@@ -70,21 +70,6 @@ describe('DateUtility', () => {
         })
     })
 
-    describe('formatPendingDate', () => {
-        it('returns dash for falsy input', () => {
-            expect(DateUtility.formatPendingDate('')).toBe('-')
-            expect(DateUtility.formatPendingDate(null)).toBe('-')
-        })
-
-        it('passes through a 10-char YYYY-MM-DD as-is', () => {
-            expect(DateUtility.formatPendingDate('2025-06-15')).toBe('2025-06-15')
-        })
-
-        it('extracts YYYY-MM-DD from an ISO datetime', () => {
-            expect(DateUtility.formatPendingDate('2025-06-15T14:30:00Z')).toBe('2025-06-15')
-        })
-    })
-
     describe('parseLocalDate', () => {
         it('creates a local-midnight Date from YYYY-MM-DD', () => {
             const d = DateUtility.parseLocalDate('2025-06-15')
@@ -102,19 +87,6 @@ describe('DateUtility', () => {
         it('returns null for falsy input', () => {
             expect(DateUtility.parseLocalDate(null)).toBeNull()
             expect(DateUtility.parseLocalDate('')).toBeNull()
-        })
-    })
-
-    describe('toDbTimestamp', () => {
-        it('formats a Date into DB timestamp format', () => {
-            const d = new Date(2025, 5, 15, 14, 30, 45) // June 15 2025 14:30:45
-            const result = DateUtility.toDbTimestamp(d)
-            expect(result).toBe('2025-06-15 14:30:45+00')
-        })
-
-        it('returns null for invalid input', () => {
-            expect(DateUtility.toDbTimestamp(null)).toBeNull()
-            expect(DateUtility.toDbTimestamp('garbage')).toBeNull()
         })
     })
 
@@ -140,17 +112,6 @@ describe('DateUtility', () => {
         })
     })
 
-    describe('toISO', () => {
-        it('converts valid input to ISO string', () => {
-            const d = new Date('2025-06-15T12:00:00Z')
-            expect(DateUtility.toISO(d)).toBe('2025-06-15T12:00:00.000Z')
-        })
-
-        it('returns null for invalid input', () => {
-            expect(DateUtility.toISO('garbage')).toBeNull()
-        })
-    })
-
     describe('daysSince', () => {
         it('returns the number of days since a past date', () => {
             const twoDaysAgo = new Date(Date.now() - 2 * 86400000).toISOString()
@@ -161,48 +122,6 @@ describe('DateUtility', () => {
 
         it('returns null for invalid input', () => {
             expect(DateUtility.daysSince('garbage')).toBeNull()
-        })
-    })
-
-    describe('isStale', () => {
-        it('returns true when elapsed time exceeds TTL', () => {
-            const old = new Date(Date.now() - 60000).toISOString()
-            expect(DateUtility.isStale(old, 30000)).toBe(true)
-        })
-
-        it('returns false when within TTL', () => {
-            const recent = new Date().toISOString()
-            expect(DateUtility.isStale(recent, 60000)).toBe(false)
-        })
-
-        it('returns true for invalid date input', () => {
-            expect(DateUtility.isStale(null, 1000)).toBe(true)
-        })
-    })
-
-    describe('getISOWeek', () => {
-        it('returns week 1 for early January', () => {
-            // Jan 1 2024 is a Monday — ISO week 1
-            expect(DateUtility.getISOWeek(new Date(2024, 0, 1))).toBe(1)
-        })
-
-        it('returns correct week for mid-year', () => {
-            // June 15 2025 is ISO week 24
-            const week = DateUtility.getISOWeek(new Date(2025, 5, 15))
-            expect(week).toBeGreaterThan(0)
-            expect(week).toBeLessThanOrEqual(53)
-        })
-    })
-
-    describe('formatDateTimeLocal', () => {
-        it('formats a Date to YYYY-MM-DDTHH:MM', () => {
-            const result = DateUtility.formatDateTimeLocal('2025-06-15T14:30:00')
-            expect(result).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
-        })
-
-        it('returns empty string for falsy or invalid input', () => {
-            expect(DateUtility.formatDateTimeLocal('')).toBe('')
-            expect(DateUtility.formatDateTimeLocal('bad')).toBe('')
         })
     })
 

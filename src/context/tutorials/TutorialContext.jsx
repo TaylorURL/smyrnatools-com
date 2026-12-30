@@ -10,10 +10,8 @@ const TutorialContext = createContext({
     dismissTutorial: () => {},
     dismissedTutorials: [],
     isMobile: false,
-    isTutorialDismissed: () => false,
     resetAllTutorials: () => {},
     resetTutorial: () => {},
-    showTutorial: () => {},
     triggerTutorial: () => {}
 })
 /** Loads seen tutorials from UserPreferencesService and saves dismissals to localStorage and the
@@ -22,7 +20,6 @@ export function TutorialProvider({ children }) {
     const [dismissedTutorials, setDismissedTutorials] = useState([])
     const [activeTutorial, setActiveTutorial] = useState(null)
     const [isLoaded, setIsLoaded] = useState(false)
-    const [_tutorialsEnabled, setTutorialsEnabled] = useState(true)
     // Refs let the callbacks, which may run after a delay, see current values without changing
     // identity.
     const dismissedRef = useRef([])
@@ -36,7 +33,6 @@ export function TutorialProvider({ children }) {
                 if (!userId) return
                 const prefs = await UserPreferencesService.getUserPreferences(userId)
                 const enabled = prefs?.tutorials !== false
-                setTutorialsEnabled(enabled)
                 tutorialsEnabledRef.current = enabled
             } catch {}
         }
@@ -44,7 +40,6 @@ export function TutorialProvider({ children }) {
         const handlePrefsChange = (e) => {
             if (e.detail?.key === 'tutorials') {
                 const enabled = e.detail.value !== false
-                setTutorialsEnabled(enabled)
                 tutorialsEnabledRef.current = enabled
                 if (!enabled && activeTutorial) {
                     setActiveTutorial(null)
@@ -76,29 +71,13 @@ export function TutorialProvider({ children }) {
         }
         loadDismissed()
     }, [])
-    const isTutorialDismissed = useCallback(
-        (tutorialId) => {
-            return dismissedTutorials.includes(tutorialId)
-        },
-        [dismissedTutorials]
-    )
     const dismissTutorial = useCallback(async (tutorialId) => {
         await UserPreferencesService.dismissTutorial(tutorialId)
         setDismissedTutorials((prev) => [...prev, tutorialId])
         dismissedRef.current = [...dismissedRef.current, tutorialId]
         setActiveTutorial(null)
     }, [])
-    const showTutorial = useCallback(
-        (tutorialId) => {
-            if (!isLoaded) return
-            if (!tutorialsEnabledRef.current) return
-            if (dismissedRef.current.includes(tutorialId)) return
-            setActiveTutorial(tutorialId)
-        },
-        [isLoaded]
-    )
-    // Unlike showTutorial, a trigger that comes before the seen list loads is retried, since mount
-    // effects often fire first.
+    // A trigger that comes before the seen list loads is retried, since mount effects often fire first.
     const triggerTutorial = useCallback(
         (tutorialId, delay = 0) => {
             if (!isLoaded) {
@@ -138,10 +117,8 @@ export function TutorialProvider({ children }) {
                 dismissTutorial,
                 dismissedTutorials,
                 isLoaded,
-                isTutorialDismissed,
                 resetAllTutorials,
                 resetTutorial,
-                showTutorial,
                 triggerTutorial
             }}
         >

@@ -2,8 +2,6 @@ import Trailer from '../../models/trailers/Trailer'
 import { Database } from '../../services/database/DatabaseService'
 import { TrailerService } from '../../services/trailers/TrailerService'
 import { UserService } from '../../services/users/UserService'
-import { formatCentralDateTime } from '../plans/PlanUtility'
-import { getPlantName, getTractorName } from './TrailerDetailUtility'
 
 const VALID_TRAILER_TYPES = ['Cement', 'End Dump']
 
@@ -142,46 +140,5 @@ export async function saveTrailerWithOverrides({ trailer, current, overrideValue
         alert(`Error saving changes: ${errorMessage}`)
     } finally {
         deps.setIsSaving(false)
-    }
-}
-
-/** Builds an email summary of a trailer with its comments and open issues. */
-export function buildTrailerExportEmail(trailer, plants, tractors, comments, issues) {
-    if (!trailer) return null
-    const hasComments = comments && comments.length > 0
-    const openIssues = (issues || []).filter((issue) => !issue.time_completed)
-    const summary = `Trailer Summary for Trailer #${trailer.trailerNumber || ''}
-Basic Information
-Trailer Number: ${trailer.trailerNumber || ''}
-Assigned Plant: ${getPlantName(trailer.assignedPlant, plants)}
-Trailer Type: ${trailer.trailerType || ''}
-Assigned Tractor: ${getTractorName(trailer.assignedTractor, tractors)}
-Cleanliness Rating: ${trailer.cleanlinessRating || 'N/A'}
-Comments
-${
-    hasComments
-        ? comments
-              .map(
-                  (c) =>
-                      `- ${c.author || 'Unknown'}: ${c.comment || c.text} (${formatCentralDateTime(c.created_at || c.createdAt)})`
-              )
-              .join('\n')
-        : 'No comments.'
-}
-Issues (${openIssues.length})
-${
-    openIssues.length > 0
-        ? openIssues
-              .map(
-                  (i) =>
-                      `- ${i.issue || i.title || i.description || ''} (${formatCentralDateTime(i.time_created || i.created_at)})`
-              )
-              .join('\n')
-        : 'No open issues.'
-}
-`
-    return {
-        body: encodeURIComponent(summary),
-        subject: encodeURIComponent(`Trailer Summary for Trailer #${trailer.trailerNumber || ''}`)
     }
 }

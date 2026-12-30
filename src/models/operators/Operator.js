@@ -18,28 +18,6 @@ export class Operator {
         this.rating = typeof data.rating === 'number' ? data.rating : Number(data.rating) || 0
         this.automaticRestriction = data.automatic_restriction ?? data.automaticRestriction ?? false
     }
-    static fromApiFormat(data) {
-        if (!data) return null
-        return new Operator({
-            assigned_trainer: data.assigned_trainer ?? data.assignedTrainer ?? null,
-            automatic_restriction: data.automatic_restriction ?? data.automaticRestriction ?? false,
-            created_at: data.created_at ?? data.createdAt ?? new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
-            employee_id: data.employee_id ?? data.employeeId ?? crypto.randomUUID(),
-            is_trainer: data.is_trainer ?? data.isTrainer ?? false,
-            name: data.name ?? '',
-            pending_start_date: data.pending_start_date ?? data.pendingStartDate ?? null,
-            phone: data.phone ?? null,
-            plant_code: data.plant_code ?? data.plantCode ?? null,
-            position: data.position ?? null,
-            rating: data.rating ?? 0,
-            smyrna_id: data.smyrna_id ?? data.smyrnaId ?? null,
-            status: data.status ?? 'Active',
-            updated_at: data.updated_at ?? data.updatedAt ?? new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
-        })
-    }
-    static fromRow(row) {
-        return this.fromApiFormat(row)
-    }
     toApiFormat() {
         if (!ValidationUtility.isUUID(this.employeeId)) {
             throw new Error('Invalid employee_id: Must be a valid UUID')

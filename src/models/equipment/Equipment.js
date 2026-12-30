@@ -1,4 +1,3 @@
-import { formatCentralDate } from '../../utils/plans/PlanUtility'
 import VerifiedUtility from '../../utils/verifications/VerifiedUtility'
 /** One piece of equipment. Maps snake_case columns to camelCase, guessing at fields with unusual
  *  names. */
@@ -76,19 +75,7 @@ export class Equipment {
             if (key) this.equipmentType = data[lower[key]] || this.equipmentType
         }
     }
-    getStatus() {
-        return this.status || 'Unknown'
-    }
-    getFormattedServiceDate() {
-        return this.lastServiceDate ? formatCentralDate(this.lastServiceDate) : 'Not available'
-    }
     isVerified() {
         return VerifiedUtility.isVerified(this.updatedLast, this.updatedAt, this.updatedBy)
-    }
-    verify(userId) {
-        const now = new Date().toISOString()
-        this.updatedLast = now
-        this.updatedBy = userId
-        return this
     }
 }
