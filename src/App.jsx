@@ -11,6 +11,7 @@ import VersionUpdateBanner from './components/shell/VersionUpdateBanner'
 import WebOverlay from './components/shell/WebOverlay'
 import TutorialManager from './components/tutorials/TutorialManager'
 import { VALID_START_PAGE_IDS } from './constants/accounts/MyAccountConstants'
+import { EXTENSION_DOWNLOAD_PATH, EXTENSION_DOWNLOAD_VIEW } from './constants/extensions/ExtensionConstants'
 import { MATERIAL_LOGISTICS_PAGES } from './constants/navigation/NavigationConstants'
 import { useAuthSession } from './hooks/auth/useAuthSession'
 import useDispatchRelay from './hooks/dispatch/useDispatchRelay'
@@ -37,6 +38,7 @@ const AppInstallPromptModal = lazyWithRecovery(() => import('./components/shell/
 const DashboardView = lazyWithRecovery(() => import('./views/dashboards/DashboardView'))
 const DispatchView = lazyWithRecovery(() => import('./views/dispatch/DispatchView'))
 const EquipmentsView = lazyWithRecovery(() => import('./views/equipment/EquipmentsView'))
+const ExtensionDownloadView = lazyWithRecovery(() => import('./views/extensions/ExtensionDownloadView'))
 const ManagersView = lazyWithRecovery(() => import('./views/managers/ManagersView'))
 const MaterialLogisticsView = lazyWithRecovery(() => import('./views/material-logistics/MaterialLogisticsView'))
 const MixerDetailView = lazyWithRecovery(() => import('./views/mixers/MixerDetailView'))
@@ -56,7 +58,7 @@ const loadDatabase = () =>
 const loadUserService = () =>
     importChunk(() => import('./services/users/UserService')).then((module) => module.UserService)
 // Views each region type allows. On a region change, a view that doesn't fit goes back to the
-// Dashboard. MyAccount and Notifications are never checked.
+// Dashboard. MyAccount, Notifications and the extension's page are never checked.
 
 /** Only these views survive a switch into an "Office" region. */
 const OFFICE_VISIBLE_VIEWS = new Set([
@@ -71,6 +73,12 @@ const OFFICE_VISIBLE_VIEWS = new Set([
 const AGGREGATE_HIDDEN_VIEWS = new Set(['Dispatch', 'Mixers', 'Plants', 'Regions'])
 /** Every view except these survives a switch into any other region type. */
 const DEFAULT_HIDDEN_VIEWS = new Set(['Plants', 'Regions'])
+/** Whether the browser is on the extension's own address, with or without a slash at the end. */
+const isExtensionAddress = () => window.location.pathname.replace(/\/+$/, '') === EXTENSION_DOWNLOAD_PATH
+/** Drops the extension's address once another page opens, so a reload stays on that page's app. */
+const leaveExtensionAddress = (view) => {
+    if (view !== EXTENSION_DOWNLOAD_VIEW && isExtensionAddress()) window.history.replaceState(null, '', '/')
+}
 function AppContent() {
     // A fresh page has no session in memory, so the first render is the sign-in screen, which
     // matches the pre-drawn page.
@@ -97,6 +105,8 @@ function AppContent() {
     // VALID_START_PAGE_IDS is ignored; later preference changes don't move the user.
     useEffect(() => {
         if (startPageAppliedRef.current || preferencesLoading || !userId || !rolesLoaded || isGuestOnly) return
+        startPageAppliedRef.current = true
+        if (isExtensionAddress()) return
         const page = preferences.startPage
         if (page && page !== 'Dashboard' && VALID_START_PAGE_IDS.has(page)) {
             setSelectedView({ initialStatusFilter: null, view: page })
@@ -104,8 +114,12 @@ function AppContent() {
         if (new URLSearchParams(window.location.search).get('view') === 'dispatch') {
             setSelectedView({ initialStatusFilter: null, view: 'Dispatch' })
         }
-        startPageAppliedRef.current = true
     }, [preferencesLoading, userId, rolesLoaded, isGuestOnly, preferences.startPage])
+    // Runs on every sign-in, not once, so signing back in at this address opens it again.
+    useEffect(() => {
+        if (!userId || !rolesLoaded || isGuestOnly || !isExtensionAddress()) return
+        setSelectedView({ initialStatusFilter: null, view: EXTENSION_DOWNLOAD_VIEW })
+    }, [userId, rolesLoaded, isGuestOnly])
     useEffect(() => {
         if (userId && rolesLoaded) {
             triggerTutorial('account-nav-hint', 2000)
@@ -128,7 +142,7 @@ function AppContent() {
             const regionType = event?.detail?.type
             const view = selectedView?.view
             const isViewAllowed = (v, t) => {
-                if (!v || v === 'MyAccount' || v === 'Notifications') return true
+                if (!v || v === 'MyAccount' || v === 'Notifications' || v === EXTENSION_DOWNLOAD_VIEW) return true
                 if (t === 'Office') return OFFICE_VISIBLE_VIEWS.has(v)
                 if (t === 'Aggregate') return !AGGREGATE_HIDDEN_VIEWS.has(v)
                 return !DEFAULT_HIDDEN_VIEWS.has(v)
@@ -195,6 +209,7 @@ function AppContent() {
     const handleViewSelection = useCallback(
         (viewId, options = {}) => {
             if (isGuestOnly && viewId !== 'Guest') return
+            leaveExtensionAddress(viewId)
             setSelectedView({
                 initialConversationId: options.initialConversationId || null,
                 initialStatusFilter: null,
@@ -207,6 +222,7 @@ function AppContent() {
     )
     const handleSetSelectedView = useCallback(
         (view, initialStatusFilter = null, initialSelectedPlant = null, initialPositionFilter = null) => {
+            leaveExtensionAddress(view)
             setSelectedView({ initialPositionFilter, initialSelectedPlant, initialStatusFilter, view })
         },
         []
@@ -300,6 +316,8 @@ function AppContent() {
                 return <RegionsView title="Regions" />
             case 'Roles':
                 return <RolesView />
+            case EXTENSION_DOWNLOAD_VIEW:
+                return <ExtensionDownloadView />
             case 'MyAccount': {
                 const effectiveUserId = userId || getSessionUserId()
                 return effectiveUserId ? (
