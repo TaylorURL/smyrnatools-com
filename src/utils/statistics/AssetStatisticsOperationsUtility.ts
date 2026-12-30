@@ -1,14 +1,8 @@
 /** Operations totals: operator coverage, hours use and shop performance. Input is the list already
  *  filtered by the scope module. */
 
-import AssetStatsUtility, {
-    daysSince,
-    displayStatus,
-    itemDisplayId,
-    itemYear,
-    SHOP_SUB_LABELS
-} from './AssetStatisticsUtility'
-import { finiteHours, plantCodeOrUnassigned, upperCode } from './AssetStatisticsScopeUtility'
+import { daysSince, displayStatus, itemDisplayId, itemYear, SHOP_SUB_LABELS } from './AssetStatisticsUtility'
+import { plantCodeOrUnassigned, upperCode } from './AssetStatisticsScopeUtility'
 
 /** Active operators with no asset and active assets with no operator, up to 20 each. Null when
  *  the asset type has no operators, which hides the section. */

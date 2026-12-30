@@ -172,11 +172,6 @@ interface OperatorRow {
     [key: string]: unknown
 }
 
-interface TrailerRow {
-    status?: string
-    trailerType?: string
-}
-
 interface UnassignedOperatorOptions {
     assignedOperatorField?: string
     assignedPlantField?: string
@@ -291,28 +286,6 @@ function isServiceOverdue(serviceDate: string | null | undefined, thresholdDays 
     }
 }
 
-/**
- * Counts items whose service date is past the threshold, reading the date from
- * whichever field is named so chip dates can be counted the same way.
- */
-function getNeedServiceCount(items: AssetRow[], serviceDateField = 'lastServiceDate', thresholdDays = 180): number {
-    if (!Array.isArray(items)) return 0
-    return items.filter((item) => isServiceOverdue(item[serviceDateField] as string | null, thresholdDays)).length
-}
-
-/**
- * Counts items grouped by plant assignment.
- * Items without a plant are bucketed under 'Unassigned'.
- */
-function getPlantCounts(items: AssetRow[], plantField = 'assignedPlant'): Record<string, number> {
-    if (!Array.isArray(items)) return {}
-    return items.reduce<Record<string, number>>((counts, item) => {
-        const plant = (item[plantField] as string) || 'Unassigned'
-        counts[plant] = (counts[plant] || 0) + 1
-        return counts
-    }, {})
-}
-
 /** Counts of Active, In Shop, Retired and Spare. `Total` leaves out retired and terminated assets,
  *  so it won't match the sum. */
 function getStatusCounts(items: AssetRow[], statusField = 'status'): Record<string, number> {
@@ -330,39 +303,6 @@ function getStatusCounts(items: AssetRow[], statusField = 'status'): Record<stri
         if (VALID_STATUSES.includes(status)) counts[status]++
     })
     return counts
-}
-
-/** Trailer counts by type, leaving out retired and terminated trailers. */
-function getTrailerStatusCounts(trailers: TrailerRow[]): Record<string, number> {
-    if (!Array.isArray(trailers)) return {}
-    const operational = trailers.filter((t) => !RETIRED_STATUSES.includes(t?.status as string))
-    const counts: Record<string, number> = { Total: operational.length }
-    ;(['Cement', 'End Dump'] as const).forEach((type) => {
-        counts[type] = operational.filter((t) => t.trailerType === type).length
-    })
-    return counts
-}
-
-/** A trailer is verified if it was checked this week (from Sunday midnight) and nothing changed
- *  after the check. */
-function isTrailerVerified(
-    updatedLast: string | null | undefined,
-    updatedAt: string,
-    updatedBy: string | null | undefined,
-    latestHistoryDate: string | null = null
-): boolean {
-    if (!updatedLast || !updatedBy) return false
-
-    const lastVerification = new Date(updatedLast)
-    const lastUpdate = new Date(updatedAt)
-    const lastHistory = latestHistoryDate ? new Date(latestHistoryDate) : null
-    const now = new Date()
-    const lastSunday = new Date(now)
-    lastSunday.setDate(now.getDate() - now.getDay())
-    lastSunday.setHours(0, 0, 0, 0)
-
-    if (lastHistory && lastHistory > lastVerification) return false
-    return lastUpdate <= lastVerification && lastVerification >= lastSunday
 }
 
 /**
@@ -389,12 +329,8 @@ const AssetStatsUtility = {
     compareByStatusThenNumber,
     countActiveOperatorsInScope,
     countUnassignedActiveOperators,
-    getNeedServiceCount,
-    getPlantCounts,
     getStatusCounts,
-    getTrailerStatusCounts,
     isServiceOverdue,
-    isTrailerVerified,
     sortWithRetiredLast
 }
 

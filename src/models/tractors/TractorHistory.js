@@ -1,5 +1,3 @@
-import HistoryDisplayUtility from '../../utils/histories/HistoryDisplayUtility'
-
 /**
  * Tractor field-change history entry. Strips time components from service date fields
  * during deserialization for cleaner display.
@@ -35,51 +33,5 @@ export class TractorHistory {
             old_value: oldValue,
             tractor_id: data.tractor_id
         })
-    }
-    toApiFormat() {
-        return {
-            changed_at: this.changedAt,
-            changed_by: this.changedBy,
-            field_name: this.fieldName,
-            id: this.id,
-            new_value: this.newValue,
-            old_value: this.oldValue,
-            tractor_id: this.tractorId
-        }
-    }
-    getFormattedOldValue() {
-        return TractorHistoryUtils.formatValueForDisplay(this.fieldName, this.oldValue)
-    }
-    getFormattedNewValue() {
-        return TractorHistoryUtils.formatValueForDisplay(this.fieldName, this.newValue)
-    }
-}
-/**
- * Display formatting helpers for tractor history values.
- * Delegates shared logic to HistoryDisplayUtility; handles tractor-specific blower formatting.
- */
-class TractorHistoryUtils {
-    static formatValueForDisplay(fieldName, value) {
-        if (!value) return ''
-        if (['last_service_date'].includes(fieldName)) {
-            const formatted = HistoryDisplayUtility.formatDateValue(value)
-            if (formatted) return formatted
-        }
-        if (fieldName === 'cleanliness_rating') {
-            const formatted = HistoryDisplayUtility.formatCleanlinessRating(value)
-            if (formatted) return formatted
-        }
-        if (['assigned_operator', 'assigned_plant'].includes(fieldName)) {
-            const formatted = HistoryDisplayUtility.formatAssignmentValue(value)
-            if (formatted) return formatted
-        }
-        if (fieldName === 'status' && value === '0') return 'None'
-        if (fieldName === 'has_blower') {
-            return value ? 'Yes' : 'No'
-        }
-        return value
-    }
-    static areSameDates(date1, date2) {
-        return HistoryDisplayUtility.areSameDates(date1, date2)
     }
 }

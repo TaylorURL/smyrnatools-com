@@ -8,13 +8,3 @@ export function getTractorName(tractorId, tractors) {
     const tractor = tractors.find((t) => t.id === tractorId)
     return tractor && tractor.truckNumber ? `Tractor #${tractor.truckNumber}` : 'Unknown'
 }
-
-/**
- * @param {string} plantCode
- * @param {Array<{plantCode: string, plantName?: string}>} plants
- * @returns {string}
- */
-export function getPlantName(plantCode, plants) {
-    const plant = plants.find((p) => p.plantCode === plantCode)
-    return plant ? plant.plantName : plantCode
-}

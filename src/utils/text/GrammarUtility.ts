@@ -115,12 +115,6 @@ function cleanText(text: string | null | undefined): string {
 function cleanDescription(text: string | null | undefined): string {
     return cleanText(text)
 }
-function cleanComments(text: string | null | undefined): string {
-    const t = typeof text === 'string' ? text : ''
-    const lines = t.replace(/\r\n?/g, '\n').split('\n')
-    const cleanedLines = lines.map((l) => cleanText(l))
-    return cleanedLines.join('\n').trim()
-}
 function formatPhone(input: string | number | null | undefined): string {
     const raw = input == null ? '' : String(input)
     const digits = raw.replace(/\D/g, '')
@@ -133,6 +127,6 @@ function formatPhone(input: string | number | null | undefined): string {
     }
     return raw.trim()
 }
-const GrammarUtility = { cleanComments, cleanDescription, formatPhone }
+const GrammarUtility = { cleanDescription, formatPhone }
 export default GrammarUtility
 export { formatPhone, GrammarUtility }

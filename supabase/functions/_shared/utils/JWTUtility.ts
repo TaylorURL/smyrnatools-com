@@ -2,7 +2,6 @@
 // trusts them for row access, so the public anon key alone can't read tables.
 
 const ENCODER = new TextEncoder()
-const DECODER = new TextDecoder()
 
 /** RFC 7515 base64url — `+/` → `-_`, padding stripped. */
 function base64UrlEncode(bytes: Uint8Array): string {
@@ -11,28 +10,8 @@ function base64UrlEncode(bytes: Uint8Array): string {
     return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
-function base64UrlDecode(str: string): Uint8Array {
-    const padded = str.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (str.length % 4)) % 4)
-    const bin = atob(padded)
-    const out = new Uint8Array(bin.length)
-    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
-    return out
-}
-
 async function importHmacKey(secret: string): Promise<CryptoKey> {
-    return crypto.subtle.importKey('raw', ENCODER.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, [
-        'sign',
-        'verify'
-    ])
-}
-
-export interface JwtPayload {
-    sub: string
-    role: string
-    session_id: string
-    iat: number
-    exp: number
-    [key: string]: unknown
+    return crypto.subtle.importKey('raw', ENCODER.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
 }
 
 /** Signs `payload` with HS256 against the project's JWT secret. */
@@ -44,28 +23,6 @@ export async function signJwt(payload: Record<string, unknown>, secret: string):
     const key = await importHmacKey(secret)
     const signature = await crypto.subtle.sign('HMAC', key, ENCODER.encode(signingInput))
     return `${signingInput}.${base64UrlEncode(new Uint8Array(signature))}`
-}
-
-/** Verifies signature + expiration. Returns null on any failure. */
-export async function verifyJwt(token: string, secret: string): Promise<JwtPayload | null> {
-    try {
-        const parts = token.split('.')
-        if (parts.length !== 3) return null
-        const [encodedHeader, encodedPayload, encodedSignature] = parts
-        const key = await importHmacKey(secret)
-        const valid = await crypto.subtle.verify(
-            'HMAC',
-            key,
-            base64UrlDecode(encodedSignature),
-            ENCODER.encode(`${encodedHeader}.${encodedPayload}`)
-        )
-        if (!valid) return null
-        const payload = JSON.parse(DECODER.decode(base64UrlDecode(encodedPayload))) as JwtPayload
-        if (typeof payload.exp === 'number' && payload.exp * 1000 < Date.now()) return null
-        return payload
-    } catch {
-        return null
-    }
 }
 
 /** Makes a session token in the shape the database rules expect. It lasts an hour by default; the

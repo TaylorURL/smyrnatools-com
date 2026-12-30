@@ -19,5 +19,3 @@ export function isInternalServiceCall(req: Request): boolean {
     if (!provided) return false
     return safeEqual(provided, expected)
 }
-
-export const INTERNAL_TOKEN_HEADER = HEADER_NAME

@@ -62,10 +62,6 @@ class BaseAssetService {
         return this.enrichFn ? this.enrichFn(parsed) : parsed
     }
 
-    _hydrateList(rows) {
-        return (rows ?? []).map((row) => this._hydrate(row))
-    }
-
     /** Fetches every entity. Rows are parsed but not enriched — see `_hydrate`. */
     async getAll() {
         const json = await apiPostOrThrow(

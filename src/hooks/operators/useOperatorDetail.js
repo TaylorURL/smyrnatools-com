@@ -36,7 +36,6 @@ export function useOperatorDetail({ operatorId, onClose, allowedPlantCodes }) {
     const [assignedTrainer, setAssignedTrainer] = useState('')
     const [hasTrainingPermission, setHasTrainingPermission] = useState(false)
     const [_showDeleteConfirmation, setShowDeleteConfirmation] = useState(false)
-    const [_hasUnsavedChanges, _setHasUnsavedChanges] = useState(false)
     const [rating, setRating] = useState(0)
     const [phone, setPhone] = useState('')
     const [showPlantModal, setShowPlantModal] = useState(false)
@@ -281,16 +280,11 @@ export function useOperatorDetail({ operatorId, onClose, allowedPlantCodes }) {
         setTimeout(() => setMessage(''), 3000)
     }
 
-    const handleBackClick = async () => {
-        if (_hasUnsavedChanges) {
-            await handleSave()
-        }
+    const handleBackClick = () => {
         if (onClose) onClose()
     }
 
     return {
-        _hasUnsavedChanges,
-        _setHasUnsavedChanges,
         _showDeleteConfirmation,
         assignedPlant,
         assignedTrainer,

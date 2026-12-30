@@ -1,9 +1,6 @@
-import { DateUtility } from '../../utils/dates/DateUtility'
-import { formatCentralDate } from '../../utils/plans/PlanUtility'
 import VerifiedUtility from '../../utils/verifications/VerifiedUtility'
 
-/** One tractor: maps columns to camelCase, converts back with `toApiFormat`, changes status and
- *  operator, and tracks the blower and freight type. */
+/** One tractor: maps columns to camelCase, with its blower and freight type. */
 export class Tractor {
     constructor(data = {}) {
         this.id = data.id ?? null
@@ -32,63 +29,9 @@ export class Tractor {
         if (!data) return null
         return new Tractor(data)
     }
-    static fromRow(row) {
-        return this.fromApiFormat(row)
-    }
     static ensureInstance(obj) {
         if (obj instanceof Tractor) return obj
         return Tractor.fromApiFormat(obj)
-    }
-    toApiFormat() {
-        const apiObject = {
-            assigned_operator: this.assignedOperator || null,
-            assigned_plant: this.assignedPlant,
-            cleanliness_rating: this.cleanlinessRating,
-            created_at: DateUtility.toDbTimestamp(this.createdAt) || DateUtility.nowDb(),
-            freight: this.freight || null,
-            has_blower: this.hasBlower,
-            hours: this.hours ?? null,
-            last_service_date: DateUtility.toDbDate(this.lastServiceDate),
-            make: this.make,
-            model: this.model,
-            status: this.status,
-            truck_number: this.truckNumber,
-            updated_at: DateUtility.nowDb(),
-            updated_by: this.updatedBy,
-            updated_last: DateUtility.toDbTimestamp(this.updatedLast),
-            vin: (this.vin || '').toUpperCase(),
-            year: this.year
-        }
-        if (this.id) apiObject.id = this.id
-        return apiObject
-    }
-    toRow() {
-        return this.toApiFormat()
-    }
-    getDaysSinceService() {
-        if (!this.lastServiceDate) return null
-        return Math.ceil((new Date() - new Date(this.lastServiceDate)) / 86400000)
-    }
-    getStatus() {
-        return this.status || 'Unknown'
-    }
-    setStatus(newStatus) {
-        if (!newStatus) return this
-        this.status = newStatus
-        if (['In Shop', 'Retired', 'Spare'].includes(newStatus)) {
-            this.assignedOperator = null
-        }
-        return this
-    }
-    assignOperator(operatorId) {
-        this.assignedOperator = operatorId || null
-        if (this.assignedOperator && this.status !== 'Active') {
-            this.status = 'Active'
-        }
-        return this
-    }
-    getFormattedServiceDate() {
-        return this.lastServiceDate ? formatCentralDate(this.lastServiceDate) : 'Not available'
     }
     isVerified() {
         return VerifiedUtility.isVerified(this.updatedLast, this.updatedAt, this.updatedBy)

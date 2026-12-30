@@ -22,9 +22,6 @@ const CacheUtility = {
         }
         return entry.value
     },
-    has(key: string): boolean {
-        return this.get(key) !== null
-    },
     set<T>(key: string, value: T, ttlMs = 60000): T {
         if (!key) throw new Error('Key required')
         const expiresAt = ttlMs > 0 ? Date.now() + ttlMs : 0

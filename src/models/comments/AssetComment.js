@@ -25,19 +25,6 @@ export function AssetComment({ foreignKey, foreignKeyColumn }) {
             if (!row) return null
             return new AssetComment(row)
         }
-
-        toRow() {
-            return {
-                author: this.author,
-                created_at: this.createdAt,
-                [foreignKeyColumn]: this[foreignKey],
-                id: this.id,
-                permanent: this.permanent,
-                auto_resolved: this.autoResolved,
-                resolved_at: this.resolvedAt,
-                text: this.text
-            }
-        }
     }
 
     return AssetComment

@@ -1,6 +1,5 @@
 import APIUtility from '../network/APIUtility'
-/** Input checks: VINs, UUIDs, required values, whole numbers, allowed object keys, names and
- *  password strength. */
+/** Input checks: VINs, UUIDs, names and password strength. */
 const USER_UTILITY_FUNCTION = '/user-utility'
 
 interface VINPart {
@@ -113,10 +112,6 @@ function normalizeName(name: string): string {
     return trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase()
 }
 
-function optionalString(v: unknown): string | typeof v {
-    return typeof v === 'string' ? v.trim() : v
-}
-
 /** The symbols the server counts as special, copied exactly. Others such as `-`, `_` and `+` don't
  *  count, so the meter must not count them either. */
 const PASSWORD_SPECIAL_CHARS = /[!@#$%^&*(),.?":{}|<>]/
@@ -143,44 +138,14 @@ function passwordStrength(password: string): string {
     return 'strong'
 }
 
-function positiveInt(v: unknown, msg = 'Positive integer required'): number {
-    const n = Number(v)
-    if (!Number.isInteger(n) || n <= 0) throw new Error(msg)
-    return n
-}
-
-function requireId<T>(v: T | undefined | null | '', msg = 'Id required'): T {
-    if (v === undefined || v === null || v === '') throw new Error(msg)
-    return v as T
-}
-
-function requireString(v: unknown, msg = 'Value required'): string {
-    if (typeof v !== 'string' || !v.trim()) throw new Error(msg)
-    return v.trim()
-}
-
 function requireUUID(v: unknown, msg = 'Invalid id'): string {
     if (!isUUID(v)) throw new Error(msg)
     return v as string
 }
 
-function requireVIN(v: unknown, msg = 'Invalid VIN'): string {
-    if (!isVIN(v)) throw new Error(msg)
-    return (v as string).trim().toUpperCase()
-}
-
 async function safeUUID(uuid: string): Promise<string | null> {
     const { res, json } = await APIUtility.post(`${USER_UTILITY_FUNCTION}/safe-uuid`, { uuid })
     return res.ok ? (json.safeUuid as string) : null
-}
-
-function sanitizeObject<T extends Record<string, unknown>>(o: unknown, allowed: string[]): Partial<T> {
-    if (!o || typeof o !== 'object') return {} as Partial<T>
-    const out: Record<string, unknown> = {}
-    allowed.forEach((k) => {
-        if ((o as Record<string, unknown>)[k] !== undefined) out[k] = (o as Record<string, unknown>)[k]
-    })
-    return out as Partial<T>
 }
 
 const ValidationUtility = {
@@ -191,15 +156,9 @@ const ValidationUtility = {
     isVIN,
     isValidUUID,
     normalizeName,
-    optionalString,
     passwordStrength,
-    positiveInt,
-    requireId,
-    requireString,
     requireUUID,
-    requireVIN,
-    safeUUID,
-    sanitizeObject
+    safeUUID
 }
 export default ValidationUtility
 export { ValidationUtility }
