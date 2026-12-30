@@ -22,6 +22,19 @@ export function testOrderIds(body: any): Set<string> {
     return ids
 }
 
+/** The plant each of the day's orders is under in AUJS, by order id. */
+export function plantByOrder(body: any): Map<string, string> {
+    const plants = new Map<string, string>()
+    for (const { id, plant } of [
+        ...(body.orders ?? []),
+        ...(body.loads ?? []).map((l: any) => ({ id: l?.orderId, plant: l?.plant }))
+    ]) {
+        const code = String(plant ?? '').trim()
+        if (code && !plants.has(String(id))) plants.set(String(id), code)
+    }
+    return plants
+}
+
 export function parseLoads(body: any): ScheduledLoad[] | null {
     if (!Array.isArray(body?.loads)) return null
     const loads: ScheduledLoad[] = []

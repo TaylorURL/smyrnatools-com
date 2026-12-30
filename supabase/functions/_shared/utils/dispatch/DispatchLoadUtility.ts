@@ -3,9 +3,9 @@ import type { PlantLoads } from '../../models/dispatch/DispatchSchedule.ts'
 // @ts-ignore
 import { isoOrNull, sameLocalDay } from './DispatchClockUtility.ts'
 // @ts-ignore
-import { isTestOrder, testOrderIds } from './DispatchOrderUtility.ts'
+import { isTestOrder, plantByOrder, testOrderIds } from './DispatchOrderUtility.ts'
 // @ts-ignore
-import { digitsOf } from './DispatchPlantUtility.ts'
+import { digitsOf, plantOfCode } from './DispatchPlantUtility.ts'
 
 /** AUJS tickets name a plant by the same code: "14005 - SAN LEON", "14115-Junction RMC". */
 const TICKET_PLANT_PATTERN = /^(\d{5})(?!\d)/
@@ -26,15 +26,17 @@ function countedTickets(body: any, plantBySamsaraCode: Map<string, string>): { p
 }
 
 /** What each plant has loaded today by its AUJS tickets: yards, loads, when the first and last were
- *  ticketed, and each truck's last. A load counts at the plant that loaded it, whichever plant took the order. Null when the
- *  tickets were not sent. */
+ *  ticketed, and each truck's last. A load counts at the plant that loaded it, whichever plant took the order;
+ *  `jobs` names that other plant. Null when the tickets were not sent. */
 export function loadsByPlant(body: any, plantBySamsaraCode: Map<string, string>): Record<string, PlantLoads> | null {
     if (!Array.isArray(body?.tickets)) return null
     const plants: Record<string, PlantLoads> = {}
+    const orderPlants = plantByOrder(body)
     for (const { plantCode, ticket } of countedTickets(body, plantBySamsaraCode)) {
         const first = isoOrNull(ticket.first)!
         const last = isoOrNull(ticket.last)!
-        const plant = (plants[plantCode] ??= { first, last, loads: 0, trucks: {}, yards: 0 })
+        const plant = (plants[plantCode] ??= { first, jobs: {}, last, loads: 0, trucks: {}, yards: 0 })
+        const jobPlant = plantOfCode(orderPlants.get(String(ticket.orderId)), plantBySamsaraCode)
         plant.yards += Number(ticket.yards)
         plant.loads += Number(ticket.loads)
         if (first < plant.first) plant.first = first
@@ -42,7 +44,10 @@ export function loadsByPlant(body: any, plantBySamsaraCode: Map<string, string>)
         for (const [name, value] of Object.entries(ticket.trucks ?? {})) {
             const number = digitsOf(name)
             const at = isoOrNull(value)
-            if (number && at && !(plant.trucks![number] >= at)) plant.trucks![number] = at
+            if (!number || !at || plant.trucks![number] >= at) continue
+            plant.trucks![number] = at
+            if (jobPlant && jobPlant !== plantCode) plant.jobs![number] = jobPlant
+            else delete plant.jobs![number]
         }
     }
     return plants
