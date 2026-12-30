@@ -34,11 +34,14 @@ interface SessionCredentials {
 }
 
 interface APIResponse {
+    blob?: Blob
     json: Record<string, unknown>
     res: { ok: boolean; status: number }
 }
 
 interface PostOptions {
+    /** Returns a successful body as `blob` instead of parsing it as JSON. */
+    asBlob?: boolean
     headers?: Record<string, string>
     keepalive?: boolean
     maxRetries?: number
@@ -134,6 +137,7 @@ const APIUtility = {
                 // Keep the timeout running while reading the body, which can stall after the headers.
                 let json: Record<string, unknown>
                 try {
+                    if (options.asBlob && res.ok) return { blob: await res.blob(), json: {}, res }
                     json = (await res.json()) as Record<string, unknown>
                 } catch (error) {
                     // A body cut off midway (TypeError or AbortError) is retried, not shown as empty.

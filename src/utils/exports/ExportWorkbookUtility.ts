@@ -1,5 +1,6 @@
 import { WORKBOOK_CREATOR } from '../../constants/exports/ExportConstants'
 import type { ExcelCell } from './ExportExcelStyleUtility'
+import { saveBlob } from './FileDownloadUtility'
 
 /** Creates, sets up and downloads spreadsheets. ExcelJS (about 700KB) loads only when someone
  *  exports. */
@@ -92,16 +93,7 @@ export async function createWorkbook() {
 export async function downloadWorkbook(workbook: ExcelWorkbook, filename: string): Promise<void> {
     const buffer = await workbook.xlsx.writeBuffer()
     const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
-    const url = URL.createObjectURL(blob)
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = filename
-    document.body.appendChild(anchor)
-    anchor.click()
-    setTimeout(() => {
-        URL.revokeObjectURL(url)
-        anchor.remove()
-    }, 0)
+    saveBlob(blob, filename)
 }
 
 export function setDefaultPageSetup(worksheet: ExcelWorksheet): void {
