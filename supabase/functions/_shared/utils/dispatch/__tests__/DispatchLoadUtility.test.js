@@ -32,3 +32,18 @@ it("falls back to each truck's last ticket on an order when the extension sends 
     const body = { tickets: [order(1, { 8031: at('05:01') }), order(2, { 8031: at('04:00') })] }
     expect(ticketTimesByPlant(body, plants)).toEqual({ 406: { 8031: [at('04:00'), at('05:01')] } })
 })
+
+it("names the plant that has a truck's last job when another plant loaded it", () => {
+    const both = new Map([...plants, ['14008', '408']])
+    const body = {
+        orders: [
+            { customer: 'Sample Builders', id: 1, plant: '408' },
+            { customer: 'Sample Builders', id: 2, plant: '406' }
+        ],
+        tickets: [
+            order(1, { 8031: at('05:01'), 8032: at('04:00') }),
+            order(2, { 8031: at('04:00'), 8032: at('05:01') })
+        ]
+    }
+    expect(loadsByPlant(body, both)['406'].jobs).toEqual({ 8031: '408' })
+})

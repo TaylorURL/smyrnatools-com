@@ -196,6 +196,40 @@ export function isTruckActive(truck, now) {
     return !!truck?.active && isSameDispatchDay(truck.updated_at, now) && hasSignal(truck, now)
 }
 
+/** A truck held on one job site this long is delayed. */
+const JOB_SITE_LIMIT_MS = 60 * 60 * 1000
+
+/** The plant whose job a truck is on, by today's AUJS tickets: the last one written before it got to the site,
+ *  or, when all were written later, its last, as long as it has been in a yard today. Null for a truck that was
+ *  not loaded today. */
+function jobPlant(truck, feed, now) {
+    const number = truckNumber(truck.truck_name)
+    const arrived = new Date(truck.site_since).getTime()
+    const tickets = []
+    for (const [code, { jobs, trucks }] of Object.entries(feed?.aujs_plants || {})) {
+        for (const [name, iso] of Object.entries(trucks || {})) {
+            if (truckNumber(name) !== number || !isSameDispatchDay(iso, now)) continue
+            tickets.push({ at: new Date(iso).getTime(), plant: jobs?.[name] || code })
+        }
+    }
+    tickets.sort((a, b) => b.at - a.at)
+    return (tickets.find(({ at }) => at <= arrived) || (truck.last_plant_code && tickets[0]))?.plant || null
+}
+
+/** Trucks held on a job site past the limit, longest first, by the plant that has the job. A truck AUJS did not
+ *  load today is on no job, so it is under no plant. */
+export function delayedByPlant(trucks, feed, now) {
+    const byPlant = new Map()
+    for (const truck of trucks) {
+        if (truck.in_yard || !truck.site_since || !isSameDispatchDay(truck.site_since, now)) continue
+        if (now - new Date(truck.site_since).getTime() < JOB_SITE_LIMIT_MS || !isTruckActive(truck, now)) continue
+        const plant = jobPlant(truck, feed, now)
+        if (plant) byPlant.set(plant, [...(byPlant.get(plant) || []), truck])
+    }
+    for (const list of byPlant.values()) list.sort((a, b) => new Date(a.site_since) - new Date(b.site_since))
+    return byPlant
+}
+
 /** The AUJS load schedule counts as current while its last push is this recent. */
 export const AUJS_STALE_MS = 3 * 60 * 1000
 

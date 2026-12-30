@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 
 import {
     batchingScore,
+    delayedByPlant,
     isOnRoadEmpty,
     isShutDownForDay,
     lastTickets,
@@ -83,4 +84,31 @@ it('tells trucks headed to the job, back to the plant and empty apart', () => {
     expect(isOnRoadEmpty(empty, NOON)).toBe(true)
     expect(isOnRoadEmpty({ ...empty, site_since: ago(180) }, NOON)).toBe(false)
     expect(isOnRoadEmpty({ ...empty, engine_on: false }, NOON)).toBe(false)
+})
+
+it('lists a delayed truck under the plant whose job it was loaded for, and none that were not loaded', () => {
+    const minutesAgo = (n) => new Date(NOON - n * 60_000).toISOString()
+    const onSite = (name, minutes, lastPlant = '403') => ({
+        active: true,
+        last_plant_code: lastPlant,
+        location_at: minutesAgo(1),
+        site_since: minutesAgo(minutes),
+        truck_name: name,
+        updated_at: minutesAgo(1)
+    })
+    const trucks = [
+        onSite('TX5101', 70),
+        onSite('5102', 90),
+        onSite('5103', 30),
+        onSite('5104', 80),
+        onSite('5105', 300, null),
+        onSite('5106', 300, null)
+    ]
+    // 5104 already holds a ticket for its next load. 5106 has one too, but has not left where it parked.
+    const loads = { 5101: minutesAgo(120), 5102: minutesAgo(130), 5103: minutesAgo(60), 5104: minutesAgo(10) }
+    const feed = feedAt(NOON, {
+        aujs_plants: { 403: { jobs: { 5102: '408' }, trucks: { ...loads, 5106: minutesAgo(20) } } }
+    })
+    const listed = [...delayedByPlant(trucks, feed, NOON)].map(([code, list]) => [code, list.map((t) => t.truck_name)])
+    expect(Object.fromEntries(listed)).toEqual({ 403: ['5104', 'TX5101'], 408: ['5102'] })
 })

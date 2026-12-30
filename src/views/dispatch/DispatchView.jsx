@@ -19,12 +19,12 @@ import { usePreferences } from '../../hooks/preferences/usePreferences'
 import {
     aujsState,
     compareTrucks,
+    delayedByPlant,
     elapsedMs,
     isOnRoadEmpty,
     isOnYardClock,
     isSameDispatchDay,
     isShutDownForDay,
-    isTruckActive,
     lastTickets,
     lateLoadsByPlant,
     loadingRate,
@@ -73,9 +73,6 @@ function useFitToScreen() {
 function byPlantCode(a, b) {
     return String(a.plant_code).localeCompare(String(b.plant_code), undefined, { numeric: true })
 }
-
-/** A mixer stopped at one job site this long is listed under its plant. */
-const JOB_SITE_LIMIT_MS = 60 * 60 * 1000
 
 /** Saves the yard score's limit for everybody. The new value comes back to every open page on the feed row. */
 async function saveScoreMinutes(minutes) {
@@ -199,7 +196,7 @@ function Count({ label, value, tone }) {
 }
 
 /** Every plant on one row: its trucks in rotation, trucks waiting in its yard on a clock that turns
- *  red at 20 minutes, its mixers on one job site over an hour, its status against the AUJS
+ *  red at 20 minutes, the trucks loaded for its jobs that have been on site over an hour, its status against the AUJS
  *  schedule, and what it loads an hour. Sized to fit one screen; Full Screen scales it until every plant and
  *  truck shows with nothing to scroll. */
 export default function DispatchView() {
@@ -275,22 +272,7 @@ export default function DispatchView() {
         return groups
     }, [trucks, feed, now, mixerInfo])
 
-    const sitesByPlant = useMemo(() => {
-        const groups = new Map()
-        for (const truck of today) {
-            if (truck.in_yard || !truck.site_since || !isSameDispatchDay(truck.site_since, now)) continue
-            if (now - new Date(truck.site_since).getTime() < JOB_SITE_LIMIT_MS) continue
-            if (!isTruckActive(truck, now)) continue
-            const code = String(
-                truck.last_plant_code || mixerInfo.get(truck.mixer_id)?.assignedPlant || ''
-            ).toUpperCase()
-            if (!code) continue
-            if (!groups.has(code)) groups.set(code, [])
-            groups.get(code).push(truck)
-        }
-        for (const list of groups.values()) list.sort((a, b) => new Date(a.site_since) - new Date(b.site_since))
-        return groups
-    }, [today, now, mixerInfo])
+    const sitesByPlant = useMemo(() => delayedByPlant(today, feed, now), [today, feed, now])
 
     const lateByPlant = useMemo(() => lateLoadsByPlant(feed, now), [feed, now])
     const yards = useMemo(() => yardsByPlant(feed, now), [feed, now])

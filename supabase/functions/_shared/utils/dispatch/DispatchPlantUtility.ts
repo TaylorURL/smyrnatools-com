@@ -19,6 +19,11 @@ export function plantsBySamsaraCode(plants: any[] | null): Map<string, string> {
     return byCode
 }
 
+/** The Smyrna Tools plant for a plant code as AUJS orders write it, a code it shares a yard with included. */
+export function plantOfCode(code: string | undefined, bySamsaraCode: Map<string, string>): string | null {
+    return bySamsaraCode.get(samsaraCode(code ?? '') ?? '') ?? null
+}
+
 export function digitsOf(value: string): string {
     return String(value || '').replace(/\D/g, '')
 }
