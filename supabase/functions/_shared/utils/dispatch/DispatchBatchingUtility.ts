@@ -1,6 +1,5 @@
 // @ts-ignore
 import {
-    AFTER_TICKET_MS,
     LATE_FINISH_MS,
     LEAST_LOADING_MS,
     LOADING_SPOTS,
@@ -179,9 +178,10 @@ export function batchingOf(
     if (previousFinish && minuteOf(previousFinish) > ticketed) return { fastBatched: 'yes', preLoaded: 'yes', seen }
     const fastBatched = previousFinish === undefined ? null : 'no'
     if (!pulledIn) return { fastBatched, preLoaded: null, seen }
+    // Ticketed and pulled in too close together to tell which came first counts as pre-loaded
     const start = Date.parse(pulledIn.started_at)
     if (start < ticketed) return { fastBatched: 'no', preLoaded: 'no', seen: true }
-    return { fastBatched, preLoaded: seen && start - ticketed >= AFTER_TICKET_MS ? 'yes' : null, seen }
+    return { fastBatched, preLoaded: seen ? 'yes' : null, seen }
 }
 
 /** When the load before this one on its side finished, as `batchingOf` takes it. `last` is the last finish known
