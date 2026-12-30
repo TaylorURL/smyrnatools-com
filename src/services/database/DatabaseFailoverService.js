@@ -57,13 +57,22 @@ const markPrimaryDown = () => {
     }
 }
 
+/** Sends traffic back to the custom domain, for this page and the next one. */
+const clearPrimaryDown = () => {
+    primaryDownUntil = 0
+    try {
+        window.localStorage.removeItem(DOWN_UNTIL_KEY)
+    } catch {
+        // A browser that refuses storage never kept the mark.
+    }
+}
+
 const isOnPrimary = (url) => failoverEnabled && typeof url === 'string' && url.startsWith(PRIMARY_URL)
 
+const fallbackUrl = (url) => `${window.location.origin}${DIRECT_PATH}${url.slice(PRIMARY_URL.length)}`
+
 /** `url` as it should be sent right now: on the fallback while the custom domain is down. */
-const reachableUrl = (url) => {
-    if (!isOnPrimary(url) || !isPrimaryDown()) return url
-    return `${window.location.origin}${DIRECT_PATH}${url.slice(PRIMARY_URL.length)}`
-}
+const reachableUrl = (url) => (isOnPrimary(url) && isPrimaryDown() ? fallbackUrl(url) : url)
 
 /** `fetch` the error reporter doesn't watch, for the probe only: it fails by design when the custom domain is down,
  *  and that failure is never withdrawn on the fallback. Real requests still report. Plain `fetch` if no reporter. */
@@ -72,20 +81,27 @@ const unwatchedFetch = (input, init) => {
     return typeof raw === 'function' ? raw(input, init) : fetch(input, init)
 }
 
-/** Tells the error reporter a request it saw fail on the custom domain has since been served. The
- *  reporter withdraws a held failure when the same path answers, and the fallback asks a different
- *  path, so without this every request the fallback serves is still filed as a fault. */
+/** Tells the error reporter a request it saw fail on one address has since been served on the other.
+ *  The reporter withdraws a held failure when the same path answers, and the two addresses are
+ *  different paths, so without this a request that was served is still filed as a fault. */
 const markRecovered = (url) => {
     const raw = typeof window !== 'undefined' ? window.__reporter?.recovered : null
     if (typeof raw === 'function') raw(url)
 }
 
 /** `fetch` on the fallback, which withdraws the custom domain's held failure once an answer is in
- *  hand. A fallback that fails too leaves the failure held, so it still reports. */
+ *  hand. A fallback that fails too leaves the failure held, so it still reports. Both addresses
+ *  failing points at the visitor's connection, such as a laptop waking up, and says nothing about
+ *  the custom domain, so the next request tries that first again. */
 const fallbackFetch = async (url, init) => {
-    const response = await fetch(reachableUrl(url), init)
-    markRecovered(url)
-    return response
+    try {
+        const response = await fetch(fallbackUrl(url), init)
+        markRecovered(url)
+        return response
+    } catch (error) {
+        if (error?.name !== 'AbortError') clearPrimaryDown()
+        throw error
+    }
 }
 
 /** Asks the custom domain for any answer at all. `no-cors` keeps a CORS refusal from passing for an
@@ -136,7 +152,10 @@ const failoverFetch = async (input, init) => {
         if (error?.name === 'AbortError' || !(await reportPrimaryFailure())) throw error
         return fallbackFetch(url, init)
     }
-    if (!EDGE_FAILURE_STATUSES.has(response.status)) return response
+    if (!EDGE_FAILURE_STATUSES.has(response.status)) {
+        markRecovered(fallbackUrl(url))
+        return response
+    }
     markPrimaryDown()
     return fallbackFetch(url, init)
 }

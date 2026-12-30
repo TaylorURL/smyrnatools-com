@@ -338,6 +338,8 @@
         // A failed request is held, since `APIUtility` retries. Any later answer from that path
         // cancels it; if none comes within the window (longer than the retries), it reports once.
         var RECOVERY_WINDOW_MS = 15000;
+        // A timer this late means the page was asleep, so its retries have not run yet either.
+        var ASLEEP_AFTER_MS = 3000;
         var pending = {};
         // A broken endpoint fails on its own while the rest of the page is served; a connection
         // that drops takes unrelated paths down together. Several distinct paths failing at once
@@ -398,9 +400,17 @@
           forgetOldFailures(failedAt);
           heldAt[path] = failedAt;
           hold("network", message);
+          awaitRecovery(path, message, failedAt);
+        }
+        function awaitRecovery(path, message, failedAt) {
+          var startedAt = Date.now();
           pending[path] = setTimeout(function () {
             delete pending[path];
             if (pageGoingAway) return;
+            if (Date.now() - startedAt > RECOVERY_WINDOW_MS + ASLEEP_AFTER_MS) {
+              awaitRecovery(path, message, failedAt);
+              return;
+            }
             // Withdrawal below waits for the path itself to answer, which a one-shot load and a
             // half-minute poll never do. So a failure that went down with several others is
             // withdrawn too, once the page has reached the network again since.
