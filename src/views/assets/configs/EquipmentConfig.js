@@ -114,10 +114,6 @@ const EquipmentConfig = {
         { getValue: (item) => item.hoursMileage || 'Not Recorded', label: 'Hours/Mileage' }
     ],
 
-    hasEmbeddedMode: true,
-
-    hasFilterPersistence: true,
-
     hasOperatorAssignment: false,
 
     hasPotentialMatches: true,
@@ -208,8 +204,6 @@ const EquipmentConfig = {
     pluralLabel: 'Equipment',
 
     primaryField: 'identifyingNumber',
-
-    primaryLabel: 'Equipment #',
 
     realtimeFieldMap: {
         assigned_plant: 'assignedPlant',

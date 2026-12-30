@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react'
+import { useEffect } from 'react'
 
 import { isDarkLikeTheme, normalizeThemeMode } from '../../constants/themes/ThemeConstants'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
@@ -6,7 +6,7 @@ import { usePreferences } from '../../hooks/preferences/usePreferences'
 /** Applies light or dark mode by toggling `dark` on `<html>` (used by Tailwind and `index.css`),
  *  with a short fade during the switch. */
 export function useThemeMode() {
-    const { preferences, updatePreferences } = usePreferences()
+    const { preferences } = usePreferences()
     const themeMode = normalizeThemeMode(preferences.themeMode)
     useEffect(() => {
         const root = document.documentElement
@@ -19,8 +19,5 @@ export function useThemeMode() {
         const timer = setTimeout(() => root.classList.remove('theme-transitioning'), 450)
         return () => clearTimeout(timer)
     }, [themeMode])
-    const toggleTheme = useCallback(() => {
-        updatePreferences('themeMode', isDarkLikeTheme(themeMode) ? 'light' : 'dark')
-    }, [themeMode, updatePreferences])
-    return { themeMode, toggleTheme }
+    return { themeMode }
 }

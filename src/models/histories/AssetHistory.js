@@ -39,18 +39,6 @@ export function AssetHistory({ foreignKey, foreignKeyColumn, dateFields = [] }) 
                 old_value: oldValue
             })
         }
-
-        toApiFormat() {
-            return {
-                changed_at: this.changedAt,
-                changed_by: this.changedBy,
-                field_name: this.fieldName,
-                [foreignKeyColumn]: this[foreignKey],
-                id: this.id,
-                new_value: this.newValue,
-                old_value: this.oldValue
-            }
-        }
     }
 
     return AssetHistory

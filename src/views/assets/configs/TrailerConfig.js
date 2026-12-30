@@ -77,10 +77,6 @@ const TrailerConfig = {
         { getValue: (item) => item.trailerType || 'Unknown', label: 'Type' }
     ],
 
-    hasEmbeddedMode: true,
-
-    hasFilterPersistence: true,
-
     hasOperatorAssignment: false,
 
     hasPotentialMatches: true,
@@ -131,8 +127,6 @@ const TrailerConfig = {
     pluralLabel: 'Trailers',
 
     primaryField: 'trailerNumber',
-
-    primaryLabel: 'Trailer #',
 
     realtimeFieldMap: {
         assigned_plant: 'assignedPlant',

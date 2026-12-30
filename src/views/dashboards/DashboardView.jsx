@@ -16,7 +16,6 @@ import { useDashboardAssets } from '../../hooks/dashboards/useDashboardAssets'
 import { useDashboardInit } from '../../hooks/dashboards/useDashboardInit'
 import { useDashboardManagers } from '../../hooks/dashboards/useDashboardManagers'
 import { useDashboardStats } from '../../hooks/dashboards/useDashboardStats'
-import { useDateFilter } from '../../hooks/dashboards/useDateFilter'
 import { useIssueCommentCounts } from '../../hooks/dashboards/useIssueCommentCounts'
 import { usePlantFilter } from '../../hooks/dashboards/usePlantFilter'
 import { useIsMobile } from '../../hooks/devices/useIsMobile'
@@ -117,24 +116,12 @@ export default function DashboardView() {
         computeStats,
         countsRef
     })
-    const { historyEndDate, historyStartDate, setHistoryEndDate, setHistoryStartDate, setOldestHistoryDate } =
-        useDateFilter()
     const { historyLoaded, historyRecordsRef } = useStatusHistory({
-        allEquipmentRef,
         allMixersRef,
-        allPickupsRef,
-        allTractorsRef,
-        allTrailersRef,
-        createFilterFn: activeCreateFilterFn,
         dashboardRegionCode,
         dataReady,
-        historyEndDate,
-        historyStartDate,
         loading,
         refreshKey,
-        setHistoryEndDate,
-        setHistoryStartDate,
-        setOldestHistoryDate,
         updatePlantSet: activeUpdatePlantSet
     })
     const { plantNotifications } = usePlantNotifications({

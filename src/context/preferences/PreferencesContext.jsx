@@ -339,9 +339,6 @@ export const PreferencesProvider = ({ children }) => {
     const setSelectedRegion = (code, name = '', type = '') => {
         updatePreferences('selectedRegion', { code: code || '', name: name || '', type: type || '' })
     }
-    const setRegionOverlayMinimized = (minimized) => {
-        updatePreferences('regionOverlayMinimized', !!minimized)
-    }
     const saveLastViewedFilters = async (filters) => {
         try {
             if (!userId) return
@@ -370,7 +367,6 @@ export const PreferencesProvider = ({ children }) => {
         resetTractorFilters,
         resetTrailerFilters,
         saveLastViewedFilters,
-        setRegionOverlayMinimized,
         setSelectedRegion,
         updateEquipmentFilter,
         updateManagerFilter,

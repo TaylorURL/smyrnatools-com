@@ -18,26 +18,6 @@ class UserAccentServiceClass {
         return this._cache.get(userId) || DEFAULT_ACCENT_COLOR
     }
 
-    /** True when the cache already has a (possibly default) entry for `userId`. */
-    has(userId) {
-        return !!userId && this._cache.has(userId)
-    }
-
-    /** Manually seeds the cache (e.g. from a payload that already includes the colour). */
-    set(userId, color) {
-        if (!userId) return
-        const next = color || DEFAULT_ACCENT_COLOR
-        if (this._cache.get(userId) === next) return
-        this._cache.set(userId, next)
-        this._notify()
-    }
-
-    /** Drops a single entry so the next read triggers a refetch. */
-    invalidate(userId) {
-        if (!userId) return
-        if (this._cache.delete(userId)) this._notify()
-    }
-
     /** Gets `userId`'s accent; lookups made at the same moment go in one request. */
     async ensure(userId) {
         if (!userId) return DEFAULT_ACCENT_COLOR

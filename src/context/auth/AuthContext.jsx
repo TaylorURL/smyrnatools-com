@@ -396,12 +396,6 @@ export function AuthProvider({ children }) {
             throw e
         }
     }, [])
-    const updateEmail = useCallback(async (userId, newEmail) => {
-        const { res, json } = await APIUtility.post(`${AUTH_FUNCTION}/update-email`, { email: newEmail, userId })
-        if (!res.ok) throw new Error(json.error || 'Update email failed')
-        setUser((cu) => ({ ...cu, email: newEmail.trim().toLowerCase() }))
-        return true
-    }, [])
     /** Sets a new password. The current one is checked too, so a stolen cookie can't lock the owner
      *  out. */
     const updatePassword = useCallback(async (userId, newPassword, currentPassword) => {
@@ -431,7 +425,6 @@ export function AuthProvider({ children }) {
                 signIn,
                 signOut,
                 signUp,
-                updateEmail,
                 updatePassword,
                 updateProfile,
                 user,

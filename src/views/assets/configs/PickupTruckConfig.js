@@ -81,10 +81,6 @@ const PickupTruckConfig = {
         }
     ],
 
-    hasEmbeddedMode: false,
-
-    hasFilterPersistence: false,
-
     hasOperatorAssignment: false,
 
     hasRecap: false,
@@ -155,8 +151,6 @@ const PickupTruckConfig = {
     // A pickup is known by who drives it rather than by a truck number, so
     // the assignee is what the cards lead with and what the list sorts on.
     primaryField: 'assigned',
-
-    primaryLabel: 'Assigned',
 
     // Realtime rows arrive as raw database columns, so each one is renamed to
     // the model property the views read before it reaches state.

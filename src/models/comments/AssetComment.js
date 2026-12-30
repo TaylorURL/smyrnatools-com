@@ -3,7 +3,7 @@
  * @param {Object} config
  * @param {string} config.foreignKey       - camelCase instance property (e.g. 'mixerId')
  * @param {string} config.foreignKeyColumn - snake_case DB column (e.g. 'mixer_id')
- * @returns A class exposing a constructor, static fromRow(), and toRow().
+ * @returns A class exposing a constructor and static fromRow().
  */
 export function AssetComment({ foreignKey, foreignKeyColumn }) {
     class AssetComment {
@@ -24,19 +24,6 @@ export function AssetComment({ foreignKey, foreignKeyColumn }) {
         static fromRow(row) {
             if (!row) return null
             return new AssetComment(row)
-        }
-
-        toRow() {
-            return {
-                author: this.author,
-                created_at: this.createdAt,
-                [foreignKeyColumn]: this[foreignKey],
-                id: this.id,
-                permanent: this.permanent,
-                auto_resolved: this.autoResolved,
-                resolved_at: this.resolvedAt,
-                text: this.text
-            }
         }
     }
 

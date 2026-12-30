@@ -90,5 +90,3 @@ export function respondWithCookies(
     for (const cookie of setCookieValues) responseHeaders.append('Set-Cookie', cookie)
     return new Response(JSON.stringify(body), { status, headers: responseHeaders })
 }
-
-export const SESSION_COOKIE_NAMES = { uid: COOKIE_UID, sid: COOKIE_SID, flag: COOKIE_FLAG }

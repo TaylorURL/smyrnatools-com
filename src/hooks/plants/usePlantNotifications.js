@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { INITIAL_PLANT_NOTIFICATIONS } from '../../constants/dashboards/DashboardConstants'
 import DashboardUtility from '../../utils/dashboards/DashboardUtility'
 import AssetStatsUtility from '../../utils/statistics/AssetStatisticsUtility'
-import VerifiedUtility from '../../utils/verifications/VerifiedUtility'
 
 const filterByPlantSet = (operators, plantSet, plantField, trainerField = null) =>
     operators.filter(
@@ -13,8 +12,8 @@ const filterByPlantSet = (operators, plantSet, plantField, trainerField = null) 
             (trainerField && plantSet.has(String(o[trainerField] || '').trim()))
     )
 /**
- * Computes per-plant notification alerts (unverified mixers, overdue service, pending operators,
- * unassigned operators, training operators, long-term shop assets, assets with most issues).
+ * Computes per-plant notification alerts (overdue service, pending operators,
+ * unassigned operators, training operators, long-term shop assets).
  */
 export function usePlantNotifications({
     allEquipmentRef,
@@ -36,44 +35,12 @@ export function usePlantNotifications({
         if (!dataReady) return
         const plantSet = plantSetRef.current
         const consider = createFilterFn(plantSet)
-        const unverifiedMixers = allMixersRef.current
-            .filter(
-                (m) =>
-                    m.status !== 'Retired' &&
-                    consider(m.plantCode) &&
-                    !VerifiedUtility.isVerified(m.updatedLast, m.updatedAt, m.updatedBy)
-            )
-            .slice(0, 10)
-            .map((m) => ({ id: m.id, plantCode: m.plantCode, truckNumber: m.truckNumber, type: 'Mixer' }))
         const pendingOps = filterByPlantSet(pendingStartOperators, plantSet, 'operatorPlant', 'trainerPlant').slice(
             0,
             5
         )
         const trainingOps = filterByPlantSet(trainingOperators, plantSet, 'operatorPlant', 'trainerPlant').slice(0, 5)
-        const assetsWithIssues = assetIssueDetails
-            .filter((a) => {
-                if (!consider(a.plant)) return false
-                const assetRefs = {
-                    Equipment: allEquipmentRef,
-                    Mixer: allMixersRef,
-                    Tractor: allTractorsRef,
-                    Trailer: allTrailersRef
-                }
-                const asset = assetRefs[a.type]?.current?.find((item) => item.id === a.assetId)
-                return asset?.status !== 'Retired'
-            })
-            .reduce((acc, issue) => {
-                const key = `${issue.type}-${issue.assetId}`
-                if (!acc[key]) acc[key] = { ...issue, openIssueCount: 0, resolvedIssueCount: 0 }
-                issue.resolved ? acc[key].resolvedIssueCount++ : acc[key].openIssueCount++
-                return acc
-            }, {})
-        const topIssueAssets = Object.values(assetsWithIssues)
-            .filter((a) => a.openIssueCount > 0)
-            .sort((a, b) => b.openIssueCount - a.openIssueCount)
-            .slice(0, 5)
         const totalOpenIssues = assetIssueDetails.filter((a) => !a.resolved && consider(a.plant)).length
-        const totalResolvedIssues = assetIssueDetails.filter((a) => a.resolved && consider(a.plant)).length
         const getOverdueAssets = (assets, type, identifierField) =>
             assets
                 .filter(
@@ -142,16 +109,13 @@ export function usePlantNotifications({
             .map((o) => ({ id: o.employeeId, name: o.name, plantCode: o.plantCode, position: o.position }))
         setPlantNotifications((prev) => ({
             ...prev,
-            assetsWithMostIssues: topIssueAssets,
             longTermShopAssets: longTermShop,
             overdueService: overdueAssets,
             pendingOperators: pendingOps,
             shopIssue,
             totalOpenIssues,
-            totalResolvedIssues,
             trainingOperators: trainingOps,
-            unassignedOperators: unassignedOps,
-            unverifiedMixers
+            unassignedOperators: unassignedOps
         }))
     }, [
         dataReady,

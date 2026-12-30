@@ -78,18 +78,9 @@ module.exports = {
                 'dialog-in': 'dialogIn 0.16s ease-out',
                 'slide-in-row': 'slideInRow 0.4s ease-out both',
                 'comment-slide-in': 'commentSlideIn 0.3s ease-out',
-                'comment-fade-in': 'fadeIn 0.2s ease',
-                'confirm-slide-in': 'confirmSlideIn 0.2s ease-out',
-                'plan-overbook-glow': 'planOverbookGlow 2.4s ease-in-out infinite',
-                'plan-overbook-wobble': 'planOverbookWobble 2.4s ease-in-out infinite',
-                'filter-fade': 'filterFadeIn 0.15s ease-out',
-                'fuse-shimmer': 'fuseShimmer 2.2s ease-in-out infinite',
-                'fuse-pulse': 'fusePulse 1.6s ease-in-out infinite',
                 'tutorial-pulse': 'tutorialPulse 2s ease-in-out infinite',
                 'dv-spin': 'dvSpin 0.7s linear infinite',
-                'dv-fade-in': 'dvFadeIn 0.3s ease-out',
-                'dv-slide-up': 'dvSlideUp 0.3s ease-out',
-                'dv-scale-in': 'dvScaleIn 0.2s ease-out'
+                'dv-fade-in': 'dvFadeIn 0.3s ease-out'
             },
             keyframes: {
                 fadeIn: {
@@ -108,29 +99,6 @@ module.exports = {
                     '0%': { opacity: '0', transform: 'translateY(-8px)' },
                     '100%': { opacity: '1', transform: 'translateY(0)' }
                 },
-                planOverbookGlow: {
-                    '0%, 100%': {
-                        boxShadow: '0 0 0 0 color-mix(in srgb, var(--notice-danger) 55%, transparent)'
-                    },
-                    '50%': { boxShadow: '0 0 0 6px transparent' }
-                },
-                planOverbookWobble: {
-                    '0%, 100%': { transform: 'rotate(0deg)' },
-                    '25%': { transform: 'rotate(-7deg)' },
-                    '75%': { transform: 'rotate(7deg)' }
-                },
-                filterFadeIn: {
-                    '0%': { opacity: '0', transform: 'translateY(-4px)' },
-                    '100%': { opacity: '1', transform: 'translateY(0)' }
-                },
-                fuseShimmer: {
-                    '0%': { transform: 'translateX(-100%)' },
-                    '100%': { transform: 'translateX(250%)' }
-                },
-                fusePulse: {
-                    '0%, 100%': { opacity: '1' },
-                    '50%': { opacity: '0.55' }
-                },
                 // TutorialPopup sets --tutorial-accent inline, so the ring uses the user's accent.
                 tutorialPulse: {
                     '0%, 100%': {
@@ -144,14 +112,6 @@ module.exports = {
                 dvFadeIn: {
                     from: { opacity: '0', transform: 'translateY(8px)' },
                     to: { opacity: '1', transform: 'translateY(0)' }
-                },
-                dvSlideUp: {
-                    from: { transform: 'translateY(100%)' },
-                    to: { transform: 'translateY(0)' }
-                },
-                dvScaleIn: {
-                    from: { opacity: '0', transform: 'translateY(-50%) scaleY(0)' },
-                    to: { opacity: '1', transform: 'translateY(-50%) scaleY(1)' }
                 },
                 slideUp: {
                     '0%': { opacity: '0', transform: 'translateY(20px)' },
@@ -196,10 +156,6 @@ module.exports = {
                 commentSlideIn: {
                     '0%': { opacity: '0', transform: 'translateY(20px) scale(0.98)' },
                     '100%': { opacity: '1', transform: 'translateY(0) scale(1)' }
-                },
-                confirmSlideIn: {
-                    '0%': { opacity: '0', transform: 'scale(0.95) translateY(10px)' },
-                    '100%': { opacity: '1', transform: 'scale(1) translateY(0)' }
                 }
             }
         }

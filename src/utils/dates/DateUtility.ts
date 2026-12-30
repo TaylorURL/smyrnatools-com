@@ -1,4 +1,4 @@
-/** Date helpers: parsing, formatting for the database and for display, ISO weeks, and age checks. */
+/** Date helpers: parsing, formatting for the database and for display, and age checks. */
 import { formatCentralDate, formatCentralDateTime, getCentralDay } from '../plans/PlanUtility'
 
 type DateInput = Date | string | number | null | undefined
@@ -79,59 +79,6 @@ function formatDateTime(dateStr: string | null | undefined): string {
     })
 }
 
-/** Formats a date string into an HTML datetime-local input value (YYYY-MM-DDTHH:MM). */
-function formatDateTimeLocal(dateStr: string | null | undefined): string {
-    if (!dateStr) return ''
-    const date = new Date(dateStr)
-    if (isNaN(date.getTime())) return ''
-    const y = date.getFullYear()
-    const m = String(date.getMonth() + 1).padStart(2, '0')
-    const d = String(date.getDate()).padStart(2, '0')
-    const h = String(date.getHours()).padStart(2, '0')
-    const min = String(date.getMinutes()).padStart(2, '0')
-    return `${y}-${m}-${d}T${h}:${min}`
-}
-
-function formatPendingDate(d: string | null | undefined): string {
-    if (!d) return '-'
-    if (d.length === 10 && /\d{4}-\d{2}-\d{2}/.test(d)) return d
-    try {
-        return new Date(d).toISOString().slice(0, 10)
-    } catch {
-        return d
-    }
-}
-
-function getISOWeek(date: DateInput): number {
-    const d = new Date(date as string | number | Date)
-    d.setHours(0, 0, 0, 0)
-    d.setDate(d.getDate() + 4 - (d.getDay() || 7))
-    const yearStart = new Date(d.getFullYear(), 0, 1)
-    return Math.ceil(((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7)
-}
-
-function isStale(d: DateInput, ttlMs: number): boolean {
-    const date = parse(d)
-    if (!date) return true
-    return Date.now() - date.getTime() > ttlMs
-}
-
-function toDbTimestamp(d: DateInput): string | null {
-    const date = parse(d)
-    if (!date) return null
-    const y = date.getFullYear()
-    const m = String(date.getMonth() + 1).padStart(2, '0')
-    const day = String(date.getDate()).padStart(2, '0')
-    const h = String(date.getHours()).padStart(2, '0')
-    const min = String(date.getMinutes()).padStart(2, '0')
-    const s = String(date.getSeconds()).padStart(2, '0')
-    return `${y}-${m}-${day} ${h}:${min}:${s}+00`
-}
-
-function nowDb(): string | null {
-    return toDbTimestamp(new Date())
-}
-
 function toDbDate(d: DateInput): string | null {
     if (!d) return null
     const date = d instanceof Date ? d : parseLocalDate(d)
@@ -140,11 +87,6 @@ function toDbDate(d: DateInput): string | null {
     const m = String(date.getMonth() + 1).padStart(2, '0')
     const day = String(date.getDate()).padStart(2, '0')
     return `${y}-${m}-${day} 00:00:00+00`
-}
-
-function toISO(d: DateInput): string | null {
-    const date = parse(d)
-    return date ? date.toISOString() : null
 }
 
 function toLocalDateString(d: DateInput): string {
@@ -190,17 +132,10 @@ const DateUtility = {
     formatDate,
     formatDateForDb,
     formatDateTime,
-    formatDateTimeLocal,
-    formatPendingDate,
     formatTimeAgo,
-    getISOWeek,
-    isStale,
-    nowDb,
     parse,
     parseLocalDate,
     toDbDate,
-    toDbTimestamp,
-    toISO,
     toLocalDateString
 }
 

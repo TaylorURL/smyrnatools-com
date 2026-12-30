@@ -16,23 +16,6 @@ interface HistoryEntry {
     [key: string]: unknown
 }
 
-interface FieldConfig {
-    dbField: string
-    entityIdColumn?: string
-    field: string
-    type?: 'date' | 'number' | 'string'
-}
-
-interface ChangeRecord {
-    changed_at: string
-    changed_by: string
-    field_name: string
-    new_value: string | null
-    old_value: string | null
-
-    [key: string]: string | null | undefined
-}
-
 interface TimelineEntry {
     date: Date
     timestamp: string
@@ -142,46 +125,6 @@ function areEquivalent(fieldName: string, oldValue: unknown, newValue: unknown):
     const a = norm(fieldName, oldValue)
     const b = norm(fieldName, newValue)
     return a === b
-}
-
-/** One history row for each configured field that really changed between `currentObj` and `newObj`. */
-function buildChanges(
-    entityId: string,
-    fields: FieldConfig[],
-    currentObj: Record<string, unknown>,
-    newObj: Record<string, unknown>,
-    userId: string,
-    timestamps = true
-): ChangeRecord[] {
-    if (!entityId || !fields || !currentObj || !newObj) return []
-    const now = new Date().toISOString()
-    return fields.reduce<ChangeRecord[]>((acc, f) => {
-        const oldVal = currentObj[f.field]
-        const newVal = newObj[f.field]
-        let o: unknown = oldVal,
-            n: unknown = newVal
-        if (f.type === 'date') {
-            o = o ? new Date(o as string | number).toISOString().split('T')[0] : null
-            n = n ? new Date(n as string | number).toISOString().split('T')[0] : null
-        } else if (f.type === 'number') {
-            o = o != null ? Number(o) : null
-            n = n != null ? Number(n) : null
-        } else {
-            if (o != null) o = (o as { toString(): string }).toString().trim()
-            if (n != null) n = (n as { toString(): string }).toString().trim()
-        }
-        if (o !== n) {
-            acc.push({
-                [f.entityIdColumn || 'equipment_id']: entityId,
-                changed_at: timestamps ? now : DateUtility.toISO(now)!,
-                changed_by: userId || '00000000-0000-0000-0000-000000000000',
-                field_name: f.dbField,
-                new_value: n != null ? String(n) : null,
-                old_value: o != null ? String(o) : null
-            })
-        }
-        return acc
-    }, [])
 }
 
 /** Merges back-to-back entries with the same value into periods with day counts; the last one runs
@@ -371,7 +314,6 @@ function resolveItemName(type: AssetType, item: AssetItem): string {
 
 const HistoryUtility = {
     areEquivalent,
-    buildChanges,
     buildConsolidatedTimeline,
     buildFieldNameMap,
     countByKey,

@@ -1,6 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
 
-import APIUtility from '../../utils/network/APIUtility'
 import { ensureFreshJwt, getSessionJwt, refreshRejectedJwt, registerRealtimeAuthApplier } from '../auth/SessionService'
 import { failoverFetch, FailoverWebSocket } from './DatabaseFailoverService'
 
@@ -118,62 +117,3 @@ export { Database }
 export { createRealtimeChannel }
 /** See `subscribeRealtimeChannel` above. */
 export { subscribeRealtimeChannel }
-/** The only tables `DatabaseService` methods may name, since the table name goes into the query.
- *  `Database.from(...)` is guarded by RLS instead. */
-const ALLOWED_TABLES = new Set([
-    'users',
-    'users_preferences',
-    'users_presence',
-    'users_sessions',
-    'mixers',
-    'operators',
-    'tractors',
-    'trailers',
-    'equipment',
-    'pickup_trucks',
-    'plants',
-    'regions',
-    'mixer_comments',
-    'mixer_history',
-    'mixer_images',
-    'tractor_comments',
-    'tractor_history',
-    'trailer_comments',
-    'equipment_comments',
-    'equipment_history',
-    'operator_history',
-    'pickup_truck_comments',
-    'roles',
-    'notifications',
-    'notification_reads',
-    'client_errors',
-    'messages',
-    'messages_decrypted',
-    'users_pinned_conversations'
-])
-/** Lowercases a table name, keeps only `[a-z0-9_]`, and returns it if it is on the list, else null. */
-const sanitizeTableName = (tableName) => {
-    if (!tableName || typeof tableName !== 'string') return null
-    const cleaned = tableName.toLowerCase().replace(/[^a-z0-9_]/g, '')
-    return ALLOWED_TABLES.has(cleaned) ? cleaned : null
-}
-/** Table checks and whole-table reads through the database-service edge function. Each checks the
- *  table name against the list first. */
-export class DatabaseService {
-    /** Checks whether an allowlisted table exists. False on any request failure. */
-    static async tableExists(tableName) {
-        const sanitized = sanitizeTableName(tableName)
-        if (!sanitized) throw new Error('Invalid or disallowed table name')
-        const { res, json } = await APIUtility.post('/database-service/table-exists', { tableName: sanitized })
-        if (!res.ok) return false
-        return json?.exists === true
-    }
-    /** Fetches every row of an allowlisted table. Empty array on request failure. */
-    static async getAllRecords(tableName) {
-        const sanitized = sanitizeTableName(tableName)
-        if (!sanitized) throw new Error('Invalid or disallowed table name')
-        const { res, json } = await APIUtility.post('/database-service/get-all-records', { tableName: sanitized })
-        if (!res.ok) return []
-        return json?.data ?? []
-    }
-}
