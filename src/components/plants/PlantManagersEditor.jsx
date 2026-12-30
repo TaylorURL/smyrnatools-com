@@ -199,7 +199,9 @@ export default function PlantManagersEditor({ managerIds, onChange, disabled = f
                                     {user ? formatUserLabel(user) : id}
                                 </div>
                                 {user?.email && (
-                                    <div className="truncate text-[12px] text-text-secondary">{user.email}</div>
+                                    <div className="truncate text-[12px] text-text-secondary max-md:whitespace-normal max-md:[overflow-wrap:anywhere]">
+                                        {user.email}
+                                    </div>
                                 )}
                             </div>
                             <button

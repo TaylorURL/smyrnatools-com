@@ -18,7 +18,9 @@ export default function DispatchStageLegend({ unknown }) {
                     </span>
                 )
             )}
-            <span className={`${ITEM_CLS} border-l border-border-medium pl-3 font-medium text-status-danger`}>
+            <span
+                className={`${ITEM_CLS} border-l border-border-medium pl-3 font-medium text-status-danger max-md:border-l-0 max-md:pl-0`}
+            >
                 <span aria-hidden="true" className="h-2 w-2 rounded-[2px] bg-status-danger" />
                 Over {YARD_LIMIT_MS / 60000} Min
             </span>

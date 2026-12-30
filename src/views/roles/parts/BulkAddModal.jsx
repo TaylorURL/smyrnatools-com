@@ -4,7 +4,7 @@ import EmptyState from '../../../components/layout/EmptyState'
 import RoleModal, { RoleFormField, RoleModalFooter, RoleTextInput } from '../../../components/roles/RoleModal'
 
 const LINK_BUTTON =
-    'cursor-pointer rounded-[4px] border-none bg-transparent p-0 text-[12px] font-medium text-text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary'
+    "relative cursor-pointer rounded-[4px] border-none bg-transparent p-0 text-[12px] font-medium text-text-primary underline-offset-2 max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2 max-md:before:content-[''] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
 
 /** Adds one permission to many roles at once. Roles that already have it are greyed out. */
 const BulkAddModal = ({ isOpen, onClose, roles, onBulkAdd }) => {

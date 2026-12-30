@@ -53,7 +53,7 @@ export function AssetWatchlistTable({
                                 <button
                                     type="button"
                                     onClick={() => onSelect?.(row)}
-                                    className="cursor-pointer rounded-[4px] border-none bg-transparent p-0 text-left font-mono font-semibold tabular-nums text-text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
+                                    className="relative cursor-pointer rounded-[4px] border-none bg-transparent p-0 text-left font-mono font-semibold tabular-nums text-text-primary underline-offset-2 max-md:before:absolute max-md:before:-inset-2 max-md:before:content-[''] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
                                 >
                                     {row.identifier}
                                 </button>
