@@ -33,8 +33,5 @@ export const SPOT_GAP_MS = 90_000
 export const LATE_FINISH_MS = 6 * 60_000
 /** Standing on the spot for less than this before the load finished is driving through, not loading. */
 export const LEAST_LOADING_MS = 2 * 60_000
-/** AUJS ticket times have no seconds, so a truck pulled under after its ticket only when it did so this long
- *  after the ticket's minute began. */
-export const AFTER_TICKET_MS = 66_000
 /** A finished load belongs to a ticket written at most this long before it. */
 export const LONGEST_LOAD_MS = 4 * 3600_000

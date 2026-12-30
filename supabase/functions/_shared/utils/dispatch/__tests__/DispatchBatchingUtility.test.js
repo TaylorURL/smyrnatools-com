@@ -31,11 +31,11 @@ const vehicle = (latitude, longitude) => ({
 describe('batchingByPlant', () => {
     it('matches the Plant Load Time Report on real loads from Longhorn', () => {
         const loads = [
-            load('8504', '06:31', '06:39'), // pulled under in the ticket's own minute: can't tell
+            load('8504', '06:31', '06:39'), // pulled under in the ticket's own minute: too close to tell, so pre-loaded
             load('8005', '06:58', '07:13'), // ticketed before the truck ahead finished
             load('8504', '09:01', '09:05'), // already under the plant
             load('8017', '10:02', '10:09'), // pulled under after the ticket, nobody ahead
-            load('8552', '13:27', '13:34') // 64 seconds after the ticket's minute began: can't tell
+            load('8552', '13:27', '13:34') // 64 seconds after the ticket's minute began: the same
         ]
         loads.push(load('8069', '06:55', '07:03'))
         const stays = [
@@ -49,7 +49,7 @@ describe('batchingByPlant', () => {
         expect(batchingByPlant(loads, stays)).toEqual({
             401: {
                 fastBatched: { loads: 6, missing: 0, no: 5, yes: 1 },
-                preLoaded: { loads: 6, missing: 0, no: 1, yes: 2 }
+                preLoaded: { loads: 6, missing: 0, no: 1, yes: 5 }
             }
         })
     })
