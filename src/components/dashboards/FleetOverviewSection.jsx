@@ -1,6 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
+import { useIsMobile } from '../../hooks/devices/useIsMobile'
 import { Panel } from '../layout/Panel'
 
 /** Resolve allocation bar color via semantic status tokens. */
@@ -80,8 +81,45 @@ function FleetRow({ active, allocation, dotColor, isTotal, label, shop, spare, s
     )
 }
 
-/** Fleet table: one row per asset type with its status counts and allocation, then a totals row. */
+/** One asset type on a phone: its name and allocation over its counts, so nothing is off the side of the
+ *  screen. A count the asset type doesn't have is left out. */
+function FleetPhoneRow({ active, allocation, dotColor, isTotal, label, shop, spare, stationary, total }) {
+    const counts = [total, active, spare, shop, stationary]
+        .map((count, index) => [COUNT_HEADINGS[index], count])
+        .filter(([, count]) => count != null)
+    return (
+        <li
+            className={`border-b border-border-light px-4 py-3 text-[13px] leading-5 text-text-primary last:border-b-0 ${isTotal ? 'bg-bg-secondary font-semibold' : ''}`}
+        >
+            <div className="flex items-center justify-between gap-4">
+                <span className="flex items-center gap-2">
+                    <span
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{ background: dotColor }}
+                        aria-hidden="true"
+                    />
+                    {label}
+                </span>
+                <div className="w-28">
+                    <AllocationBar percent={allocation} />
+                </div>
+            </div>
+            <dl className="m-0 mt-2 grid grid-flow-col auto-cols-fr gap-2">
+                {counts.map(([heading, count]) => (
+                    <div key={heading}>
+                        <dt className="whitespace-nowrap text-[12px] font-normal text-text-secondary">{heading}</dt>
+                        <dd className="m-0 font-semibold tabular-nums">{count}</dd>
+                    </div>
+                ))}
+            </dl>
+        </li>
+    )
+}
+
+/** Fleet table: one row per asset type with its status counts and allocation, then a totals row. On a
+ *  phone each asset type is a block of its own instead. */
 export default function FleetOverviewSection({ displayStats, isAggregate, stats }) {
+    const isMobile = useIsMobile()
     const m = displayStats.mixers || {}
     const t = displayStats.tractors || {}
     const tr = displayStats.trailers || {}
@@ -111,6 +149,77 @@ export default function FleetOverviewSection({ displayStats, isAggregate, stats 
             Number(p.total || 0)
     }
     const totalAllocation = totals.total > 0 ? Math.round((totals.active / totals.total) * 100) : 0
+
+    const rows = [
+        !isAggregate && {
+            active: m.activeOperators ?? m.active,
+            allocation: m.allocationPercent,
+            dotColor: 'var(--tint-info-ink-deep)',
+            label: 'Mixers',
+            shop: m.shop,
+            spare: m.spare,
+            total: m.total
+        },
+        {
+            active: t.activeOperators ?? t.active,
+            allocation: t.allocationPercent,
+            dotColor: 'var(--status-active)',
+            label: 'Tractors',
+            shop: t.shop,
+            spare: t.spare,
+            total: t.total
+        },
+        {
+            active: tr.active,
+            allocation: tr.allocationPercent,
+            dotColor: 'var(--notice-warning-icon)',
+            label: 'Trailers',
+            shop: tr.shop,
+            spare: tr.spare,
+            total: tr.total
+        },
+        {
+            active: e.active,
+            allocation: e.allocationPercent,
+            dotColor: 'var(--role-district)',
+            label: 'Equipment',
+            shop: e.shop,
+            spare: e.spare,
+            total: e.total
+        },
+        {
+            active: p.active,
+            allocation: p.total > 0 ? Math.round((p.active / p.total) * 100) : 0,
+            dotColor: 'var(--series-7)',
+            label: 'Pickup trucks',
+            shop: p.shop,
+            stationary: p.stationary,
+            total: p.total
+        },
+        {
+            active: totals.active,
+            allocation: totalAllocation,
+            dotColor: 'var(--accent)',
+            isTotal: true,
+            label: 'Total',
+            shop: totals.shop,
+            spare: totals.spare,
+            stationary: totals.stationary || null,
+            total: totals.total
+        }
+    ].filter(Boolean)
+
+    if (isMobile) {
+        return (
+            <Panel id="fleet" title="Fleet" innerClassName="">
+                <ul className="m-0 list-none p-0">
+                    {rows.map((row) => (
+                        <FleetPhoneRow key={row.label} {...row} />
+                    ))}
+                </ul>
+            </Panel>
+        )
+    }
 
     return (
         <Panel
@@ -143,64 +252,9 @@ export default function FleetOverviewSection({ displayStats, isAggregate, stats 
                         </tr>
                     </thead>
                     <tbody>
-                        {!isAggregate && (
-                            <FleetRow
-                                active={m.activeOperators ?? m.active}
-                                allocation={m.allocationPercent}
-                                dotColor="var(--tint-info-ink-deep)"
-                                label="Mixers"
-                                shop={m.shop}
-                                spare={m.spare}
-                                total={m.total}
-                            />
-                        )}
-                        <FleetRow
-                            active={t.activeOperators ?? t.active}
-                            allocation={t.allocationPercent}
-                            dotColor="var(--status-active)"
-                            label="Tractors"
-                            shop={t.shop}
-                            spare={t.spare}
-                            total={t.total}
-                        />
-                        <FleetRow
-                            active={tr.active}
-                            allocation={tr.allocationPercent}
-                            dotColor="var(--notice-warning-icon)"
-                            label="Trailers"
-                            shop={tr.shop}
-                            spare={tr.spare}
-                            total={tr.total}
-                        />
-                        <FleetRow
-                            active={e.active}
-                            allocation={e.allocationPercent}
-                            dotColor="var(--role-district)"
-                            label="Equipment"
-                            shop={e.shop}
-                            spare={e.spare}
-                            total={e.total}
-                        />
-                        <FleetRow
-                            active={p.active}
-                            allocation={p.total > 0 ? Math.round((p.active / p.total) * 100) : 0}
-                            dotColor="var(--series-7)"
-                            label="Pickup trucks"
-                            shop={p.shop}
-                            stationary={p.stationary}
-                            total={p.total}
-                        />
-                        <FleetRow
-                            active={totals.active}
-                            allocation={totalAllocation}
-                            dotColor="var(--accent)"
-                            isTotal
-                            label="Total"
-                            shop={totals.shop}
-                            spare={totals.spare}
-                            stationary={totals.stationary || null}
-                            total={totals.total}
-                        />
+                        {rows.map((row) => (
+                            <FleetRow key={row.label} {...row} />
+                        ))}
                     </tbody>
                 </table>
             </div>

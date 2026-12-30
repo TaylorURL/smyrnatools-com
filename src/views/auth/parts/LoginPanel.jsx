@@ -12,7 +12,7 @@ export const FIELD_INVALID_CLS = 'border-rose-400/70 bg-rose-400/[0.08]'
 
 export const FIELD_LABEL_CLS = 'text-[12px] font-medium text-white/75'
 
-export const PANEL_LINK_CLS = `cursor-pointer rounded-[3px] border-none bg-transparent p-0 text-[12px] text-sky-300 transition-colors duration-150 ease-out hover:text-sky-200 hover:underline active:text-sky-100 motion-reduce:transition-none ${MEDIA_FOCUS_CLS}`
+export const PANEL_LINK_CLS = `relative cursor-pointer rounded-[3px] border-none bg-transparent p-0 text-[12px] text-sky-300 max-md:before:absolute max-md:before:-inset-2 max-md:before:content-[''] transition-colors duration-150 ease-out hover:text-sky-200 hover:underline active:text-sky-100 motion-reduce:transition-none ${MEDIA_FOCUS_CLS}`
 
 const ALERT_TONES = {
     error: { box: 'border-rose-400/40 bg-rose-400/10', icon: 'fa-exclamation-circle text-rose-300', role: 'alert' },

@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
 
+import { useIsMobile } from '../../hooks/devices/useIsMobile'
 import DispatchYardChip from './DispatchYardChip'
 
 /** The most trucks a plant's yard shows before the rest fold behind a More button. */
@@ -11,7 +12,7 @@ const GAP = 4
 const MORE_WIDTH = 44
 const COLUMNS_CLS = {
     1: 'max-w-[158px] grid-cols-1',
-    2: 'max-w-[318px] grid-cols-2',
+    2: 'max-w-[318px] grid-cols-2 max-md:max-w-none',
     3: 'max-w-[480px] grid-cols-3'
 }
 
@@ -20,8 +21,9 @@ function cardsIn(width) {
 }
 
 /** How many cards fit on one line of the column, given how many there are to show. The line gives up room
- *  for the More button only when it needs one. */
+ *  for the More button only when it needs one, and never on a phone, where the button sits under it. */
 function useCardsPerLine(count) {
+    const isMobile = useIsMobile()
     const ref = useRef(null)
     const [width, setWidth] = useState(0)
     useLayoutEffect(() => {
@@ -32,7 +34,7 @@ function useCardsPerLine(count) {
         return () => observer.disconnect()
     }, [])
     const whole = cardsIn(width)
-    return [ref, count <= whole ? whole : cardsIn(width - MORE_WIDTH - GAP)]
+    return [ref, count <= whole ? whole : cardsIn(isMobile ? width : width - MORE_WIDTH - GAP)]
 }
 
 /** Opens and closes the rest of a list kept short. Its reach is taller than its text, for a finger. */
@@ -57,7 +59,7 @@ export default function DispatchYardChips({ chips, stages, mixerInfo, now, showA
     const hidden = showAll ? 0 : chips.length - perLine
     const shown = open || showAll ? chips : chips.slice(0, perLine)
     return (
-        <div ref={ref} className={open && hidden > 0 ? '' : 'flex items-center gap-x-1'}>
+        <div ref={ref} className={open && hidden > 0 ? '' : 'flex items-center gap-x-1 max-md:block'}>
             <div
                 className={`grid min-w-0 flex-1 items-center gap-1 ${showAll ? 'grid-cols-[repeat(auto-fill,150px)]' : COLUMNS_CLS[perLine]}`}
             >
@@ -73,7 +75,7 @@ export default function DispatchYardChips({ chips, stages, mixerInfo, now, showA
                 ))}
             </div>
             {hidden > 0 && (
-                <div className={open ? 'mt-1' : 'w-11 shrink-0'}>
+                <div className={open ? 'mt-1' : 'w-11 shrink-0 max-md:mt-1'}>
                     <MoreButton open={open} hidden={hidden} onToggle={() => setOpen(!open)} />
                 </div>
             )}

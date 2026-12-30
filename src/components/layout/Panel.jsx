@@ -1,6 +1,9 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
+/** The most characters a value keeps the big size with on a phone, so a plant's name isn't broken in two. */
+const LONG_VALUE = 10
+
 /** One number with its label and an optional hint. Put it inside a `StatGroup`, which draws the
  *  borders. */
 export function Stat({ hint, label, value, valueColor }) {
@@ -8,7 +11,7 @@ export function Stat({ hint, label, value, valueColor }) {
         <div className="flex min-w-0 flex-col gap-1 border-b border-r border-border-light bg-bg-primary px-4 py-3">
             <span className="text-[12px] text-text-secondary">{label}</span>
             <span
-                className="break-words font-heading text-[28px] font-semibold leading-tight tabular-nums"
+                className={`break-words font-heading text-[28px] font-semibold leading-tight tabular-nums ${typeof value === 'string' && value.length > LONG_VALUE ? 'max-md:text-[20px]' : ''}`}
                 style={{ color: valueColor || 'var(--text-primary)' }}
             >
                 {value}

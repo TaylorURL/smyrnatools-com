@@ -2,7 +2,9 @@ import React from 'react'
 
 const PermissionRow = ({ permission, onRemove, hasITAccess, isSaving }) => (
     <div className="flex min-h-9 items-center gap-2 rounded-[4px] pl-2 transition-colors duration-150 hover:bg-bg-hover motion-reduce:transition-none">
-        <span className="min-w-0 flex-1 break-words font-mono text-[13px] text-text-primary">{permission}</span>
+        <span className="min-w-0 flex-1 break-words font-mono text-[13px] text-text-primary max-md:text-[12px]">
+            {permission}
+        </span>
         {hasITAccess && (
             <button
                 type="button"

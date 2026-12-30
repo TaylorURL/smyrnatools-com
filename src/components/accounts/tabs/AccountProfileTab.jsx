@@ -41,7 +41,9 @@ export default function AccountProfileTab({
                         <h2 className="m-0 truncate font-heading text-[15px] font-semibold text-text-primary">
                             {firstName || lastName ? `${firstName || ''} ${lastName || ''}`.trim() : 'My Account'}
                         </h2>
-                        <div className="truncate text-[13px] text-text-secondary">{email || 'No email'}</div>
+                        <div className="truncate text-[13px] text-text-secondary max-md:whitespace-normal max-md:[overflow-wrap:anywhere]">
+                            {email || 'No email'}
+                        </div>
                         {userRole && (
                             <Badge size="md" className="mt-2">
                                 {userRole}
