@@ -7,6 +7,9 @@ verify_jwt = true
 [functions.audio-proxy]
 verify_jwt = false
 
+[functions.aujs-report-service]
+verify_jwt = false
+
 [functions.auth-service]
 verify_jwt = false
 

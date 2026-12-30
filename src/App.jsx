@@ -13,6 +13,7 @@ import TutorialManager from './components/tutorials/TutorialManager'
 import { VALID_START_PAGE_IDS } from './constants/accounts/MyAccountConstants'
 import { MATERIAL_LOGISTICS_PAGES } from './constants/navigation/NavigationConstants'
 import { useAuthSession } from './hooks/auth/useAuthSession'
+import useAujsReportRelay from './hooks/dispatch/useAujsReportRelay'
 import useDispatchRelay from './hooks/dispatch/useDispatchRelay'
 import { useOfflineDetection } from './hooks/network/useOfflineDetection'
 import { usePreferences } from './hooks/preferences/usePreferences'
@@ -90,6 +91,7 @@ function AppContent() {
     const { preferences, loading: preferencesLoading } = usePreferences()
     const startPageAppliedRef = useRef(false)
     useDispatchRelay(rolesLoaded && !isGuestOnly ? userId : null)
+    useAujsReportRelay(rolesLoaded && !isGuestOnly ? userId : null)
     useAuthSession(setUserId, setIsGuestOnly, setRolesLoaded, setSelectedView, setSessionChecked)
     useThemeMode()
     const { triggerTutorial } = useTutorial()
