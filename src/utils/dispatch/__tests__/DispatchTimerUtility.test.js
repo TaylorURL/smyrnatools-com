@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import {
     batchingScore,
     delayedByPlant,
-    hasIdleOverLimit,
+    idleFlash,
     isInternalTransit,
     isShutDownForDay,
     lastTickets,
@@ -114,11 +114,14 @@ it('lists a delayed truck under the plant whose job it was loaded for, and none 
     expect(Object.fromEntries(listed)).toEqual({ 403: ['5104', 'TX5101'], 408: ['5102'] })
 })
 
-it('flags only a truck still idle once it is past the yard limit', () => {
-    const parked = (stage, minutes) => [
-        { stage, truck: { timer_started_at: new Date(NOON - minutes * 60_000).toISOString() } }
-    ]
-    expect(hasIdleOverLimit(parked('idle', 21), NOON)).toBe(true)
-    expect(hasIdleOverLimit(parked('idle', 19), NOON)).toBe(false)
-    expect(hasIdleOverLimit(parked('ticketed', 40), NOON)).toBe(false)
+it('flashes red for a truck idle past the limit at a plant behind, and yellow for either one alone', () => {
+    const flash = (stage, minutes, behind) => {
+        const truck = { timer_started_at: new Date(NOON - minutes * 60_000).toISOString() }
+        return idleFlash([{ stage, truck }], behind, NOON)
+    }
+    expect(flash('idle', 21, true)).toBe('red')
+    expect(flash('idle', 21, false)).toBe('yellow')
+    expect(flash('idle', 5, true)).toBe('yellow')
+    expect(flash('idle', 5, false)).toBe(null)
+    expect(flash('ticketed', 40, true)).toBe(null)
 })

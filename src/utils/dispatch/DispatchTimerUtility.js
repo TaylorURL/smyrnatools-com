@@ -187,11 +187,14 @@ export function queueLoading(trucks, tickets) {
     )
 }
 
-/** Whether any of one plant's trucks, `[{ stage, truck }]`, is past the yard limit and still `idle`. */
-export function hasIdleOverLimit(trucks, now) {
-    return trucks.some(
-        ({ stage, truck }) => stage === 'idle' && timerState(elapsedMs(truck.timer_started_at, now)) === 'over'
-    )
+/** How a plant's row flashes for the trucks `idle` among its `[{ stage, truck }]`: `red` when it is behind and one
+ *  is past the yard limit, `yellow` when only one of those is so, null when neither is or no truck is idle. */
+export function idleFlash(trucks, behind, now) {
+    const idle = trucks.filter(({ stage }) => stage === 'idle')
+    if (!idle.length) return null
+    const over = idle.some(({ truck }) => timerState(elapsedMs(truck.timer_started_at, now)) === 'over')
+    if (over && behind) return 'red'
+    return over || behind ? 'yellow' : null
 }
 
 /** Whether a truck counts anywhere on the Dispatch page: the feed's own answer (`active`: heard from
