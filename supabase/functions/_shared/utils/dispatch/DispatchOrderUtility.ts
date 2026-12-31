@@ -7,12 +7,23 @@ import { isoOrNull } from './DispatchClockUtility.ts'
 const SHIPPING_STATUSES = new Set(['S', 'P'])
 const MAX_LOADS = 400
 
-/** A test order (a COD test, usually at 403) or one with no real customer: its customer or dispatch
- *  notes say TEST, or the customer is a single character. It is not real work for the plant. */
+/** Dispatch notes that say the order itself is a quote: QUOTE on its own at the start of a part of them, or
+ *  "quote only" or "quote order" anywhere. A real order may name the quote it was priced from. */
+const QUOTE_NOTES = /(^|[|;])\s*quote\s*($|[|;,.:-])|\bquote\s+(only|order)\b/i
+
+/** A test order (a COD test, usually at 403), a quote, or one with no real customer: its customer says TEST
+ *  or QUOTE or is a single character, or its dispatch notes do. It is not real work for the plant. */
 export function isTestOrder(l: any): boolean {
     const customer = String(l?.customer ?? '').trim()
-    return customer.length < 2 || /\btest\b/i.test(customer) || /\btest\b/i.test(String(l?.notes ?? ''))
+    const notes = String(l?.notes ?? '')
+    return (
+        customer.length < 2 || /\b(test|quote)\b/i.test(customer) || /\btest\b/i.test(notes) || QUOTE_NOTES.test(notes)
+    )
 }
+
+/** An order of a yard or less with nothing shipped holds a place on the schedule, such as the standing
+ *  homeowner and contractor quotes at 403 or a safety meeting. It is not concrete to load. */
+const PLACEHOLDER_YARDS = 1
 
 /** The ids of the day's test orders, from the orders and the load schedule. */
 export function testOrderIds(body: any): Set<string> {
@@ -82,6 +93,7 @@ export function dayOrders(body: any, now: Date): DayOrder[] | null {
     const add = (order: any, id: string, status: string, shipped: number, remaining: number) => {
         const plant = String(order?.plant ?? '').trim()
         if (orders.has(id) || !/^\d{3,5}$/.test(plant) || isTestOrder(order)) return
+        if (!shipped && remaining > 0 && remaining <= PLACEHOLDER_YARDS) return
         const next = scheduled.get(id)
         const leaveBy = SHIPPING_STATUSES.has(symbol(next?.status)) ? isoOrNull(next?.leaveBy) : null
         orders.set(id, {

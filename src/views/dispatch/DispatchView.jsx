@@ -158,7 +158,11 @@ function PlantRow({ plant, shutDown, yard, sites, late, rotation, rate, yards, a
                 <DispatchDelayedTrucks trucks={sites} mixerInfo={mixerInfo} now={now} showAll={showAll} />
             </td>
             <td data-label="Status" className="px-3 py-1 align-top">
-                <DispatchPlantStatus running={!!rotation?.trucks.length} yardsLeft={ordered?.remaining}>
+                <DispatchPlantStatus
+                    running={!!rotation?.trucks.length}
+                    shutDown={shutDown}
+                    yardsLeft={ordered?.remaining}
+                >
                     {!aujsLive ? (
                         <span className="text-[12px] text-text-secondary">No Schedule</span>
                     ) : noOrders ? (
