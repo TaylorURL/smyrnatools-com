@@ -21,7 +21,7 @@ import {
     compareTrucks,
     delayedByPlant,
     elapsedMs,
-    hasIdleOverLimit,
+    idleFlash,
     isInternalTransit,
     isOnYardClock,
     isSameDispatchDay,
@@ -114,15 +114,14 @@ function flashTogether(film) {
     for (const animation of film?.getAnimations?.() || []) animation.startTime = 0
 }
 
-/** A slight flash over the whole row of a plant with a truck idle in its yard past the limit: red while the plant
- *  is behind, yellow while it is not. It fills the row the way ShutDownFilm does, and holds a steady tint for
- *  anyone who has motion turned down. */
-function IdleFilm({ behind }) {
+/** A slight red or yellow flash over the whole row of a plant with trucks idle in its yard, as `idleFlash` says.
+ *  It fills the row the way ShutDownFilm does, and holds a steady tint for anyone who has motion turned down. */
+function IdleFilm({ flash }) {
     return (
         <span
             ref={flashTogether}
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 animate-row-flash motion-reduce:animate-none motion-reduce:opacity-60 ${behind ? 'bg-status-danger/15' : 'bg-warning/[0.18]'}`}
+            className={`pointer-events-none absolute inset-0 animate-row-flash motion-reduce:animate-none motion-reduce:opacity-60 ${flash === 'red' ? 'bg-status-danger/15' : 'bg-warning/[0.18]'}`}
         />
     )
 }
@@ -131,6 +130,7 @@ function PlantRow({ plant, shutDown, yard, sites, late, rotation, rate, yards, a
     const ordered = yards?.[plant.plant_code]
     const noOrders = aujsLive && !!yards && !ordered
     const complete = aujsLive && !!ordered && ordered.remaining <= 0
+    const flash = idleFlash(rotation?.trucks || [], late.length > 0, now)
     const stages = new Map(rotation?.trucks.map(({ truck, stage }) => [truck.samsara_id, stage]))
     const chips = [...yard.clocks.map((t) => [t, 'clock']), ...yard.parkedShown.map((t) => [t, 'parked'])]
     return (
@@ -181,7 +181,7 @@ function PlantRow({ plant, shutDown, yard, sites, late, rotation, rate, yards, a
             <td data-label="Loaded per Hour" className="px-3 py-1 align-top">
                 <DispatchLoadingRateCell rate={rate} />
                 <ShutDownFilm shown={shutDown} />
-                {rotation && hasIdleOverLimit(rotation.trucks, now) && <IdleFilm behind={late.length > 0} />}
+                {flash && <IdleFilm flash={flash} />}
             </td>
         </tr>
     )
