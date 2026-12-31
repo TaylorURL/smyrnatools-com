@@ -81,7 +81,6 @@ const MessageService = {
         }))
     },
 
-    /** Fetches a single message by ID from the decrypted view. */
     async getMessageById(messageId) {
         if (!messageId) return null
         const { data, error } = await Database.from(MESSAGES_VIEW).select('*').eq('id', messageId).maybeSingle()

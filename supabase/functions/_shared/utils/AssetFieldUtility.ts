@@ -98,3 +98,34 @@ export function decodeBase64ToUint8Array(base64: string): Uint8Array {
     for (let i = 0; i < binaryStr.length; i++) bytes[i] = binaryStr.charCodeAt(i)
     return bytes
 }
+
+/** True when two column values mean the same: empty text and null, a number and its text, or one moment written in
+ *  two ways. */
+export function isSameColumnValue(a: any, b: any): boolean {
+    const left = a === '' ? null : (a ?? null)
+    const right = b === '' ? null : (b ?? null)
+    if (left === null || right === null) return left === right
+    if (typeof left === 'number' || typeof right === 'number') return Number(left) === Number(right)
+    const time = (value: any) =>
+        typeof value === 'string' && /^\d{4}-\d{2}-\d{2}([T ]|$)/.test(value)
+            ? Date.parse(value.replace(' ', 'T').replace(/([+-]\d{2})$/, '$1:00'))
+            : NaN
+    if (time(left) === time(right)) return true
+    return JSON.stringify(left) === JSON.stringify(right)
+}
+
+/** The columns where a save replaces a value someone else wrote after the page loaded `previous`. */
+export function replacedColumns(
+    previous: Record<string, any> | null | undefined,
+    current: Record<string, any>,
+    next: Record<string, any>
+): string[] {
+    return Object.keys(previous ?? {}).filter(
+        (column) =>
+            !column.startsWith('updated_') &&
+            column in current &&
+            column in next &&
+            !isSameColumnValue(previous![column], current[column]) &&
+            !isSameColumnValue(next[column], current[column])
+    )
+}

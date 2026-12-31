@@ -25,6 +25,7 @@ import {
     parseBody,
     requireAssetAccess,
     requireAuthenticated,
+    replacedColumns,
     saveChangedColumns,
     toDbTimestamp
 } from '../_shared/services/AssetAccessService.ts'
@@ -307,7 +308,13 @@ Deno.serve(async (req) => {
                     const { error: histErr } = await supabase.from(HISTORY_TABLE).insert(diffs)
                     if (histErr) return errorResponse('Operation failed', headers, 400)
                 }
-                return jsonResponse({ data: await enrichEquipment(supabase, data, id) }, headers)
+                return jsonResponse(
+                    {
+                        data: await enrichEquipment(supabase, data, id),
+                        replaced: replacedColumns(body?.previous, current, apiData)
+                    },
+                    headers
+                )
             }
             case 'delete':
                 return handleDelete(

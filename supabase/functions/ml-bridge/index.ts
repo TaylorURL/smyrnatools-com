@@ -27,9 +27,7 @@ Deno.serve(async (req) => {
   const r = await fetch(`${URL_}/rest/v1/ml_items?select=doc,id,data`, { headers: H });
   if (!r.ok) return json({ error: "read failed" }, 502);
   const db: { sites: Doc; links: Doc; settings: Record<string, unknown> } = { sites: {}, links: {}, settings: {} };
-  const known = new Set<string>();
   for (const row of await r.json()) {
-    known.add(`${row.doc}/${row.id}`);
     if (row.doc === "settings") { if (row.id === "_") db.settings = row.data; } else db[row.doc as "sites" | "links"][row.id] = row.data;
   }
 
@@ -50,26 +48,14 @@ Deno.serve(async (req) => {
     if (artifactWins(body.settings, db.settings)) up.push({ doc: "settings", id: "_", data: body.settings });
     else toArtifact.settings = db.settings;
   }
-  // The apps can save while this runs, so an item is written only while it is still as it was read. One that changed
-  // since keeps the app's copy, and the next run compares it again.
-  const fresh = up.filter((u) => !known.has(`${u.doc}/${u.id}`));
-  const writes = up.filter((u) => known.has(`${u.doc}/${u.id}`)).map((u) => {
-    const read = (u.doc === "settings" ? db.settings : db[u.doc as "sites" | "links"][u.id]) as { edited?: unknown } | null;
-    const edited = read?.edited == null ? "is.null" : `eq.${encodeURIComponent(String(read.edited))}`;
-    const row = `doc=eq.${u.doc}&id=eq.${encodeURIComponent(u.id)}&data-%3E%3Eedited=${edited}&select=doc,id`;
-    return fetch(`${URL_}/rest/v1/ml_items?${row}`, { method: "PATCH", headers: { ...H, Prefer: "return=representation" }, body: JSON.stringify({ data: u.data }) });
-  });
-  if (fresh.length) writes.push(fetch(`${URL_}/rest/v1/ml_items?on_conflict=doc,id&select=doc,id`, { method: "POST", headers: { ...H, Prefer: "resolution=ignore-duplicates,return=representation" }, body: JSON.stringify(fresh) }));
-  const savedKeys = new Set<string>();
-  for (const w of await Promise.all(writes)) {
+  if (up.length) {
+    const w = await fetch(`${URL_}/rest/v1/ml_items?on_conflict=doc,id`, { method: "POST", headers: { ...H, Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(up) });
     if (!w.ok) return json({ error: "write failed", detail: await w.text() }, 502);
-    for (const row of await w.json()) savedKeys.add(`${row.doc}/${row.id}`);
   }
-  const saved = up.filter((u) => savedKeys.has(`${u.doc}/${u.id}`));
 
   // An item written three runs running with the same edit time never settles, so the run fails and the
   // Systems Index shows it: ml_rewrites holds each item this run wrote, its edit time and how many runs in a row.
-  const written: { doc: string; id: string; edited: number }[] = saved.map((u) => ({ doc: u.doc, id: u.id, edited: ed(u.data) }));
+  const written: { doc: string; id: string; edited: number }[] = up.map((u) => ({ doc: u.doc, id: u.id, edited: ed(u.data) }));
   for (const doc of ["sites", "links"] as const) for (const [id, d] of Object.entries(toArtifact[doc])) written.push({ doc, id, edited: ed(d) });
   if (toArtifact.settings) written.push({ doc: "settings", id: "_", edited: ed(toArtifact.settings) });
   // A failed read or write of ml_rewrites would switch the repeat stop off in silence, so the run fails
@@ -108,7 +94,7 @@ Deno.serve(async (req) => {
     }
   }
   // A failed answer still carries every item the artifact must take, so one stuck item holds back no other.
-  if (recordErrors.length) return json({ error: "the repeat record could not be kept", detail: recordErrors, stuck, savedHere: saved.length, toArtifact, released }, 502);
-  if (stuck.length) return json({ error: "written three runs running with the same edit time", stuck, savedHere: saved.length, toArtifact, released }, 409);
-  return json({ savedHere: saved.length, toArtifact, released });
+  if (recordErrors.length) return json({ error: "the repeat record could not be kept", detail: recordErrors, stuck, savedHere: up.length, toArtifact, released }, 502);
+  if (stuck.length) return json({ error: "written three runs running with the same edit time", stuck, savedHere: up.length, toArtifact, released }, 409);
+  return json({ savedHere: up.length, toArtifact, released });
 });

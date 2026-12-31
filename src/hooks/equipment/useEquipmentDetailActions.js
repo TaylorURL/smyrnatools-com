@@ -4,6 +4,7 @@ import { Database } from '../../services/database/DatabaseService'
 import { EquipmentService } from '../../services/equipment/EquipmentService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
+import { keepLoadedValues } from '../../utils/assets/AssetChangeUtility'
 
 /** Save, delete, verify and region transfer for the equipment page. `state` is what `useEquipmentDetail`
  *  returns, and `onSaved` runs after a successful save or verify. */
@@ -134,7 +135,7 @@ export default function useEquipmentDetailActions(state, equipmentId, onClose, o
                 const n = Number(hours)
                 return Number.isFinite(n) && n >= 0 ? n : null
             })()
-            const updatedEquipment = {
+            const edited = {
                 assignedPlant,
                 cleanlinessRating: cleanlinessValue,
                 conditionRating: conditionValue,
@@ -150,6 +151,9 @@ export default function useEquipmentDetailActions(state, equipmentId, onClose, o
                 yearMade: year ? parseInt(year) : null,
                 ...overrides
             }
+            const updatedEquipment = keepLoadedValues(edited, equipment, {
+                conditionRating: Math.max(Number(equipment.conditionRating) || 1, 1)
+            })
             const result = await EquipmentService.updateEquipment(equipment.id, updatedEquipment, userId, equipment)
             if (!result) {
                 setMessage('Error saving changes: No data returned from server')

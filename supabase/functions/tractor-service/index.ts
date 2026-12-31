@@ -27,6 +27,7 @@ import {
     parseBody,
     requireAssetAccess,
     requireAuthenticated,
+    replacedColumns,
     saveChangedColumns,
     toDbTimestamp
 } from '../_shared/services/AssetAccessService.ts'
@@ -279,7 +280,10 @@ Deno.serve(async (req) => {
                         return errorResponse('Operation failed', headers, 400)
                     }
                 }
-                return jsonResponse({ data }, headers)
+                return jsonResponse(
+                    { data, replaced: replacedColumns(body?.previous, current, apiData) },
+                    headers
+                )
             }
             case 'delete':
                 return handleDelete(

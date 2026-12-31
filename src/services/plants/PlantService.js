@@ -11,7 +11,6 @@ class PlantServiceImpl {
     allPlants = []
     allRegions = []
 
-    /** Fetches all plants from the API and updates the local cache. */
     async fetchAllPlants() {
         const { res, json } = await APIService.post(`/${SERVICE_PREFIX}/fetch-all`)
         if (!res.ok) throw new Error(json?.error || 'Failed to fetch plants')
@@ -34,7 +33,6 @@ class PlantServiceImpl {
         }
         return all
     }
-    /** Creates a new plant and refreshes the cache. */
     async createPlant(plantCode, plantName) {
         if (!plantCode?.trim() || !plantName?.trim()) throw new Error('Plant code and name are required')
         const { res, json } = await APIService.post(`/${SERVICE_PREFIX}/create`, { plantCode, plantName })
@@ -84,7 +82,6 @@ class PlantServiceImpl {
         await this.fetchAllPlants()
         return Array.isArray(json?.managerUserIds) ? json.managerUserIds : payload
     }
-    /** Deletes a plant and refreshes the cache. */
     async deletePlant(plantCode) {
         if (!plantCode) throw new Error('Plant code is required')
         const { res, json } = await APIService.post(`/${SERVICE_PREFIX}/delete`, { plantCode })
@@ -92,7 +89,6 @@ class PlantServiceImpl {
         await this.fetchAllPlants()
         return true
     }
-    /** Fetches all regions from the API and updates the local cache. */
     async fetchRegions() {
         const { res, json } = await APIService.post('/region-service/fetch-regions')
         if (!res.ok) throw new Error(json?.error || 'Failed to fetch regions')
@@ -135,7 +131,6 @@ class PlantServiceImpl {
         await this.fetchRegions()
         return true
     }
-    /** Deletes a region and refreshes the cache. */
     async deleteRegion(regionCode) {
         if (!regionCode) throw new Error('Region code is required')
         const { res, json } = await APIService.post('/region-service/delete', { regionCode })
@@ -169,7 +164,6 @@ class PlantServiceImpl {
         }
         return []
     }
-    /** Fetches all regions that contain a specific plant code. */
     async fetchRegionsByPlantCode(plantCode) {
         if (!plantCode) throw new Error('Plant code is required')
         const { res, json } = await APIService.post('/region-service/fetch-regions-by-plant-code', { plantCode })

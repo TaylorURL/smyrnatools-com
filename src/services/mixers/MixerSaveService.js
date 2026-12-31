@@ -1,3 +1,4 @@
+import { keepLoadedValues, toSavedDay } from '../../utils/assets/AssetChangeUtility'
 import { DateUtility } from '../../utils/dates/DateUtility'
 import { ValidationUtility } from '../../utils/validations/ValidationUtility'
 import { OperatorService } from '../operators/OperatorService'
@@ -57,7 +58,7 @@ export function buildUpdatedMixerPayload({
     statusValue,
     userId
 }) {
-    return {
+    const edited = {
         ...mixer,
         assignedOperator: assignedOperatorValue || null,
         assignedPlant: overrideValues.assignedPlant ?? formState.assignedPlant,
@@ -77,6 +78,11 @@ export function buildUpdatedMixerPayload({
         vin: ((overrideValues.vin ?? formState.vin) || '').toUpperCase(),
         year: overrideValues.year ?? formState.year
     }
+    return keepLoadedValues(edited, mixer, {
+        cleanlinessRating: clampCleanliness(mixer.cleanlinessRating),
+        lastChipDate: toSavedDay(mixer.lastChipDate),
+        lastServiceDate: toSavedDay(mixer.lastServiceDate)
+    })
 }
 
 /** The `shopStatus` to save: kept only while In Shop, otherwise null. */

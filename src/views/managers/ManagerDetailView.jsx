@@ -194,15 +194,25 @@ function ManagerDetailView({ managerId, onClose }) {
             if (!checkManager) throw new Error(`Manager with ID ${manager.id} not found`)
             const selectedRole = availableRoles.find((role) => role.name === roleName)
             if (!selectedRole) throw new Error(`Role '${roleName}' not found in available roles.`)
+            // Only what was edited here is sent, so a page opened earlier can't put back someone else's change.
+            const edited = (value, field) => (value === originalValues[field] ? undefined : value)
+            const isSamePlants =
+                JSON.stringify([...additionalPlants].sort()) ===
+                JSON.stringify([...(originalValues.additionalPlants || [])].sort())
+            const profile = {
+                additional_assigned_plants: isSamePlants
+                    ? undefined
+                    : additionalPlants.length
+                      ? additionalPlants
+                      : null,
+                first_name: edited(firstName, 'firstName'),
+                last_name: edited(lastName, 'lastName'),
+                plant_code: edited(plantCode, 'plantCode')
+            }
             await UserService.updateManager(managerId, {
-                email,
-                profile: {
-                    additional_assigned_plants: additionalPlants.length ? additionalPlants : null,
-                    first_name: firstName,
-                    last_name: lastName,
-                    plant_code: plantCode
-                },
-                roleId: selectedRole.id
+                email: edited(email, 'email'),
+                profile: Object.values(profile).some((value) => value !== undefined) ? profile : undefined,
+                roleId: roleName === originalValues.roleName ? undefined : selectedRole.id
             })
             detailsSaved = true
             if (changingPassword) {

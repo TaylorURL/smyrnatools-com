@@ -21,10 +21,10 @@ import { useAccentColor } from '../../hooks/themes/useAccentColor'
 import { useThemeMode } from '../../hooks/themes/useThemeMode'
 import { useTutorial } from '../../hooks/tutorials/useTutorial'
 import { getSessionUserId } from '../../services/auth/SessionService'
+import { clearPlantSummaryCache } from '../../services/dashboards/PlantSummaryCacheService'
 import APIService from '../../services/network/APIService'
 import { UserService } from '../../services/users/UserService'
 import { CacheUtility } from '../../utils/caches/CacheUtility'
-import DashboardUtility from '../../utils/dashboards/DashboardUtility'
 
 /** The account page: profile, security, preferences and notifications. Loading is in
  *  `useMyAccountLoad`; the parts are in `src/components/accounts/`. */
@@ -185,7 +185,7 @@ function MyAccountView({ onSelectView, userId }) {
         try {
             CacheUtility.clear()
             UserService.clearCache()
-            DashboardUtility.clearAISummaryCache()
+            clearPlantSummaryCache()
             sessionStorage.removeItem('dashboard_assets_cache_v1')
             localStorage.removeItem('srm_history_ai_summaries')
             localStorage.removeItem('cachedOperators')

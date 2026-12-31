@@ -1,5 +1,6 @@
 import { Operator } from '../../models/operators/Operator'
 import { OperatorHistory } from '../../models/operators/OperatorHistory'
+import { isSameValue } from '../../utils/assets/AssetChangeUtility'
 import { filterByRegionCodes, getDuplicateFieldValues } from '../../utils/assets/BaseAssetUtility'
 import ValidationUtility from '../../utils/validations/ValidationUtility'
 import {
@@ -7,7 +8,8 @@ import {
     apiPostOrThrow,
     apiPostRequireSuccess,
     fetchAllCountsFromTable,
-    fetchStatusHistoryMap
+    fetchStatusHistoryMap,
+    notifyReplaced
 } from '../assets/AssetRequestService'
 import { Database } from '../database/DatabaseService'
 import { MixerService } from '../mixers/MixerService'
@@ -17,6 +19,19 @@ import { UUIDService } from '../validations/UUIDService'
 const SERVICE_PREFIX = '/operator-service'
 /** Operators through the `operator-service` edge function, which checks access. `getAll...` and
  *  `getOperatorByEmployeeId` return models; `fetchOperators`/`fetchTrainers` return plain rows. */
+/** The operator as the page loaded it, for the server to leave untouched fields alone. Nothing here is refused: a
+ *  saved record can hold a value the form no longer accepts, and that is what the person is correcting. */
+function loadedForSave(previous, update) {
+    const { smyrnaId, ...rest } = new Operator(previous)
+    const loaded = { ...Object.assign(new Operator({}), rest, { smyrnaId: null }).toApiFormat(), smyrna_id: smyrnaId }
+    delete loaded.created_at
+    delete loaded.updated_at
+    for (const field of Object.keys(loaded)) {
+        if (isSameValue(loaded[field], update[field])) loaded[field] = update[field]
+    }
+    return loaded
+}
+
 class OperatorServiceImpl {
     async fetchAllCommentsCounts(operatorIds) {
         return fetchAllCountsFromTable('operators_comments', 'operator_id', operatorIds)
@@ -80,8 +95,10 @@ class OperatorServiceImpl {
         const op = operator instanceof Operator ? operator : new Operator(operator)
         const update = op.toApiFormat()
         delete update.created_at
+        const loaded = previous ? loadedForSave(previous, update) : undefined
         const currentOperator = await this.getOperatorByEmployeeId(operator.employeeId)
-        if (currentOperator?.plantCode !== op.plantCode) {
+        const isTransfer = !loaded || !isSameValue(loaded.plant_code, update.plant_code)
+        if (isTransfer && currentOperator?.plantCode !== op.plantCode) {
             const [assignedMixers, assignedTractors] = await Promise.all([
                 MixerService.getMixersByOperator(operator.employeeId),
                 TractorService.getTractorsByOperator(operator.employeeId)
@@ -110,9 +127,10 @@ class OperatorServiceImpl {
         }
         const json = await apiPostOrThrow(
             `${SERVICE_PREFIX}/update`,
-            { operator: update, previous: previous ? new Operator(previous).toApiFormat() : undefined },
+            { operator: update, previous: loaded },
             'Failed to update operator'
         )
+        notifyReplaced(json?.replaced)
         return new Operator(json?.data)
     }
     async deleteOperator(employeeId) {

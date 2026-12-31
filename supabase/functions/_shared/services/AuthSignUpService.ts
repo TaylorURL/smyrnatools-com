@@ -11,7 +11,7 @@ import { mintSessionJwt } from '../utils/JWTUtility.ts'
 // @ts-ignore
 import { buildSessionCookieHeaders, respondWithCookies } from '../utils/SessionCookieUtility.ts'
 // @ts-ignore
-import { isEmailTaken } from './AuthEmailService.ts'
+import { isEmailTakenEarlier } from './AuthEmailService.ts'
 // @ts-ignore
 import { assignGuestRole } from './AuthGuestRoleService.ts'
 // @ts-ignore
@@ -51,8 +51,8 @@ export async function handleSignUp(supabase: any, req: Request, headers: Record<
         updated_at: now
     })
     if (userError) return errorResponse('User creation failed', headers, 500)
-    // Two sign-ups with one email can both pass the check above, so it is checked again once this one is saved.
-    if (await isEmailTaken(supabase, userId, trimmedEmail)) {
+    // Two sign-ups with one email can both pass the check above, so the later one is taken back here.
+    if (await isEmailTakenEarlier(supabase, userId, trimmedEmail, now)) {
         await supabase.from(USERS_TABLE).delete().eq('id', userId)
         return errorResponse('Email already registered', headers, 409)
     }

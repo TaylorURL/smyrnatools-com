@@ -1,5 +1,6 @@
 import DetailViewSection from '../../../components/sections/DetailViewSection'
-import { DETAIL_SELECT_CLS, detailFieldButtonCls } from '../../../constants/sections/DetailFormConstants'
+import { DETAIL_SELECT_CLS } from '../../../constants/sections/DetailFormConstants'
+import { detailFieldButtonCls } from '../../../utils/sections/DetailFormUtility'
 
 /** An operator's status, plant and position. Pending Start and Training need the training
  *  permission; going Active clears the trainer. Start date shows only for Pending Start. */

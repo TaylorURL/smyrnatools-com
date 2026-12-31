@@ -8,11 +8,12 @@ import RecordFooterActions from '../../components/sections/detail-view/RecordFoo
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import HistoryViewSection from '../../components/sections/HistoryViewSection'
 import IssueModalSection from '../../components/sections/IssueModalSection'
-import { DETAIL_SELECT_CLS, detailFieldButtonCls } from '../../constants/sections/DetailFormConstants'
+import { DETAIL_SELECT_CLS } from '../../constants/sections/DetailFormConstants'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { PickupTruckService } from '../../services/pickup-trucks/PickupTruckService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
+import { detailFieldButtonCls } from '../../utils/sections/DetailFormUtility'
 
 function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {
     const { preferences } = usePreferences()

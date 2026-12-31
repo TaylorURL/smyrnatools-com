@@ -430,6 +430,12 @@ Deno.serve(async (req) => {
                 const authErr = await requireElevatedOrOutranking(supabase, req, headers, body, id, roleId)
                 if (authErr) return authErr
                 const now = nowISO()
+                // The email can be refused, so it goes before anything else is saved.
+                if (managerEmail) {
+                    const outcome = await changeEmail(supabase, id, managerEmail)
+                    if (outcome === 'taken') return errorResponse('Email already registered', headers, 409)
+                    if (outcome === 'failed') return errorResponse('Failed to update email', headers, 500)
+                }
                 if (profile) {
                     // Whitelist allowed profile fields to prevent mass assignment
                     const allowedFields: Record<string, unknown> = { updated_at: now }
@@ -440,11 +446,6 @@ Deno.serve(async (req) => {
                         allowedFields.additional_assigned_plants = profile.additional_assigned_plants
                     const { error: profErr } = await supabase.from(PROFILES_TABLE).update(allowedFields).eq('id', id)
                     if (profErr) return errorResponse('Failed to update profile', headers, 500)
-                }
-                if (managerEmail) {
-                    const outcome = await changeEmail(supabase, id, managerEmail)
-                    if (outcome === 'taken') return errorResponse('Email already registered', headers, 409)
-                    if (outcome === 'failed') return errorResponse('Failed to update email', headers, 500)
                 }
                 if (roleId) {
                     const { data: existing } = await supabase

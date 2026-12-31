@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { Operator } from '../../models/operators/Operator'
 import Database from '../../services/database/DatabaseService'
 import { MixerService } from '../../services/mixers/MixerService'
 import { OperatorService } from '../../services/operators/OperatorService'
@@ -223,6 +224,8 @@ export function useOperatorDetail({ operatorId, onClose, allowedPlantCodes }) {
             updated_at: new Date().toISOString()
         }
         try {
+            // Refuses a value that can't be saved before any truck is freed.
+            new Operator({ ...updateObj, employee_id: operatorId }).toApiFormat()
             const statusMovedFromActive = operator && operator.status !== status && !['Active'].includes(status)
             if (statusMovedFromActive) {
                 const assignedMixers = await MixerService.getMixersByOperator(operatorId)

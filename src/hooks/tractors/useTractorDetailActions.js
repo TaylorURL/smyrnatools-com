@@ -6,6 +6,7 @@ import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
 import { TractorService } from '../../services/tractors/TractorService'
 import { UserService } from '../../services/users/UserService'
+import { keepLoadedValues } from '../../utils/assets/AssetChangeUtility'
 import { ValidationUtility } from '../../utils/validations/ValidationUtility'
 
 /** Formats a Date (or parseable string) into the Postgres timestamptz literal saved by the service. */
@@ -171,7 +172,7 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
                 return Number.isFinite(n) && n > 0 ? n : null
             })()
 
-            const updatedTractor = {
+            const edited = {
                 ...tractor,
                 assignedOperator: assignedOperatorValue || null,
                 assignedPlant: overrideValues.assignedPlant ?? assignedPlant,
@@ -191,6 +192,10 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
                 vin: ((overrideValues.vin ?? vin) || '').toUpperCase(),
                 year: parsedYear
             }
+            const updatedTractor = keepLoadedValues(edited, tractor, {
+                cleanlinessRating: Math.max(Number(tractor.cleanlinessRating) || 1, 1),
+                lastServiceDate: formatDateForSave(tractor.lastServiceDate)
+            })
 
             await TractorService.updateTractor(updatedTractor.id, updatedTractor, undefined, tractorForHistory)
 

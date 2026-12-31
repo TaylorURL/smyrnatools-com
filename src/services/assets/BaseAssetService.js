@@ -1,3 +1,4 @@
+import { changedFields } from '../../utils/assets/AssetChangeUtility'
 import {
     normalizeSeverity,
     resolveEntityId,
@@ -11,20 +12,10 @@ import {
     fetchAllCountsFromTable,
     fetchAllOpenIssueCountsFromTable,
     fetchWithDetailsBase,
+    notifyReplaced,
     requireUserId,
     resolveUserIdOrAnonymous
 } from './AssetRequestService'
-
-/** The fields of `entity` that differ from the record it was edited from, so a save can't undo a newer change to a
- *  field nobody touched here. All of them when that record isn't given. */
-function changedFields(entity, prevState) {
-    if (!prevState) return entity
-    return Object.fromEntries(
-        Object.entries(entity).filter(
-            ([field, value]) => JSON.stringify(value ?? null) !== JSON.stringify(prevState[field] ?? null)
-        )
-    )
-}
 
 /** Leaves rows in their raw API shape when no parser is configured. */
 const identity = (row) => row
@@ -104,12 +95,23 @@ class BaseAssetService {
         if (this.clearOperatorOnPlantChange && prevState?.assignedPlant !== entity?.assignedPlant) {
             entity.assignedOperator = null
         }
-        const payload = { id, [this.entityKey]: changedFields(entity, prevState), userId: resolvedUserId }
+        const changes = changedFields(entity, prevState)
+        const payload = { id, [this.entityKey]: changes, userId: resolvedUserId }
+        if (prevState) {
+            payload.previous = Object.fromEntries(
+                Object.keys(changes).map((field) => [toSnakeCase(field), prevState[field] ?? null])
+            )
+            // The server saves Active with no operator as Spare, so that difference is not someone else's change.
+            if (this.clearOperatorOnPlantChange && !prevState.assignedOperator && prevState.status === 'Active') {
+                payload.previous.status = 'Spare'
+            }
+        }
         const json = await apiPostOrThrow(
             `${this.servicePrefix}/update`,
             payload,
             `Failed to update ${this.entityName.toLowerCase()}`
         )
+        notifyReplaced(json?.replaced)
         return this.parseRow(json?.data)
     }
 

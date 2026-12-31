@@ -26,7 +26,6 @@ function safeParseTutorialList(raw) {
 /** Saved user settings: filters, accent colours, tutorials and install-prompt history. Seen
  *  tutorials are also kept in localStorage and combined with the server's list. */
 class UserPreferencesService {
-    /** Fetches all stored preferences for a user. */
     static async getUserPreferences(userId) {
         if (!userId) throw new Error('User ID is required')
         const { res, json } = await APIService.post('/user-preferences-service/get', { userId })

@@ -1,11 +1,12 @@
 import React, { createContext, useCallback, useEffect, useRef, useState } from 'react'
 
-import { DEFAULT_ACCENT_COLOR, normalizeThemeMode } from '../../constants/themes/ThemeConstants'
+import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import { getSessionUserId } from '../../services/auth/SessionService'
 import APIService from '../../services/network/APIService'
 import { UserPreferencesService } from '../../services/preferences/UserPreferencesService'
 import { logDatabaseError } from '../../utils/database/DatabaseErrorUtility'
 import { importChunk } from '../../utils/network/ChunkRecoveryUtility'
+import { normalizeThemeMode } from '../../utils/themes/ThemeUtility'
 
 const PREFS_FUNCTION = '/user-preferences-service'
 // Loaded only when a region must be worked out, so signed-out visitors skip the heavy database

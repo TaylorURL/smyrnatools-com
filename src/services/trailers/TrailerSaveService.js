@@ -1,4 +1,5 @@
 import Trailer from '../../models/trailers/Trailer'
+import { keepLoadedValues } from '../../utils/assets/AssetChangeUtility'
 import { Database } from '../database/DatabaseService'
 import { UserService } from '../users/UserService'
 import { TrailerService } from './TrailerService'
@@ -97,7 +98,7 @@ export async function saveTrailerWithOverrides({ trailer, current, overrideValue
         }
         let cleanlinessValue = overrideValues.cleanlinessRating ?? current.cleanlinessRating
         if (!cleanlinessValue || isNaN(cleanlinessValue) || cleanlinessValue < 1) cleanlinessValue = 1
-        const updatedTrailer = new Trailer({
+        const edited = new Trailer({
             assigned_plant: overrideValues.assignedPlant ?? current.assignedPlant,
             assigned_tractor: assignedTractorValue || null,
             cleanliness_rating: cleanlinessValue,
@@ -110,7 +111,11 @@ export async function saveTrailerWithOverrides({ trailer, current, overrideValue
             updated_by: userId,
             updated_last: trailer.updatedLast
         })
-        await TrailerService.updateTrailer(updatedTrailer.id, updatedTrailer, userId, trailerForHistory)
+        const changes = keepLoadedValues(edited, trailer, {
+            cleanlinessRating: Math.max(Number(trailer.cleanlinessRating) || 1, 1)
+        })
+        const saved = await TrailerService.updateTrailer(trailer.id, changes, userId, trailerForHistory)
+        const updatedTrailer = saved ?? edited
         setters.setTrailer(updatedTrailer)
         setters.setTrailerNumber(updatedTrailer.trailerNumber || '')
         setters.setAssignedPlant(updatedTrailer.assignedPlant || '')

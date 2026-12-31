@@ -1,3 +1,4 @@
+import { describeReplaced } from '../../utils/assets/AssetChangeUtility'
 /** Requests every asset service shares. Table and column names are passed in, since asset tables differ only in
  *  names; count and history requests make one query for the whole id list. */
 
@@ -179,4 +180,9 @@ export async function fetchWithDetailsBase({
         return enrichFn ? enrichFn(enriched as ItemWithCounts & { statusChangedAt: string | null }) : enriched
     })
     return filterByRegionCodes(processed, regionCodes, plantField)
+}
+
+/** Tells the person when their save replaced a newer change. It waits a turn, so the page finishes its own update. */
+export function notifyReplaced(columns?: string[]) {
+    if (columns?.length) setTimeout(() => alert(describeReplaced(columns)), 0)
 }

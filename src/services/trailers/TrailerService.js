@@ -47,9 +47,9 @@ export const TrailerService = {
     getTrailerHistory(trailerId, limit = null) {
         return base._base.getHistory(trailerId, limit)
     },
-    /** Updates a trailer record. Coerces plain objects to Trailer instances for serialization. */
-    updateTrailer(trailerId, updatedTrailer, userId, _oldTrailer) {
-        const trailer = updatedTrailer instanceof Trailer ? updatedTrailer : Trailer.ensureInstance(updatedTrailer)
-        return base._base.update(trailerId, trailer, userId)
+    /** Updates a trailer record. A record in the API's shape becomes a Trailer first. */
+    updateTrailer(trailerId, updatedTrailer, userId, prevTrailerState = null) {
+        const trailer = 'assignedPlant' in updatedTrailer ? updatedTrailer : Trailer.fromApiFormat(updatedTrailer)
+        return base._base.update(trailerId, trailer, userId, prevTrailerState)
     }
 }
