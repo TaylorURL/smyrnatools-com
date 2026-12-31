@@ -2,8 +2,8 @@
 import React from 'react'
 
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
-import { needsDarkText } from '../../hooks/themes/useAccentColor'
 import { useUserAccent } from '../../hooks/themes/useUserAccent'
+import { needsDarkText } from '../../utils/themes/ThemeUtility'
 import UserUtility from '../../utils/users/UserUtility'
 
 /** Avatar sizes (width and font size) by name. A number for `size` overrides them. */

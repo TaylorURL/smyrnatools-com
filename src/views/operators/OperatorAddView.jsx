@@ -11,6 +11,7 @@ import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
 import { UUIDService } from '../../services/validations/UUIDService'
+import ValidationUtility from '../../utils/validations/ValidationUtility'
 
 /** Form to add an operator. A name already on the roster asks for confirmation before saving. */
 function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, allowedPlantCodes }) {
@@ -91,14 +92,16 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
         setIsSaving(true)
         try {
             let userId = getSessionUserId()
-            if (!UUIDService.isValidUUID(userId)) throw new Error('Invalid or missing User ID. Please log in again.')
+            if (!ValidationUtility.isUUID(userId)) throw new Error('Invalid or missing User ID. Please log in again.')
             const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
             const normalizedPending =
                 status === 'Pending Start' && pendingStartDate ? pendingStartDate.slice(0, 10) : null
             const fields = {
                 assigned_trainer:
-                    ['Training', 'Pending Start'].includes(status) && !isTrainer
-                        ? UUIDService.safeUUID(assignedTrainer)
+                    ['Training', 'Pending Start'].includes(status) &&
+                    !isTrainer &&
+                    ValidationUtility.isUUID(assignedTrainer)
+                        ? assignedTrainer
                         : null,
                 automatic_restriction: automaticRestriction,
                 is_trainer: isTrainer,
@@ -112,7 +115,7 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
             }
             // The same form sent again keeps its ID, so a save whose reply was lost can't add the operator twice.
             const fieldsKey = JSON.stringify(fields)
-            if (lastAttemptRef.current.fields !== fieldsKey) {
+            if (!lastAttemptRef.current.employeeId || lastAttemptRef.current.fields !== fieldsKey) {
                 lastAttemptRef.current = { employeeId: await UUIDService.generateUUID(), fields: fieldsKey }
             }
             const { employeeId } = lastAttemptRef.current
@@ -125,7 +128,7 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
             }
             const savedOperator = await OperatorService.createOperator(newOperator).catch(async (error) => {
                 const existing = await OperatorService.getOperatorByEmployeeId(employeeId).catch(() => null)
-                if (existing) return existing
+                if (existing?.employeeId) return existing
                 throw error
             })
             if (savedOperator) {

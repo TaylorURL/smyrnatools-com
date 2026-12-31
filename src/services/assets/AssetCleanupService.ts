@@ -82,6 +82,8 @@ class AssetCleanupService {
                 updateItemFn(
                     item.id,
                     {
+                        // The list may be old, so the server clears only an operator that is still "0".
+                        onlyIfNoOperator: true,
                         assignedOperator: null,
                         ...(item.status === 'Active' && { status: 'Spare' })
                     },

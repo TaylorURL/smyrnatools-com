@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
-import PlantColocationEditor from '../../components/plants/PlantColocationEditor'
 import PlantManagersEditor from '../../components/plants/PlantManagersEditor'
 import RecordFooterActions from '../../components/sections/detail-view/RecordFooterActions'
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import { PlantService } from '../../services/plants/PlantService'
+import { mergeListEdits } from '../../utils/lists/ListEditsUtility'
+import PlantColocationEditor from './parts/PlantColocationEditor'
 
 const getInitialManagerIds = (plant) => {
     const raw = plant?.manager_user_ids ?? plant?.managerUserIds
@@ -41,13 +42,6 @@ const getFormValues = (plant) => ({
 })
 
 const isSameList = (a, b) => a.length === b.length && a.every((item) => b.includes(item))
-
-/** `current` with only what was added to or removed from `loaded` on this page, so a save keeps what someone else changed
- *  meanwhile. */
-const mergeListEdits = (current, loaded, edited) => [
-    ...current.filter((item) => edited.includes(item) || !loaded.includes(item)),
-    ...edited.filter((item) => !loaded.includes(item) && !current.includes(item))
-]
 
 /** View and edit one plant, its managers and the plants sharing its site. Save sends only what was changed here, in up to
  *  three calls, so a failure can leave earlier parts saved; a full save calls `onUpdate`. */
@@ -167,15 +161,17 @@ function PlantsDetailView({ plant, onClose, onDelete, onUpdate }) {
                     siblingPlantCodes
                 )
                 await PlantService.updatePlantColocation(plantCode, siblings)
-                setSiblingPlantCodes(siblings)
+                setSiblingPlantCodes((shown) => (shown === siblingPlantCodes ? siblings : shown))
                 setLoadedSiblingCodes(siblings)
             }
             setLoaded(saved)
-            setPlantName(saved.name)
-            setPlantAddress(saved.address)
-            setLatitudeInput(saved.latitude)
-            setLongitudeInput(saved.longitude)
-            setManagerIds(saved.managerIds)
+            // Something typed while the save ran stays, and counts as a new edit.
+            const unlessEdited = (sent, next) => (shown) => (shown === sent ? next : shown)
+            setPlantName(unlessEdited(plantName, saved.name))
+            setPlantAddress(unlessEdited(plantAddress, saved.address))
+            setLatitudeInput(unlessEdited(latitudeInput, saved.latitude))
+            setLongitudeInput(unlessEdited(longitudeInput, saved.longitude))
+            setManagerIds(unlessEdited(managerIds, saved.managerIds))
             if (onUpdate) onUpdate(plantCode)
             setMessage('Changes saved')
             setTimeout(() => setMessage(''), 2000)

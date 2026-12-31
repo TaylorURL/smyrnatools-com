@@ -1,7 +1,9 @@
 // @ts-ignore
 import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 // @ts-ignore
-import { buildThemeConfig, envOrDefault } from '../_shared/utils/AuthUtility.ts'
+import { envOrDefault } from '../_shared/utils/AuthUtility.ts'
+// @ts-ignore
+import { buildThemeConfig } from '../_shared/utils/EmailThemeUtility.ts'
 // @ts-ignore
 import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
 // @ts-ignore

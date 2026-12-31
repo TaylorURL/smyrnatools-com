@@ -70,6 +70,8 @@ async function refreshJwtIfPossible() {
         const { json, res } = await APIService.post(path, sessionId ? { sessionId, userId } : { userId })
         const reachedServer = res.status !== 0
         if (!res.ok || !json?.jwt) return { reachedServer, refreshed: false }
+        // Signed out, or signed in as someone else, while this was on its way.
+        if (getSessionUserId() !== userId) return REFRESH_UNREACHABLE
         applyJwt(json.jwt, json.expiresIn)
         return { reachedServer: true, refreshed: true }
     } catch {

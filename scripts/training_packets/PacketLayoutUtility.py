@@ -3,16 +3,14 @@ return a single element to append."""
 from reportlab.lib.units import inch
 from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
 
+from training_packets.PacketColorConstants import INK, RULE, SLATE
 from training_packets.PacketStyleConstants import (
     BODY,
     CONTENT_WIDTH,
     EYEBROW,
     H1,
     H2,
-    INK,
     LEAD,
-    RULE,
-    SLATE,
     SMALL,
     STEP_BODY,
     TABLE_CELL,

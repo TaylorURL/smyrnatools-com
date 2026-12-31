@@ -226,6 +226,9 @@ Deno.serve(async (req) => {
                     const newAccessErr = await requireAssetAccess(userId, tractor.assignedPlant, headers)
                     if (newAccessErr) return newAccessErr
                 }
+                if (tractor?.onlyIfNoOperator && ![null, undefined, '', '0', 0].includes(current.assigned_operator)) {
+                    return jsonResponse({ data: current, replaced: [] }, headers)
+                }
                 const rawOp = 'assignedOperator' in tractor ? tractor.assignedOperator : current.assigned_operator
                 const rawStatus = 'status' in tractor ? tractor.status : current.status
                 const { operator: assignedOperator, status } = resolveOperatorStatus(rawOp, rawStatus)

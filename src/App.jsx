@@ -52,9 +52,7 @@ const RolesView = lazyWithRecovery(() => import('./views/roles/RolesView'))
 const TractorsView = lazyWithRecovery(() => import('./views/tractors/TractorsView'))
 const TrailersView = lazyWithRecovery(() => import('./views/trailers/TrailersView'))
 const NotificationsView = lazyWithRecovery(() => import('./views/messages/NotificationsView'))
-// These are used only when signed in, and the database code is large, so they load on demand.
-const loadDatabase = () =>
-    importChunk(() => import('./services/database/DatabaseService')).then((module) => module.Database)
+// Used only when signed in, and it brings in the large database code, so it loads on demand.
 const loadUserService = () =>
     importChunk(() => import('./services/users/UserService')).then((module) => module.UserService)
 // Views each region type allows. On a region change, a view that doesn't fit goes back to the
@@ -186,20 +184,12 @@ function AppContent() {
     }, [userId, rolesLoaded])
     useEffect(() => {
         if (!userId) return
-        loadDatabase()
-            .then((database) =>
-                database.from('users_profiles').select('first_name, last_name').eq('id', userId).single()
-            )
-            .then(({ data, error }) => {
-                if (!error && data) {
-                    const name = `${data.first_name || ''} ${data.last_name || ''}`.trim()
-                    if (name) {
-                        setTitle(`Welcome, ${name}`)
-                        setUserDisplayName(name)
-                    } else {
-                        setUserDisplayName(userId.substring(0, 8))
-                    }
-                }
+        loadUserService()
+            .then((service) => service.getProfileName(userId))
+            .then((name) => {
+                if (name === null) return
+                if (name) setTitle(`Welcome, ${name}`)
+                setUserDisplayName(name || userId.substring(0, 8))
             })
             .catch(() => {})
     }, [userId])

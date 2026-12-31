@@ -36,7 +36,6 @@ class PlantServiceImpl {
         const { res, json } = await APIService.post(`/${SERVICE_PREFIX}/create`, { plantCode, plantName })
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to create plant')
         CacheUtility.delete(PLANTS_CACHE_KEY)
-        await this.fetchAllPlants()
         return true
     }
     /** Updates a plant's name and any of address, latitude and longitude. Fields left out are
@@ -50,7 +49,6 @@ class PlantServiceImpl {
         const { res, json } = await APIService.post(`/${SERVICE_PREFIX}/update`, payload)
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to update plant')
         CacheUtility.delete(PLANTS_CACHE_KEY)
-        await this.fetchAllPlants()
         return true
     }
     /** Replaces the group of plants sharing this plant's site with `[plantCode,
@@ -64,7 +62,6 @@ class PlantServiceImpl {
         })
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to update plant co-location')
         CacheUtility.delete(PLANTS_CACHE_KEY)
-        await this.fetchAllPlants()
         return true
     }
     /** Replaces the plant's managers with the full list given, and returns the list the server
@@ -78,7 +75,6 @@ class PlantServiceImpl {
         })
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to update plant managers')
         CacheUtility.delete(PLANTS_CACHE_KEY)
-        await this.fetchAllPlants()
         return Array.isArray(json?.managerUserIds) ? json.managerUserIds : payload
     }
     async deletePlant(plantCode) {
@@ -86,7 +82,6 @@ class PlantServiceImpl {
         const { res, json } = await APIService.post(`/${SERVICE_PREFIX}/delete`, { plantCode })
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to delete plant')
         CacheUtility.delete(PLANTS_CACHE_KEY)
-        await this.fetchAllPlants()
         return true
     }
     async fetchRegions() {
@@ -111,12 +106,20 @@ class PlantServiceImpl {
         const region = this.allRegions.find((r) => r.region_code === regionCode)
         return region ? Region.fromRow(region) : null
     }
+    /** Reloads the cached rows after a change. The change is saved by then, so a failed reload is only logged. */
+    async _refreshRegions() {
+        try {
+            await this.fetchRegions()
+        } catch (err) {
+            console.error('Failed to reload regions:', err)
+        }
+    }
     async createRegion(regionCode, regionName, type) {
         if (!regionCode?.trim() || !regionName?.trim()) throw new Error('Region code and name are required')
         if (!type || !['Concrete', 'Aggregate', 'Office'].includes(type)) throw new Error('Region type is invalid')
         const { res, json } = await APIService.post('/region-service/create', { regionCode, regionName, type })
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to create region')
-        await this.fetchRegions()
+        await this._refreshRegions()
         return true
     }
     /** Updates a region's name, plants (a plant left out is removed) and districts. A missing or
@@ -127,19 +130,18 @@ class PlantServiceImpl {
         if (type && ['Concrete', 'Aggregate', 'Office'].includes(type)) payload.type = type
         const { res, json } = await APIService.post('/region-service/update', payload)
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to update region')
-        await this.fetchRegions()
+        await this._refreshRegions()
         return true
     }
     async deleteRegion(regionCode) {
         if (!regionCode) throw new Error('Region code is required')
         const { res, json } = await APIService.post('/region-service/delete', { regionCode })
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to delete region')
-        await this.fetchRegions()
+        await this._refreshRegions()
         return true
     }
-    /** One region's plants with districts. Tries three times, then returns an empty list, which
-     *  `getAllowedPlantCodes` turns into "no plants allowed". */
-    async fetchRegionPlants(regionCode) {
+    /** One region's plants with districts. Tries three times, then throws. */
+    async loadRegionPlants(regionCode) {
         if (!regionCode) throw new Error('Region code is required')
         let attempt = 0
         const maxAttempts = 3
@@ -161,7 +163,13 @@ class PlantServiceImpl {
             const delay = Math.min(4000, 500 * 2 ** (attempt - 1))
             await new Promise((r) => setTimeout(r, delay))
         }
-        return []
+        throw new Error('Failed to fetch region plants')
+    }
+    /** `loadRegionPlants`, but a failure gives an empty list, which `getAllowedPlantCodes` turns into "no plants
+     *  allowed". A caller that saves the list must use `loadRegionPlants`. */
+    async fetchRegionPlants(regionCode) {
+        if (!regionCode) throw new Error('Region code is required')
+        return this.loadRegionPlants(regionCode).catch(() => [])
     }
     async fetchRegionsByPlantCode(plantCode) {
         if (!plantCode) throw new Error('Plant code is required')

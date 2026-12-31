@@ -2,7 +2,6 @@
 import { SESSIONS_TABLE, USERS_TABLE } from '../constants/AuthConstants.ts'
 // @ts-ignore
 import {
-    buildThemeConfig,
     envOrDefault,
     generateRandomPassword,
     isValidEmail,
@@ -10,6 +9,8 @@ import {
     sanitizeEmail,
     validatePasswordStrength
 } from '../utils/AuthUtility.ts'
+// @ts-ignore
+import { buildThemeConfig } from '../utils/EmailThemeUtility.ts'
 // @ts-ignore
 import { errorResponse, jsonResponse } from '../utils/CORSUtility.ts'
 // @ts-ignore

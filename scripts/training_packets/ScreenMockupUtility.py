@@ -5,15 +5,9 @@ from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.units import inch
 from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
 
-from training_packets.PacketStyleConstants import (
-    CONTENT_WIDTH,
-    EYEBROW,
-    RULE,
-    RULE_DARK,
-    SLATE,
-    SOFT,
-    style,
-)
+from training_packets.PacketColorConstants import RULE, RULE_DARK, SLATE, SOFT
+from training_packets.PacketStyleConstants import CONTENT_WIDTH, EYEBROW
+from training_packets.PacketStyleUtility import style
 
 
 def mockup(title, *content_rows):

@@ -5,9 +5,6 @@ import AssetDetailHeaderActions from '../../components/assets/AssetDetailHeaderA
 import AssetRatingField from '../../components/assets/AssetRatingField'
 import AssetVehicleInfoCard from '../../components/assets/AssetVehicleInfoCard'
 import Notice from '../../components/layout/Notice'
-import MixerDetailModals from '../../components/mixers/MixerDetailModals'
-import MixerServiceInfoCard from '../../components/mixers/MixerServiceInfoCard'
-import MixerTruckDetailsCard from '../../components/mixers/MixerTruckDetailsCard'
 import RecordFooterActions from '../../components/sections/detail-view/RecordFooterActions'
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import VerificationCardSection from '../../components/sections/VerificationCardSection'
@@ -20,6 +17,9 @@ import useMixerOperatorsModal from '../../hooks/mixers/useMixerOperatorsModal'
 import { Mixer } from '../../models/mixers/Mixer'
 import { MixerService } from '../../services/mixers/MixerService'
 import { buildMixerVerificationItems } from '../../utils/mixers/MixerVerificationUtility'
+import MixerDetailModals from './parts/MixerDetailModals'
+import MixerServiceInfoCard from './parts/MixerServiceInfoCard'
+import MixerTruckDetailsCard from './parts/MixerTruckDetailsCard'
 
 function MixerDetailView({ mixerId, onClose }) {
     const data = useMixerDetailData(mixerId)

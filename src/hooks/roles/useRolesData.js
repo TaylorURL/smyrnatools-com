@@ -69,7 +69,7 @@ export function useRolesData() {
                     new Set([...saved.filter((permission) => !remove.includes(permission)), ...add])
                 )
                 if (JSON.stringify(sortPermissions(saved)) === JSON.stringify(next)) return false
-                await UserService.updateRole(roleId, { permissions: next })
+                await UserService.updateRole(roleId, { permissions: next }, { add: [...add], remove: [...remove] })
                 return true
             })
             permissionSaveRef.current = save.catch(() => {})

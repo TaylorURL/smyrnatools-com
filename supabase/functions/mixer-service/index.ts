@@ -214,6 +214,9 @@ Deno.serve(async (req) => {
                     const newAccessErr = await requireAssetAccess(userId, mixer.assignedPlant, headers)
                     if (newAccessErr) return newAccessErr
                 }
+                if (mixer?.onlyIfNoOperator && ![null, undefined, '', '0', 0].includes(current.assigned_operator)) {
+                    return jsonResponse({ data: current, replaced: [] }, headers)
+                }
                 const rawOp = 'assignedOperator' in mixer ? mixer.assignedOperator : current.assigned_operator
                 const rawStatus = 'status' in mixer ? mixer.status : current.status
                 const { operator: assignedOperator, status } = resolveOperatorStatus(rawOp, rawStatus)

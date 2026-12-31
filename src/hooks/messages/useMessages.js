@@ -278,11 +278,18 @@ export function useMessages(userId) {
                 subject: subject || ''
             }
             setAllMessages((prev) => [optimisticMessage, ...prev])
-            const id = await MessageService.sendMessage(userId, recipientId, subject, body, attachment)
+            const dropPlaceholder = (prev) => prev.filter((m) => m.id !== optimisticId)
+            let id
+            try {
+                id = await MessageService.sendMessage(userId, recipientId, subject, body, attachment)
+            } catch (error) {
+                setAllMessages(dropPlaceholder)
+                throw error
+            }
             // The live insert can arrive before this reply; then the placeholder goes instead.
             setAllMessages((prev) =>
                 prev.some((m) => m.id === id)
-                    ? prev.filter((m) => m.id !== optimisticId)
+                    ? dropPlaceholder(prev)
                     : prev.map((m) => (m.id === optimisticId ? { ...m, id } : m))
             )
             return id

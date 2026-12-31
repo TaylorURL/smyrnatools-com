@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props */
 import React, { useEffect, useState } from 'react'
 
-import { Database } from '../../services/database/DatabaseService'
+import { fetchRecentChanges, resolveChangeNames } from '../../services/histories/AssetHistoryService'
 import { formatCentralDate } from '../../utils/plans/PlanUtility'
 
 /** Verification card on asset pages: state, verify button, checklist and recent changes. Only
@@ -27,17 +27,10 @@ function VerificationCardSection({
         let cancelled = false
         setRecentHistory([])
         setResolvedNames({})
-        const tableName = assetType === 'mixer' ? 'mixers_history' : assetType === 'tractor' ? 'tractors_history' : null
-        if (!assetId || !tableName) return
+        if (!assetId || !['mixer', 'tractor'].includes(assetType)) return
         const fetchHistory = async () => {
-            const idCol = assetType === 'mixer' ? 'mixer_id' : 'tractor_id'
-            const { data } = await Database.from(tableName)
-                .select('*')
-                .eq(idCol, assetId)
-                .order('changed_at', { ascending: false })
-                .limit(5)
-            const rows = data ?? []
-            const names = rows.length > 0 ? await resolveUUIDs(rows) : {}
+            const rows = await fetchRecentChanges(assetType, assetId)
+            const names = rows.length > 0 ? await resolveChangeNames(rows) : {}
             if (cancelled) return
             setResolvedNames(names)
             setRecentHistory(rows)
@@ -47,58 +40,6 @@ function VerificationCardSection({
             cancelled = true
         }
     }, [assetId, assetType])
-    /** Turns the operator, plant and user IDs in history rows into names. users_profiles fills in
-     *  only the IDs the other lookups missed. */
-    const resolveUUIDs = async (historyData) => {
-        const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-        const uuidsToResolve = new Set()
-        historyData.forEach((entry) => {
-            if (entry.old_value && uuidPattern.test(entry.old_value)) uuidsToResolve.add(entry.old_value)
-            if (entry.new_value && uuidPattern.test(entry.new_value)) uuidsToResolve.add(entry.new_value)
-        })
-        if (uuidsToResolve.size === 0) return {}
-        const uuidArray = Array.from(uuidsToResolve)
-        const names = {}
-        try {
-            const { data: operators } = await Database.from('operators')
-                .select('employee_id, name')
-                .in('employee_id', uuidArray)
-            if (operators) {
-                operators.forEach((op) => {
-                    names[op.employee_id] = op.name || 'Unknown Operator'
-                })
-            }
-        } catch (e) {
-            console.error('Failed to resolve operator UUIDs:', e)
-        }
-        try {
-            const { data: plants } = await Database.from('plants')
-                .select('id, plant_name, plant_code')
-                .in('id', uuidArray)
-            if (plants) {
-                plants.forEach((p) => {
-                    names[p.id] = p.plant_name || p.plant_code || 'Unknown Plant'
-                })
-            }
-        } catch (e) {
-            console.error('Failed to resolve plant UUIDs:', e)
-        }
-        try {
-            const { data: users } = await Database.from('users_profiles')
-                .select('id, first_name, last_name')
-                .in('id', uuidArray)
-            if (users) {
-                users.forEach((u) => {
-                    if (!names[u.id]) {
-                        names[u.id] = `${u.first_name || ''} ${u.last_name || ''}`.trim() || 'Unknown User'
-                    }
-                })
-            }
-        } catch (e) {
-            console.error('Failed to resolve user profile UUIDs:', e)
-        }
-        return names
-    }
     const formatFieldName = (fieldName) => {
         if (!fieldName) return 'Unknown'
         const fieldLabels = {

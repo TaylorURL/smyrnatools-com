@@ -1,7 +1,9 @@
 // @ts-ignore
 import { DEFAULT_FRONTEND_URL, DEFAULT_LOGO_URL, DM_ROLE_NAME } from '../constants/EmailConstants.ts'
 // @ts-ignore
-import { buildThemeConfig, envOrDefault } from '../utils/AuthUtility.ts'
+import { envOrDefault } from '../utils/AuthUtility.ts'
+// @ts-ignore
+import { buildThemeConfig } from '../utils/EmailThemeUtility.ts'
 // @ts-ignore
 import { errorResponse, jsonResponse } from '../utils/CORSUtility.ts'
 // @ts-ignore

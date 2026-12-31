@@ -15,7 +15,7 @@
     "keepWhy": {
         "api/version.js": "Vercel serves api/<file> at the URL /api/<file>, so renaming the file would change the public /api/version route.",
         "api/asset-missing.js": "Vercel serves api/<file> at the URL /api/<file>; vercel.json rewrites /assets/* misses to /api/asset-missing, and old cached pages request those asset URLs.",
-        "supabase/functions/audio-proxy": "Edge function: its folder name is its URL, /functions/v1/audio-proxy, which src/components/dashboards/DashboardPodcastPanel.jsx:13 calls. A tab left open runs an older page that still calls it.",
+        "supabase/functions/audio-proxy": "Edge function: its folder name is its URL, /functions/v1/audio-proxy, which src/services/podcasts/PodcastFeedService.js:8 calls. A tab left open runs an older page that still calls it.",
         "supabase/functions/crypto-utility": "Edge function: its folder name is its URL, /functions/v1/crypto-utility. Nothing in this repo calls it, so a caller elsewhere can't be ruled out from here.",
         "supabase/functions/user-utility": "Edge function: its folder name is its URL, /functions/v1/user-utility, which src/services/validations/UUIDService.ts:3 names. A tab left open runs an older page that still calls it.",
         "supabase/functions/ml-bridge": "Edge function: its folder name is its URL, /functions/v1/ml-bridge. Scheduled tools outside this repo call it.",

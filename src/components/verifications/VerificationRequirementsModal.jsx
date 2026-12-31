@@ -3,9 +3,9 @@ import React, { useEffect, useMemo, useState } from 'react'
 
 import useDialogClose from '../../hooks/dialogs/useDialogClose'
 import useVerificationModalData from '../../hooks/verifications/useVerificationModalData'
+import ErrorReporterService from '../../services/monitoring/ErrorReporterService'
 import APIService from '../../services/network/APIService'
 import { UserService } from '../../services/users/UserService'
-import ErrorReporterUtility from '../../utils/monitoring/ErrorReporterUtility'
 import GrammarUtility from '../../utils/text/GrammarUtility'
 import { ValidationUtility } from '../../utils/validations/ValidationUtility'
 import ConfirmDialog from '../dialogs/ConfirmDialog'
@@ -258,7 +258,7 @@ export default function VerificationRequirementsModal({
             await onSaveAndVerify()
         } catch (error) {
             const normalized = error instanceof Error ? error : new Error(String(error))
-            ErrorReporterUtility.reportError(normalized, {
+            ErrorReporterService.reportError(normalized, {
                 context: 'VerificationRequirementsModal.handleSaveAndVerify',
                 itemId,
                 itemType

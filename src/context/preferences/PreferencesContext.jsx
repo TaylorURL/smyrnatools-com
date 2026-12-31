@@ -165,7 +165,7 @@ export const PreferencesProvider = ({ children }) => {
                             accentColor: data.accent_color || defaultPreferences.accentColor,
                             acceptCommentEmails:
                                 data.accept_comment_emails === undefined ? true : data.accept_comment_emails,
-                            accept_report_submitted_emails:
+                            acceptReportSubmittedEmails:
                                 data.accept_report_submitted_emails === undefined
                                     ? true
                                     : data.accept_report_submitted_emails,
