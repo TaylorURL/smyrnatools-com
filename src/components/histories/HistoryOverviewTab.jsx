@@ -71,10 +71,8 @@ function StatusDistributionBar({ statusPercentages }) {
     )
 }
 
-/**
- * Overview tab: shows the asset's status distribution, top-line stats, and a
- * chronological list of every status period with start/end attribution.
- */
+/** Overview tab: shows the asset's status distribution, top-line stats, and a
+ *  chronological list of every status period with start/end attribution. */
 export default function HistoryOverviewTab({ allStatusPeriodsData, history, item }) {
     const currentStatus = item.status ?? 'Unknown'
     const oldestEntry =

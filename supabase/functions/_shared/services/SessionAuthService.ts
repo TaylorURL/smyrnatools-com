@@ -36,10 +36,7 @@ function extractSessionCredentials(req: Request, body?: any): { userId: string |
     return { userId, sessionId }
 }
 
-/** Returns a 403 if the body's `userId` names a different user than the session. A missing one
- *  passes.
- * @returns null when the claim is consistent with the session, else a 403 Response.
- */
+/** Returns a 403 if the body's `userId` names a different user than the session. A missing one passes (null). */
 export function requireSameUser(
     claimedUserId: unknown,
     authenticatedUserId: string,
@@ -50,11 +47,7 @@ export function requireSameUser(
     return errorResponse('Forbidden: cannot act on behalf of another user', headers, 403)
 }
 
-/**
- * Validates the caller's session against the users_sessions table.
- *
- * @returns The authenticated userId (string) on success, or a 401 Response on failure.
- */
+/** Checks the caller's session against the users_sessions table: the user id, or a 401 Response. */
 export async function requireAuthenticated(
     _supabase: any,
     req: Request,

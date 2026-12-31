@@ -9,10 +9,8 @@ const formatDate = (date) => {
     return date instanceof Date ? date.toISOString().split('T')[0] : date
 }
 
-/**
- * Service-information card + cleanliness/condition rating card for the
- * equipment detail view.
- */
+/** Service-information card + cleanliness/condition rating card for the
+ *  equipment detail view. */
 export default function EquipmentMaintenanceSection({
     canEditEquipment,
     cleanlinessRating,

@@ -18,10 +18,8 @@ const INITIAL_MODAL_STATE = {
     sendMessage: false
 }
 
-/**
- * Owns all modal visibility state and rendering for AssetView.
- * Parent triggers modals via ref-exposed open functions (useImperativeHandle).
- */
+/** Owns all modal visibility state and rendering for AssetView.
+ *  Parent triggers modals via ref-exposed open functions (useImperativeHandle). */
 const AssetModals = forwardRef(function AssetModals(
     {
         config,

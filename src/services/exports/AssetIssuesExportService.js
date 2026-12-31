@@ -62,10 +62,8 @@ async function resolveUserNames(issues) {
     }
     return names
 }
-/**
- * Generates and downloads an Excel report of open issues grouped by plant.
- * Fetches issues per asset, resolves reporter names, and builds a styled workbook.
- */
+/** Generates and downloads an Excel report of open issues grouped by plant.
+ *  Fetches issues per asset, resolves reporter names, and builds a styled workbook. */
 export async function exportAssetIssuesSheet({ assets, plants, assetType, identifierField, service }) {
     if (!assets?.length) return
     const assetsWithIssues = assets.filter((a) => (a.openIssuesCount ?? 0) > 0 && a.status !== 'Retired')

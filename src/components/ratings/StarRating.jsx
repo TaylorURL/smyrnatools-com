@@ -1,12 +1,8 @@
 import React, { useCallback, useMemo, useState } from 'react'
 
-/** The one star rating in the app, shown to the nearest half star; `className` sets layout only.
- *  With `onChange` it is a picker, and clicking the current rating clears it to 0. */
 
-/**
- * Per-tone filled-star colour. Empty stars always use `text-border-light` so
- * the bar reads as a tracked / un-tracked pair regardless of tone.
- */
+/** Per-tone filled-star colour. Empty stars always use `text-border-light` so
+ *  the bar reads as a tracked / un-tracked pair regardless of tone. */
 const TONE_FILLED_CLS = {
     accent: 'text-accent',
     danger: 'text-status-danger',
@@ -39,10 +35,8 @@ const formatNumber = (n) => {
 
 const roundToHalf = (n) => Math.round(n * 2) / 2
 
-/**
- * Strip background/color overrides from a caller-supplied inline `style` so
- * no callsite can drift the locked star colours. Mirrors Badge.jsx.
- */
+/** Strip background/color overrides from a caller-supplied inline `style` so
+ *  no callsite can drift the locked star colours. Mirrors Badge.jsx. */
 const cleanStyleProp = (style) => {
     if (!style || typeof style !== 'object') return style
     const { background, backgroundColor, color, ...rest } = style
@@ -70,6 +64,8 @@ const StarSlot = ({ fillPercent, filledCls, sizeCls }) => {
     )
 }
 
+/** The one star rating in the app, shown to the nearest half star; `className` sets layout only.
+ *  With `onChange` it is a picker, and clicking the current rating clears it to 0. */
 export default function StarRating({
     value,
     max = 5,

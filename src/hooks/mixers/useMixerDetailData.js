@@ -214,10 +214,8 @@ export default function useMixerDetailData(mixerId) {
     }
 }
 
-/**
- * Returns the parsed local-date or null fall-through for a date-like value.
- * Centralized here so both the data hook and edit-state hook agree on parsing.
- */
+/** Returns the parsed local-date or null fall-through for a date-like value.
+ *  Centralized here so both the data hook and edit-state hook agree on parsing. */
 export function parseLocalDateOrNull(value) {
     return value ? DateUtility.parseLocalDate(value) : null
 }

@@ -1,10 +1,5 @@
-/** Builds a simple history class for an asset type (TrailerHistory and so on). Mixers and tractors
- *  have their own classes. `dateFields` cut timestamps to YYYY-MM-DD.
- * @param {Object} config
- * @param {string} config.foreignKey       - camelCase instance property (e.g. 'trailerId')
- * @param {string} config.foreignKeyColumn - snake_case DB column (e.g. 'trailer_id')
- * @param {string[]} [config.dateFields=[]] - Field names whose timestamps are stripped to a YYYY-MM-DD string
- */
+/** Builds a simple history class for an asset type; mixers and tractors have their own classes. `dateFields` cut
+ *  timestamps to YYYY-MM-DD. */
 export function AssetHistory({ foreignKey, foreignKeyColumn, dateFields = [] }) {
     const dateFieldSet = new Set(dateFields)
 

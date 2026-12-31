@@ -3,7 +3,6 @@ import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
 // Export columns for each asset type, in order: `{ header, type, get(item, context) }`, where
 // `type` is text, number, rating, date or bool. Database IDs are left out.
 
-/** Maps a mixer shop sub-status to its human label, matching the list view. */
 const SHOP_STATUS_LABELS = {
     down_in_yard: 'Down In Yard',
     in_shop: 'In Shop',

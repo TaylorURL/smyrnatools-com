@@ -107,9 +107,8 @@ function EpisodeMeta({ episode }) {
     )
 }
 
-/** Podcast player in the dashboard's side column. It takes the height of the panels beside it and
- *  scrolls its episodes when they need more. Plays episodes in an `<audio>` element with its
- *  own controls, and shows a link to the episode page if the audio fails to load. */
+/** Podcast player as tall as the panels beside it, scrolling its episodes when they need more. Links to the
+ *  episode page if the audio fails to load. */
 export default function DashboardPodcastPanel() {
     const audioRef = useRef(null)
     const [episodes, setEpisodes] = useState([])

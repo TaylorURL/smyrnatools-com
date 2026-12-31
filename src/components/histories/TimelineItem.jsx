@@ -13,9 +13,8 @@ export function Timeline({ children, title }) {
     )
 }
 
-/** One history entry, laid out the same on every tab: its date, what happened, then a duration or
- *  buttons in `end`. On a phone the date and `end` share the line above the entry. The date column
- *  holds a range of two dates; `narrowDate` sizes it for one. */
+/** One history entry: its date, what happened, then a duration or buttons in `end`. The date column holds a
+ *  range of two dates; `narrowDate` sizes it for one. */
 export default function TimelineItem({ badge, children, date, dotColor, end, isCurrent, label, narrowDate = false }) {
     return (
         <li

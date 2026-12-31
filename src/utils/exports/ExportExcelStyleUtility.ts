@@ -1,7 +1,5 @@
 import { COLORS, FONT_CALIBRI } from '../../constants/exports/ExportConstants'
 
-/** Every font, fill, alignment and border used in exported spreadsheets, so styles change in one
- *  place. */
 
 /** The weight, slant, and underline flags a caller may ask for on top of the
  *  size and color every font carries. */
@@ -70,10 +68,8 @@ export interface ExcelCell {
     value?: CellValue
 }
 
-/**
- * Build a Calibri font descriptor. Every font in the workbook flows through here
- * so a typeface change only requires editing one line.
- */
+/** Build a Calibri font descriptor. Every font in the workbook flows through here
+ *  so a typeface change only requires editing one line. */
 export function buildFont(size: number, colorArgb: string, { bold, italic, underline }: FontOptions = {}): FontStyle {
     const font: FontStyle = { color: { argb: colorArgb }, name: FONT_CALIBRI, size }
     if (bold) font.bold = true

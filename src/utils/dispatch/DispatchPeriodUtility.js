@@ -16,9 +16,8 @@ export function dayLabel(day, options) {
     })
 }
 
-/** The days to read for a chosen `{ start, end }`, where a null end is open. It never starts before `historyStart` or
- *  ends after `today`. `hasHistory` is false when the whole period is before anything was kept, and `cutShort` true
- *  when part of it is. */
+/** The days to read for a chosen `{ start, end }`, where a null end is open. `hasHistory` is false when the whole
+ *  period is before anything was kept, and `cutShort` true when part of it is. */
 export function dispatchWindow({ end: chosenEnd, start: chosenStart }, historyStart, today) {
     const end = chosenEnd && chosenEnd < today ? chosenEnd : today
     const start = chosenStart && chosenStart > historyStart ? chosenStart : historyStart

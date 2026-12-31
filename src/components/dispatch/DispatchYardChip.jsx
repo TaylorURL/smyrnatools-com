@@ -21,7 +21,7 @@ function offNote(truck) {
     return since ? `off since ${formatClockTime(since)}` : 'off'
 }
 
-/** "Jovanny G." from "Jovanny Galarza". */
+/** "Alex R." from "Alex Rivera". */
 function shortName(name) {
     if (!name) return 'No Operator'
     const [first, last] = name.trim().split(/\s+/)

@@ -1,10 +1,8 @@
 import { AI_CACHE_DURATION_MS, AI_HISTORY_CACHE_KEY } from '../../constants/histories/HistoryConstants'
 import { HistoryUtility } from './HistoryUtility'
 
-/**
- * Drops history entries whose old/new values are functionally equivalent
- * (e.g. date string variants normalizing to the same day).
- */
+/** Drops history entries whose old/new values are functionally equivalent
+ *  (e.g. date string variants normalizing to the same day). */
 export const filterEquivalentEntries = (entries) => {
     try {
         return entries.filter(
@@ -96,10 +94,8 @@ const buildServiceHistorySummary = (serviceData) => {
     }
 }
 
-/**
- * Aggregates raw history, issues, and derived timeline buckets into the structured
- * context the AI summarization endpoint consumes.
- */
+/** Aggregates raw history, issues, and derived timeline buckets into the structured
+ *  context the AI summarization endpoint consumes. */
 export const buildAIHistoryContext = ({
     history,
     issues,

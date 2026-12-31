@@ -20,11 +20,8 @@ import ManagerDetailModals from './detail/ManagerDetailModals'
 import ManagerReadOnlyBanner from './detail/ManagerReadOnlyBanner'
 import ManagerSecuritySection from './detail/ManagerSecuritySection'
 
-/** View and edit one manager, including a password reset. Only managers with a lower role weight
- *  can be edited, unless the user's weight is over 75.
- * @param {string} managerId - ID of the manager to display.
- * @param {Function} onClose - Callback to return to the list view.
- */
+/** View and edit one manager, including a password reset. Only managers with a lower role weight can be
+ *  edited, unless the user's weight is over 75. */
 function ManagerDetailView({ managerId, onClose }) {
     const { preferences } = usePreferences()
     const { user } = useAuth()

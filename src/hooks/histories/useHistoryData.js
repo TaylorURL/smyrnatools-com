@@ -10,10 +10,8 @@ import {
 import { HistoryUtility } from '../../utils/histories/HistoryUtility'
 import { useHistoryDataFetchers } from './useHistoryDataFetchers'
 
-/**
- * Loads and manages asset/operator history data, issues, comments, AI summaries,
- * and user display names for the history detail view.
- */
+/** Loads and manages asset/operator history data, issues, comments, AI summaries,
+ *  and user display names for the history detail view. */
 export default function useHistoryData(item, type) {
     const assetId = HistoryUtility.resolveAssetId(type, item)
     const assetCacheKey = `${type}-${assetId}`

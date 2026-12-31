@@ -16,10 +16,8 @@ export async function postPresence(endpoint, body = {}, options) {
 }
 
 let _hasActiveDevicesCol = null
-/** Checks once whether `users_presence` has `active_devices`; device tracking is skipped if not.
- *  Only an answer from the server is remembered: a read lost to a dropped connection says nothing
- *  about the column, and remembering it as absent would turn device tracking off for the rest of
- *  the visit. */
+/** Checks once whether `users_presence` has `active_devices`; device tracking is skipped if not. Only a server's
+ *  answer is remembered: a dropped connection would otherwise turn tracking off for the visit. */
 export async function checkActiveDevicesCol() {
     if (_hasActiveDevicesCol !== null) return _hasActiveDevicesCol
     try {
@@ -42,9 +40,8 @@ export async function mergeActiveDevice(userId, device, options) {
     }
 }
 
-/** Reads the presence rows for the online list. A dropped connection comes back from `Database`
- *  either as an `error` or as a thrown fetch failure, so both are returned in the one shape the
- *  caller retries on. */
+/** Reads the presence rows for the online list. A dropped connection comes back from `Database` as an `error` or
+ *  as a thrown fetch failure, so both are returned in the one shape the caller retries on. */
 export async function readPresenceRows(cols, activeSince) {
     try {
         return await Database.from('users_presence')

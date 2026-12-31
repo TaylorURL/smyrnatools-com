@@ -16,10 +16,8 @@ const safeSessionStorageSet = (key, value) => {
     } catch {}
 }
 
-/** Keeps App.jsx's sign-in state in step with `authSuccess`, `authSignOut` and
- *  `SESSION_INVALID_EVENT`. Only an invalid session sets the "session expired" notice.
- * @param {Function} setSessionChecked - Called with `true` once the initial session restore attempt finishes.
- */
+/** Keeps App.jsx's sign-in state in step with `authSuccess`, `authSignOut` and `SESSION_INVALID_EVENT`. Only an
+ *  invalid session sets the "session expired" notice. */
 export function useAuthSession(setUserId, setIsGuestOnly, setRolesLoaded, setSelectedView, setSessionChecked) {
     useEffect(() => {
         const initSession = () => {

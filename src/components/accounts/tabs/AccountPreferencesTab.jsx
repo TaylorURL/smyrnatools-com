@@ -15,9 +15,8 @@ import AccountCard from '../AccountCard'
 const DEFAULT_ACCENT = ACCENT_PRESETS[0].color
 const FIELD_LABEL = 'mb-2 text-xs font-medium text-text-secondary'
 
-/** Preferences tab body — start page, appearance (accent + theme), nav style,
- *  tutorials toggle, cache reset. It stacks its cards in two columns of its own, because their
- *  heights differ too much to sit in rows. */
+/** Preferences tab: start page, appearance, nav style, tutorials and cache reset. The cards stack in two
+ *  columns of their own, because their heights differ too much to sit in rows. */
 export default function AccountPreferencesTab({
     accentColor,
     cacheClearing,

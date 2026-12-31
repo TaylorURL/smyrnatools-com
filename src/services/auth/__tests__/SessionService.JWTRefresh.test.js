@@ -51,8 +51,7 @@ describe('replacing a refused JWT', () => {
         signIn('dead-jwt')
 
         expect(await session.refreshRejectedJwt('dead-jwt')).toBe('dead-jwt')
-        // Past the cooldown an unreachable mint bought, the same token gets
-        // another attempt — the one the old code spent on the failure.
+        // Past the cooldown an unreachable mint bought, the same token gets another attempt.
         vi.setSystemTime(Date.now() + 6_000)
         expect(await session.refreshRejectedJwt('dead-jwt')).toBe('fresh-jwt')
         expect(attempts).toHaveLength(2)

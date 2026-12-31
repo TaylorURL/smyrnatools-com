@@ -53,9 +53,8 @@ const TABS = [
  *  its plants: 860 plus the page's gutters and the card's border. */
 const STACKED_BELOW = 910
 
-/** Keeps the page exactly as tall as the scrolling area it sits in, so the table fits one screen and
- *  scrolls inside its card. Stacked plants are too tall for that, so there the height is null and the
- *  page scrolls. */
+/** Keeps the page exactly as tall as the scrolling area it sits in, so the table scrolls inside its card.
+ *  Stacked plants are too tall for that, so there the height is null and the page scrolls. */
 function useFitToScreen() {
     const ref = useRef(null)
     const [height, setHeight] = useState(null)
@@ -201,10 +200,8 @@ function Count({ label, value, tone }) {
     )
 }
 
-/** Every plant on one row: its trucks in rotation, trucks waiting in its yard on a clock that turns
- *  red at 20 minutes, the trucks loaded for its jobs that have been on site over an hour, its status against the AUJS
- *  schedule, and what it loads an hour. Sized to fit one screen; Full Screen scales it until every plant and
- *  truck shows with nothing to scroll. */
+/** Every plant on one row, sized to fit one screen. Full Screen scales it until every plant and truck shows
+ *  with nothing to scroll. */
 export default function DispatchView() {
     const { preferences } = usePreferences()
     const { feed, isLoading, mixerInfo, now, plants, trucks } = useDispatchYard(preferences.selectedRegion?.code || '')

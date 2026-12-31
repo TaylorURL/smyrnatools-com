@@ -54,13 +54,7 @@ function DistrictBox({ name, onAdd, onRemove, otherCodes, plantCodes, plantNameO
     )
 }
 
-/**
- * @param {Object} props
- * @param {Object} props.region - Region object with region_code, region_name, and type.
- * @param {Function} props.onClose - Navigates back to the region list.
- * @param {Function} [props.onDelete] - Called with the region code after deletion.
- * @param {Function} [props.onUpdate] - Called with region code and updated name after save.
- */
+/** `onDelete` gets the region code after deletion; `onUpdate` gets the code and the new name after a save. */
 function RegionsDetailView({ region, onClose, onDelete, onUpdate }) {
     const [regionName, setRegionName] = useState(region.region_name || region.regionName || '')
     const [regionType, setRegionType] = useState(region.type || region.region_type || '')

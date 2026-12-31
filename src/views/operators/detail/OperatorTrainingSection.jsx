@@ -1,10 +1,8 @@
 import DetailViewSection from '../../../components/sections/DetailViewSection'
 import { DETAIL_SELECT_CLS } from '../../../constants/sections/DetailFormConstants'
 
-/**
- * Training section: trainer-status selector and (when status is Training or
- * Pending Start) the assigned-trainer dropdown.
- */
+/** Training section: trainer-status selector and (when status is Training or
+ *  Pending Start) the assigned-trainer dropdown. */
 function OperatorTrainingSection({
     assignedTrainer,
     canEditOperator,

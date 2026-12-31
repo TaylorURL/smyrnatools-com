@@ -103,8 +103,7 @@ function HistoryViewSection({ item, onClose, type }) {
     const { analysisVisible, scrollContainerRef } = useHistoryAnalysisScrollCollapse(activeTab)
     const { displayText: aiDisplayText, isTypingComplete } = useHistoryAITypewriter(aiSummary)
 
-    // A failed summary waits for "Try again". Without the error check this effect retries
-    // forever (837 requests in 15 minutes once).
+    // A failed summary waits for "Try again". Without the error check this effect retries forever.
     useEffect(() => {
         if (!isLoading && activeTab === 'timeline' && !aiSummary && !aiSummaryLoading && !aiSummaryError) {
             generateAISummary()

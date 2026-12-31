@@ -3,9 +3,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { createRealtimeChannel, Database, subscribeRealtimeChannel } from '../../services/database/DatabaseService'
 import { PlantService } from '../../services/plants/PlantService'
 
-/** Every tracked mixer's yard and engine state, the feed's health, each mixer's operator and plant
- *  from Smyrna Tools, and the plants the user may see, kept live over realtime, plus a clock that
- *  ticks every second for the yard timers. */
+/** Every tracked mixer's yard and engine state, the feed's health, each mixer's operator and plant and the plants
+ *  the user may see, kept live over realtime, plus a clock that ticks every second for the yard timers. */
 export default function useDispatchYard(regionCode) {
     const [trucks, setTrucks] = useState([])
     const [feed, setFeed] = useState(null)

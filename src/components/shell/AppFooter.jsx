@@ -9,10 +9,8 @@ const TONES = {
     dark: { bar: 'border-white/10 bg-slate-950/60 text-white/90 backdrop-blur-xl' }
 }
 
-/** Thin footer holding only Split Rail, which takes its colours from `currentColor` here and shows
- *  the version. The rail draws its own top rule, side padding, 11px text and fading, which are set
- *  here to the footer's one border, the page gutter, the type scale and a readable grey. It sits at
- *  the end of the page, not fixed, so it never covers content. */
+/** Split Rail draws its own top rule, padding, text and fading, so they are set here to the footer's one border
+ *  and the page gutter. It sits at the end of the page, not fixed, so it never covers content. */
 function AppFooter({ tone = 'app' }) {
     const version = useVersion()
     const palette = TONES[tone] || TONES.app

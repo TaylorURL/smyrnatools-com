@@ -28,10 +28,8 @@ function initialVideoIndex() {
     return Math.floor(Math.random() * BACKGROUND_VIDEOS.length)
 }
 
-/**
- * Ambient looping video background with a gradient underlay and dark overlay.
- * Randomly selects one video on mount.
- */
+/** Ambient looping video background with a gradient underlay and dark overlay.
+ *  Randomly selects one video on mount. */
 const VideoBackground = memo(function VideoBackground({ className = '' }) {
     const [currentVideoIndex, setCurrentVideoIndex] = useState(initialVideoIndex)
     const [showVideo, setShowVideo] = useState(false)

@@ -5,15 +5,8 @@ import { GrammarUtility } from '../../utils/text/GrammarUtility'
 const MIN_DIALABLE_DIGITS = 7
 const stripToDigits = (phone) => String(phone || '').replace(/\D/g, '')
 
-/** A phone number as a `tel:` link that opens the dialer (a plain span when it has too few
- *  digits). The click doesn't reach the row's own click handler.
- * @param {object} props
- * @param {string} props.phone     - Raw phone string (any format).
- * @param {string} [props.display] - Label to show instead of `GrammarUtility.formatPhone`.
- * @param {string} [props.className]
- * @param {object} [props.style]
- * @param {string} [props.title]
- */
+/** A phone number as a `tel:` link, or a plain span when it has too few digits. The click doesn't reach the
+ *  row's own click handler. `display` replaces the formatted number. */
 function PhoneLink({ className = '', display, phone, style, title }) {
     if (!phone) return null
     const digits = stripToDigits(phone)

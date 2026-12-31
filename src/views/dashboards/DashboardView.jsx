@@ -25,9 +25,8 @@ import { usePlantNotifications } from '../../hooks/plants/usePlantNotifications'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { PlantService } from '../../services/plants/PlantService'
 
-/** The dashboard: a strip of figures, then alerts, fleet and people, with the podcast in a column of
- *  its own. The podcast runs beside all three panels when there is room, and beside People when
- *  there isn't. */
+/** The podcast runs beside all three panels (alerts, fleet and people) when there is room, and beside People
+ *  when there isn't. */
 export default function DashboardView() {
     const { preferences } = usePreferences()
     const isMobile = useIsMobile()

@@ -9,7 +9,6 @@ import RoleModal, {
 
 const DEFAULT_WEIGHT = 10
 
-/** Modal for creating a new role. */
 const CreateRoleModal = ({ isOpen, onClose, onCreate }) => {
     const [name, setName] = useState('')
     const [weight, setWeight] = useState(DEFAULT_WEIGHT)

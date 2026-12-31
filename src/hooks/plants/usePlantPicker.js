@@ -9,13 +9,8 @@ const byPlantCodeNumeric = (a, b) => {
     return parseInt(aCode.replace(/\D/g, '') || '0') - parseInt(bCode.replace(/\D/g, '') || '0')
 }
 
-/**
- * @param {Object} args
- * @param {Object[]} [args.plants] - Plants passed in by the parent.
- * @param {boolean} [args.regionFilter=false] - Keep only plants in the current region.
- * @param {string}  [args.regionCode] - Current region code (from preferences).
- * @param {boolean} [args.loadAllPlants=false] - Load every plant instead of using `plants`.
- */
+/** `regionFilter` keeps only plants in the current region; `loadAllPlants` loads every plant instead of using
+ *  `plants`. */
 export default function usePlantPicker({ plants, regionCode = '', regionFilter = false, loadAllPlants = false } = {}) {
     const [assignedPlant, setAssignedPlant] = useState('')
     const [isPlantModalOpen, setIsPlantModalOpen] = useState(false)

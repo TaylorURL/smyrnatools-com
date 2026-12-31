@@ -37,22 +37,8 @@ const computeDistrictGroups = (plants) => {
         .sort((a, b) => a.name.localeCompare(b.name))
 }
 
-/** Plant picker with search. One pick closes it; with `allowMultiple` rows are checkboxes. It can
- *  also offer all plants, the user's own plants, districts, or regions (`regionGroups`).
- * @param {Object} props
- * @param {boolean} props.isOpen
- * @param {Function} props.onClose
- * @param {Array<Object>} [props.plants]
- * @param {Function} props.onSelect
- * @param {string} [props.searchPlaceholder]
- * @param {boolean} [props.showAllPlants=false]
- * @param {boolean} [props.showMyPlants=false]
- * @param {boolean} [props.allowMultiple=false]
- * @param {string[]} [props.selectedPlantCodes]
- * @param {string} [props.selectedPlantCode] Current single-select value ('' or 'All' for every plant).
- * @param {string} [props.userPlantCode]
- * @param {Array<Object>} [props.regionGroups]
- */
+/** Plant picker with search. One pick closes it; with `allowMultiple` rows are checkboxes.
+ *  `selectedPlantCode` is '' or 'All' for every plant. */
 function PlantDropdownModal({
     isOpen,
     onClose,

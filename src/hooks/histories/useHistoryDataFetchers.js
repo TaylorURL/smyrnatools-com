@@ -9,10 +9,8 @@ import { HistoryUtility } from '../../utils/histories/HistoryUtility'
 
 const resolveIssueIdField = (type) => (type === 'pickup-truck' ? 'truck_id' : `${type}_id`)
 
-/**
- * Loads asset history, operators, user profiles, and issues for the history
- * detail view, and exposes issue CRUD handlers that refetch on success.
- */
+/** Loads asset history, operators, user profiles, and issues for the history
+ *  detail view, and exposes issue CRUD handlers that refetch on success. */
 export function useHistoryDataFetchers({ item, type, assetId }) {
     const [history, setHistory] = useState([])
     const [isLoading, setIsLoading] = useState(true)

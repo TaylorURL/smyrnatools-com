@@ -10,9 +10,8 @@ function shortDuration(ms) {
     return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`
 }
 
-/** A plant's trucks held on a job site, kept to one line: the first, with a More button at the end of that
- *  row that opens the rest, and Show Less at the end of the last row to close them. `showAll` lists every
- *  one with no button. */
+/** A plant's trucks held on a job site, kept to one line with More and Show Less buttons. `showAll` lists
+ *  every one with no button. */
 export default function DispatchDelayedTrucks({ trucks, mixerInfo, now, showAll }) {
     const [open, setOpen] = useState(false)
     if (!trucks.length) return <span className="text-[13px] text-text-secondary">None</span>

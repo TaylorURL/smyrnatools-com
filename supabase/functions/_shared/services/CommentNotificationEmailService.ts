@@ -29,7 +29,6 @@ export async function handleNotifyCommentAdded(req: Request, headers: Record<str
     const debugMode = debug === true
 
     try {
-        // 1. Find Plant Manager role IDs
         const { data: pmRoles } = await supabase
             .from('users_roles')
             .select('id')
@@ -37,13 +36,10 @@ export async function handleNotifyCommentAdded(req: Request, headers: Record<str
 
         const pmRoleIds = (pmRoles || []).map((r: { id: string }) => r.id)
 
-        // 2. Find District Manager role ID
         const { data: dmRole } = await supabase.from('users_roles').select('id').eq('name', DM_ROLE_NAME).maybeSingle()
 
-        // 3. Get Plant Managers for this plant
         let pmRecipients: Array<{ email: string; name?: string }> = []
         if (pmRoleIds.length > 0) {
-            // Get users with PM roles
             const { data: pmPerms } = await supabase
                 .from('users_permissions')
                 .select('user_id')
@@ -51,7 +47,6 @@ export async function handleNotifyCommentAdded(req: Request, headers: Record<str
             const pmUserIds = (pmPerms || []).map((p: { user_id: string }) => p.user_id)
 
             if (pmUserIds.length > 0) {
-                // Filter to those assigned to this plant (primary or additional)
                 const { data: pmProfiles } = await supabase
                     .from('users_profiles')
                     .select('id, first_name, last_name, plant_code, additional_assigned_plants')
@@ -69,7 +64,6 @@ export async function handleNotifyCommentAdded(req: Request, headers: Record<str
                     .map((p: any) => p.id)
 
                 if (matchingPmIds.length > 0) {
-                    // Check preferences — exclude those who opted out
                     const { data: prefs } = await supabase
                         .from('users_preferences')
                         .select('user_id, accept_comment_emails')
@@ -96,7 +90,6 @@ export async function handleNotifyCommentAdded(req: Request, headers: Record<str
             }
         }
 
-        // 4. Get District Managers for this plant
         let dmRecipients: Array<{ email: string; name?: string }> = []
         if (dmRole) {
             const { data: dmPlants } = await supabase
@@ -109,7 +102,6 @@ export async function handleNotifyCommentAdded(req: Request, headers: Record<str
                 .filter((id: string) => id !== commenterId)
 
             if (dmUserIds.length > 0) {
-                // Verify DM role
                 const { data: dmPerms } = await supabase
                     .from('users_permissions')
                     .select('user_id')
@@ -144,7 +136,6 @@ export async function handleNotifyCommentAdded(req: Request, headers: Record<str
             }
         }
 
-        // 5. Combine and deduplicate
         const allRecipients = [...pmRecipients, ...dmRecipients]
         const seen = new Set<string>()
         const uniqueRecipients = allRecipients.filter((r) => {
@@ -158,7 +149,6 @@ export async function handleNotifyCommentAdded(req: Request, headers: Record<str
             return jsonResponse({ success: true, sent: false, reason: 'No eligible recipients' }, headers)
         }
 
-        // 6. Build and send email
         const { subject, html, text } = buildCommentNotificationEmail({
             commenterName: commenterName || 'A team member',
             commentText,

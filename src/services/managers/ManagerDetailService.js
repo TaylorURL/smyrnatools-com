@@ -1,9 +1,7 @@
 import { Database } from '../database/DatabaseService'
 
-/**
- * Bulk-fetches the manager's profile, auth row, and permission/role rows.
- * Composes them into a normalized manager object the view consumes.
- */
+/** Bulk-fetches the manager's profile, auth row, and permission/role rows.
+ *  Composes them into a normalized manager object the view consumes. */
 export async function fetchManagerRecord(managerId) {
     const [
         { data: userData, error: userError },

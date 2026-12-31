@@ -1,7 +1,5 @@
-/**
- * Parses comma-separated whitelist from env var into a normalized Set.
- * Returns null when debug mode is off (no filtering needed).
- */
+/** Parses comma-separated whitelist from env var into a normalized Set.
+ *  Returns null when debug mode is off (no filtering needed). */
 export function getDebugWhitelist(debugMode: boolean): Set<string> | null {
     if (!debugMode) return null
     const raw = Deno.env.get('EMAIL_DEBUG_WHITELIST') || ''

@@ -2,10 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { UserService } from '../../services/users/UserService'
 
-/**
- * Classify a user's role into a coarse manager bucket. Anything not classified
- * here is excluded from the People Overview's Managers row.
- */
+/** Classify a user's role into a coarse manager bucket. Anything not classified
+ *  here is excluded from the People Overview's Managers row. */
 const classifyRole = (roleName) => {
     const name = String(roleName || '').toLowerCase()
     if (!name) return null

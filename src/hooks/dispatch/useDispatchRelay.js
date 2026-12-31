@@ -6,11 +6,8 @@ const SNAPSHOT_TYPE = 'smyrna-dispatch-snapshot'
 const ACK_TYPE = 'smyrna-dispatch-ack'
 const EXTENSION_VIA = 'dispatch-feed-extension'
 
-/** Passes Samsara yard snapshots and AUJS load schedules from the Dispatch Feed extension on the
- *  dispatch desk to `dispatch-service`
- *  under this tab's session, and answers each one so the extension knows a signed-in tab is
- *  listening and which mixers to keep sending wherever they are. Only messages the extension posts
- *  into this window are taken. */
+/** Passes yard snapshots and load schedules from the browser extension to `dispatch-service` and answers each, so
+ *  it knows a signed-in tab is listening. Only messages the extension posts into this window are taken. */
 export default function useDispatchRelay(userId) {
     useEffect(() => {
         if (!userId) return undefined

@@ -46,10 +46,8 @@ function clampCleanliness(raw) {
     return raw
 }
 
-/**
- * Builds the full updated mixer payload merging current form state, the
- * original mixer record, and any override fields the caller passed.
- */
+/** Builds the full updated mixer payload merging current form state, the
+ *  original mixer record, and any override fields the caller passed. */
 export function buildUpdatedMixerPayload({
     assignedOperatorValue,
     formState,

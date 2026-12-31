@@ -1,7 +1,5 @@
-/**
- * Stateless crypto endpoints: `hash` and `batch-hash` (SHA-256 hex digests),
- * `uuid`, and `generate-salt`.
- */
+/** Stateless crypto endpoints: `hash` and `batch-hash` (SHA-256 hex digests),
+ *  `uuid`, and `generate-salt`. */
 
 // @ts-ignore
 import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'

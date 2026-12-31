@@ -1,4 +1,3 @@
-/** Operator field-change history entry. */
 export class OperatorHistory {
     constructor(data = {}) {
         this.id = data.id ?? null

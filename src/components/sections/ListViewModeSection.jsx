@@ -9,10 +9,8 @@ const DECAY_FACTOR = 0.88
 const BOX_BOTTOM_GAP = 24
 const BOX_MIN_HEIGHT = 320
 
-/**
- * Computes cumulative animation delay for a row index using exponential decay.
- * Early rows cascade slowly; later rows arrive almost simultaneously.
- */
+/** Computes cumulative animation delay for a row index using exponential decay.
+ *  Early rows cascade slowly; later rows arrive almost simultaneously. */
 function getRowDelay(index) {
     let total = 0
     for (let i = 0; i < index; i++) {
@@ -21,9 +19,8 @@ function getRowDelay(index) {
     return Math.round(total)
 }
 
-/** The card's height limit while its table is wider than the page, else null. Sticky headings stick
- *  to whatever scrolls sideways, so a wide table scrolls both ways in a box that ends with the
- *  window, which also keeps its scrollbar in reach. A table that fits scrolls with the page. */
+/** The card's height limit while its table is wider than the page, else null. Sticky headings stick to whatever
+ *  scrolls sideways, so a wide table scrolls both ways in a box that ends with the window. */
 function useBoxHeight(cardRef) {
     const [boxHeight, setBoxHeight] = useState(null)
     useLayoutEffect(() => {
@@ -84,10 +81,8 @@ const PINNED_COLUMN = [
     '[&_td:nth-child(3)]:sticky [&_td:nth-child(3)]:z-10 [&_th:nth-child(3)]:z-30 [&_tr>:nth-child(3)]:left-0 [&_tr>:nth-child(3)]:border-r'
 ]
 
-/** The table of every list page: one card, headings that stay in view and cells of one size.
- *  `renderRow` returns a `<tr>` whose cells set only their own weight and colour. `colWidths` are
- *  hints; a column grows when its content needs it. `pinnedColumn` is the index of the column that
- *  names the record. */
+/** The table of every list page. `renderRow` returns a `<tr>` whose cells set only their own weight and colour.
+ *  `colWidths` are hints, and `pinnedColumn` is the index of the column that names the record. */
 function ListViewModeSection({
     colWidths,
     items,

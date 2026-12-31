@@ -23,8 +23,7 @@ export const DIALOG_CLOSE_BUTTON =
     'flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent text-text-secondary transition-colors duration-150 hover:bg-bg-hover hover:text-text-primary active:bg-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary motion-reduce:transition-none'
 export const DIALOG_CLOSE_ICON = 'fas fa-times text-[14px]'
 
-/** The dialog shell every popup uses: header, fixed `toolbar`, scrolling body, `footer`. Escape
- *  and the scrim close only the top dialog, and focus returns to the opener on close.
+/** The shell every popup uses. Escape and the scrim close only the top dialog, and focus returns to the opener.
  *  `bodyLabel` names a body that holds only text, so the keyboard can reach and scroll it. */
 export default function Dialog({
     bodyClassName = 'px-6 py-5',

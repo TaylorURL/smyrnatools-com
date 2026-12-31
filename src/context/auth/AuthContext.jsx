@@ -42,10 +42,8 @@ function authError(message, reachedServer) {
     return err
 }
 
-/**
- * Authentication context providing sign-in, sign-up, sign-out, session restoration,
- * credential updates, and profile management to the entire component tree.
- */
+/** Authentication context providing sign-in, sign-up, sign-out, session restoration,
+ *  credential updates, and profile management to the entire component tree. */
 export const AuthContext = createContext()
 function clearAllSessionData() {
     sessionStorage.removeItem(SESSION_STORAGE_KEYS.CACHED_PLANTS)
@@ -114,10 +112,8 @@ export function AuthProvider({ children }) {
     // True when a restore got no answer from the server, so the listener below knows to retry.
     const restoreUnreachableRef = useRef(false)
 
-    /**
-     * Ends the restore signed out. The server answered and named nobody, so
-     * the session really is over and everything held for it goes.
-     */
+    /** Ends the restore signed out. The server answered and named nobody, so
+     *  the session really is over and everything held for it goes. */
     const endRestoreSignedOut = useCallback(() => {
         restoreUnreachableRef.current = false
         clearAllSessionData()

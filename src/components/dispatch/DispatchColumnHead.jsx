@@ -1,8 +1,7 @@
 import React from 'react'
 
-/** A table column heading with a short note under it saying what the column counts. `className`
- *  sets the column's width, and the note wraps inside it. The rule under it is drawn, not a border:
- *  a collapsed border scrolls away from a sticky heading. */
+/** A column heading with a note under it saying what the column counts. The rule under it is drawn, not a
+ *  border: a collapsed border scrolls away from a sticky heading. */
 export default function DispatchColumnHead({ className = '', label, note, alignRight }) {
     return (
         <th

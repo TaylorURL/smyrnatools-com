@@ -15,15 +15,8 @@ import NoteRow from './notes/NoteRow'
 import NoteRowSkeleton from './notes/NoteRowSkeleton'
 import NoteTabs from './notes/NoteTabs'
 
-/**
- * @param {Object}   props
- * @param {string}   props.itemId       - DB id of the parent record.
- * @param {string}   props.itemNumber   - Human-readable identifier (truck #, name, etc.).
- * @param {string}   props.itemType     - Label like "Mixer" / "Operator".
- * @param {Function} props.onClose      - Invoked when the user dismisses the surface.
- * @param {Object}   props.service      - Service exposing fetchComments/addComment/deleteComment.
- * @param {'modal'|'panel'} [props.displayMode='modal'] 'panel' shows it as a card beside the list.
- */
+/** `service` must have fetchComments, addComment and deleteComment. `displayMode: 'panel'` shows the comments
+ *  as a card beside the list instead of a dialog. */
 function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, displayMode = 'modal' }) {
     const [comments, setComments] = useState([])
     const [newComment, setNewComment] = useState('')

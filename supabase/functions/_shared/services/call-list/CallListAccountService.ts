@@ -131,7 +131,6 @@ export async function geocodeAccounts(req: Request, headers: Record<string, stri
     if (auth instanceof Response) return auth
     const batchLimit = Number.isInteger(body?.limit) ? Math.max(1, Math.min(body.limit, 25)) : 15
     const admin = getAdminClient()
-    // Fetch accounts needing geocoding (lat is null, address present).
     const { data: accounts, error: fetchError } = await admin
         .from(ACCOUNTS_TABLE)
         .select('id, address, city, state')
@@ -193,7 +192,6 @@ export async function geocodeAccounts(req: Request, headers: Record<string, stri
             failed++
         }
     }
-    // Count how many accounts still need geocoding after this batch.
     const { count: remainingCount } = await admin
         .from(ACCOUNTS_TABLE)
         .select('id', { count: 'exact', head: true })

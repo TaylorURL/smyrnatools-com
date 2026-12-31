@@ -28,9 +28,8 @@ function ContextStat({ label, value }) {
     )
 }
 
-/** Right-hand panel beside the open thread on wide screens: profile, shared assets, activity and
- *  pin, mute and delete. Shown from `xl`, where the list, the thread and it all fit; the chat
- *  header has the same buttons. */
+/** Right-hand panel beside the open thread. Shown from `xl`, where the list, the thread and it all fit; the
+ *  chat header has the same buttons. */
 export default function ConversationContextRail({
     conversation,
     displayName,

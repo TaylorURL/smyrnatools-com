@@ -11,10 +11,8 @@ function formatIsoDate(date) {
     return date instanceof Date ? date.toISOString().split('T')[0] : date
 }
 
-/**
- * "Maintenance" tab on the tractor detail view: last service date,
- * hours, blower flag, and cleanliness rating.
- */
+/** "Maintenance" tab on the tractor detail view: last service date,
+ *  hours, blower flag, and cleanliness rating. */
 function TractorMaintenanceSection({
     canEditTractor,
     cleanlinessRating,

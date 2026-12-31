@@ -3,10 +3,8 @@ import React from 'react'
 import { STAGE_FILL_CLS } from '../../constants/dispatch/DispatchStageConstants'
 import { STAGE_LABELS, STAGES } from '../../utils/dispatch/DispatchTimerUtility'
 
-/** How many trucks a plant has working its jobs right now, as a strip where each stage is as wide as its
- *  share of them, with each colour's count and stage named under it, and how many of those in the yard are
- *  past their time. Trucks in internal transit, driving between plants with no load, are named last: they are
- *  out of the rotation, so neither the total nor the strip has them. */
+/** A plant's working trucks as a strip where each stage is as wide as its share. Trucks in internal transit
+ *  (between plants with no load) are out of the rotation, so neither the total nor the strip has them. */
 export default function DispatchRotationCell({ rotation }) {
     if (!rotation?.trucks.length && !rotation?.transitTrucks.length)
         return <span className="text-[13px] text-text-secondary">None</span>

@@ -5,13 +5,8 @@ import { EquipmentService } from '../../services/equipment/EquipmentService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
 
-/** Save, delete, verify and region transfer for the equipment page, using the parent's setters.
- * @param {object} state - Return value of {@link useEquipmentDetail}.
- * @param {string} equipmentId - Equipment ID being edited.
- * @param {Function} onClose - Closes the detail view.
- * @param {Function} [onSaved] - Optional callback fired after a successful save/verify.
- * @returns {object} Action handlers + supporting permission/modal state.
- */
+/** Save, delete, verify and region transfer for the equipment page. `state` is what `useEquipmentDetail`
+ *  returns, and `onSaved` runs after a successful save or verify. */
 export default function useEquipmentDetailActions(state, equipmentId, onClose, onSaved) {
     const {
         assignedPlant,

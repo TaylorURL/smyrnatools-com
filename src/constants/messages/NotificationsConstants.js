@@ -54,8 +54,7 @@ export function resolveAttachmentView(type, meta) {
     return viewKey ? { search: meta?.itemNumber || '', viewKey } : null
 }
 
-/** Sidebar filter modes. Pinned / Unread / All — keeping the list short on
- *  purpose; @mentions don't exist yet so the noise floor is low. */
+/** Kept short on purpose: Pinned, Unread and All. */
 export const FILTER_PILLS = [
     { icon: 'fa-inbox', id: 'all', label: 'All' },
     { icon: 'fa-bell', id: 'unread', label: 'Unread' },

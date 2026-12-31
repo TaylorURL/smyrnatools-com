@@ -22,10 +22,8 @@ async function resolveCurrentUserId() {
     return typeof userObj === 'object' && userObj !== null ? userObj.id : userObj
 }
 
-/**
- * Encapsulates the tractor save/delete/verify/region-transfer side-effects so
- * the detail view component stays focused on rendering.
- */
+/** Encapsulates the tractor save/delete/verify/region-transfer side-effects so
+ *  the detail view component stays focused on rendering. */
 export default function useTractorDetailActions(state, tractorId, onClose) {
     const {
         assignedOperator,

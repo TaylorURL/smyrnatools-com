@@ -87,9 +87,8 @@ function StatisticsPlantFilter({ availablePlantCodes, noPlantsMessage, plantName
     )
 }
 
-/** Plant and date controls for the whole page, on asset and people statistics alike. For assets the
- *  date range keeps those whose last activity (`updatedAt`, `updatedLast` or `createdAt`) falls
- *  inside it. */
+/** Plant and date controls for the whole page. For assets the date range keeps those whose last activity
+ *  (`updatedAt`, `updatedLast` or `createdAt`) falls inside it. */
 export function StatisticsControls({
     availablePlantCodes,
     noPlantsMessage,

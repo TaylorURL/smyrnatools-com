@@ -145,16 +145,8 @@ const MessageService = {
         return resolveUserId(userId)
     },
 
-    /**
-     * Sends a message. Unlike the read paths, this is the one call that
-     * throws — the composer needs to know the send failed.
-     *
-     * @param {string} senderId - Session or users table ID of the sender
-     * @param {string} recipientId - Users table ID of the recipient; not resolved, so it must already be canonical
-     * @param {string} subject - Message subject line
-     * @param {string} body - Plaintext body, encrypted by the `send_message` function
-     * @param {object} [attachment] - Optional `{ type, meta }` attachment context
-     */
+    /** Throws, unlike the read paths: the composer needs to know the send failed. `recipientId` must already be a
+     *  `users.id`; `senderId` may be a session id. `attachment` is `{ type, meta }`. */
     async sendMessage(senderId, recipientId, subject, body, attachment = null) {
         const resolvedSenderId = await resolveUserId(senderId)
         if (!resolvedSenderId || !recipientId) throw new Error('Sender and recipient are required')

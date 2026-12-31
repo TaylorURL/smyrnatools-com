@@ -6,9 +6,8 @@ import DialogListRow from '../dialogs/DialogListRow'
 import DialogSearchField from '../dialogs/DialogSearchField'
 import EmptyState from '../layout/EmptyState'
 
-/** Picks the operator or tractor (`noun`) for an asset. Each item gives `id`, `title`, `detail`,
- *  `aside`, `sortKey`, `searchKeys`, `assigned` (on another asset) and `busy` (cannot be picked).
- *  Assigned items are hidden except in read-only mode; the current one always shows. */
+/** Picks the operator or tractor (`noun`) for an asset. Items marked `assigned` (on another asset) are hidden
+ *  except in read-only mode, `busy` ones cannot be picked, and the current one always shows. */
 export default function AssetAssigneeModal({
     assignedPlant,
     currentValue,

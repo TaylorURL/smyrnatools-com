@@ -4,11 +4,6 @@ import AddViewSection, { AddViewActions } from '../../components/sections/AddVie
 import FormGroup from '../../components/sections/FormGroup'
 import { PlantService } from '../../services/plants/PlantService'
 
-/**
- * @param {Object} props
- * @param {Function} props.onClose - Closes the add view.
- * @param {Function} props.onRegionAdded - Called with the new region after successful creation.
- */
 function RegionsAddView({ onClose, onRegionAdded }) {
     const [regionCode, setRegionCode] = useState('')
     const [regionName, setRegionName] = useState('')

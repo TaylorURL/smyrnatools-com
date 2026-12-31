@@ -129,8 +129,7 @@ describe('ManagerDetailView password change', () => {
     it('rejects a symbol the server does not count towards strength', async () => {
         await renderView()
         openPasswordField()
-        // `-` is outside the server's special-character set, so this scores 3
-        // there and is refused; the client used to score it 4 and send it.
+        // `-` is outside the server's special-character set, so this password scores 3 there and is refused.
         fireEvent.change(screen.getByLabelText('New Password'), { target: { value: 'Abcdefghij-' } })
         fireEvent.click(screen.getByText('Save'))
 

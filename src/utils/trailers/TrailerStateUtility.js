@@ -17,10 +17,8 @@ function buildOriginalValuesFromTrailer(updatedTrailer) {
     }
 }
 
-/**
- * Pushes a freshly-fetched trailer record into every individual field setter
- * that backs the detail-view form. Centralizes the repeated state-sync block.
- */
+/** Pushes a freshly-fetched trailer record into every individual field setter
+ *  that backs the detail-view form. Centralizes the repeated state-sync block. */
 export function applyTrailerToFormState(updatedTrailer, setters) {
     setters.setTrailer(updatedTrailer)
     setters.setTrailerNumber(updatedTrailer.trailerNumber || '')
@@ -56,10 +54,8 @@ function resolveStatusForSave(overrideValues, currentStatus, currentAssignedTrac
     return statusValue
 }
 
-/**
- * Verifies that a status change to "In Shop" is allowed (at least one open
- * maintenance issue). Returns true when transition is permitted.
- */
+/** Verifies that a status change to "In Shop" is allowed (at least one open
+ *  maintenance issue). Returns true when transition is permitted. */
 async function canTransitionToInShop(trailer, originalStatus, nextStatus) {
     if (nextStatus !== 'In Shop' || originalStatus === 'In Shop') return true
     const { data: openIssues } = await Database.from('trailers_maintenance')
@@ -69,10 +65,8 @@ async function canTransitionToInShop(trailer, originalStatus, nextStatus) {
     return Array.isArray(openIssues) && openIssues.length > 0
 }
 
-/**
- * Save handler core. Performs validation, persists via TrailerService, and
- * applies the result to form state through the provided setter bag.
- */
+/** Save handler core. Performs validation, persists via TrailerService, and
+ *  applies the result to form state through the provided setter bag. */
 export async function saveTrailerWithOverrides({ trailer, current, overrideValues, setters, deps }) {
     if (!trailer?.id) {
         alert('Error: Cannot save trailer with undefined ID')

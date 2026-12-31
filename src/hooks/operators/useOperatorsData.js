@@ -18,10 +18,8 @@ const hydrateFromCache = (setOperators, fetchCommentCounts) => {
     fetchCommentCounts(parsedData)
 }
 
-/**
- * Owns every fetch OperatorsView needs, including the 1-hour localStorage
- * cache the operators list falls back to when the network is unavailable.
- */
+/** Owns every fetch OperatorsView needs, including the 1-hour localStorage
+ *  cache the operators list falls back to when the network is unavailable. */
 export default function useOperatorsData(regionCode) {
     const [operators, setOperators] = useState([])
     const [plants, setPlants] = useState([])

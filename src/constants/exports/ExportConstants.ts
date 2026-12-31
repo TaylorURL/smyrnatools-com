@@ -1,7 +1,5 @@
-/**
- * Shared constants for the Excel export pipeline — color palette, font name,
- * and workbook metadata.
- */
+/** Shared constants for the Excel export pipeline — color palette, font name,
+ *  and workbook metadata. */
 
 export const FONT_CALIBRI = 'Calibri'
 export const WORKBOOK_CREATOR = 'Smyrna Ready Mix'

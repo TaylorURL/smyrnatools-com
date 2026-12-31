@@ -21,10 +21,6 @@ import { Mixer } from '../../models/mixers/Mixer'
 import { MixerService } from '../../services/mixers/MixerService'
 import { buildMixerVerificationItems } from '../../utils/mixers/MixerVerificationUtility'
 
-/**
- * @param {string} mixerId - ID of the mixer record to display.
- * @param {Function} onClose - Callback to return to the list view.
- */
 function MixerDetailView({ mixerId, onClose }) {
     const data = useMixerDetailData(mixerId)
     const editState = useMixerDetailEditState(data.initialMixer, data.isLoading)

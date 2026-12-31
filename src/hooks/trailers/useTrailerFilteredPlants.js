@@ -1,8 +1,6 @@
 import { useMemo } from 'react'
 
-/**
- * Filters the global plant list down to the user's active region.
- */
+/** Filters the global plant list down to the user's active region. */
 export function useTrailerFilteredPlants(plants, regionPlantCodes) {
     return useMemo(() => {
         if (!regionPlantCodes || regionPlantCodes.size === 0) return []

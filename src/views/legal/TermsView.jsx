@@ -5,10 +5,8 @@ import LegalPage, { LegalLink, LegalParagraph, LegalSection } from './parts/Lega
 
 const EFFECTIVE = 'August 2026'
 
-/**
- * Public terms page. States the conditions attached to a Smyrna Tools account:
- * who may hold one, what the records inside are for, and how access ends.
- */
+/** Public terms page. States the conditions attached to a Smyrna Tools account:
+ *  who may hold one, what the records inside are for, and how access ends. */
 function TermsView() {
     useDocumentHead({
         description:

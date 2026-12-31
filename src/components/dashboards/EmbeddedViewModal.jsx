@@ -17,15 +17,8 @@ const VIEW_CONFIG = {
     trailers: { component: () => TrailersView, title: 'Trailers' }
 }
 
-/**
- * A whole list view in a dialog, optionally pre-searched. It sits on the `z-panel` layer so the
- * list's own dialogs and menus can open above it.
- * @param {Object} props
- * @param {'equipment'|'mixers'|'operators'|'tractors'|'trailers'} props.embeddedView - Key selecting which view to render.
- * @param {string} [props.embeddedViewSearch] - Initial search string passed to the embedded view.
- * @param {Object} [props.embeddedViewProps] - Extra props for the embedded view.
- * @param {Function} props.onClose - Called by the close button, Escape or the scrim.
- */
+/** A whole list view in a dialog, optionally pre-searched. It sits on the `z-panel` layer so the list's own
+ *  dialogs and menus can open above it. */
 export default function EmbeddedViewModal({ embeddedView, embeddedViewSearch, embeddedViewProps, onClose }) {
     // Dialog redoes its focus handling whenever `onClose` changes, which would pull the caret
     // out of the list's search box, so it gets one stable close instead.

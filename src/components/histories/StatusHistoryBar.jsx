@@ -6,13 +6,7 @@ import { getStatusColor } from '../../constants/statuses/StatusPaletteConstants'
 import { Database } from '../../services/database/DatabaseService'
 import Skeleton from '../layout/Skeleton'
 
-/**
- * @param {Object} props
- * @param {string} props.itemId - Primary key of the asset record.
- * @param {'mixer'|'tractor'|'trailer'|'equipment'|'pickup-truck'|'operator'} props.itemType - Asset type used to resolve the history table.
- * @param {string} props.currentStatus - The asset's current status value.
- * @param {string} [props.createdAt] - ISO date string for when the asset was created; used as the timeline start.
- */
+/** `itemType` picks the history table, and `createdAt` is where the timeline starts. */
 const StatusHistoryBar = memo(function StatusHistoryBar({ itemId, itemType, currentStatus, createdAt }) {
     const [statusPercentages, setStatusPercentages] = useState(null)
     const [loading, setLoading] = useState(true)

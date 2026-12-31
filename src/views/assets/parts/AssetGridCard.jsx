@@ -43,9 +43,8 @@ function AssignmentIconButton({ ariaLabel, count, icon, onActivate }) {
     )
 }
 
-/** The grid card for every asset type. The config decides which parts show, so a new type needs
- *  only a config entry. The number is the card's button and its `after` layer covers the card, so
- *  the whole card opens the record without holding buttons inside a button. */
+/** The grid card for every asset type; the config decides which parts show. The number is the card's button and
+ *  its `after` layer covers the card, so the whole card opens the record without nesting buttons. */
 function AssetGridCard({
     item,
     config,

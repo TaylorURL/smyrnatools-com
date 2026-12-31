@@ -32,12 +32,8 @@ export function hasAgentToken(req: Request): boolean {
     return !!req.headers.get(AGENT_TOKEN_HEADER)
 }
 
-/**
- * Resolves the request's agent token to the user it acts for.
- *
- * @returns The user id, or null when the token is malformed, unknown,
- *          revoked or expired.
- */
+/** Resolves the request's agent token to the user it acts for. Null when the token is malformed, unknown,
+ *  revoked or expired. */
 export async function resolveAgentToken(req: Request): Promise<string | null> {
     const token = (req.headers.get(AGENT_TOKEN_HEADER) ?? '').trim()
     if (!token.startsWith(TOKEN_PREFIX) || token.length < TOKEN_PREFIX.length + 32) return null

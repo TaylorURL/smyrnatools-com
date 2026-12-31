@@ -12,13 +12,8 @@ import ErrorMessage from '../shell/ErrorMessage'
 
 const recipientMeta = (mgr) => [mgr.roleName, mgr.plantCode].filter(Boolean).join(' · ')
 
-/** Sends one asset to someone in the selected region as a message attachment. A successful send
- *  fires a `messages-refresh` window event so open inboxes update.
- * @param {object} props.item - The asset item being sent; `id` and `status` go into the attachment.
- * @param {string} props.itemNumber - Display identifier (truck #, trailer #, etc.)
- * @param {string} props.itemType - Asset type label ("Tractor", "Trailer", etc.)
- * @param {function} props.onClose - Close handler
- */
+/** Sends one asset to someone in the selected region as a message attachment. A successful send fires a
+ *  `messages-refresh` window event so open inboxes update. */
 export default function SendAssetMessageModal({ item, itemNumber, itemType, onClose }) {
     const [managers, setManagers] = useState([])
     const [selectedManager, setSelectedManager] = useState(null)

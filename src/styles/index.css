@@ -147,7 +147,6 @@
     line-gap-override: 0%;
 }
 
-/* Theme tokens */
 
 :root {
     /* Draws built-in controls (checkboxes, scrollbars, date pickers) in the light theme;
@@ -343,7 +342,6 @@ html.theme-transitioning *::after {
         box-shadow 300ms ease-in-out !important;
 }
 
-/* @layer base — minimal native-element resets Tailwind preflight misses */
 
 @layer base {
     html,
@@ -528,7 +526,6 @@ html.theme-transitioning *::after {
     }
 }
 
-/* Layer order classes. */
 
 @layer utilities {
     .z-base {
@@ -600,7 +597,6 @@ html.theme-transitioning *::after {
     }
 }
 
-/* @layer components — forms, buttons, detail pages */
 
 @layer components {
     /* Styles for every add form, through the .add-view-form wrapper from AddViewSection. */

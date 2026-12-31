@@ -66,10 +66,8 @@ const dispatchSessionInvalid = (reason: string): void => {
     } catch {}
 }
 
-/**
- * Builds a plain error response in the same shape as a successful response,
- * so callers never need to handle two different return shapes.
- */
+/** Builds a plain error response in the same shape as a successful response,
+ *  so callers never need to handle two different return shapes. */
 const errorResponse = (message: string, status = 0): APIResponse => ({
     json: { error: message },
     res: { ok: false, status }

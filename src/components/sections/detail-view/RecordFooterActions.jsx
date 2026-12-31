@@ -1,8 +1,7 @@
 import React from 'react'
 
-/** Save and Delete on every record. They share the width of the phone's bottom bar, and a person
- *  allowed neither sees that the record is view-only. Neither right is assumed: the record passes
- *  both, and `disabled` when more than saving holds the buttons back. */
+/** Save and Delete on every record; a person allowed neither sees that it is view-only. Neither right is
+ *  assumed: the record passes both, and `disabled` when more than saving holds the buttons back. */
 export default function RecordFooterActions({ canDelete, canSave, isSaving, disabled = isSaving, onDelete, onSave }) {
     if (!canSave && !canDelete) {
         return (

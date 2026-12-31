@@ -32,10 +32,8 @@ class AIServiceImpl {
     async callAPI(systemPrompt, userPrompt, options = {}) {
         return this.fetchFromAPI(systemPrompt, [{ content: userPrompt, role: 'user' }], options)
     }
-    /** Runs a prompt from `PROMPTS` on `context` (turned into text by `dataFormatter`), using the
-     *  fast model unless `options` says otherwise.
-     * @returns {Promise<string|null>} the generated text, or null on any failure
-     */
+    /** Runs a prompt from `PROMPTS` on `context` (turned into text by `dataFormatter`), using the fast model unless
+     *  `options` says otherwise. Returns null on any failure. */
     async generateContentFromPrompt(promptKey, dataFormatter, context, options = {}) {
         const userPrompt = dataFormatter.call(this, context)
         const result = await this.callAPI(PROMPTS[promptKey], userPrompt, {

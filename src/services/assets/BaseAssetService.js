@@ -16,25 +16,8 @@ import { ValidationUtility } from '../../utils/validations/ValidationUtility'
 /** Leaves rows in their raw API shape when no parser is configured. */
 const identity = (row) => row
 
-/** Shared create, read, update, delete, history, comments, issues and verify for every asset type.
- *  Most calls go to `${servicePrefix}/<action>`; counts and status history query tables under RLS.
- * @param {Object} config
- * @param {string} config.servicePrefix          - API route prefix (e.g. '/mixer-service')
- * @param {string} config.entityName             - Human-readable name for errors (e.g. 'Mixer')
- * @param {string} config.entityKey              - JSON payload key for the entity body (e.g. 'mixer')
- * @param {string} config.entityIdParam          - Payload key for entity ID in subresource calls (e.g. 'mixerId')
- * @param {string} config.idColumn               - DB column for entity FK (e.g. 'mixer_id')
- * @param {string} config.commentsTable          - DB table for comments
- * @param {string} config.issuesTable            - DB table for maintenance issues
- * @param {string} [config.historyTable]         - DB table for history rows (used by fetchWithDetails)
- * @param {Function} [config.parseRow]           - Maps a raw API row to a domain model instance
- * @param {Function} [config.parseHistoryRow]    - Maps a raw history row to a domain model instance
- * @param {Function} [config.commentModelFn]     - Maps a raw comment row to a model instance
- * @param {Function} [config.enrichFn]           - Post-parse enrichment (e.g. attaches isVerified())
- * @param {boolean}  [config.uppercaseVin=false] - Uppercase entity.vin on create/update
- * @param {boolean}  [config.clearOperatorOnPlantChange=false] - Null assignedOperator when plant changes
- * @param {string[]} [config.allowedHistoryFields] - Whitelist for createHistoryEntry (snake_case)
- */
+/** Everything an asset type shares. Most calls go to `${servicePrefix}/<action>`; counts and status history query
+ *  tables under RLS. `allowedHistoryFields` are snake_case, and `enrichFn` runs only where `_hydrate` does. */
 class BaseAssetService {
     constructor(config) {
         this.servicePrefix = config.servicePrefix
@@ -127,10 +110,8 @@ class BaseAssetService {
         )
     }
 
-    /**
-     * Stamps the entity as verified by the given user. The server owns the
-     * verification timestamp; the model's `isVerified()` reads it back.
-     */
+    /** Stamps the entity as verified by the given user. The server owns the
+     *  verification timestamp; the model's `isVerified()` reads it back. */
     async verify(id, userId) {
         const resolvedId = resolveEntityId(id)
         ValidationUtility.requireUUID(resolvedId, `${this.entityName} ID is required`)

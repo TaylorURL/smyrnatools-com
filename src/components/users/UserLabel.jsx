@@ -12,16 +12,8 @@ const SIZE_CONFIG = {
     small: { fontSize: 'text-xs', initialsFontSize: 'text-[12px]', initialsSize: 'h-6 w-6' }
 }
 
-/** Looks up a user by ID and shows their name, with an optional initials badge or icon.
- * @param {Object} props
- * @param {string} props.userId - Database user ID to resolve.
- * @param {boolean} [props.showInitials=false] - Show a circular initials badge.
- * @param {boolean} [props.showIcon=false] - Show a generic user icon instead of initials.
- * @param {'small'|'medium'|'large'} [props.size='medium'] - Controls font and badge sizing.
- * @param {string} [props.secondary] - Optional secondary text (role/title) rendered below the name.
- * @param {boolean} [props.interactive=false] - When true, applies hover styling for clickable contexts.
- * @param {string} [props.className] - Extra classes appended to the root span.
- */
+/** Looks up a user by ID and shows their name, with an optional initials badge or icon. `secondary` is a line under
+ *  the name, and `interactive` adds hover styling. */
 function UserLabel({
     userId,
     showInitials = false,

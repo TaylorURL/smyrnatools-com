@@ -60,10 +60,8 @@ class OperatorServiceImpl {
         data.smyrna_id = data.smyrna_id ?? ''
         return new Operator(data)
     }
-    /**
-     * An employee ID that is not a UUID is replaced rather than rejected, so a
-     * caller cannot choose the identifier a new operator ends up with.
-     */
+    /** An employee ID that is not a UUID is replaced rather than rejected, so a
+     *  caller cannot choose the identifier a new operator ends up with. */
     async createOperator(operator) {
         const op = operator instanceof Operator ? operator : new Operator(operator)
         if (!(await ValidationUtility.isValidUUID(op.employeeId)))
@@ -142,10 +140,8 @@ class OperatorServiceImpl {
             return []
         }
     }
-    /**
-     * Reached through HISTORY_SERVICE_MAP in useHistoryDataFetchers rather than
-     * by a direct call, so a search for callers finds none.
-     */
+    /** Reached through HISTORY_SERVICE_MAP in useHistoryDataFetchers rather than
+     *  by a direct call, so a search for callers finds none. */
     async getOperatorHistory(operatorId, limit = null) {
         const payload = { limit, operatorId }
         const json = await apiPostOrThrow(

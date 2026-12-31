@@ -6,10 +6,8 @@ import CommentModalSection from '../sections/CommentModalSection'
 import HistoryViewSection from '../sections/HistoryViewSection'
 import IssueModalSection from '../sections/IssueModalSection'
 
-/**
- * Modals rendered as direct siblings of <DetailViewSection> (above it in the
- * tree): history, comments, issues, plant picker.
- */
+/** Modals rendered as direct siblings of <DetailViewSection> (above it in the
+ *  tree): history, comments, issues, plant picker. */
 export function TractorOverlayModals({
     filteredPlants,
     setAssignedPlant,

@@ -22,10 +22,8 @@ type GenerateRequest = {
     temperature?: number
 }
 
-/**
- * Asks Grok for a completion. Never throws: a failure comes back as the
- * Response the caller should send if no backup answers instead.
- */
+/** Asks Grok for a completion. Never throws: a failure comes back as the
+ *  Response the caller should send if no backup answers instead. */
 async function generateWithGrok(
     apiKey: string,
     { systemPrompt, messages, model, temperature }: GenerateRequest,

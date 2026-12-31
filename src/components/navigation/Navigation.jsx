@@ -109,9 +109,8 @@ export default function Navigation({
         window.dispatchEvent(new CustomEvent('region-changed', { detail: newRegion }))
     }
 
-    // The rail's popovers open to its right, level with the button's bottom
-    // edge, so they never cover the rail itself. They are 24rem wide and stay
-    // 8px inside the window, also when it is made smaller while one is open.
+    // The rail's popovers open to its right, level with the button's bottom edge, so they never cover the rail.
+    // They are 24rem wide and stay 8px inside the window, also when it is made smaller while one is open.
     const anchorBeside = (el) => {
         const rect = el.getBoundingClientRect()
         const bottom = Math.max(8, window.innerHeight - rect.bottom)

@@ -53,10 +53,8 @@ class UserPreferencesService {
             throw new Error(response.json?.error || 'Failed to save last viewed filters')
         return true
     }
-    /**
-     * Marks a tutorial as dismissed in both localStorage and the database.
-     * Always returns true (fails gracefully if the DB write fails).
-     */
+    /** Marks a tutorial as dismissed in both localStorage and the database.
+     *  Always returns true (fails gracefully if the DB write fails). */
     static async dismissTutorial(tutorialId) {
         const dismissed = safeParseTutorialList(localStorage.getItem(TUTORIAL_STORAGE_KEY))
         if (!dismissed.includes(tutorialId)) {
@@ -73,10 +71,8 @@ class UserPreferencesService {
         }
     }
 
-    /**
-     * Returns the merged set of dismissed tutorial IDs from localStorage and the database.
-     * Falls back to localStorage-only if the DB query fails.
-     */
+    /** Returns the merged set of dismissed tutorial IDs from localStorage and the database.
+     *  Falls back to localStorage-only if the DB query fails. */
     static async getDismissedTutorials() {
         const localDismissed = safeParseTutorialList(localStorage.getItem(TUTORIAL_STORAGE_KEY))
         try {

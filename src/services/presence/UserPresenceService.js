@@ -67,7 +67,6 @@ class UserPresenceService {
         })
     }
 
-    /* Reporting this user's presence */
 
     async setup() {
         if (this.isSetup) return true
@@ -188,10 +187,8 @@ class UserPresenceService {
         }
     }
 
-    /** Updates `last_seen` with `keepalive` (it never sets `is_online`, so it's safe after going
-     *  offline). A ping that stalls is dropped at HEARTBEAT_TIMEOUT_MS; a ping whose connection
-     *  drops is sent again once, which keeps `last_seen` current instead of waiting out the
-     *  interval. Both stay inside the interval, so only one ping is ever pending. */
+    /** Updates `last_seen` with `keepalive`; it never sets `is_online`, so it's safe after going offline. The timeout
+     *  and one retry both stay inside the interval, so only one ping is ever pending. */
     async updateHeartbeat() {
         if (!this.currentUserId) return false
         try {
@@ -242,7 +239,6 @@ class UserPresenceService {
         }
     }
 
-    /** Presence-change listeners (write side) */
     addListener(callback) {
         if (typeof callback === 'function') this.listeners.push(callback)
     }
@@ -290,7 +286,6 @@ class UserPresenceService {
         this._userMetaCache = {}
     }
 
-    /* The online users list */
 
     async initOnlineUsers() {
         if (this.isOnlineUsersInitialized) return
@@ -424,7 +419,6 @@ class UserPresenceService {
         return this.isOnlineUsersLoading
     }
 
-    /** Online-users-list listeners (read side) */
     addOnlineUsersListener(callback) {
         if (typeof callback === 'function') this.onlineUsersListeners.push(callback)
     }

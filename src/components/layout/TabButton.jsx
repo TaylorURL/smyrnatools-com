@@ -1,8 +1,7 @@
 import React from 'react'
 
-/** Underline tab: the selected one has darker text and a 2px line under it. Put a row of them
- *  on a container with a bottom border for the line to sit on. Pass `role="tab"` inside a
- *  `tablist`; without it the button reads as pressed or not. */
+/** Underline tab, for a row on a container with a bottom border. Pass `role="tab"` inside a `tablist`;
+ *  without it the button reads as pressed or not. */
 export default function TabButton({
     className = '',
     'data-tutorial-target': tutorialTarget,

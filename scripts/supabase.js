@@ -7,11 +7,6 @@ const { spawnSync } = require('child_process')
 const { join } = require('path')
 const fs = require('fs')
 
-/**
- * Safely checks whether a filesystem path exists.
- * @param {string} p - Absolute path to check.
- * @returns {boolean} `true` if the path exists, `false` otherwise.
- */
 function exists(p) {
     try {
         return fs.existsSync(p)
@@ -20,11 +15,6 @@ function exists(p) {
     }
 }
 
-/**
- * Resolves the absolute path of a binary using the system `which` command.
- * @param {string} bin - Binary name to locate.
- * @returns {string|null} Absolute path if found, `null` otherwise.
- */
 function which(bin) {
     const r = spawnSync('which', [bin], { encoding: 'utf8' })
     if (r.status === 0) {
@@ -34,10 +24,6 @@ function which(bin) {
     return null
 }
 
-/**
- * Returns the npm global `bin` directory path.
- * @returns {string|null} Global bin directory, or `null` if resolution fails.
- */
 function npmGlobalBin() {
     const r = spawnSync('npm', ['bin', '-g'], { encoding: 'utf8' })
     if (r.status === 0) {
@@ -46,9 +32,6 @@ function npmGlobalBin() {
     return null
 }
 
-/** Looks for the CLI in `SUPABASE_BIN`, common install folders, PATH, then npm's global folder.
- * @returns {string|null} Absolute path to the Supabase binary, or `null` if not found.
- */
 function findSupabase() {
     if (process.env.SUPABASE_BIN && exists(process.env.SUPABASE_BIN)) return process.env.SUPABASE_BIN
     const candidates = ['/opt/homebrew/bin/supabase', '/usr/local/bin/supabase']
@@ -65,21 +48,10 @@ function findSupabase() {
     return null
 }
 
-/**
- * Executes a binary synchronously, inheriting stdio for interactive use.
- * @param {string} bin - Path to the binary.
- * @param {string[]} args - Arguments to forward.
- * @returns {import('child_process').SpawnSyncReturns<Buffer>}
- */
 function run(bin, args) {
     return spawnSync(bin, args, { stdio: 'inherit', env: process.env })
 }
 
-/**
- * Last-resort fallback: runs Supabase CLI via `npx` auto-install.
- * @param {string[]} args - Arguments to forward to the Supabase CLI.
- * @returns {import('child_process').SpawnSyncReturns<Buffer>}
- */
 function tryNpx(args) {
     return spawnSync('npx', ['-y', 'supabase', ...args], { stdio: 'inherit', env: process.env })
 }
