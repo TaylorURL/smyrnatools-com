@@ -79,7 +79,7 @@ class OperatorServiceImpl {
      *  caller cannot choose the identifier a new operator ends up with. */
     async createOperator(operator) {
         const op = operator instanceof Operator ? operator : new Operator(operator)
-        if (!(await UUIDService.isValidUUID(op.employeeId))) op.employeeId = await UUIDService.generateUUID()
+        if (!ValidationUtility.isUUID(op.employeeId)) op.employeeId = await UUIDService.generateUUID()
         const json = await apiPostOrThrow(
             `${SERVICE_PREFIX}/create`,
             { operator: op.toApiFormat() },

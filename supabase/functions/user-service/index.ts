@@ -30,35 +30,32 @@ const ROLE_SAVE_ATTEMPTS = 5
 const permissionList = (value: unknown): string[] =>
     Array.isArray(value) ? value.filter((item) => typeof item === 'string') : []
 
-/** Saves a role. `permissionChange` (`{ add, remove }`) is applied to the list saved now, and written only while the role
- *  is as it was read, so two saves at once both count. Without it, `updates` is written as sent. */
+/** The array as Postgres writes it, to compare a `text[]` column with. */
+const toArrayLiteral = (items: string[]) => `{${items.map((item) => JSON.stringify(item)).join(',')}}`
+
+/** Saves a role. `permissionChange` (`{ add, remove }`) is applied to the list saved now, and written only while that
+ *  list is as it was read, so two saves at once both count. Without it, `updates` is written as sent. */
 async function saveRole(supabase: any, roleId: string, updates: any, permissionChange: any): Promise<{ error: any }> {
     if (permissionChange) {
         const add = permissionList(permissionChange.add)
         const remove = permissionList(permissionChange.remove)
         for (let attempt = 0; attempt < ROLE_SAVE_ATTEMPTS; attempt += 1) {
-            const { data: role, error } = await supabase
-                .from(ROLES_TABLE)
-                .select('permissions, updated_at')
-                .eq('id', roleId)
-                .maybeSingle()
-            if (error || !role) break
-            const kept = permissionList(role.permissions).filter((permission) => !remove.includes(permission))
+            const { data: role } = await supabase.from(ROLES_TABLE).select('permissions').eq('id', roleId).maybeSingle()
+            if (!role) break
+            const saved = permissionList(role.permissions)
+            const kept = saved.filter((permission) => !remove.includes(permission))
             const permissions = [...new Set([...kept, ...add])].sort((a, b) => a.localeCompare(b))
-            const write = supabase
+            const { data: written, error } = await supabase
                 .from(ROLES_TABLE)
-                .update({ ...updates, permissions, updated_at: nowISO() })
+                .update({ ...updates, permissions })
                 .eq('id', roleId)
-            const guarded = role.updated_at ? write.eq('updated_at', role.updated_at) : write.is('updated_at', null)
-            const { data: saved, error: saveError } = await guarded.select('id')
-            if (saveError) return { error: saveError }
-            if (saved?.length) return { error: null }
+                .eq('permissions', toArrayLiteral(saved))
+                .select('id')
+            if (error) break
+            if (written?.length) return { error: null }
         }
     }
-    return await supabase
-        .from(ROLES_TABLE)
-        .update({ ...updates, updated_at: nowISO() })
-        .eq('id', roleId)
+    return await supabase.from(ROLES_TABLE).update(updates).eq('id', roleId)
 }
 
 async function fetchUserRoles(_supabase: any, userId: string): Promise<any[]> {
@@ -162,7 +159,11 @@ Deno.serve(async (req) => {
     try {
         const url = new URL(req.url)
         const endpoint = url.pathname.split('/').pop()
-        const supabase = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', { auth: { autoRefreshToken: false, persistSession: false } })
+        const supabase = createClient(
+            Deno.env.get('SUPABASE_URL') ?? '',
+            Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+            { auth: { autoRefreshToken: false, persistSession: false } }
+        )
         const body = await req.json().catch(() => ({}))
 
         switch (endpoint) {
@@ -424,11 +425,7 @@ Deno.serve(async (req) => {
             case 'my-plant': {
                 const auth = await requireAuthenticated(supabase, req, headers, body)
                 if (auth instanceof Response) return auth
-                const { data } = await supabase
-                    .from(PROFILES_TABLE)
-                    .select('plant_code')
-                    .eq('id', auth)
-                    .maybeSingle()
+                const { data } = await supabase.from(PROFILES_TABLE).select('plant_code').eq('id', auth).maybeSingle()
                 return jsonResponse(data?.plant_code ?? null, headers)
             }
             case 'user-additional-plants': {
