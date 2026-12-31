@@ -40,10 +40,10 @@ it('does not shut a plant down because AUJS signed out or stopped sending', () =
     expect(isShutDownForDay(null, '403', false, NOON)).toBe(false)
 })
 
-it('goes by trucks alone after close, and starts the next day clear', () => {
+it('keeps a plant with yards left open after close, and starts the next day clear', () => {
     const closed = { aujs_status: 'closed', aujs_yards_at: '2026-01-05T22:59:00Z' }
-    expect(isShutDownForDay(feedAt(EVENING, closed), '404', false, EVENING)).toBe(true)
-    expect(isShutDownForDay(feedAt(EVENING, closed), '404', true, EVENING)).toBe(false)
+    expect(isShutDownForDay(feedAt(EVENING, closed), '403', false, EVENING)).toBe(true)
+    expect(isShutDownForDay(feedAt(EVENING, closed), '404', false, EVENING)).toBe(false)
     expect(isShutDownForDay(feedAt(NEXT_MORNING, closed), '403', false, NEXT_MORNING)).toBe(false)
 })
 
