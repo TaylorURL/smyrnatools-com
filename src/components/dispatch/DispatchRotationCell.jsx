@@ -5,15 +5,15 @@ import { STAGE_LABELS, STAGES } from '../../utils/dispatch/DispatchTimerUtility'
 
 /** How many trucks a plant has working its jobs right now, as a strip where each stage is as wide as its
  *  share of them, with each colour's count and stage named under it, and how many of those in the yard are
- *  past their time. Trucks on the road empty are named last: they are out of the rotation, so neither the total
- *  nor the strip has them. */
+ *  past their time. Trucks in internal transit, driving between plants with no load, are named last: they are
+ *  out of the rotation, so neither the total nor the strip has them. */
 export default function DispatchRotationCell({ rotation }) {
-    if (!rotation?.trucks.length && !rotation?.emptyTrucks.length)
+    if (!rotation?.trucks.length && !rotation?.transitTrucks.length)
         return <span className="text-[13px] text-text-secondary">None</span>
     const present = STAGES.filter(([stage]) => rotation[stage])
     const named = present.map(([stage, label]) => [stage, label, rotation[stage]])
-    if (rotation.emptyTrucks.length) named.push(['empty', STAGE_LABELS.empty, rotation.emptyTrucks.length])
-    const stages = [...rotation.trucks, ...rotation.emptyTrucks.map((truck) => ({ stage: 'empty', truck }))]
+    if (rotation.transitTrucks.length) named.push(['transit', STAGE_LABELS.transit, rotation.transitTrucks.length])
+    const stages = [...rotation.trucks, ...rotation.transitTrucks.map((truck) => ({ stage: 'transit', truck }))]
     return (
         <div title={stages.map(({ truck, stage }) => `${truck.truck_name}: ${STAGE_LABELS[stage]}`).join('\n')}>
             <div className="flex items-center gap-2">

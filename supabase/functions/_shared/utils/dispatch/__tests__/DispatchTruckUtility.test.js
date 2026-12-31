@@ -44,8 +44,11 @@ it('does not count driving a road with no house numbers as a stop', () => {
     expect(legAfter(highway)).toBe('to_job')
 })
 
-it('does not guess a way for a truck it did not see leave, or lost for a while', () => {
+it('leaves the way to the tickets for a truck it did not see leave, or lost on its way out', () => {
     expect(legAfter([IN_YARD, [30, null, '1 Oak St', true]])).toBe(null)
     expect(legAfter([IN_YARD, [1, null, '1 Oak St', true], [20, null, '2 Oak St', true]])).toBe(null)
     expect(legAfter([[0, null, '1 Oak St', true]])).toBe(null)
+    const poured = [IN_YARD, ...every(1, 12, [null, '9 Job Rd', false]), [12, null, '4 Oak St', true]]
+    expect(legAfter([...poured, [40, null, '5 Oak St', true]])).toBe('to_plant')
+    expect(legAfter([...poured, [60, null, '5 Oak St', true]])).toBe(null)
 })

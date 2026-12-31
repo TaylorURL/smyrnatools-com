@@ -11,7 +11,7 @@ import { hasLoadedToday } from '../../utils/dispatch/DispatchLoadUtility.ts'
 // @ts-ignore
 import { digitsOf, matchMixer, plantsBySamsaraCode } from '../../utils/dispatch/DispatchPlantUtility.ts'
 // @ts-ignore
-import { lastLoadTimes, leftWithoutLoad } from '../../utils/dispatch/DispatchRotationUtility.ts'
+import { lastLoadTimes, settledLeg } from '../../utils/dispatch/DispatchRotationUtility.ts'
 // @ts-ignore
 import {
     isActiveRow,
@@ -138,9 +138,9 @@ export async function saveYardSnapshot(
     const loadTimes = lastLoadTimes(feed?.aujs_plants, feed?.aujs_loaded, now)
     for (const row of outside) {
         const own = stays.get(row.samsara_id) ?? []
-        if (!leftWithoutLoad(row.truck_name, own, loadTimes, feed?.aujs_yards_at, now)) continue
+        row.road_leg = settledLeg(row, own, loadTimes, feed?.aujs_yards_at, now)
+        if (row.road_leg !== 'empty') continue
         row.active = false
-        row.road_leg = 'empty'
         samsaraActive.set(row.samsara_id, { reason: 'left_without_load', truck: row.truck_name })
     }
     for (const row of previous.values()) {

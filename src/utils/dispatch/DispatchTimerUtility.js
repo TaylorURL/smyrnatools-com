@@ -132,11 +132,10 @@ export const STAGES = [
     ['loading', 'Loading'],
     ['slumping', 'Slumping'],
     ['yard', 'In\u00a0Yard'],
-    ['road', 'On\u00a0Road'],
     ['toJob', 'To\u00a0Job'],
     ['site', 'On\u00a0Site'],
     ['toPlant', 'To\u00a0Plant'],
-    ['empty', 'On\u00a0Road\u00a0Empty']
+    ['transit', 'Internal\u00a0Transit']
 ]
 export const STAGE_LABELS = Object.fromEntries(STAGES)
 
@@ -153,19 +152,19 @@ function isStopped(truck, now) {
 }
 
 /** Where a truck is in its plant's rotation right now: `idle`, `loading`, `slumping` or `yard` running in the
- *  yard, `toJob` or `toPlant` running on the road (`road` when its way is not known), `site` on a job site.
+ *  yard, `toJob` or `toPlant` running on the road, `site` on a job site.
  *  Null for a truck that is shut off or parked in a yard, at a shop, or not heard from, so a driver who swaps
  *  trucks counts once. */
 export function rotationStage(truck, tickets, now) {
     if (!isTruckActive(truck, now)) return null
     if (truck.in_yard) return truck.engine_on ? yardStage(truck, tickets) : null
     if (isStopped(truck, now)) return 'site'
-    return truck.engine_on ? ROAD_STAGES[truck.road_leg] || 'road' : null
+    return truck.engine_on ? ROAD_STAGES[truck.road_leg] || 'toJob' : null
 }
 
 /** True for a truck driving with no load after leaving its yard without one. It is out of that plant's rotation,
  *  so the feed does not call it active. */
-export function isOnRoadEmpty(truck, now) {
+export function isInternalTransit(truck, now) {
     if (truck.road_leg !== 'empty' || truck.in_yard || !truck.engine_on || isStopped(truck, now)) return false
     return isSameDispatchDay(truck.updated_at, now) && hasSignal(truck, now)
 }
