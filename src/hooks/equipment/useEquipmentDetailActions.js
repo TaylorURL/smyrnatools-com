@@ -150,7 +150,7 @@ export default function useEquipmentDetailActions(state, equipmentId, onClose, o
                 yearMade: year ? parseInt(year) : null,
                 ...overrides
             }
-            const result = await EquipmentService.updateEquipment(equipment.id, updatedEquipment, userId)
+            const result = await EquipmentService.updateEquipment(equipment.id, updatedEquipment, userId, equipment)
             if (!result) {
                 setMessage('Error saving changes: No data returned from server')
                 return null

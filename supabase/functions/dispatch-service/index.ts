@@ -2,6 +2,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
 
 // @ts-ignore
+import { saveOneAtATime } from '../_shared/services/dispatch/DispatchFeedService.ts'
+// @ts-ignore
 import { saveSchedule } from '../_shared/services/dispatch/DispatchScheduleService.ts'
 // @ts-ignore
 import { saveYardSnapshot } from '../_shared/services/dispatch/DispatchYardService.ts'
@@ -44,7 +46,13 @@ Deno.serve(async (req) => {
         return jsonResponse({ ok: true }, headers)
     }
 
-    if (body.source === 'aujs') return await saveSchedule(supabase, body, headers, now)
+    if (body.source === 'aujs') {
+        // The state of the AUJS page touches no rows, so it needs no turn.
+        if (body.status) return await saveSchedule(supabase, body, headers, now)
+        return await saveOneAtATime(supabase, 'aujs_pushed_at', headers, now, () =>
+            saveSchedule(supabase, body, headers, now)
+        )
+    }
 
     if (body.status && body.status !== 'live') {
         await supabase
@@ -58,5 +66,7 @@ Deno.serve(async (req) => {
         return jsonResponse({ ok: true }, headers)
     }
 
-    return await saveYardSnapshot(supabase, body, headers, now)
+    return await saveOneAtATime(supabase, 'last_push_at', headers, now, (lastSavedAt) =>
+        saveYardSnapshot(supabase, body, headers, now, lastSavedAt)
+    )
 })

@@ -51,7 +51,7 @@ export async function handleSignIn(supabase: any, req: Request, headers: Record<
     if (!valid) return errorResponse('Invalid credentials', headers, 401)
 
     if (needsRehash) {
-        await rehashAndUpdate(supabase, data.id, password, USERS_TABLE).catch(() => {})
+        await rehashAndUpdate(supabase, data.id, password, data.password_hash, USERS_TABLE).catch(() => {})
     }
 
     supabase

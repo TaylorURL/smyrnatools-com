@@ -18,7 +18,8 @@ import {
     nowIso,
     parseBody,
     requireAssetAccess,
-    requireAuthenticated
+    requireAuthenticated,
+    saveChangedColumns
 } from '../_shared/services/AssetAccessService.ts'
 
 const MAIN_TABLE = 'pickup_trucks'
@@ -180,12 +181,7 @@ Deno.serve(async (req) => {
                     updated_by: userId,
                     updated_last: current.updated_last
                 }
-                const { data, error } = await supabase
-                    .from(MAIN_TABLE)
-                    .update(apiData)
-                    .eq('id', id)
-                    .select()
-                    .maybeSingle()
+                const { data, error } = await saveChangedColumns(supabase, MAIN_TABLE, id, current, apiData)
                 if (error) return errorResponse('Operation failed', headers, 400)
                 const diffs = computeDiffs(current, apiData, DIFF_FIELDS, HISTORY_ID_KEY, id, userId)
                 if (diffs.length) {

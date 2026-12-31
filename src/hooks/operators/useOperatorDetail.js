@@ -179,11 +179,10 @@ export function useOperatorDetail({ operatorId, onClose, allowedPlantCodes }) {
                 ...operator,
                 plant_code: newPlantCode
             }
-            await OperatorService.updateOperator({
-                ...updatedOperator,
-                employeeId: operator.employeeId,
-                employee_id: operator.employeeId
-            })
+            await OperatorService.updateOperator(
+                { ...updatedOperator, employeeId: operator.employeeId, employee_id: operator.employeeId },
+                operator
+            )
             setAssignedPlant(newPlantCode)
             setMessage(`Successfully transferred to ${newRegion.regionName}`)
             setTimeout(() => setMessage(''), 3000)
@@ -229,25 +228,30 @@ export function useOperatorDetail({ operatorId, onClose, allowedPlantCodes }) {
                 const assignedMixers = await MixerService.getMixersByOperator(operatorId)
                 for (const mixer of assignedMixers) {
                     if (mixer.status === 'Active') {
-                        await MixerService.updateMixer(mixer.id, { ...mixer, assignedOperator: null, status: 'Spare' })
+                        await MixerService.updateMixer(
+                            mixer.id,
+                            { ...mixer, assignedOperator: null, status: 'Spare' },
+                            undefined,
+                            mixer
+                        )
                     }
                 }
                 const assignedTractors = await TractorService.getTractorsByOperator(operatorId)
                 for (const tractor of assignedTractors) {
                     if (tractor.status === 'Active') {
-                        await TractorService.updateTractor(tractor.id, {
-                            ...tractor,
-                            assignedOperator: null,
-                            status: 'Spare'
-                        })
+                        await TractorService.updateTractor(
+                            tractor.id,
+                            { ...tractor, assignedOperator: null, status: 'Spare' },
+                            undefined,
+                            tractor
+                        )
                     }
                 }
             }
-            await OperatorService.updateOperator({
-                ...updateObj,
-                employeeId: operatorId,
-                employee_id: operatorId
-            })
+            await OperatorService.updateOperator(
+                { ...updateObj, employeeId: operatorId, employee_id: operatorId },
+                operator
+            )
             setMessage('Changes saved successfully!')
             fetchData()
             const currentUser = await UserService.getCurrentUser()

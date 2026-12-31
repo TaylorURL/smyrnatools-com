@@ -51,12 +51,14 @@ async function staysByTruck(supabase: any, ids: string[], now: Date): Promise<Ma
     return stays
 }
 
-/** Saves one Samsara snapshot: where every matched mixer is, and the yard stays it changes. */
+/** Saves one Samsara snapshot: where every matched mixer is, and the yard stays it changes. `lastSavedAt` is when
+ *  the snapshot before it was saved. */
 export async function saveYardSnapshot(
     supabase: any,
     body: any,
     headers: Record<string, string>,
-    now: Date
+    now: Date,
+    lastSavedAt: string | null
 ): Promise<Response> {
     // Trucks are followed at every hour, so job sites stay current overnight and on Sundays.
     const operating = isOperatingHours(now)
@@ -79,7 +81,7 @@ export async function saveYardSnapshot(
             ),
         supabase
             .from('dispatch_feed')
-            .select('aujs_plants, aujs_loaded, aujs_yards_at, last_push_at, status')
+            .select('aujs_plants, aujs_loaded, aujs_yards_at, status')
             .eq('id', 1)
             .maybeSingle()
     ])
@@ -191,7 +193,7 @@ export async function saveYardSnapshot(
     )
 
     const following =
-        feed?.status === 'live' && !!feed.last_push_at && now.getTime() - Date.parse(feed.last_push_at) <= SPOT_GAP_MS
+        feed?.status === 'live' && !!lastSavedAt && now.getTime() - Date.parse(lastSavedAt) <= SPOT_GAP_MS
     await saveSpotStays(
         supabase,
         vehicles.filter((vehicle) => seen.has(vehicle.id)),

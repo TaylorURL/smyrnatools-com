@@ -18,6 +18,8 @@ import { mintSessionJwt } from '../utils/JWTUtility.ts'
 // @ts-ignore
 import { buildSessionCookieHeaders, respondWithCookies } from '../utils/SessionCookieUtility.ts'
 // @ts-ignore
+import { isEmailTaken } from './AuthEmailService.ts'
+// @ts-ignore
 import { getRateLimitKey, isRateLimited } from './AuthRateLimitService.ts'
 
 const PREFERENCES_TABLE = 'users_preferences'
@@ -54,6 +56,11 @@ export async function handleSignUp(supabase: any, req: Request, headers: Record<
         updated_at: now
     })
     if (userError) return errorResponse('User creation failed', headers, 500)
+    // Two sign-ups with one email can both pass the check above, so it is checked again once this one is saved.
+    if (await isEmailTaken(supabase, userId, trimmedEmail)) {
+        await supabase.from(USERS_TABLE).delete().eq('id', userId)
+        return errorResponse('Email already registered', headers, 409)
+    }
 
     const profile = {
         id: userId,

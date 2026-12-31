@@ -21,7 +21,8 @@ import {
     handleSearchByField,
     nowIso,
     parseBody,
-    requireAssetAccess
+    requireAssetAccess,
+    saveChangedColumns
 } from '../_shared/services/AssetAccessService.ts'
 // @ts-ignore
 import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
@@ -203,12 +204,7 @@ Deno.serve(async (req) => {
                     updated_by: userId,
                     updated_last: typeof trailer?.updatedLast === 'string' ? trailer.updatedLast : current.updated_last
                 }
-                const { data, error } = await supabase
-                    .from(MAIN_TABLE)
-                    .update(apiData)
-                    .eq('id', id)
-                    .select()
-                    .maybeSingle()
+                const { data, error } = await saveChangedColumns(supabase, MAIN_TABLE, id, current, apiData)
                 if (error) return errorResponse('Operation failed', headers, 400)
                 const diffs: Array<Record<string, any>> = []
                 for (const field of DIFF_FIELDS) {

@@ -100,6 +100,7 @@ export async function logInteraction(req: Request, headers: Record<string, strin
                     source: 'activity',
                     created_by: auth
                 })
+                await keepOneActivityDeal(admin, accountId)
             }
         } catch (autoCreateError: unknown) {
             const msg = autoCreateError instanceof Error ? autoCreateError.message : String(autoCreateError)
@@ -107,6 +108,25 @@ export async function logInteraction(req: Request, headers: Record<string, strin
         }
     }
     return jsonResponse({ data }, headers)
+}
+
+/** Two activities logged at the same moment each open a deal. Every run that finds more than one open deal keeps the
+ *  same one, a deal someone made by hand first, then the lowest ID. */
+async function keepOneActivityDeal(admin: any, accountId: string): Promise<void> {
+    const { data: open } = await admin
+        .from(OPPORTUNITIES_TABLE)
+        .select('id, source')
+        .eq('account_id', accountId)
+        .not('stage', 'in', '("won","lost")')
+        .order('id')
+    if (!open || open.length < 2) return
+    const kept = open.find((deal: any) => deal.source !== 'activity') ?? open[0]
+    const extra = open.filter((deal: any) => deal.source === 'activity' && deal.id !== kept.id)
+    if (!extra.length) return
+    await admin
+        .from(OPPORTUNITIES_TABLE)
+        .delete()
+        .in('id', extra.map((deal: any) => deal.id))
 }
 
 export async function listInteractions(req: Request, headers: Record<string, string>): Promise<Response> {

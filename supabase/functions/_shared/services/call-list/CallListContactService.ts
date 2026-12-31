@@ -102,7 +102,25 @@ export async function saveContact(req: Request, headers: Record<string, string>)
         .select('*')
         .single()
     if (error) return errorResponse('Failed to save contact', headers, 400, { detail: error.message })
+    if (data.is_primary && !data.is_hidden) await keepOnePrimary(admin, customerNum, userId)
     return jsonResponse({ data }, headers)
+}
+
+/** Two contacts made primary at the same moment both pass the clearing step, so every save that ends with more than
+ *  one keeps the same one: the lowest ID. */
+async function keepOnePrimary(admin: any, customerNum: string, userId: string): Promise<void> {
+    const { data: primaries } = await admin
+        .from(CONTACTS_TABLE)
+        .select('id')
+        .eq('customer_num', customerNum)
+        .eq('is_primary', true)
+        .order('id')
+    if (!primaries || primaries.length < 2) return
+    await admin
+        .from(CONTACTS_TABLE)
+        .update({ is_primary: false, updated_by: userId })
+        .eq('customer_num', customerNum)
+        .neq('id', primaries[0].id)
 }
 
 export async function deleteContact(req: Request, headers: Record<string, string>): Promise<Response> {

@@ -2,6 +2,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4' // @ts-ignore
 import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 // @ts-ignore
+import { changeEmail } from '../_shared/services/AuthEmailService.ts'
+// @ts-ignore
 import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
 
 const USERS_TABLE = 'users'
@@ -440,11 +442,9 @@ Deno.serve(async (req) => {
                     if (profErr) return errorResponse('Failed to update profile', headers, 500)
                 }
                 if (managerEmail) {
-                    const { error: userErr } = await supabase
-                        .from(USERS_TABLE)
-                        .update({ email: managerEmail, updated_at: now })
-                        .eq('id', id)
-                    if (userErr) return errorResponse('Failed to update email', headers, 500)
+                    const outcome = await changeEmail(supabase, id, managerEmail)
+                    if (outcome === 'taken') return errorResponse('Email already registered', headers, 409)
+                    if (outcome === 'failed') return errorResponse('Failed to update email', headers, 500)
                 }
                 if (roleId) {
                     const { data: existing } = await supabase

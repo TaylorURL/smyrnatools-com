@@ -194,7 +194,7 @@ function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {
                 ...pickup,
                 assignedPlant: newPlantCode
             }
-            const result = await PickupTruckService.update(pickup.id, updatedPickup, userId)
+            const result = await PickupTruckService.update(pickup.id, updatedPickup, userId, pickup)
             setPickup(result)
             setAssignedPlant(newPlantCode)
             setOriginalValues({
@@ -226,7 +226,7 @@ function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {
                 vin: vin || null,
                 year: year || null
             }
-            const updated = await PickupTruckService.update(pickup.id, payload)
+            const updated = await PickupTruckService.update(pickup.id, payload, undefined, pickup)
             setPickup(updated)
             setMessage('Changes saved')
             setTimeout(() => setMessage(''), 3000)

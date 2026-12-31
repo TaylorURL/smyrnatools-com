@@ -18,7 +18,8 @@ export {
     handleFetchByField,
     handleFetchNeedingService,
     handleSearchByField,
-    handleVerify
+    handleVerify,
+    saveChangedColumns
 } from './AssetRecordService.ts'
 // @ts-ignore
 export {

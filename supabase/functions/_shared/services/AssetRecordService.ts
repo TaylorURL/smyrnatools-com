@@ -62,6 +62,24 @@ export async function handleFetchNeedingService(
     )
 }
 
+/** Saves only the columns that differ from `current`, so a save never puts back a value someone else has changed
+ *  in another column since `current` was read. */
+export async function saveChangedColumns(
+    supabase: any,
+    table: string,
+    id: string,
+    current: Record<string, any>,
+    next: Record<string, any>
+): Promise<{ data: any; error: any }> {
+    const changed = Object.fromEntries(
+        Object.entries(next).filter(
+            ([column, value]) => JSON.stringify(value ?? null) !== JSON.stringify(current[column] ?? null)
+        )
+    )
+    if (!Object.keys(changed).length) return { data: current, error: null }
+    return await supabase.from(table).update(changed).eq('id', id).select().maybeSingle()
+}
+
 export async function handleVerify(
     supabase: any,
     body: any,

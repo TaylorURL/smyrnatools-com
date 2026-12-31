@@ -73,9 +73,9 @@ class OperatorServiceImpl {
         )
         return new Operator(json?.data)
     }
-    /** Moving an operator to another plant sets their Active mixers and tractors to Spare. It is
-     *  done here so every screen gets it. */
-    async updateOperator(operator) {
+    /** Moving an operator to another plant sets their Active mixers and tractors to Spare here, for every screen.
+     *  `previous` is the operator as loaded; the server leaves fields that still match it alone. */
+    async updateOperator(operator, previous = null) {
         if (!operator.employeeId || !ValidationUtility.isUUID(operator.employeeId))
             throw new Error('Invalid Employee ID')
         const op = operator instanceof Operator ? operator : new Operator(operator)
@@ -90,16 +90,30 @@ class OperatorServiceImpl {
             const mixerUpdates = assignedMixers
                 .filter((mixer) => mixer.status === 'Active')
                 .map((mixer) =>
-                    MixerService.updateMixer(mixer.id, { ...mixer, assignedOperator: null, status: 'Spare' })
+                    MixerService.updateMixer(
+                        mixer.id,
+                        { ...mixer, assignedOperator: null, status: 'Spare' },
+                        undefined,
+                        mixer
+                    )
                 )
             const tractorUpdates = assignedTractors
                 .filter((tractor) => tractor.status === 'Active')
                 .map((tractor) =>
-                    TractorService.updateTractor(tractor.id, { ...tractor, assignedOperator: null, status: 'Spare' })
+                    TractorService.updateTractor(
+                        tractor.id,
+                        { ...tractor, assignedOperator: null, status: 'Spare' },
+                        undefined,
+                        tractor
+                    )
                 )
             await Promise.all([...mixerUpdates, ...tractorUpdates])
         }
-        const json = await apiPostOrThrow(`${SERVICE_PREFIX}/update`, { operator: update }, 'Failed to update operator')
+        const json = await apiPostOrThrow(
+            `${SERVICE_PREFIX}/update`,
+            { operator: update, previous: previous ? new Operator(previous).toApiFormat() : undefined },
+            'Failed to update operator'
+        )
         return new Operator(json?.data)
     }
     async deleteOperator(employeeId) {

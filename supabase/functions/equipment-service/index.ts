@@ -25,6 +25,7 @@ import {
     parseBody,
     requireAssetAccess,
     requireAuthenticated,
+    saveChangedColumns,
     toDbTimestamp
 } from '../_shared/services/AssetAccessService.ts'
 
@@ -300,12 +301,7 @@ Deno.serve(async (req) => {
                     apiData.updated_at = current.updated_at
                     apiData.updated_by = current.updated_by
                 }
-                const { data, error } = await supabase
-                    .from(MAIN_TABLE)
-                    .update(apiData)
-                    .eq('id', id)
-                    .select()
-                    .maybeSingle()
+                const { data, error } = await saveChangedColumns(supabase, MAIN_TABLE, id, current, apiData)
                 if (error) return errorResponse(getUserFriendlyError(error.message), headers, 400)
                 if (diffs.length) {
                     const { error: histErr } = await supabase.from(HISTORY_TABLE).insert(diffs)

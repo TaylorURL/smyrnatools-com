@@ -210,7 +210,12 @@ Deno.serve(async (req) => {
                     rating: typeof input?.rating === 'number' ? input.rating : Number(input?.rating) || 0,
                     automatic_restriction: toBool(input?.automatic_restriction)
                 }
-                Object.keys(updateObj).forEach((k) => updateObj[k] === undefined && delete updateObj[k])
+                // A field still as the page loaded it is left alone, so it can't undo a newer change to that field.
+                const loaded = body?.previous
+                Object.keys(updateObj).forEach((k) => {
+                    const untouched = loaded && k in loaded && (loaded[k] ?? null) === (updateObj[k] ?? null)
+                    if (updateObj[k] === undefined || untouched) delete updateObj[k]
+                })
                 const { data, error } = await supabase
                     .from(OPERATORS_TABLE)
                     .update(updateObj)

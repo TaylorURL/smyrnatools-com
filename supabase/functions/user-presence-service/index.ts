@@ -8,6 +8,7 @@ import { requireAuthenticated, requireSameUser } from '../_shared/services/Sessi
 const PRESENCE_TABLE = 'users_presence'
 /** Rows whose last_seen is older than this are marked offline by `cleanup`. */
 const STALE_THRESHOLD_MS = 2 * 60 * 1000
+const MERGE_ATTEMPTS = 5
 
 function createSupabaseClient() {
     return createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
@@ -25,6 +26,31 @@ async function parseBody(req: Request): Promise<any> {
 
 function nowISO(): string {
     return new Date().toISOString()
+}
+
+/** Adds one device to the user's list. The write lands only on the list it read, and reads again when another of
+ *  the user's devices got there first. */
+async function mergeDevice(supabase: any, userId: string, device: string, now: string): Promise<{ error: any }> {
+    for (let attempt = 0; attempt < MERGE_ATTEMPTS; attempt += 1) {
+        const { data, error: readError } = await supabase
+            .from(PRESENCE_TABLE)
+            .select('active_devices')
+            .eq('user_id', userId)
+            .maybeSingle()
+        if (readError || !data) return { error: readError }
+        const devices = data.active_devices
+        const update = supabase
+            .from(PRESENCE_TABLE)
+            .update({ active_devices: { ...(devices ?? {}), [device]: now } })
+            .eq('user_id', userId)
+        const { data: saved, error } = await (
+            devices === null
+                ? update.is('active_devices', null)
+                : update.filter('active_devices', 'eq', JSON.stringify(devices))
+        ).select('user_id')
+        if (error || saved?.length) return { error }
+    }
+    return { error: new Error('active_devices kept changing') }
 }
 
 Deno.serve(async (req) => {
@@ -84,18 +110,7 @@ Deno.serve(async (req) => {
                 const device = body?.device
                 if (!device) return errorResponse('Device is required', headers, 400)
                 const now = nowISO()
-                const { data } = await supabase
-                    .from(PRESENCE_TABLE)
-                    .select('active_devices')
-                    .eq('user_id', userId)
-                    .maybeSingle()
-                const devices =
-                    data?.active_devices && typeof data.active_devices === 'object' ? { ...data.active_devices } : {}
-                devices[device] = now
-                const { error } = await supabase
-                    .from(PRESENCE_TABLE)
-                    .update({ active_devices: devices })
-                    .eq('user_id', userId)
+                const { error } = await mergeDevice(supabase, userId, device, now)
                 if (error) return errorResponse('Operation failed', headers, 400)
                 return jsonResponse({ success: true }, headers)
             }

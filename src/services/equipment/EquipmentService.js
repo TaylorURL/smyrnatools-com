@@ -53,8 +53,8 @@ export const EquipmentService = {
     getEquipmentHistory(equipmentId, limit = null) {
         return base._base.getHistory(equipmentId, limit)
     },
-    updateEquipment(equipmentId, equipment, userId) {
-        return base._base.update(equipmentId, equipment, userId)
+    updateEquipment(equipmentId, equipment, userId, prevEquipmentState = null) {
+        return base._base.update(equipmentId, equipment, userId, prevEquipmentState)
     },
     verifyEquipment(equipmentId, userId) {
         return base._base.verify(equipmentId, userId)
