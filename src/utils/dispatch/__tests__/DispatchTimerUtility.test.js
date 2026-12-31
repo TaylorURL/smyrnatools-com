@@ -3,6 +3,7 @@ import { expect, it } from 'vitest'
 import {
     batchingScore,
     delayedByPlant,
+    hasIdleOverLimit,
     isInternalTransit,
     isShutDownForDay,
     lastTickets,
@@ -111,4 +112,13 @@ it('lists a delayed truck under the plant whose job it was loaded for, and none 
     })
     const listed = [...delayedByPlant(trucks, feed, NOON)].map(([code, list]) => [code, list.map((t) => t.truck_name)])
     expect(Object.fromEntries(listed)).toEqual({ 403: ['5104', 'TX5101'], 408: ['5102'] })
+})
+
+it('flags only a truck still idle once it is past the yard limit', () => {
+    const parked = (stage, minutes) => [
+        { stage, truck: { timer_started_at: new Date(NOON - minutes * 60_000).toISOString() } }
+    ]
+    expect(hasIdleOverLimit(parked('idle', 21), NOON)).toBe(true)
+    expect(hasIdleOverLimit(parked('idle', 19), NOON)).toBe(false)
+    expect(hasIdleOverLimit(parked('ticketed', 40), NOON)).toBe(false)
 })

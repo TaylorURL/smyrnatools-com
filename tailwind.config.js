@@ -31,6 +31,7 @@ module.exports = {
                 'status-danger': themeColor('status-danger'),
                 'status-shop': themeColor('status-shop'),
                 'status-spare': themeColor('status-spare'),
+                warning: themeColor('warning'),
                 'stage-idle': themeColor('stage-idle'),
                 'stage-idle-ink': themeColor('stage-idle-ink'),
                 'stage-ticketed': themeColor('stage-ticketed'),

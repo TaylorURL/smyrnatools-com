@@ -187,6 +187,13 @@ export function queueLoading(trucks, tickets) {
     )
 }
 
+/** Whether any of one plant's trucks, `[{ stage, truck }]`, is past the yard limit and still `idle`. */
+export function hasIdleOverLimit(trucks, now) {
+    return trucks.some(
+        ({ stage, truck }) => stage === 'idle' && timerState(elapsedMs(truck.timer_started_at, now)) === 'over'
+    )
+}
+
 /** Whether a truck counts anywhere on the Dispatch page: the feed's own answer (`active`: heard from
  *  by Samsara in the last 10 minutes, engine not off for 15 minutes or more, not at a plant's shop),
  *  while that answer is from today and Samsara is still hearing from the truck. Every group and count
