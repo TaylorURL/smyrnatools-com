@@ -1,7 +1,7 @@
 // @ts-ignore
-import { getSessionCredentialFields } from '../../services/auth/SessionService'
+import { getSessionCredentialFields } from '../auth/SessionService'
 // @ts-ignore
-import { failoverFetch, reachableUrl } from '../../services/database/DatabaseFailoverService'
+import { failoverFetch, reachableUrl } from '../database/DatabaseFailoverService'
 
 // @ts-ignore
 const EDGE_FUNCTIONS_URL = import.meta.env.REACT_APP_EDGE_FUNCTIONS_URL
@@ -75,7 +75,7 @@ const errorResponse = (message: string, status = 0): APIResponse => ({
 
 /** Calls edge functions with a timeout and retries. Never throws: failures return `res.ok` false.
  *  A 401, or no session at all, fires SESSION_INVALID_EVENT once. */
-const APIUtility = {
+const APIService = {
     /** Sends a write with `sendBeacon` as the page closes; plain text needs no CORS preflight. No
      *  reply comes back; it returns whether the browser queued it. */
     beacon(path: string, data?: Record<string, unknown>): boolean {
@@ -169,6 +169,6 @@ const APIUtility = {
         return errorResponse('Network request failed after multiple attempts.')
     }
 }
-export default APIUtility
-export { APIUtility, SESSION_INVALID_EVENT }
+export default APIService
+export { APIService, SESSION_INVALID_EVENT }
 export type { APIResponse, PostOptions }

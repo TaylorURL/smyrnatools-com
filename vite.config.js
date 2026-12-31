@@ -5,7 +5,7 @@ import { visualizer } from 'rollup-plugin-visualizer'
 import { defineConfig, loadEnv } from 'vite'
 
 import pageScriptPlugin from './scripts/vite/PageScriptService'
-import prerenderPlugin from './scripts/vite/prerender-plugin'
+import prerenderPlugin from './scripts/vite/PrerenderService'
 
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), '')
@@ -22,11 +22,11 @@ export default defineConfig(({ mode }) => {
     if (process.env.ANALYZE === 'true') {
         plugins.push(
             visualizer({
-                filename: 'build/bundle-stats.html',
-                template: 'treemap',
-                gzipSize: true,
                 brotliSize: true,
-                open: false
+                filename: 'build/bundle-stats.html',
+                gzipSize: true,
+                open: false,
+                template: 'treemap'
             })
         )
     }
@@ -44,27 +44,8 @@ export default defineConfig(({ mode }) => {
     }
 
     return {
-        plugins,
-        envPrefix: 'REACT_APP_',
-        define: {
-            ...processEnv,
-            'process.env.NODE_ENV': JSON.stringify(mode)
-        },
-        server: {
-            port: 3000,
-            open: true,
-            // Stands in for the `/supabase-direct` rewrite in vercel.json, which the dev server doesn't read.
-            proxy: {
-                '/supabase-direct': {
-                    target: 'https://hzudmeptzciqukwlroos.supabase.co',
-                    changeOrigin: true,
-                    rewrite: (path) => path.replace(/^\/supabase-direct/, '')
-                }
-            }
-        },
         build: {
             outDir: 'build',
-            sourcemap: mode === 'production' ? 'hidden' : false,
             rollupOptions: {
                 output: {
                     // These libraries rarely change, so separate files stay cached across
@@ -76,14 +57,33 @@ export default defineConfig(({ mode }) => {
                         supabase: ['@supabase/supabase-js']
                     }
                 }
+            },
+            sourcemap: mode === 'production' ? 'hidden' : false
+        },
+        define: {
+            ...processEnv,
+            'process.env.NODE_ENV': JSON.stringify(mode)
+        },
+        envPrefix: 'REACT_APP_',
+        plugins,
+        server: {
+            open: true,
+            port: 3000,
+            // Stands in for the `/supabase-direct` rewrite in vercel.json, which the dev server doesn't read.
+            proxy: {
+                '/supabase-direct': {
+                    changeOrigin: true,
+                    rewrite: (path) => path.replace(/^\/supabase-direct/, ''),
+                    target: 'https://hzudmeptzciqukwlroos.supabase.co'
+                }
             }
         },
         test: {
-            globals: true,
-            environment: 'jsdom',
-            setupFiles: ['./vitest.setup.js'],
             css: false,
-            exclude: ['**/node_modules/**', '**/build/**', '**/.intelligence/**']
+            environment: 'jsdom',
+            exclude: ['**/node_modules/**', '**/build/**', '**/.intelligence/**'],
+            globals: true,
+            setupFiles: ['./vitest.setup.js']
         }
     }
 })

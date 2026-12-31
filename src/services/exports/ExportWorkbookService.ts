@@ -1,6 +1,6 @@
 import { WORKBOOK_CREATOR } from '../../constants/exports/ExportConstants'
-import type { ExcelCell } from './ExportExcelStyleUtility'
-import { saveBlob } from './FileDownloadUtility'
+import type { ExcelCell } from '../../utils/exports/ExportExcelStyleUtility'
+import { saveBlob } from '../../utils/exports/FileDownloadUtility'
 
 /** Creates, sets up and downloads spreadsheets. ExcelJS (about 700KB) loads only when someone
  *  exports. */

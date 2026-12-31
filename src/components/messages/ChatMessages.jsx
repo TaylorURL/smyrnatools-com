@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react'
 
-import { formatMessageTime, getDateLabel, resolveAttachmentView } from '../../constants/messages/NotificationsConstants'
+import { formatMessageTime, getDateLabel, resolveAttachmentView } from '../../utils/messages/MessageDisplayUtility'
 import UserAvatar from '../users/UserAvatar'
 import AttachmentPreview from './AttachmentPreview'
 

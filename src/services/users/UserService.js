@@ -1,7 +1,7 @@
 import { requireEntityId, resolveEntityId } from '../../utils/assets/BaseAssetUtility'
-import APIUtility from '../../utils/network/APIUtility'
 import { getSessionUserId } from '../auth/SessionService'
 import { Database } from '../database/DatabaseService'
+import APIService from '../network/APIService'
 import { PlantService } from '../plants/PlantService'
 
 const USER_FUNCTION = '/user-service'
@@ -13,7 +13,7 @@ const ALL_REGIONS_PERMISSION = 'regions.select.all'
 /** Users with a role weight of at least this see every region, whatever their profile says. */
 const ALL_REGIONS_ROLE_WEIGHT_THRESHOLD = 70
 /** Centralized API helper for all user-service endpoints. */
-const postUser = (endpoint, body, options) => APIUtility.post(`${USER_FUNCTION}/${endpoint}`, body, options)
+const postUser = (endpoint, body, options) => APIService.post(`${USER_FUNCTION}/${endpoint}`, body, options)
 const resolveUser = (userId) => requireEntityId(userId, USER_ID_REQUIRED)
 const fallbackName = (userId) => `User ${userId.slice(0, 8)}`
 /** Reads one profile field straight from the table. Returns '' if missing or on error. */

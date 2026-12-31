@@ -1,6 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react'
 
-
 /** Per-tone filled-star colour. Empty stars always use `text-border-light` so
  *  the bar reads as a tracked / un-tracked pair regardless of tone. */
 const TONE_FILLED_CLS = {

@@ -21,10 +21,10 @@ import { useAccentColor } from '../../hooks/themes/useAccentColor'
 import { useThemeMode } from '../../hooks/themes/useThemeMode'
 import { useTutorial } from '../../hooks/tutorials/useTutorial'
 import { getSessionUserId } from '../../services/auth/SessionService'
+import APIService from '../../services/network/APIService'
 import { UserService } from '../../services/users/UserService'
 import { CacheUtility } from '../../utils/caches/CacheUtility'
 import DashboardUtility from '../../utils/dashboards/DashboardUtility'
-import APIUtility from '../../utils/network/APIUtility'
 
 /** The account page: profile, security, preferences and notifications. Loading is in
  *  `useMyAccountLoad`; the parts are in `src/components/accounts/`. */
@@ -86,7 +86,7 @@ function MyAccountView({ onSelectView, userId }) {
             return
         }
         try {
-            await APIUtility.post(`${AUTH_FUNCTION}/delete-session`, { sessionId })
+            await APIService.post(`${AUTH_FUNCTION}/delete-session`, { sessionId })
             setSessions(sessions.filter((s) => s.id !== sessionId))
             setMessage('Session revoked successfully')
             setTimeout(() => setMessage(''), 3000)
@@ -103,7 +103,7 @@ function MyAccountView({ onSelectView, userId }) {
         try {
             const targetUid = userId || getSessionUserId()
             if (!targetUid) throw new Error('No active session or user ID')
-            const { json, res } = await APIUtility.post(`${AUTH_FUNCTION}/update-profile`, {
+            const { json, res } = await APIService.post(`${AUTH_FUNCTION}/update-profile`, {
                 firstName,
                 lastName,
                 plantCode: plantCode || '',

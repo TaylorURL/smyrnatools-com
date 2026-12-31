@@ -1,14 +1,7 @@
 // @ts-ignore
 import { JWT_TTL_SECONDS, PROFILES_TABLE, SESSIONS_TABLE, USERS_TABLE } from '../constants/AuthConstants.ts'
 // @ts-ignore
-import {
-    assignGuestRole,
-    isValidEmail,
-    normalizeName,
-    nowISO,
-    sanitizeEmail,
-    validatePasswordStrength
-} from '../utils/AuthUtility.ts'
+import { isValidEmail, normalizeName, nowISO, sanitizeEmail, validatePasswordStrength } from '../utils/AuthUtility.ts'
 // @ts-ignore
 import { errorResponse } from '../utils/CORSUtility.ts'
 // @ts-ignore
@@ -19,6 +12,8 @@ import { mintSessionJwt } from '../utils/JWTUtility.ts'
 import { buildSessionCookieHeaders, respondWithCookies } from '../utils/SessionCookieUtility.ts'
 // @ts-ignore
 import { isEmailTaken } from './AuthEmailService.ts'
+// @ts-ignore
+import { assignGuestRole } from './AuthGuestRoleService.ts'
 // @ts-ignore
 import { getRateLimitKey, isRateLimited } from './AuthRateLimitService.ts'
 

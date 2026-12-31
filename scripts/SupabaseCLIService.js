@@ -49,11 +49,11 @@ function findSupabase() {
 }
 
 function run(bin, args) {
-    return spawnSync(bin, args, { stdio: 'inherit', env: process.env })
+    return spawnSync(bin, args, { env: process.env, stdio: 'inherit' })
 }
 
 function tryNpx(args) {
-    return spawnSync('npx', ['-y', 'supabase', ...args], { stdio: 'inherit', env: process.env })
+    return spawnSync('npx', ['-y', 'supabase', ...args], { env: process.env, stdio: 'inherit' })
 }
 
 const args = process.argv.slice(2)

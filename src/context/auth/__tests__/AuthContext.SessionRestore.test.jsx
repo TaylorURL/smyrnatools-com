@@ -34,7 +34,7 @@ vi.mock('../../../services/auth/SessionService', () => ({
 const SESSION_INVALID_EVENT = 'auth:session-invalid'
 const post = vi.fn()
 
-vi.mock('../../../utils/network/APIUtility', () => ({
+vi.mock('../../../services/network/APIService', () => ({
     SESSION_INVALID_EVENT,
     default: { beacon: () => true, post: (...args) => post(...args) }
 }))
@@ -42,7 +42,7 @@ vi.mock('../../../utils/network/APIUtility', () => ({
 const { AuthProvider } = await import('../AuthContext')
 const { useAuth } = await import('../../../hooks/auth/useAuth')
 
-/** A network failure as `APIUtility.post` reports it: status 0 (Safari says "Load failed"). */
+/** A network failure as `APIService.post` reports it: status 0 (Safari says "Load failed"). */
 const unreachable = () => ({ json: { error: 'Load failed' }, res: { ok: false, status: 0 } })
 /** The server answering that this browser holds no session. */
 const noSession = () => ({ json: {}, res: { ok: true, status: 200 } })

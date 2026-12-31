@@ -2,9 +2,9 @@ import React, { createContext, useCallback, useEffect, useRef, useState } from '
 
 import { DEFAULT_ACCENT_COLOR, normalizeThemeMode } from '../../constants/themes/ThemeConstants'
 import { getSessionUserId } from '../../services/auth/SessionService'
+import APIService from '../../services/network/APIService'
 import { UserPreferencesService } from '../../services/preferences/UserPreferencesService'
 import { logDatabaseError } from '../../utils/database/DatabaseErrorUtility'
-import APIUtility from '../../utils/network/APIUtility'
 import { importChunk } from '../../utils/network/ChunkRecoveryUtility'
 
 const PREFS_FUNCTION = '/user-preferences-service'
@@ -122,7 +122,7 @@ export const PreferencesProvider = ({ children }) => {
                     user_id: userId
                 }
                 try {
-                    await APIUtility.post(`${PREFS_FUNCTION}/save-all`, { data: upsertData, userId })
+                    await APIService.post(`${PREFS_FUNCTION}/save-all`, { data: upsertData, userId })
                 } catch (e) {
                     logDatabaseError('upserting preferences', e)
                 }

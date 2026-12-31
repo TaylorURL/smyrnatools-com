@@ -11,7 +11,7 @@ import { isValidEmail, nowISO, sanitizeEmail } from '../utils/AuthUtility.ts'
 // @ts-ignore
 import { errorResponse } from '../utils/CORSUtility.ts'
 // @ts-ignore
-import { rehashAndUpdate, verifyPassword } from '../utils/CryptoUtility.ts'
+import { generateSalt, hashPassword, verifyPassword } from '../utils/CryptoUtility.ts'
 // @ts-ignore
 import { mintSessionJwt } from '../utils/JWTUtility.ts'
 // @ts-ignore
@@ -31,6 +31,27 @@ const centralDay = (at = new Date()) =>
         timeZone: CENTRAL,
         year: 'numeric'
     }).format(at)
+
+/** Saves the password again with PBKDF2, unless it was changed since `storedHash` was read. */
+async function rehashAndUpdate(
+    supabase: any,
+    userId: string,
+    password: string,
+    storedHash: string,
+    usersTable: string
+): Promise<void> {
+    const newSalt = generateSalt()
+    const newHash = await hashPassword(password, newSalt)
+    await supabase
+        .from(usersTable)
+        .update({
+            password_hash: newHash,
+            salt: newSalt,
+            updated_at: new Date().toISOString()
+        })
+        .eq('id', userId)
+        .eq('password_hash', storedHash)
+}
 
 export async function handleSignIn(supabase: any, req: Request, headers: Record<string, string>): Promise<Response> {
     const { email, password, browser, os, device, userAgent } = await req.json()

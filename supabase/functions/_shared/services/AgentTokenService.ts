@@ -1,5 +1,5 @@
 // Sign-in for scheduled tools via `X-Agent-Token`, found by its SHA-256 in `users_agent_tokens`.
-// It acts as its user. `scripts/agent_token.py` makes and revokes tokens.
+// It acts as its user. `scripts/AgentTokenService.py` makes and revokes tokens.
 
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4'

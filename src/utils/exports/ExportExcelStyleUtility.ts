@@ -1,6 +1,5 @@
 import { COLORS, FONT_CALIBRI } from '../../constants/exports/ExportConstants'
 
-
 /** The weight, slant, and underline flags a caller may ask for on top of the
  *  size and color every font carries. */
 interface FontOptions {

@@ -1,6 +1,6 @@
 import { PROMPTS } from '../../constants/ai/AIPromptConstants'
-import APIUtility from '../../utils/network/APIUtility'
 import { formatCentralDate } from '../../utils/plans/PlanUtility'
+import APIService from '../network/APIService'
 
 const DEFAULT_MODEL = 'grok-4'
 const FAST_MODEL = 'grok-3-mini-fast'
@@ -12,7 +12,7 @@ class AIServiceImpl {
     async fetchFromAPI(systemPrompt, messages, options = {}) {
         try {
             const { model = DEFAULT_MODEL, temperature = 0.3, timeout } = options
-            const { res, json } = await APIUtility.post(
+            const { res, json } = await APIService.post(
                 '/ai-service/generate',
                 { messages, model, systemPrompt, temperature },
                 { ...(timeout && { maxRetries: 1, timeout }) }

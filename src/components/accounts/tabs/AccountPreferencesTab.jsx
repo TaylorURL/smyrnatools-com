@@ -1,13 +1,9 @@
 /* eslint-disable react/forbid-dom-props */
 import React from 'react'
 
-import {
-    ACCENT_PRESETS,
-    clampColorToMaxBrightness,
-    MAX_BRIGHTNESS_HEX,
-    START_PAGE_OPTIONS
-} from '../../../constants/accounts/MyAccountConstants'
+import { ACCENT_PRESETS, MAX_BRIGHTNESS_HEX, START_PAGE_OPTIONS } from '../../../constants/accounts/MyAccountConstants'
 import { DETAIL_SELECT_CLS } from '../../../constants/sections/DetailFormConstants'
+import { clampColorToMaxBrightness } from '../../../utils/accounts/AccountDisplayUtility'
 import Switcher from '../../layout/Switcher'
 import Toggle from '../../layout/Toggle'
 import AccountCard from '../AccountCard'

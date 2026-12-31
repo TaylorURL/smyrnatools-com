@@ -10,7 +10,7 @@ import { getSessionUserId } from '../../services/auth/SessionService'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
-import ValidationUtility from '../../utils/validations/ValidationUtility'
+import { UUIDService } from '../../services/validations/UUIDService'
 
 /** Form to add an operator. A name already on the roster asks for confirmation before saving. */
 function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, allowedPlantCodes }) {
@@ -90,19 +90,18 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
         setIsSaving(true)
         try {
             let userId = getSessionUserId()
-            if (!ValidationUtility.isValidUUID(userId))
-                throw new Error('Invalid or missing User ID. Please log in again.')
+            if (!UUIDService.isValidUUID(userId)) throw new Error('Invalid or missing User ID. Please log in again.')
             const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
             const normalizedPending =
                 status === 'Pending Start' && pendingStartDate ? pendingStartDate.slice(0, 10) : null
             const newOperator = {
                 assigned_trainer:
                     ['Training', 'Pending Start'].includes(status) && !isTrainer
-                        ? ValidationUtility.safeUUID(assignedTrainer)
+                        ? UUIDService.safeUUID(assignedTrainer)
                         : null,
                 automatic_restriction: automaticRestriction,
                 created_at: now,
-                employee_id: await ValidationUtility.generateUUID(),
+                employee_id: await UUIDService.generateUUID(),
                 is_trainer: isTrainer,
                 name: name.trim(),
                 pending_start_date: normalizedPending,

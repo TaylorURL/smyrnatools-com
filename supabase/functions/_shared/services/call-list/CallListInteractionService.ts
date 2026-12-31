@@ -126,7 +126,10 @@ async function keepOneActivityDeal(admin: any, accountId: string): Promise<void>
     await admin
         .from(OPPORTUNITIES_TABLE)
         .delete()
-        .in('id', extra.map((deal: any) => deal.id))
+        .in(
+            'id',
+            extra.map((deal: any) => deal.id)
+        )
 }
 
 export async function listInteractions(req: Request, headers: Record<string, string>): Promise<Response> {

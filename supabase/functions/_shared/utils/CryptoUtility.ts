@@ -71,24 +71,3 @@ export async function verifyPassword(
     const valid = sameString(await legacySha256Hash(password, salt), storedHash)
     return { valid, needsRehash: valid }
 }
-
-/** Saves the password again with PBKDF2, unless it was changed since `storedHash` was read. */
-export async function rehashAndUpdate(
-    supabase: any,
-    userId: string,
-    password: string,
-    storedHash: string,
-    usersTable: string
-): Promise<void> {
-    const newSalt = generateSalt()
-    const newHash = await hashPassword(password, newSalt)
-    await supabase
-        .from(usersTable)
-        .update({
-            password_hash: newHash,
-            salt: newSalt,
-            updated_at: new Date().toISOString()
-        })
-        .eq('id', userId)
-        .eq('password_hash', storedHash)
-}

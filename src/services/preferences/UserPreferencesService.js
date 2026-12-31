@@ -1,8 +1,8 @@
 import { CacheUtility } from '../../utils/caches/CacheUtility'
 import { detectPlatformType } from '../../utils/devices/DeviceUtility'
-import APIUtility from '../../utils/network/APIUtility'
-import { fetchRelease } from '../../utils/network/NetworkUtility'
 import { getSessionUserId } from '../auth/SessionService'
+import APIService from '../network/APIService'
+import { fetchRelease } from '../network/NetworkService'
 
 const PREFS_FUNCTION = '/user-preferences-service'
 const TUTORIAL_STORAGE_KEY = 'dismissed_tutorials'
@@ -29,7 +29,7 @@ class UserPreferencesService {
     /** Fetches all stored preferences for a user. */
     static async getUserPreferences(userId) {
         if (!userId) throw new Error('User ID is required')
-        const { res, json } = await APIUtility.post('/user-preferences-service/get', { userId })
+        const { res, json } = await APIService.post('/user-preferences-service/get', { userId })
         if (!res.ok) throw new Error(json?.error || 'Failed to fetch user preferences')
         return json?.data ?? null
     }
@@ -37,7 +37,7 @@ class UserPreferencesService {
      *  `UserAccentService`, not this. */
     static async getAccentColors(userIds) {
         if (!Array.isArray(userIds) || userIds.length === 0) return {}
-        const { res, json } = await APIUtility.post('/user-preferences-service/get-accents', { userIds })
+        const { res, json } = await APIService.post('/user-preferences-service/get-accents', { userIds })
         if (!res.ok) throw new Error(json?.error || 'Failed to fetch accent colors')
         return json?.data ?? {}
     }
@@ -45,7 +45,7 @@ class UserPreferencesService {
     static async saveLastViewedFilters(userId, filters) {
         if (!userId) throw new Error('User ID is required')
         if (!filters) throw new Error('Filters are required')
-        const response = await APIUtility.post('/user-preferences-service/save-last-viewed-filters', {
+        const response = await APIService.post('/user-preferences-service/save-last-viewed-filters', {
             filters,
             userId
         })
@@ -64,7 +64,7 @@ class UserPreferencesService {
         try {
             const userId = getTutorialUserId()
             if (!userId) return true
-            await APIUtility.post(`${PREFS_FUNCTION}/dismiss-tutorial`, { tutorialId, userId })
+            await APIService.post(`${PREFS_FUNCTION}/dismiss-tutorial`, { tutorialId, userId })
             return true
         } catch {
             return true
@@ -78,7 +78,7 @@ class UserPreferencesService {
         try {
             const userId = getTutorialUserId()
             if (!userId) return localDismissed
-            const { json } = await APIUtility.post(`${PREFS_FUNCTION}/get-dismissed-tutorials`, { userId })
+            const { json } = await APIService.post(`${PREFS_FUNCTION}/get-dismissed-tutorials`, { userId })
             const dbDismissed = json?.data || []
             return [...new Set([...localDismissed, ...dbDismissed])]
         } catch {
@@ -92,7 +92,7 @@ class UserPreferencesService {
         try {
             const userId = getTutorialUserId()
             if (!userId) return true
-            const { json } = await APIUtility.post(`${PREFS_FUNCTION}/reset-all-tutorials`, { userId })
+            const { json } = await APIService.post(`${PREFS_FUNCTION}/reset-all-tutorials`, { userId })
             return json?.success !== false
         } catch (err) {
             console.error('Exception in resetAllTutorials:', err)
@@ -108,7 +108,7 @@ class UserPreferencesService {
         try {
             const userId = getTutorialUserId()
             if (!userId) return true
-            const { json } = await APIUtility.post(`${PREFS_FUNCTION}/reset-tutorial`, { tutorialId, userId })
+            const { json } = await APIService.post(`${PREFS_FUNCTION}/reset-tutorial`, { tutorialId, userId })
             return json?.success !== false
         } catch (err) {
             console.error('Exception in resetTutorial:', err)
@@ -134,7 +134,7 @@ class UserPreferencesService {
     static async shouldShowPrompt(userId, promptType) {
         if (!userId) return false
         try {
-            const { json } = await APIUtility.post(`${PREFS_FUNCTION}/should-show-prompt`, { promptType, userId })
+            const { json } = await APIService.post(`${PREFS_FUNCTION}/should-show-prompt`, { promptType, userId })
             return json?.show !== false
         } catch (err) {
             console.error('Error in shouldShowPrompt:', err)
@@ -147,7 +147,7 @@ class UserPreferencesService {
     static async recordPromptAction(userId, promptType, action, deviceType = null) {
         if (!userId) return { error: 'No user ID', success: false }
         try {
-            const { json } = await APIUtility.post(`${PREFS_FUNCTION}/record-prompt-action`, {
+            const { json } = await APIService.post(`${PREFS_FUNCTION}/record-prompt-action`, {
                 action,
                 deviceType,
                 promptType,

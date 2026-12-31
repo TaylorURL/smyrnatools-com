@@ -1,6 +1,6 @@
-import APIUtility from '../../utils/network/APIUtility'
 import { importChunk } from '../../utils/network/ChunkRecoveryUtility'
 import { Database } from '../database/DatabaseService'
+import APIService from '../network/APIService'
 import { UserService } from '../users/UserService'
 
 const MESSAGES_VIEW = 'messages_decrypted'
@@ -167,7 +167,7 @@ const MessageService = {
      *  server uses the session. */
     async setConversationFlag(userId, otherUserId, { muted, pinned }) {
         if (!otherUserId) return null
-        const { json, res } = await APIUtility.post('/user-preferences-service/set-conversation-flag', {
+        const { json, res } = await APIService.post('/user-preferences-service/set-conversation-flag', {
             muted,
             otherUserId,
             pinned

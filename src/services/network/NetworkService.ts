@@ -45,7 +45,7 @@ const fetchRelease = (): Promise<ReleaseProbe> => {
     inFlightRelease = request
     return request
 }
-const NetworkUtility = {
+const NetworkService = {
     async checkConnection(): Promise<boolean> {
         const { ok } = await fetchRelease()
         return ok
@@ -54,6 +54,6 @@ const NetworkUtility = {
         return isMobileDevice()
     }
 }
-export default NetworkUtility
-export { fetchRelease, NetworkUtility }
+export default NetworkService
+export { fetchRelease, NetworkService }
 export type { ReleaseProbe }

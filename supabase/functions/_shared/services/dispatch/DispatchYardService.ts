@@ -192,8 +192,7 @@ export async function saveYardSnapshot(
         })
     )
 
-    const following =
-        feed?.status === 'live' && !!lastSavedAt && now.getTime() - Date.parse(lastSavedAt) <= SPOT_GAP_MS
+    const following = feed?.status === 'live' && !!lastSavedAt && now.getTime() - Date.parse(lastSavedAt) <= SPOT_GAP_MS
     await saveSpotStays(
         supabase,
         vehicles.filter((vehicle) => seen.has(vehicle.id)),

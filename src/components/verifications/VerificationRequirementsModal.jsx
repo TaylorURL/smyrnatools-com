@@ -3,9 +3,9 @@ import React, { useEffect, useMemo, useState } from 'react'
 
 import useDialogClose from '../../hooks/dialogs/useDialogClose'
 import useVerificationModalData from '../../hooks/verifications/useVerificationModalData'
+import APIService from '../../services/network/APIService'
 import { UserService } from '../../services/users/UserService'
 import ErrorReporterUtility from '../../utils/monitoring/ErrorReporterUtility'
-import APIUtility from '../../utils/network/APIUtility'
 import GrammarUtility from '../../utils/text/GrammarUtility'
 import { ValidationUtility } from '../../utils/validations/ValidationUtility'
 import ConfirmDialog from '../dialogs/ConfirmDialog'
@@ -173,7 +173,7 @@ export default function VerificationRequirementsModal({
         if (!operatorPhone || !assignedOperator) return
         setIsSavingPhone(true)
         const formatted = GrammarUtility.formatPhone(operatorPhone)
-        const { res } = await APIUtility.post('/operator-service/patch-phone-rating', {
+        const { res } = await APIService.post('/operator-service/patch-phone-rating', {
             employeeId: assignedOperator,
             phone: formatted
         })
@@ -186,7 +186,7 @@ export default function VerificationRequirementsModal({
 
     const handleSaveOperatorRating = async (rating) => {
         if (!assignedOperator) return
-        const { res } = await APIUtility.post('/operator-service/patch-phone-rating', {
+        const { res } = await APIService.post('/operator-service/patch-phone-rating', {
             employeeId: assignedOperator,
             rating
         })

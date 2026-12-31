@@ -1,6 +1,7 @@
 import React from 'react'
 
-import { ATTACHMENT_ICONS, resolveAttachmentView } from '../../constants/messages/NotificationsConstants'
+import { ATTACHMENT_ICONS } from '../../constants/messages/NotificationsConstants'
+import { resolveAttachmentView } from '../../utils/messages/MessageDisplayUtility'
 import Badge from '../badges/Badge'
 
 const SEVERITY_TONE = { High: 'danger', Low: 'success' }

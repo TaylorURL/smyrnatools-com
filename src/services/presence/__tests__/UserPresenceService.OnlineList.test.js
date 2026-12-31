@@ -40,7 +40,7 @@ vi.mock('../../plants/PlantService', () => ({
     }
 }))
 
-vi.mock('../../../utils/network/APIUtility', () => ({
+vi.mock('../../network/APIService', () => ({
     SESSION_INVALID_EVENT: 'auth:session-invalid',
     default: { post: async () => ({ json: {}, res: { ok: true, status: 200 } }) }
 }))

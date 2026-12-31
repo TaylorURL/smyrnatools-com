@@ -147,7 +147,6 @@
     line-gap-override: 0%;
 }
 
-
 :root {
     /* Draws built-in controls (checkboxes, scrollbars, date pickers) in the light theme;
      * `html.dark` below switches them to dark. */
@@ -342,7 +341,6 @@ html.theme-transitioning *::after {
         box-shadow 300ms ease-in-out !important;
 }
 
-
 @layer base {
     html,
     body,
@@ -526,7 +524,6 @@ html.theme-transitioning *::after {
     }
 }
 
-
 @layer utilities {
     .z-base {
         z-index: var(--z-base);
@@ -596,7 +593,6 @@ html.theme-transitioning *::after {
         z-index: var(--z-confirm);
     }
 }
-
 
 @layer components {
     /* Styles for every add form, through the .add-view-form wrapper from AddViewSection. */

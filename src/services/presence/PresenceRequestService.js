@@ -1,5 +1,5 @@
-import APIUtility from '../../utils/network/APIUtility'
 import { Database } from '../database/DatabaseService'
+import APIService from '../network/APIService'
 
 const PRESENCE_FUNCTION = '/user-presence-service'
 
@@ -11,7 +11,7 @@ export const ACTIVITY_WRITE_OPTIONS = { keepalive: true, maxRetries: 0 }
  *  sending; the next tick will catch up. */
 export async function postPresence(endpoint, body = {}, options) {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return false
-    const { res } = await APIUtility.post(`${PRESENCE_FUNCTION}${endpoint}`, body, options)
+    const { res } = await APIService.post(`${PRESENCE_FUNCTION}${endpoint}`, body, options)
     return res.ok
 }
 
@@ -56,7 +56,7 @@ export async function readPresenceRows(cols, activeSince) {
 /** Marks the user offline as the page closes, with `sendBeacon` (no CORS preflight needed), or
  *  `fetch` if the beacon isn't available. */
 export function sendOfflineOnClose(userId) {
-    if (APIUtility.beacon(`${PRESENCE_FUNCTION}/set-offline`, { userId })) return
+    if (APIService.beacon(`${PRESENCE_FUNCTION}/set-offline`, { userId })) return
     postPresence('/set-offline', { userId }, { keepalive: true, maxRetries: 0 }).catch((err) =>
         console.error('Failed to set offline on beforeunload:', err)
     )

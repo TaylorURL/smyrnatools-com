@@ -10,7 +10,7 @@ import {
     type RichTextRun,
     solidFill
 } from './ExportExcelStyleUtility'
-import type { ExcelWorkbook, ExcelWorksheet } from './ExportWorkbookUtility'
+import type { ExcelWorkbook, ExcelWorksheet } from '../../services/exports/ExportWorkbookService'
 import { formatCentralDate } from '../plans/PlanUtility'
 
 /** Writes titles, headers and rows into a sheet. Each takes a start row and returns the next free

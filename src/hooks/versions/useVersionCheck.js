@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { fetchRelease } from '../../utils/network/NetworkUtility'
+import { fetchRelease } from '../../services/network/NetworkService'
 
 const VERSION_POLL_INTERVAL = 60 * 1000 // 1 minute
 async function fetchDeployedVersion() {

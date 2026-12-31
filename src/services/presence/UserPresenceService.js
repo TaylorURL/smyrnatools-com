@@ -1,5 +1,4 @@
 import { detectDeviceType } from '../../utils/devices/DeviceUtility'
-import { SESSION_INVALID_EVENT } from '../../utils/network/APIUtility'
 import { getCentralDay } from '../../utils/plans/PlanUtility'
 import {
     ACTIVITY_THROTTLE_MS,
@@ -11,6 +10,7 @@ import {
     STALE_THRESHOLD
 } from '../../utils/presence/UserPresenceUtility'
 import { Database } from '../database/DatabaseService'
+import { SESSION_INVALID_EVENT } from '../network/APIService'
 import { UserService } from '../users/UserService'
 import { OnlineListRecoveryService } from './OnlineListRecoveryService'
 import { addRegionNames, fetchUserMeta } from './OnlineUserDetailService'
@@ -66,7 +66,6 @@ class UserPresenceService {
             onRecover: () => this.refreshOnlineUsers(true)
         })
     }
-
 
     async setup() {
         if (this.isSetup) return true
@@ -285,7 +284,6 @@ class UserPresenceService {
         this._refreshQueued = false
         this._userMetaCache = {}
     }
-
 
     async initOnlineUsers() {
         if (this.isOnlineUsersInitialized) return

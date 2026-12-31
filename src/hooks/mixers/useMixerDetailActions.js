@@ -1,8 +1,5 @@
 import { useCallback, useState } from 'react'
 
-import { MixerService } from '../../services/mixers/MixerService'
-import { PlantService } from '../../services/plants/PlantService'
-import { UserService } from '../../services/users/UserService'
 import {
     buildHistoryMixer,
     buildUpdatedMixerPayload,
@@ -16,7 +13,10 @@ import {
     reconcileOperatorAndStatus,
     resolveSaveInputs,
     resolveShopStatusForSave
-} from '../../utils/mixers/MixerSaveUtility'
+} from '../../services/mixers/MixerSaveService'
+import { MixerService } from '../../services/mixers/MixerService'
+import { PlantService } from '../../services/plants/PlantService'
+import { UserService } from '../../services/users/UserService'
 import { ValidationUtility } from '../../utils/validations/ValidationUtility'
 import { buildOriginalValues } from './useMixerDetailEditState'
 

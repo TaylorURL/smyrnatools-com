@@ -7,10 +7,10 @@ stored. This talks to the production database through the Supabase management
 API with the Supabase CLI's own login, so it needs `supabase login` on this
 machine and nothing else.
 
-  agent_token.py mint --email you@example.com --label "Daily asset routine" \
+  AgentTokenService.py mint --email you@example.com --label "Daily asset routine" \
       [--expires-days 365] [--keychain "Smyrna Tools Agent"]
-  agent_token.py list
-  agent_token.py revoke <token id>
+  AgentTokenService.py list
+  AgentTokenService.py revoke <token id>
 
 `mint` prints the token once. With --keychain it goes straight into the macOS
 login keychain under that service name instead (account: the label), and is

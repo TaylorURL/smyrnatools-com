@@ -1,7 +1,7 @@
 import { Plant } from '../../models/plants/Plant'
 import Region from '../../models/regions/Region'
 import CacheUtility from '../../utils/caches/CacheUtility'
-import APIUtility from '../../utils/network/APIUtility'
+import APIService from '../network/APIService'
 import { UserService } from '../users/UserService'
 
 const SERVICE_PREFIX = 'plant-service'
@@ -13,7 +13,7 @@ class PlantServiceImpl {
 
     /** Fetches all plants from the API and updates the local cache. */
     async fetchAllPlants() {
-        const { res, json } = await APIUtility.post(`/${SERVICE_PREFIX}/fetch-all`)
+        const { res, json } = await APIService.post(`/${SERVICE_PREFIX}/fetch-all`)
         if (!res.ok) throw new Error(json?.error || 'Failed to fetch plants')
         const data = json?.data ?? []
         this.allPlants = data
@@ -37,7 +37,7 @@ class PlantServiceImpl {
     /** Creates a new plant and refreshes the cache. */
     async createPlant(plantCode, plantName) {
         if (!plantCode?.trim() || !plantName?.trim()) throw new Error('Plant code and name are required')
-        const { res, json } = await APIUtility.post(`/${SERVICE_PREFIX}/create`, { plantCode, plantName })
+        const { res, json } = await APIService.post(`/${SERVICE_PREFIX}/create`, { plantCode, plantName })
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to create plant')
         await this.fetchAllPlants()
         return true
@@ -50,7 +50,7 @@ class PlantServiceImpl {
         if (plantAddress !== undefined) payload.plantAddress = plantAddress
         if (latitude !== undefined) payload.latitude = latitude
         if (longitude !== undefined) payload.longitude = longitude
-        const { res, json } = await APIUtility.post(`/${SERVICE_PREFIX}/update`, payload)
+        const { res, json } = await APIService.post(`/${SERVICE_PREFIX}/update`, payload)
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to update plant')
         CacheUtility.delete('plants:all')
         await this.fetchAllPlants()
@@ -61,7 +61,7 @@ class PlantServiceImpl {
     async updatePlantColocation(plantCode, siblingPlantCodes) {
         if (!plantCode?.trim()) throw new Error('Plant code is required')
         const siblings = Array.isArray(siblingPlantCodes) ? siblingPlantCodes : []
-        const { res, json } = await APIUtility.post(`/${SERVICE_PREFIX}/update-colocation`, {
+        const { res, json } = await APIService.post(`/${SERVICE_PREFIX}/update-colocation`, {
             plantCode,
             siblingPlantCodes: siblings
         })
@@ -75,7 +75,7 @@ class PlantServiceImpl {
     async updatePlantManagers(plantCode, managerUserIds) {
         if (!plantCode?.trim()) throw new Error('Plant code is required')
         const payload = Array.isArray(managerUserIds) ? managerUserIds : []
-        const { res, json } = await APIUtility.post(`/${SERVICE_PREFIX}/update-managers`, {
+        const { res, json } = await APIService.post(`/${SERVICE_PREFIX}/update-managers`, {
             managerUserIds: payload,
             plantCode
         })
@@ -87,14 +87,14 @@ class PlantServiceImpl {
     /** Deletes a plant and refreshes the cache. */
     async deletePlant(plantCode) {
         if (!plantCode) throw new Error('Plant code is required')
-        const { res, json } = await APIUtility.post(`/${SERVICE_PREFIX}/delete`, { plantCode })
+        const { res, json } = await APIService.post(`/${SERVICE_PREFIX}/delete`, { plantCode })
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to delete plant')
         await this.fetchAllPlants()
         return true
     }
     /** Fetches all regions from the API and updates the local cache. */
     async fetchRegions() {
-        const { res, json } = await APIUtility.post('/region-service/fetch-regions')
+        const { res, json } = await APIService.post('/region-service/fetch-regions')
         if (!res.ok) throw new Error(json?.error || 'Failed to fetch regions')
         const data = json?.data ?? []
         this.allRegions = data
@@ -105,7 +105,7 @@ class PlantServiceImpl {
         if (!regionCode) throw new Error('Region code is required')
         const region = this.getRegionByCode(regionCode)
         if (region) return region
-        const { res, json } = await APIUtility.post('/region-service/fetch-region-by-code', { regionCode })
+        const { res, json } = await APIService.post('/region-service/fetch-region-by-code', { regionCode })
         if (!res.ok) throw new Error(json?.error || 'Failed to fetch region')
         const data = json?.data ?? null
         return data ? Region.fromRow(data) : null
@@ -119,7 +119,7 @@ class PlantServiceImpl {
     async createRegion(regionCode, regionName, type) {
         if (!regionCode?.trim() || !regionName?.trim()) throw new Error('Region code and name are required')
         if (!type || !['Concrete', 'Aggregate', 'Office'].includes(type)) throw new Error('Region type is invalid')
-        const { res, json } = await APIUtility.post('/region-service/create', { regionCode, regionName, type })
+        const { res, json } = await APIService.post('/region-service/create', { regionCode, regionName, type })
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to create region')
         await this.fetchRegions()
         return true
@@ -130,7 +130,7 @@ class PlantServiceImpl {
         if (!regionCode?.trim() || !regionName?.trim()) throw new Error('Region code and name are required')
         const payload = { plantCodes, plantDistricts, regionCode, regionName }
         if (type && ['Concrete', 'Aggregate', 'Office'].includes(type)) payload.type = type
-        const { res, json } = await APIUtility.post('/region-service/update', payload)
+        const { res, json } = await APIService.post('/region-service/update', payload)
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to update region')
         await this.fetchRegions()
         return true
@@ -138,7 +138,7 @@ class PlantServiceImpl {
     /** Deletes a region and refreshes the cache. */
     async deleteRegion(regionCode) {
         if (!regionCode) throw new Error('Region code is required')
-        const { res, json } = await APIUtility.post('/region-service/delete', { regionCode })
+        const { res, json } = await APIService.post('/region-service/delete', { regionCode })
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to delete region')
         await this.fetchRegions()
         return true
@@ -151,7 +151,7 @@ class PlantServiceImpl {
         const maxAttempts = 3
         while (attempt < maxAttempts) {
             try {
-                const { res, json } = await APIUtility.post('/region-service/fetch-region-plants', { regionCode })
+                const { res, json } = await APIService.post('/region-service/fetch-region-plants', { regionCode })
                 if (res && res.ok) {
                     const data = json?.data ?? []
                     return data.map((row) => ({
@@ -172,7 +172,7 @@ class PlantServiceImpl {
     /** Fetches all regions that contain a specific plant code. */
     async fetchRegionsByPlantCode(plantCode) {
         if (!plantCode) throw new Error('Plant code is required')
-        const { res, json } = await APIUtility.post('/region-service/fetch-regions-by-plant-code', { plantCode })
+        const { res, json } = await APIService.post('/region-service/fetch-regions-by-plant-code', { plantCode })
         if (!res.ok) throw new Error(json?.error || 'Failed to fetch regions by plant code')
         const data = json?.data ?? []
         return data.map((row) => Region.fromRow(row))

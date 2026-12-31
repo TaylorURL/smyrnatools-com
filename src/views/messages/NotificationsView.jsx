@@ -9,11 +9,11 @@ import ConversationSidebar from '../../components/messages/ConversationSidebar'
 import EmptyThreadPane from '../../components/messages/EmptyThreadPane'
 import MessagesPageHeader from '../../components/messages/MessagesPageHeader'
 import ReplyBar from '../../components/messages/ReplyBar'
-import { resolveAttachmentView } from '../../constants/messages/NotificationsConstants'
 import { useIsMobile } from '../../hooks/devices/useIsMobile'
 import { useConfirm } from '../../hooks/dialogs/useConfirm'
 import { useSharedMessages } from '../../hooks/messages/useSharedMessages'
 import { UserService } from '../../services/users/UserService'
+import { resolveAttachmentView } from '../../utils/messages/MessageDisplayUtility'
 
 /** The inbox: conversations on the left, the open thread on the right (one at a time on phones).
  *  The parts live in `src/components/messages/`. */

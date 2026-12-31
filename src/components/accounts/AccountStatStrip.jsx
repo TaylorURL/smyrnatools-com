@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { formatAccountAge, formatJoinedDate, formatRelativeTime } from '../../constants/accounts/MyAccountConstants'
+import { formatAccountAge, formatJoinedDate, formatRelativeTime } from '../../utils/accounts/AccountDisplayUtility'
 import { Stat, StatGroup } from '../layout/Panel'
 
 /** Six-cell snapshot of the account under the header. A cell shows a hint line only when it

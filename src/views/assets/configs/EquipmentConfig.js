@@ -1,5 +1,5 @@
+import AssetCleanupService from '../../../services/assets/AssetCleanupService'
 import { EquipmentService } from '../../../services/equipment/EquipmentService'
-import CleanupUtility from '../../../utils/assets/CleanupUtility'
 import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
 import VerifiedUtility from '../../../utils/verifications/VerifiedUtility'
@@ -276,7 +276,8 @@ const EquipmentConfig = {
     tableName: 'heavy_equipment',
 
     verification: {
-        cleanupCheck: (items) => CleanupUtility.verificationCheck(items, EquipmentService.updateEquipment, 'equipment'),
+        cleanupCheck: (items) =>
+            AssetCleanupService.verificationCheck(items, EquipmentService.updateEquipment, 'equipment'),
         getFieldValues: (item) => ({
             lastServiceDate: item.lastServiceDate || null,
             make: item.make || item.equipmentMake || '',

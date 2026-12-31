@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react'
 
-import { ATTACHMENT_ICONS, resolveAttachmentView } from '../../constants/messages/NotificationsConstants'
+import { ATTACHMENT_ICONS } from '../../constants/messages/NotificationsConstants'
 import DateUtility from '../../utils/dates/DateUtility'
+import { resolveAttachmentView } from '../../utils/messages/MessageDisplayUtility'
 import UserAvatar from '../users/UserAvatar'
 
 /** One ruled block of the panel: its title, an optional count and the content. */

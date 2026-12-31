@@ -10,8 +10,8 @@ import {
     registerJwtRefresher,
     updateSession
 } from '../../services/auth/SessionService'
+import APIService, { SESSION_INVALID_EVENT } from '../../services/network/APIService'
 import { getBrowserMetadata } from '../../utils/devices/BrowserUtility'
-import APIUtility, { SESSION_INVALID_EVENT } from '../../utils/network/APIUtility'
 
 const AUTH_FUNCTION = '/auth-service'
 
@@ -27,7 +27,7 @@ const VISIBILITY_PROBE_THROTTLE_MS = 5 * 60 * 1000
 // suggest they were wrong, nor repeat the browser's "Failed to fetch" or "Load failed".
 const UNREACHED_SERVER_MESSAGE = 'We could not reach the server. Check your connection and try again.'
 
-/** Whether the server answered at all: `APIUtility` returns status 0 once its retries are spent on a request that
+/** Whether the server answered at all: `APIService` returns status 0 once its retries are spent on a request that
  *  never made the network, and an offline browser never sent one. Same test as the JWT refresher and `whoami`. */
 function serverAnswered(res) {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return false
@@ -69,7 +69,7 @@ async function refreshJwtIfPossible() {
     const sessionId = getSessionId()
     const path = sessionId ? `${AUTH_FUNCTION}/refresh-token` : `${AUTH_FUNCTION}/restore-session`
     try {
-        const { json, res } = await APIUtility.post(path, sessionId ? { sessionId, userId } : { userId })
+        const { json, res } = await APIService.post(path, sessionId ? { sessionId, userId } : { userId })
         const reachedServer = res.status !== 0
         if (!res.ok || !json?.jwt) return { reachedServer, refreshed: false }
         applyJwt(json.jwt, json.expiresIn)
@@ -91,7 +91,7 @@ async function whoami() {
     if (!hasMemory && !hasCookie) return WHOAMI_NO_SESSION
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return WHOAMI_UNREACHABLE
     try {
-        const { json, res } = await APIUtility.post(`${AUTH_FUNCTION}/whoami`)
+        const { json, res } = await APIService.post(`${AUTH_FUNCTION}/whoami`)
         if (res.status === 0) return WHOAMI_UNREACHABLE
         if (!res.ok || !json?.userId) return WHOAMI_NO_SESSION
         return { reachedServer: true, userId: json.userId }
@@ -139,7 +139,7 @@ export function AuthProvider({ children }) {
         if (!userId) return endRestoreSignedOut()
         updateSession({ userId })
         try {
-            const { json, res } = await APIUtility.post(`${AUTH_FUNCTION}/restore-session`, { userId })
+            const { json, res } = await APIService.post(`${AUTH_FUNCTION}/restore-session`, { userId })
             // Status 0 means the request never reached the network, not that the server said no.
             if (res.status === 0) return holdRestoreForRetry()
             if (json.success && json.user) {
@@ -153,7 +153,7 @@ export function AuthProvider({ children }) {
             }
             return endRestoreSignedOut()
         } catch {
-            // `APIUtility.post` never throws, so an error here says nothing about the session; keep it.
+            // `APIService.post` never throws, so an error here says nothing about the session; keep it.
             return holdRestoreForRetry()
         }
     }, [endRestoreSignedOut, holdRestoreForRetry])
@@ -182,7 +182,7 @@ export function AuthProvider({ children }) {
         }
     }, [restoreSession])
 
-    // APIUtility fires this on a 401 or when there are no credentials. Drop the user so the app
+    // APIService fires this on a 401 or when there are no credentials. Drop the user so the app
     // shows sign-in and background polling stops.
     useEffect(() => {
         const handleSessionInvalid = () => {
@@ -254,7 +254,7 @@ export function AuthProvider({ children }) {
     const loadUserProfile = useCallback(async (userId) => {
         if (!userId) return
         try {
-            const { json } = await APIUtility.post(`${AUTH_FUNCTION}/load-profile`, { userId })
+            const { json } = await APIService.post(`${AUTH_FUNCTION}/load-profile`, { userId })
             if (json.profile) {
                 setUser((cu) => ({ ...cu, profile: json.profile }))
             }
@@ -276,7 +276,7 @@ export function AuthProvider({ children }) {
             setLoading(true)
             try {
                 const { browser, os, device, userAgent } = getBrowserMetadata()
-                const { res, json } = await APIUtility.post(`${AUTH_FUNCTION}/sign-in`, {
+                const { res, json } = await APIService.post(`${AUTH_FUNCTION}/sign-in`, {
                     browser,
                     device,
                     email,
@@ -326,7 +326,7 @@ export function AuthProvider({ children }) {
             setLoading(true)
             try {
                 const { browser, os, device, userAgent } = getBrowserMetadata()
-                const { res, json } = await APIUtility.post(`${AUTH_FUNCTION}/sign-up`, {
+                const { res, json } = await APIService.post(`${AUTH_FUNCTION}/sign-up`, {
                     browser,
                     device,
                     email,
@@ -362,7 +362,7 @@ export function AuthProvider({ children }) {
         // Sign-out clears the cookies and deletes the session row. The sessionId in the body is only
         // needed in local development.
         const sessionId = getSessionId()
-        await APIUtility.post(`${AUTH_FUNCTION}/sign-out`, sessionId ? { sessionId } : undefined).catch(() => {})
+        await APIService.post(`${AUTH_FUNCTION}/sign-out`, sessionId ? { sessionId } : undefined).catch(() => {})
         clearAllSessionData()
         setUser(null)
         window.dispatchEvent(new CustomEvent('authSignOut'))
@@ -372,7 +372,7 @@ export function AuthProvider({ children }) {
         setError(null)
         setLoading(true)
         try {
-            const { res, json } = await APIUtility.post(`${AUTH_FUNCTION}/update-profile`, {
+            const { res, json } = await APIService.post(`${AUTH_FUNCTION}/update-profile`, {
                 firstName,
                 lastName,
                 plantCode,
@@ -395,7 +395,7 @@ export function AuthProvider({ children }) {
     /** Sets a new password. The current one is checked too, so a stolen cookie can't lock the owner
      *  out. */
     const updatePassword = useCallback(async (userId, newPassword, currentPassword) => {
-        const { res, json } = await APIUtility.post(`${AUTH_FUNCTION}/update-password`, {
+        const { res, json } = await APIService.post(`${AUTH_FUNCTION}/update-password`, {
             currentPassword,
             password: newPassword,
             userId
@@ -405,7 +405,7 @@ export function AuthProvider({ children }) {
     }, [])
     /** Server-side current-password verification — keeps hashes off the client. */
     const verifyPassword = useCallback(async (userId, currentPassword) => {
-        const { res, json } = await APIUtility.post(`${AUTH_FUNCTION}/verify-password`, { currentPassword, userId })
+        const { res, json } = await APIService.post(`${AUTH_FUNCTION}/verify-password`, { currentPassword, userId })
         if (!res.ok) throw new Error(json.error || 'Password verification failed')
         return true
     }, [])

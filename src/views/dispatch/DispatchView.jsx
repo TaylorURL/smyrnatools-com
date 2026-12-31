@@ -16,6 +16,7 @@ import TabFadeIn from '../../components/layout/TabFadeIn'
 import useDispatchFullScreen from '../../hooks/dispatch/useDispatchFullScreen'
 import useDispatchYard from '../../hooks/dispatch/useDispatchYard'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
+import APIService from '../../services/network/APIService'
 import {
     aujsState,
     compareTrucks,
@@ -35,7 +36,6 @@ import {
     YARD_LIMIT_MS,
     yardsByPlant
 } from '../../utils/dispatch/DispatchTimerUtility'
-import APIUtility from '../../utils/network/APIUtility'
 import DispatchStatisticsView from '../statistics/DispatchStatisticsView'
 
 const COLUMNS = ['Trucks in Rotation', 'In Yard', 'Delayed Operators', 'Status', 'Loaded per Hour']
@@ -77,7 +77,7 @@ function byPlantCode(a, b) {
 /** Saves the yard score's limit for everybody. The new value comes back to every open page on the feed row. */
 async function saveScoreMinutes(minutes) {
     try {
-        const { res } = await APIUtility.post('/dispatch-service/settings', { minutes, source: 'settings' })
+        const { res } = await APIService.post('/dispatch-service/settings', { minutes, source: 'settings' })
         return !!res?.ok
     } catch {
         return false
@@ -258,7 +258,7 @@ export default function DispatchView() {
                 : truck.last_plant_code || mixerInfo.get(truck.mixer_id)?.assignedPlant
             const code = String(plant || '').toUpperCase()
             if (!code) continue
-            if (!groups.has(code)) groups.set(code, { transitTrucks: [], over: 0, trucks: [] })
+            if (!groups.has(code)) groups.set(code, { over: 0, transitTrucks: [], trucks: [] })
             const g = groups.get(code)
             if (inTransit) {
                 g.transitTrucks.push(truck)

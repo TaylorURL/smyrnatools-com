@@ -1,7 +1,7 @@
-import { UserService } from '../../services/users/UserService'
-import { hasNoOperator } from './BaseAssetUtility'
-import ValidationUtility from '../validations/ValidationUtility'
-import VerifiedUtility from '../verifications/VerifiedUtility'
+import { UserService } from '../users/UserService'
+import { hasNoOperator } from '../../utils/assets/BaseAssetUtility'
+import ValidationUtility from '../../utils/validations/ValidationUtility'
+import VerifiedUtility from '../../utils/verifications/VerifiedUtility'
 
 /** An asset row with the fields these checks read; other columns vary by type. */
 interface FleetItem {
@@ -54,7 +54,7 @@ function getFieldValue(item: FleetItem, fieldType: 'make' | 'model' | 'year') {
 
 /** Fixes asset rows that break the app's rules, using the caller's update function so history
  *  records it. Returns how many were fixed; one failure doesn't stop the rest. */
-class CleanupUtility {
+class AssetCleanupService {
     /** Clears a "0" operator, and sets Active assets with no operator to Spare. */
     static async cleanupNullOperators(
         items: FleetItem[] | null,
@@ -120,7 +120,7 @@ class CleanupUtility {
             if (!VerifiedUtility.isVerified(item.updatedLast, item.updatedAt, item.updatedBy)) {
                 return false
             }
-            return CleanupUtility._getVerificationIssues(item, assetType, operators).length > 0
+            return AssetCleanupService._getVerificationIssues(item, assetType, operators).length > 0
         })
         if (invalidItems.length === 0) {
             return { fixed: 0, invalidItems: [], total: 0 }
@@ -143,7 +143,7 @@ class CleanupUtility {
             fixed,
             invalidItems: invalidItems.map((item) => ({
                 id: item.id,
-                issues: CleanupUtility._getVerificationIssues(item, assetType, operators),
+                issues: AssetCleanupService._getVerificationIssues(item, assetType, operators),
                 number: item.truckNumber || item.truck_number || 'Unknown'
             })),
             total: invalidItems.length
@@ -184,4 +184,4 @@ class CleanupUtility {
         return issues
     }
 }
-export default CleanupUtility
+export default AssetCleanupService

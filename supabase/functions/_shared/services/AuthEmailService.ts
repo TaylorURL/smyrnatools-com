@@ -11,11 +11,7 @@ export async function isEmailTaken(supabase: any, userId: string, email: string)
 
 /** Gives the user this email unless another account has it. It looks again after the write, so two accounts asking
  *  at the same moment never both keep it. */
-export async function changeEmail(
-    supabase: any,
-    userId: string,
-    email: string
-): Promise<'failed' | 'saved' | 'taken'> {
+export async function changeEmail(supabase: any, userId: string, email: string): Promise<'failed' | 'saved' | 'taken'> {
     if (await isEmailTaken(supabase, userId, email)) return 'taken'
     const { data: before } = await supabase.from(USERS_TABLE).select('email').eq('id', userId).maybeSingle()
     if (!before) return 'failed'

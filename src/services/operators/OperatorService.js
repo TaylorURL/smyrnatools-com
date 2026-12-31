@@ -1,18 +1,18 @@
 import { Operator } from '../../models/operators/Operator'
 import { OperatorHistory } from '../../models/operators/OperatorHistory'
+import { filterByRegionCodes, getDuplicateFieldValues } from '../../utils/assets/BaseAssetUtility'
+import ValidationUtility from '../../utils/validations/ValidationUtility'
 import {
     apiPost,
     apiPostOrThrow,
     apiPostRequireSuccess,
     fetchAllCountsFromTable,
-    fetchStatusHistoryMap,
-    filterByRegionCodes,
-    getDuplicateFieldValues
-} from '../../utils/assets/BaseAssetUtility'
-import ValidationUtility from '../../utils/validations/ValidationUtility'
+    fetchStatusHistoryMap
+} from '../assets/AssetRequestService'
 import { Database } from '../database/DatabaseService'
 import { MixerService } from '../mixers/MixerService'
 import { TractorService } from '../tractors/TractorService'
+import { UUIDService } from '../validations/UUIDService'
 
 const SERVICE_PREFIX = '/operator-service'
 /** Operators through the `operator-service` edge function, which checks access. `getAll...` and
@@ -64,8 +64,7 @@ class OperatorServiceImpl {
      *  caller cannot choose the identifier a new operator ends up with. */
     async createOperator(operator) {
         const op = operator instanceof Operator ? operator : new Operator(operator)
-        if (!(await ValidationUtility.isValidUUID(op.employeeId)))
-            op.employeeId = await ValidationUtility.generateUUID()
+        if (!(await UUIDService.isValidUUID(op.employeeId))) op.employeeId = await UUIDService.generateUUID()
         const json = await apiPostOrThrow(
             `${SERVICE_PREFIX}/create`,
             { operator: op.toApiFormat() },

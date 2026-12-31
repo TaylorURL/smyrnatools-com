@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import APIUtility from '../../utils/network/APIUtility'
+import APIService from '../../services/network/APIService'
 import LoginPanel, {
     FIELD_CLS,
     FIELD_INVALID_CLS,
@@ -29,7 +29,7 @@ function PasswordRecoveryView({ onBackToLogin }) {
         }
         setSubmitting(true)
         try {
-            const { res } = await APIUtility.post('/auth-service/reset-password', { email })
+            const { res } = await APIService.post('/auth-service/reset-password', { email })
             if (res.ok) {
                 setMessage('If an account exists for this email, a new password has been sent.')
             } else {

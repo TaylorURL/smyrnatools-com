@@ -87,11 +87,6 @@ export default function prerenderPlugin() {
     let base = '/'
     return {
         apply: 'build',
-        configResolved(config) {
-            outDir = config.build.outDir
-            base = config.base
-        },
-        name: 'smyrna-prerender',
         async closeBundle() {
             const file = join(outDir, 'index.html')
             const template = await readFile(file, 'utf8')
@@ -119,6 +114,11 @@ export default function prerenderPlugin() {
             } finally {
                 await ssrServer.close()
             }
-        }
+        },
+        configResolved(config) {
+            outDir = config.build.outDir
+            base = config.base
+        },
+        name: 'smyrna-prerender'
     }
 }

@@ -11,8 +11,8 @@ import { useAvailableRoles } from '../../hooks/roles/useAvailableRoles'
 import { useCurrentUserRoleWeight } from '../../hooks/roles/useCurrentUserRoleWeight'
 import { Database } from '../../services/database/DatabaseService'
 import { fetchManagerRecord } from '../../services/managers/ManagerDetailService'
+import APIService from '../../services/network/APIService'
 import { UserService } from '../../services/users/UserService'
-import APIUtility from '../../utils/network/APIUtility'
 import { PASSWORD_REQUIREMENT, ValidationUtility } from '../../utils/validations/ValidationUtility'
 import ManagerAssignmentCard from './detail/ManagerAssignmentCard'
 import ManagerBasicInfoCard from './detail/ManagerBasicInfoCard'
@@ -206,7 +206,7 @@ function ManagerDetailView({ managerId, onClose }) {
             })
             detailsSaved = true
             if (changingPassword) {
-                const { res: pwRes, json: pwJson } = await APIUtility.post('/auth-service/admin-update-password', {
+                const { res: pwRes, json: pwJson } = await APIService.post('/auth-service/admin-update-password', {
                     password,
                     userId: managerId
                 })

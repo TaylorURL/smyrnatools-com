@@ -1,7 +1,7 @@
 import Trailer from '../../models/trailers/Trailer'
-import { Database } from '../../services/database/DatabaseService'
-import { TrailerService } from '../../services/trailers/TrailerService'
-import { UserService } from '../../services/users/UserService'
+import { Database } from '../database/DatabaseService'
+import { UserService } from '../users/UserService'
+import { TrailerService } from './TrailerService'
 
 const VALID_TRAILER_TYPES = ['Cement', 'End Dump']
 

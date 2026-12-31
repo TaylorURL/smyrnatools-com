@@ -137,7 +137,7 @@ const reportPrimaryFailure = async () => {
 }
 
 /** `fetch` that resends once on the fallback only when the custom domain is shown down, so a request that
- *  reached the server is never sent twice. `Request` objects pass through: Supabase and APIUtility send strings. */
+ *  reached the server is never sent twice. `Request` objects pass through: Supabase and APIService send strings. */
 const failoverFetch = async (input, init) => {
     const url = input instanceof URL ? input.href : input
     if (!isOnPrimary(url)) return fetch(input, init)

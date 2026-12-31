@@ -6,8 +6,8 @@ from reportlab.lib.pagesizes import LETTER
 from reportlab.lib.units import inch
 from reportlab.platypus import SimpleDocTemplate
 
-from training_packets.DistrictManagerPacket import DISTRICT_MANAGER
-from training_packets.GeneralManagerPacket import GENERAL_MANAGER
+from training_packets.DistrictManagerPacketUtility import DISTRICT_MANAGER
+from training_packets.GeneralManagerPacketUtility import GENERAL_MANAGER
 from training_packets.PacketSectionUtility import (
     build_acknowledgement,
     build_at_a_glance,
@@ -19,8 +19,8 @@ from training_packets.PacketSectionUtility import (
     build_welcome,
 )
 from training_packets.PageChromeUtility import cover_page, page_chrome_factory
-from training_packets.PlantManagerPacket import PLANT_MANAGER
-from training_packets.ShopManagerPacket import SHOP_MANAGER
+from training_packets.PlantManagerPacketUtility import PLANT_MANAGER
+from training_packets.ShopManagerPacketUtility import SHOP_MANAGER
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = REPO_ROOT / "training"

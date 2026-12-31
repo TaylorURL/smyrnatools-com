@@ -1,17 +1,19 @@
 import {
+    normalizeSeverity,
+    resolveEntityId,
+    toSnakeCase,
+    uppercaseVin as uppercaseVinHelper
+} from '../../utils/assets/BaseAssetUtility'
+import { ValidationUtility } from '../../utils/validations/ValidationUtility'
+import {
     apiPostOrThrow,
     apiPostRequireSuccess,
     fetchAllCountsFromTable,
     fetchAllOpenIssueCountsFromTable,
     fetchWithDetailsBase,
-    normalizeSeverity,
     requireUserId,
-    resolveEntityId,
-    resolveUserIdOrAnonymous,
-    toSnakeCase,
-    uppercaseVin as uppercaseVinHelper
-} from '../../utils/assets/BaseAssetUtility'
-import { ValidationUtility } from '../../utils/validations/ValidationUtility'
+    resolveUserIdOrAnonymous
+} from './AssetRequestService'
 
 /** The fields of `entity` that differ from the record it was edited from, so a save can't undo a newer change to a
  *  field nobody touched here. All of them when that record isn't given. */

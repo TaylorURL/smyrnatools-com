@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react'
 import { AUTH_FUNCTION } from '../../constants/accounts/MyAccountConstants'
 import { getSessionUserId } from '../../services/auth/SessionService'
 import { Database } from '../../services/database/DatabaseService'
+import APIService from '../../services/network/APIService'
 import { UserService } from '../../services/users/UserService'
 import { getBrowserName, getDeviceType, getOSName } from '../../utils/devices/BrowserUtility'
-import APIUtility from '../../utils/network/APIUtility'
 
 /** Loads the account page once: profile, role, allowed regions and sessions. Once regions load, it
  *  saves the user's region again, or the first allowed one if theirs is no longer allowed. */
@@ -95,7 +95,7 @@ export function useMyAccountLoad({ preferences, updatePreferences, userId }) {
                         else sessionsByDevice[key] = sess
                     }
                     for (const dupId of duplicates) {
-                        await APIUtility.post(`${AUTH_FUNCTION}/delete-session`, { sessionId: dupId }).catch(() => {})
+                        await APIService.post(`${AUTH_FUNCTION}/delete-session`, { sessionId: dupId }).catch(() => {})
                     }
                 }
                 // Find this device's session row; if no device matches, use the most recently

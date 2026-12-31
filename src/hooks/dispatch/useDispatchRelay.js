@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-import APIUtility from '../../utils/network/APIUtility'
+import APIService from '../../services/network/APIService'
 
 const SNAPSHOT_TYPE = 'smyrna-dispatch-snapshot'
 const ACK_TYPE = 'smyrna-dispatch-ack'
@@ -34,7 +34,7 @@ export default function useDispatchRelay(userId) {
                     payload.loadedGuessed = data.loadedGuessed
                 if (aujs && !data.status && Array.isArray(data.orders)) payload.orders = data.orders
                 if (aujs && !data.status && Array.isArray(data.tickets)) payload.tickets = data.tickets
-                const { res, json } = await APIUtility.post('/dispatch-service/feed', payload)
+                const { res, json } = await APIService.post('/dispatch-service/feed', payload)
                 reply(!!res?.ok, Array.isArray(json?.watch) ? json.watch : undefined)
             } catch {
                 reply(false)

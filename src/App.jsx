@@ -21,8 +21,8 @@ import { useThemeMode } from './hooks/themes/useThemeMode'
 import { useTutorial } from './hooks/tutorials/useTutorial'
 import { useVersionCheck } from './hooks/versions/useVersionCheck'
 import { getSessionUserId } from './services/auth/SessionService'
+import { NetworkService } from './services/network/NetworkService'
 import { importChunk, lazyWithRecovery } from './utils/network/ChunkRecoveryUtility'
-import { NetworkUtility } from './utils/network/NetworkUtility'
 import FrontDoorView from './views/auth/FrontDoorView'
 import LoginView from './views/auth/LoginView'
 
@@ -229,7 +229,7 @@ function AppContent() {
     )
     const handleRetryConnection = useCallback(async () => {
         if (!navigator.onLine) return
-        const ok = await NetworkUtility.checkConnection()
+        const ok = await NetworkService.checkConnection()
         if (ok) {
             onlineStreakRef.current = 0
             offlineStreakRef.current = 0
@@ -239,7 +239,7 @@ function AppContent() {
     }, [onlineStreakRef, offlineStreakRef, offlineSinceRef])
     const handleReloadIfOnline = useCallback(async () => {
         if (!navigator.onLine) return
-        const ok = await NetworkUtility.checkConnection()
+        const ok = await NetworkService.checkConnection()
         if (ok) {
             onlineStreakRef.current = 0
             offlineStreakRef.current = 0

@@ -15,7 +15,11 @@ export async function saveOneAtATime(
     now: Date,
     save: (lastSavedAt: string | null) => Promise<Response>
 ): Promise<Response> {
-    const { data: feed, error: readError } = await supabase.from('dispatch_feed').select(column).eq('id', 1).maybeSingle()
+    const { data: feed, error: readError } = await supabase
+        .from('dispatch_feed')
+        .select(column)
+        .eq('id', 1)
+        .maybeSingle()
     if (readError || !feed) return errorResponse('Could not read the dispatch feed', headers, 500)
     const lastSavedAt: string | null = feed[column] ?? null
     const skipped = () => jsonResponse({ ok: true, skipped: true }, headers)
