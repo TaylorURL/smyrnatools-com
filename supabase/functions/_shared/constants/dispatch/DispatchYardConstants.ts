@@ -26,8 +26,12 @@ export const JOB_STOP_MS = 8 * 60_000
 /** Samsara moves a truck on one job between the house numbers around it. Numbers this close on one street are
  *  one job site. */
 export const SAME_SITE_NUMBERS = 20
+/** A truck nobody saw leave is taken to be on its way to the job until its ticket is this old. */
+export const OUTBOUND_MS = 75 * 60_000
 /** Past this long without a reading, a truck may have been to its job unseen. */
 export const MISSED_TRIP_MS = 10 * 60_000
+/** Past this long without a reading, a truck on its way back may have loaded and left again unseen. */
+export const MISSED_LOAD_MS = 30 * 60_000
 
 /** Degrees, about 10 m: a truck already in a shop's area leaves it only once this far out, so a parked
  *  truck whose GPS drifts over the edge stays put. */

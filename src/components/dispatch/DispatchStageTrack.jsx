@@ -3,7 +3,7 @@ import React from 'react'
 import { STAGE_FILL_CLS, STAGE_INK_CLS } from '../../constants/dispatch/DispatchStageConstants'
 import { STAGE_LABELS } from '../../utils/dispatch/DispatchTimerUtility'
 
-const TRACK = ['idle', 'ticketed', 'loading', 'slumping', 'road', 'site']
+const TRACK = ['idle', 'ticketed', 'loading', 'slumping', 'toJob', 'site']
 
 function dotClass(index, current) {
     if (index === current) return `h-2.5 w-2.5 ${STAGE_FILL_CLS[TRACK[index]]}`

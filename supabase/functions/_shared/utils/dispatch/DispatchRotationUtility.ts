@@ -1,9 +1,9 @@
 // @ts-ignore
-import { NEW_TRIP_MS, TICKET_READ_MS } from '../../constants/dispatch/DispatchYardConstants.ts'
+import { NEW_TRIP_MS, OUTBOUND_MS, TICKET_READ_MS } from '../../constants/dispatch/DispatchYardConstants.ts'
 // @ts-ignore
 import type { PlantLoads } from '../../models/dispatch/DispatchSchedule.ts'
 // @ts-ignore
-import type { YardStay } from '../../models/dispatch/DispatchYard.ts'
+import type { RoadLeg, YardRow, YardStay } from '../../models/dispatch/DispatchYard.ts'
 // @ts-ignore
 import { sameLocalDay } from './DispatchClockUtility.ts'
 // @ts-ignore
@@ -59,4 +59,32 @@ export function leftWithoutLoad(
     if (!left || Date.parse(aujsReadAt) - left.last < TICKET_READ_MS) return false
     const ticketed = loadTimes.get(truckNumber(truckName))
     return !ticketed || (left.before !== null && ticketed <= left.before)
+}
+
+/** True when today's yard stays show a truck setting out on the trip its last ticket is for. A stay still open
+ *  is one it left at this very reading. */
+function sawLeave(row: YardRow, stays: YardStay[], loadTimes: Map<string, number>): boolean {
+    if (!stays.length) return false
+    const left = departures(stays)
+    const ticketed = loadTimes.get(truckNumber(row.truck_name))
+    return !left || !ticketed || left.last + NEW_TRIP_MS >= ticketed
+}
+
+/** Which way a truck out of the yards is headed, `empty` when it has no load. What its readings show stands. When
+ *  nobody saw it leave, as after a night with no feed, its last ticket today tells at every reading: out to the
+ *  job while that is recent, then back. With no ticket it is empty if it set out from a yard, or on its way in to
+ *  one if it did not. Null until AUJS has been read today. */
+export function settledLeg(
+    row: YardRow,
+    stays: YardStay[],
+    loadTimes: Map<string, number>,
+    aujsReadAt: string | null,
+    now: Date
+): RoadLeg | null {
+    if (leftWithoutLoad(row.truck_name, stays, loadTimes, aujsReadAt, now)) return 'empty'
+    if (row.road_leg === 'to_plant' || (row.road_leg && sawLeave(row, stays, loadTimes))) return row.road_leg
+    if (!loadTimes.size || !aujsReadAt || !sameLocalDay(aujsReadAt, now)) return row.road_leg ?? null
+    const ticketed = loadTimes.get(truckNumber(row.truck_name))
+    if (!ticketed) return row.last_plant_code ? 'empty' : 'to_plant'
+    return now.getTime() - ticketed < OUTBOUND_MS ? 'to_job' : 'to_plant'
 }

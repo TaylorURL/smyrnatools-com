@@ -2,6 +2,7 @@
 import {
     JOB_STOP_MS,
     MAX_LOCATION_LAG_MS,
+    MISSED_LOAD_MS,
     MISSED_TRIP_MS,
     NO_SIGNAL_MS,
     NOT_A_SITE_PATTERN,
@@ -75,15 +76,18 @@ function isSameSite(a: string | null, b: string): boolean {
 }
 
 /** Which way a truck out of the yards is headed: to its job from when it leaves the yard, and back to a plant
- *  once it has stood at one address long enough to have been on the job. Null when it was not followed from
- *  the yard, so nobody can tell. */
+ *  once it has stood at one address long enough to have been on the job. Null when no readings show it: it was not
+ *  followed from the yard, was lost on its way out, or left empty. Its tickets then tell (`settledLeg`). */
 function roadLeg(prev: YardRow | undefined, now: Date): RoadLeg | null {
-    if (!prev || now.getTime() - Date.parse(prev.updated_at) >= MISSED_TRIP_MS) return null
+    if (!prev || prev.road_leg === 'empty') return null
+    const lost = now.getTime() - Date.parse(prev.updated_at)
+    if (prev.road_leg === 'to_plant') return lost < MISSED_LOAD_MS ? 'to_plant' : null
+    if (lost >= MISSED_TRIP_MS) return null
     // A long road with no house numbers keeps one address while a truck drives it, so it must be standing too.
     if (prev.site_since && !prev.is_moving && now.getTime() - Date.parse(prev.site_since) >= JOB_STOP_MS) {
         return 'to_plant'
     }
-    return prev.in_yard || prev.road_leg === 'empty' ? 'to_job' : (prev.road_leg ?? null)
+    return prev.in_yard || prev.road_leg === 'to_job' ? 'to_job' : null
 }
 
 /** The next state of one mixer. In a yard, its stay runs from when it rolled in, or from when its
@@ -159,7 +163,8 @@ export function nextRow(
         engine_off_since: offSince,
         engine_on: vehicle.engineOn,
         in_yard: !!plantCode,
-        last_plant_code: plantCode || prevToday?.last_plant_code || null,
+        // A truck that was in a yard at the last reading of an earlier day set out from there.
+        last_plant_code: plantCode || prevToday?.last_plant_code || (prev?.in_yard ? prev.plant_code : null),
         is_moving: vehicle.isMoving,
         location_at: vehicle.locationTime ? new Date(vehicle.locationTime).toISOString() : null,
         location_label: vehicle.address || vehicle.placeName || null,

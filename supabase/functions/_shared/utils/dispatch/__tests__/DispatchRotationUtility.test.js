@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { lastLoadTimes, leftWithoutLoad } from '../DispatchRotationUtility.ts'
+import { lastLoadTimes, leftWithoutLoad, settledLeg } from '../DispatchRotationUtility.ts'
 
 const at = (time) => `2026-01-05T${time}:00-06:00`
 const NOW = new Date(at('14:00'))
@@ -50,5 +50,30 @@ describe('leftWithoutLoad', () => {
     it('matches West Texas trucks that Samsara writes with a leading 9', () => {
         const times = lastLoadTimes({ 14115: { trucks: { 5478: at('11:05') } } }, null, NOW)
         expect(leftWithoutLoad('VUL95478', [stay('11:00', '11:30')], times, at('13:59'), NOW)).toBe(false)
+    })
+})
+
+describe('settledLeg', () => {
+    const loads = lastLoadTimes({ 405: { trucks: { 7: at('13:30'), 8: at('11:00') } } }, null, NOW)
+    const leg = (name, { from = '405', saved = null, stays = [], times = loads } = {}) =>
+        settledLeg({ last_plant_code: from, road_leg: saved, truck_name: name }, stays, times, at('13:59'), NOW)
+
+    it('tells the way of a truck nobody saw leave by its last ticket', () => {
+        expect(leg('BAY7')).toBe('to_job')
+        expect(leg('BAY8')).toBe('to_plant')
+        expect(leg('BAY9')).toBe('empty')
+        expect(leg('BAY9', { from: null })).toBe('to_plant')
+        expect(leg('BAY9', { times: new Map() })).toBe(null)
+    })
+
+    it('turns a truck it only took to be headed out back once its ticket is old', () => {
+        expect(leg('BAY8', { saved: 'to_job' })).toBe('to_plant')
+        expect(leg('BAY8', { saved: 'to_job', stays: [stay('08:00', '08:30')] })).toBe('to_plant')
+    })
+
+    it('keeps the way of a truck it saw leave', () => {
+        expect(leg('BAY8', { saved: 'to_job', stays: [stay('10:50', '11:20')] })).toBe('to_job')
+        expect(leg('BAY8', { saved: 'to_job', stays: [stay('13:40', null)] })).toBe('to_job')
+        expect(leg('BAY7', { saved: 'to_plant' })).toBe('to_plant')
     })
 })
