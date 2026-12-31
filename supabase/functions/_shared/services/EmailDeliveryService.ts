@@ -9,6 +9,20 @@ import { filterRecipients, getDebugWhitelist, normalizeRecipients } from '../uti
 
 const MAILERSEND_API_URL = 'https://api.mailersend.com/v1/email'
 
+/** What MailerSend did with an email it answered 2xx for. It accepts an email it will not send too: with an
+ *  `x-send-paused` header while the account is paused, or with a warning when every recipient is suppressed. */
+async function readAcceptance(response: Response): Promise<{ held: string | null; messageId: string | null }> {
+    const messageId = response.headers.get('x-message-id')
+    if (response.headers.get('x-send-paused') === 'true') {
+        return { held: 'MailerSend has paused sending for this account', messageId }
+    }
+    const body = await response.json().catch(() => null)
+    const suppressed = (body?.warnings ?? []).find((w: any) => w?.type === 'ALL_SUPPRESSED')
+    if (!suppressed) return { held: null, messageId }
+    const reasons = (suppressed.recipients ?? []).flatMap((r: any) => r?.reasons ?? [])
+    return { held: `MailerSend is not sending to this address: ${[...new Set(reasons)].join(', ')}`, messageId }
+}
+
 /** Sends one email through MailerSend, removing addresses repeated across to, cc and bcc, which
  *  MailerSend rejects. */
 export async function sendEmail({
@@ -84,6 +98,11 @@ export async function sendEmail({
         console.error(`MailerSend error (${response.status}):`, errorBody)
         return { success: false, sent: false, reason: `MailerSend ${response.status}` }
     }
+    const { held, messageId } = await readAcceptance(response)
+    if (held) {
+        console.error(`MailerSend held email ${messageId}: ${held}`)
+        return { success: false, sent: false, reason: held }
+    }
 
     return { success: true, sent: true, recipients: { to: toList.length, cc: ccList.length, bcc: bccList.length } }
 }
@@ -155,11 +174,17 @@ export async function handleSendEmail(req: Request, headers: Record<string, stri
             console.error(`MailerSend error (${response.status}):`, errorBody)
             return errorResponse('Failed to send email', headers, 502, { mailerStatus: response.status })
         }
+        const { held, messageId } = await readAcceptance(response)
+        if (held) {
+            console.error(`MailerSend held email ${messageId}: ${held}`)
+            return jsonResponse({ success: false, sent: false, reason: held, messageId }, headers, 200)
+        }
 
         return jsonResponse(
             {
                 success: true,
                 sent: true,
+                messageId,
                 recipients: { to: toList.length, cc: ccList.length, bcc: bccList.length },
                 debug: debugMode
             },
