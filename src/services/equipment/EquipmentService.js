@@ -30,7 +30,6 @@ const base = createAssetService({
     servicePrefix: '/equipment-service'
 })
 
-/** Heavy equipment CRUD, history, comments, issues, and verification service. */
 export const EquipmentService = {
     ...base,
     createEquipment(equipment, userId) {

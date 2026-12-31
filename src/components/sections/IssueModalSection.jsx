@@ -69,11 +69,19 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
     const openIssues = sortedIssues.filter((issue) => !issue.time_completed)
     const resolvedIssues = sortedIssues.filter((issue) => issue.time_completed)
 
+    // The panel keeps its place while the asset changes, so only the newest load of the asset now
+    // shown may fill it.
+    const shownItemRef = useRef(itemId)
+    const latestLoadRef = useRef(0)
     const fetchIssues = useCallback(async () => {
+        if (shownItemRef.current !== itemId) return
+        const load = ++latestLoadRef.current
+        const isLatest = () => latestLoadRef.current === load
         setIsLoading(true)
         setError(null)
         try {
             const fetchedIssues = await service.fetchIssues(itemId)
+            if (!isLatest()) return
             setIssues(Array.isArray(fetchedIssues) ? fetchedIssues : [])
             const userIds = new Set()
             fetchedIssues.forEach((issue) => {
@@ -90,14 +98,16 @@ function IssueModalSection({ itemId, itemNumber, itemType, onClose, service, dis
             }
             setUserNames((prev) => ({ ...prev, ...names }))
         } catch {
+            if (!isLatest()) return
             setError('Failed to load issues. Please try again.')
             setIssues([])
         } finally {
-            setIsLoading(false)
+            if (isLatest()) setIsLoading(false)
         }
     }, [itemId, service])
 
     useEffect(() => {
+        shownItemRef.current = itemId
         if (itemId) fetchIssues()
     }, [itemId, fetchIssues])
 

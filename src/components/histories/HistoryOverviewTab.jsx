@@ -8,7 +8,6 @@ import StatCardGrid from '../statistics/StatCardGrid'
 import UserLabel from '../users/UserLabel'
 import TimelineItem, { Timeline, TimelineSectionTitle } from './TimelineItem'
 
-/** Computes the status distribution (days and percentages) for the overview chart. */
 function computeStatusDistribution(allStatusPeriodsData, currentStatus, totalDaysSinceCreation) {
     if (allStatusPeriodsData.length === 0) {
         const fallbackDays = totalDaysSinceCreation > 0 ? totalDaysSinceCreation : 1
@@ -33,7 +32,6 @@ function computeStatusDistribution(allStatusPeriodsData, currentStatus, totalDay
     return { statusDaysMap, statusPercentages, totalShopDays }
 }
 
-/** Horizontal stacked bar and legend showing how status time was distributed. */
 function StatusDistributionBar({ statusPercentages }) {
     return (
         <div className="flex flex-col gap-3 rounded-card border border-border-light bg-bg-primary p-4">

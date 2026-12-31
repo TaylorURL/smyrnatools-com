@@ -34,8 +34,7 @@ const COMMENTS_TABLE = 'trailers_comments'
 const MAINTENANCE_TABLE = 'trailers_maintenance'
 const ID_KEY = 'trailer_id'
 const ORDER_BY = 'trailer_number'
-/** Columns whose changes are recorded as history entries on update.
- *  A field outside this list changes without leaving a history row. */
+/** A column outside this list changes without leaving a history row. */
 const DIFF_FIELDS = [
     'trailer_number',
     'assigned_plant',

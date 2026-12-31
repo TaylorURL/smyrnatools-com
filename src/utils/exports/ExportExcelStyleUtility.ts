@@ -16,7 +16,6 @@ interface FontStyle extends FontOptions {
     size: number
 }
 
-/** The horizontal placements the export builders ask for on a cell. */
 export type HorizontalAlignment = 'center' | 'left' | 'right'
 
 /** A single-color cell fill, in the pattern form ExcelJS expects. */
@@ -32,7 +31,6 @@ interface CellAlignment {
     vertical: 'middle'
 }
 
-/** One edge of a cell's border box. */
 interface BorderSide {
     color: { argb: string }
     style: 'medium' | 'thin'
@@ -46,7 +44,6 @@ interface CellBorders {
     top?: BorderSide
 }
 
-/** A styled run inside a rich-text cell value. */
 export interface RichTextRun {
     font?: FontStyle
     text: string

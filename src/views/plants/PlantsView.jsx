@@ -174,8 +174,6 @@ function PlantsView({ title = 'Plants' }) {
         setPlants(updatedPlants)
         setSelectedPlant(updatedPlants.find((p) => getPlantCode(p) === plantCode) || null)
     }
-    /** Patches the local plants array with a new manager list for one plant
-     *  so the row's count badge flips immediately when the modal saves. */
     const handleManagersSaved = (plantCode, managerIds) => {
         setPlants((prev) =>
             prev.map((p) => {

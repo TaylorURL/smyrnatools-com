@@ -4,7 +4,6 @@ import React, { memo, useRef, useState } from 'react'
 import { BACKGROUND_VIDEO_URLS } from '../../constants/media/MediaURLConstants'
 import { useAccentColor } from '../../hooks/themes/useAccentColor'
 
-/** Pool of background videos randomly selected on mount. */
 const BACKGROUND_VIDEOS = BACKGROUND_VIDEO_URLS
 const TRIM_END_SECONDS = 10
 
@@ -22,8 +21,7 @@ function initialVideoIndex() {
         documentChoice = null
         return chosen
     }
-    // Nothing but the render itself runs in the prerender, and the clip is not
-    // its to pick: an empty source is what leaves the choice to the visit.
+    // The prerender leaves the source empty so each visit picks its own clip.
     if (typeof window === 'undefined') return null
     return Math.floor(Math.random() * BACKGROUND_VIDEOS.length)
 }

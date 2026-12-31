@@ -11,21 +11,18 @@ const SHOP_STATUS_LABELS = {
     waiting_for_shop: 'Waiting For Shop'
 }
 
-/** Resolves a plant code to its display name, falling back to the raw code. */
 function plantLabel(code, context) {
     if (!code) return ''
     const plant = context.plants?.find((p) => (p.plantCode ?? p.plant_code ?? p.code) === code)
     return plant?.plantName ?? plant?.plant_name ?? plant?.name ?? code
 }
 
-/** Resolves an operator employee id to their name (blank when unmatched). */
 function operatorLabel(employeeId, context) {
     if (!employeeId) return ''
     const operator = context.operators?.find((op) => (op.employeeId ?? op.employee_id) === employeeId)
     return operator?.name ?? ''
 }
 
-/** Resolves an assigned tractor id to its truck number (blank when unmatched). */
 function tractorLabel(tractorId, context) {
     if (!tractorId) return ''
     const tractor = context.tractors?.find((t) => t.id === tractorId)

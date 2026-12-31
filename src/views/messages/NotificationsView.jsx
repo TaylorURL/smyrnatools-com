@@ -70,12 +70,13 @@ function NotificationsView({ initialConversationId = null }) {
                 missing.map(async (id) => {
                     try {
                         names[id] = await UserService.getUserDisplayName(id)
-                    } catch {
-                        names[id] = 'Unknown'
+                    } catch (error) {
+                        console.error('Failed to load a display name:', error)
                     }
                 })
             )
-            if (!cancelled) setUserNames((prev) => ({ ...prev, ...names }))
+            // Setting nothing when every name failed keeps this from looping; the next message tries them again.
+            if (!cancelled && Object.keys(names).length) setUserNames((prev) => ({ ...prev, ...names }))
         }
         resolve()
         return () => {

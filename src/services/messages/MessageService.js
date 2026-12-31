@@ -21,14 +21,12 @@ async function resolveUserId(sessionId) {
 /** Messages between users, stored encrypted (read via `messages_decrypted`). Each side deletes
  *  separately, so a message one person deletes still shows for the other. */
 const MessageService = {
-    /** Soft-deletes a message for the recipient. */
     async deleteForRecipient(messageId) {
         if (!messageId) return
         const { error } = await Database.rpc('soft_delete_message_for_recipient', { p_message_id: messageId })
         if (error) console.error('Failed to soft-delete message (recipient):', error)
     },
 
-    /** Soft-deletes a message for the sender. */
     async deleteForSender(messageId) {
         if (!messageId) return
         const { error } = await Database.rpc('soft_delete_message_for_sender', { p_message_id: messageId })
@@ -112,7 +110,6 @@ const MessageService = {
             .sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`))
     },
 
-    /** Marks all unread inbox messages as read. */
     async markAllRead(userId) {
         const resolvedId = await resolveUserId(userId)
         if (!resolvedId) return
@@ -128,7 +125,6 @@ const MessageService = {
         return !error
     },
 
-    /** Marks all unread messages from a specific user as read. */
     async markConversationRead(userId, otherUserId) {
         const resolvedId = await resolveUserId(userId)
         if (!resolvedId || !otherUserId) return

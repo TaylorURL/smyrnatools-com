@@ -1,8 +1,8 @@
 import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import { UserPreferencesService } from '../preferences/UserPreferencesService'
 
-/** Page-wide cache of users' accent colours, sharing requests already running. `invalidate` clears
- *  an entry; subscribers hear about every change. */
+/** Page-wide cache of users' accent colours, sharing requests already running. A failed read is not kept, so the
+ *  next lookup asks again; subscribers hear about every change. */
 class UserAccentServiceClass {
     constructor() {
         this._cache = new Map()
@@ -31,7 +31,6 @@ class UserAccentServiceClass {
         return promise
     }
 
-    /** Resolves accents for many ids at once (single request). */
     async ensureMany(userIds) {
         const unique = [...new Set((userIds || []).filter(Boolean))]
         if (unique.length === 0) return {}
@@ -69,12 +68,8 @@ class UserAccentServiceClass {
         try {
             const map = await UserPreferencesService.getAccentColors(userIds)
             for (const id of userIds) this._cache.set(id, map[id] || DEFAULT_ACCENT_COLOR)
-        } catch {
-            for (const id of userIds) {
-                if (!this._cache.has(id)) this._cache.set(id, DEFAULT_ACCENT_COLOR)
-            }
-        }
-        this._notify()
+            this._notify()
+        } catch {}
     }
 
     _notify() {

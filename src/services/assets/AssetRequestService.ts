@@ -1,7 +1,7 @@
-import { describeReplaced } from '../../utils/assets/AssetChangeUtility'
 /** Requests every asset service shares. Table and column names are passed in, since asset tables differ only in
  *  names; count and history requests make one query for the whole id list. */
 
+import { describeReplaced } from '../../utils/assets/AssetChangeUtility'
 import {
     ensureDefaultCounts,
     filterByRegionCodes,

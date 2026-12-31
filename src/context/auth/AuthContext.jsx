@@ -42,8 +42,6 @@ function authError(message, reachedServer) {
     return err
 }
 
-/** Authentication context providing sign-in, sign-up, sign-out, session restoration,
- *  credential updates, and profile management to the entire component tree. */
 export const AuthContext = createContext()
 function clearAllSessionData() {
     sessionStorage.removeItem(SESSION_STORAGE_KEYS.CACHED_PLANTS)
@@ -58,10 +56,10 @@ function applyJwt(jwt, expiresInSeconds) {
     updateSession({ expiresAt, jwt })
 }
 
-/** Gets a new JWT; returns `{ refreshed, reachedServer }`. Uses `refresh-token` when the ids are in
- *  memory, else `restore-session` with the cookie (a reloaded tab). Offline counts as a failed refresh. */
 const REFRESH_UNREACHABLE = { reachedServer: false, refreshed: false }
 
+/** Gets a new JWT; returns `{ refreshed, reachedServer }`. Uses `refresh-token` when the ids are in
+ *  memory, else `restore-session` with the cookie (a reloaded tab). Offline counts as a failed refresh. */
 async function refreshJwtIfPossible() {
     const userId = getSessionUserId()
     if (!userId) return REFRESH_UNREACHABLE
@@ -264,6 +262,7 @@ export function AuthProvider({ children }) {
     /** Saves the signed-in user; the server already set the cookies. `sessionId` in the body is for
      *  local development, where the cookie can't cross origins. */
     const acceptAuthResponse = useCallback((json) => {
+        restoreUnreachableRef.current = false
         setUser(json)
         updateSession({ sessionId: json?.sessionId || null, userId: json?.id || null })
         if (json?.jwt) applyJwt(json.jwt, json.expiresIn)

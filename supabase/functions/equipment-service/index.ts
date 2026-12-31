@@ -36,8 +36,7 @@ const COMMENTS_TABLE = 'heavy_equipment_comments'
 const MAINTENANCE_TABLE = 'heavy_equipment_maintenance'
 const ID_KEY = 'equipment_id'
 const ORDER_BY = 'identifying_number'
-/** Columns whose changes are recorded as history entries on update.
- *  A field outside this list changes without leaving a history row. */
+/** A column outside this list changes without leaving a history row. */
 const DIFF_FIELDS = [
     'identifying_number',
     'assigned_plant',

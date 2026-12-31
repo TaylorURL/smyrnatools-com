@@ -76,6 +76,10 @@ class UserPresenceService {
                 const user = await UserService.getCurrentUser()
                 if (!user?.id) return false
                 this.currentUserId = user.id
+                // Stop on sign-out, or the timers keep running for a user who is gone. Listening starts before the
+                // first wait, so a sign-out during it still counts.
+                window.addEventListener('authSignOut', this.onSessionEnd)
+                window.addEventListener(SESSION_INVALID_EVENT, this.onSessionEnd)
                 const subscription = Database.channel('presence_changes')
                     .on(
                         'postgres_changes',
@@ -88,7 +92,8 @@ class UserPresenceService {
                     )
                     .subscribe()
                 this.subscriptions.push(subscription)
-                await this.setUserOnline(this.currentUserId)
+                await this.setUserOnline(user.id)
+                if (this.currentUserId !== user.id) return false
                 this._startPollers()
                 this.setupActivityTracking()
                 window.addEventListener('beforeunload', this.onBeforeUnload)
@@ -96,9 +101,6 @@ class UserPresenceService {
                 window.addEventListener('pageshow', this.onPageShow)
                 window.addEventListener('online', this.onOnline)
                 window.addEventListener('offline', this.onOffline)
-                // Stop on sign-out, or the timers keep running for a user who is gone.
-                window.addEventListener('authSignOut', this.onSessionEnd)
-                window.addEventListener(SESSION_INVALID_EVENT, this.onSessionEnd)
                 this.isSetup = true
                 return true
             } catch (err) {
@@ -282,6 +284,9 @@ class UserPresenceService {
         this.isOnlineUsersLoading = true
         this.onlineUsers = []
         this._refreshQueued = false
+        // A read still running belongs to the user who left, so its answer is dropped.
+        this._refreshRun++
+        this._refreshing = false
         this._userMetaCache = {}
     }
 
@@ -351,7 +356,7 @@ class UserPresenceService {
                     }
                 ]
             }
-            const uncached = presenceList.filter((p) => !this._userMetaCache[p.user_id])
+            const uncached = presenceList.filter((p) => this._userMetaCache[p.user_id]?.partial !== false)
             if (uncached.length > 0) {
                 await Promise.all(uncached.map((p) => this._fetchAndCacheMeta(p.user_id)))
             }

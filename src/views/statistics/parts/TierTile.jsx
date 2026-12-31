@@ -3,8 +3,7 @@ import React from 'react'
 
 import { fmtInt } from '../../../utils/plans/PlanStatisticsFormatUtility'
 
-/** Role-tier tile — one per band, ordered by weight desc. The colored
- *  swatch + count combo reads as a balance check at a glance. */
+/** One role tier: how many people hold it and their share of `total`. */
 export function TierTile({ color, count, hint, label, total }) {
     const pct = total > 0 ? Math.round((count / total) * 100) : 0
     return (

@@ -5,7 +5,6 @@ import { useAccentColor } from '../../hooks/themes/useAccentColor'
 import { UserService } from '../../services/users/UserService'
 import UserUtility from '../../utils/users/UserUtility'
 
-/** Size-variant Tailwind class mappings for the label and initials badge. */
 const SIZE_CONFIG = {
     large: { fontSize: 'text-[15px]', initialsFontSize: 'text-[13px]', initialsSize: 'h-8 w-8' },
     medium: { fontSize: 'text-sm', initialsFontSize: 'text-[12px]', initialsSize: 'h-7 w-7' },

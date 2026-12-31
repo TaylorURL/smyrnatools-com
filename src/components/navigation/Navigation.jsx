@@ -20,7 +20,6 @@ import OnlineUsersModal from '../presence/OnlineUsersModal'
 import NavigationMobile from './NavigationMobile'
 import NavigationSidebar from './NavigationSidebar'
 
-/** Computes the two-character avatar initials from a user's display name. */
 const computeUserInitials = (userName) => {
     if (!userName) return '?'
     return userName

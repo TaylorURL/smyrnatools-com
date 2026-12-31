@@ -194,7 +194,6 @@ const TrailerConfig = {
         'Past Due Service': (item) => AssetStatsUtility.isServiceOverdue(item.lastServiceDate, 90)
     },
 
-    // Trailer uses a type filter instead of a status filter.
     statusOptions: ['All Types', 'Cement', 'End Dump', 'Past Due Service', 'Open Issues'],
 
     tableName: 'trailers',

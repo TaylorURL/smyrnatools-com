@@ -17,14 +17,12 @@ function formatDateForSave(date) {
     return `${parsedDate.getFullYear()}-${String(parsedDate.getMonth() + 1).padStart(2, '0')}-${String(parsedDate.getDate()).padStart(2, '0')} ${String(parsedDate.getHours()).padStart(2, '0')}:${String(parsedDate.getMinutes()).padStart(2, '0')}:${String(parsedDate.getSeconds()).padStart(2, '0')}+00`
 }
 
-/** Resolves a current user object (or id string) down to the user id. */
 async function resolveCurrentUserId() {
     const userObj = await UserService.getCurrentUser()
     return typeof userObj === 'object' && userObj !== null ? userObj.id : userObj
 }
 
-/** Encapsulates the tractor save/delete/verify/region-transfer side-effects so
- *  the detail view component stays focused on rendering. */
+/** Save, delete, verify and region transfer for the tractor page. `state` is what `useTractorDetail` returns. */
 export default function useTractorDetailActions(state, tractorId, onClose) {
     const {
         assignedOperator,

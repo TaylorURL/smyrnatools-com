@@ -59,8 +59,7 @@ export default function ComposeModal({ onClose, onSend }) {
                 const list = await MessageService.getRegionalRecipients(regionCode)
                 if (!cancelled) setRecipients(list)
             } catch {
-                // Leave the recipient list empty — the compose form still works
-                // with a manually chosen recipient.
+                // The list stays empty, and the picker says no one matches.
             }
             if (!cancelled) setLoadingRecipients(false)
         }

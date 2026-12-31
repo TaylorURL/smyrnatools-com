@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import ConfirmDialog from '../../components/dialogs/ConfirmDialog'
 import Toggle from '../../components/layout/Toggle'
@@ -30,6 +30,7 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
     const [isPlantModalOpen, setIsPlantModalOpen] = useState(false)
     const [automaticRestriction, setAutomaticRestriction] = useState(false)
     const [showDuplicateConfirm, setShowDuplicateConfirm] = useState(false)
+    const lastAttemptRef = useRef({ employeeId: null, fields: '' })
     useEffect(() => {
         if (allowedPlantCodes && allowedPlantCodes.size > 0) {
             if (assignedPlant && !allowedPlantCodes.has(String(assignedPlant).trim().toUpperCase())) {
@@ -94,14 +95,12 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
             const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
             const normalizedPending =
                 status === 'Pending Start' && pendingStartDate ? pendingStartDate.slice(0, 10) : null
-            const newOperator = {
+            const fields = {
                 assigned_trainer:
                     ['Training', 'Pending Start'].includes(status) && !isTrainer
                         ? UUIDService.safeUUID(assignedTrainer)
                         : null,
                 automatic_restriction: automaticRestriction,
-                created_at: now,
-                employee_id: await UUIDService.generateUUID(),
                 is_trainer: isTrainer,
                 name: name.trim(),
                 pending_start_date: normalizedPending,
@@ -109,11 +108,26 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
                 plant_code: assignedPlant,
                 position: position || null,
                 smyrna_id: null,
-                status,
+                status
+            }
+            // The same form sent again keeps its ID, so a save whose reply was lost can't add the operator twice.
+            const fieldsKey = JSON.stringify(fields)
+            if (lastAttemptRef.current.fields !== fieldsKey) {
+                lastAttemptRef.current = { employeeId: await UUIDService.generateUUID(), fields: fieldsKey }
+            }
+            const { employeeId } = lastAttemptRef.current
+            const newOperator = {
+                ...fields,
+                created_at: now,
+                employee_id: employeeId,
                 updated_at: now,
                 updated_by: userId
             }
-            const savedOperator = await OperatorService.createOperator(newOperator)
+            const savedOperator = await OperatorService.createOperator(newOperator).catch(async (error) => {
+                const existing = await OperatorService.getOperatorByEmployeeId(employeeId).catch(() => null)
+                if (existing) return existing
+                throw error
+            })
             if (savedOperator) {
                 onOperatorAdded(savedOperator)
                 onClose()

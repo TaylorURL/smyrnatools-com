@@ -17,8 +17,6 @@ import { TractorService } from '../tractors/TractorService'
 import { UUIDService } from '../validations/UUIDService'
 
 const SERVICE_PREFIX = '/operator-service'
-/** Operators through the `operator-service` edge function, which checks access. `getAll...` and
- *  `getOperatorByEmployeeId` return models; `fetchOperators`/`fetchTrainers` return plain rows. */
 /** The operator as the page loaded it, for the server to leave untouched fields alone. Nothing here is refused: a
  *  saved record can hold a value the form no longer accepts, and that is what the person is correcting. */
 function loadedForSave(previous, update) {
@@ -32,6 +30,8 @@ function loadedForSave(previous, update) {
     return loaded
 }
 
+/** Operators through the `operator-service` edge function, which checks access. `getAll...` and
+ *  `getOperatorByEmployeeId` return models; `fetchOperators`/`fetchTrainers` return plain rows. */
 class OperatorServiceImpl {
     async fetchAllCommentsCounts(operatorIds) {
         return fetchAllCountsFromTable('operators_comments', 'operator_id', operatorIds)
@@ -137,30 +137,35 @@ class OperatorServiceImpl {
         if (!employeeId || !ValidationUtility.isUUID(employeeId)) throw new Error('Invalid Employee ID')
         return apiPostRequireSuccess(`${SERVICE_PREFIX}/delete`, { employeeId }, 'Operator was not deleted')
     }
-    /** Operators with `statusChangedAt` from history (or creation time). Returns an empty list on
-     *  failure instead of throwing. */
+    /** Operators with `statusChangedAt` from history (or creation time). Throws on failure. */
+    async loadOperators(regionCodes = null) {
+        const { data, error } = await Database.from('operators').select('*')
+        if (error) throw error
+        const operatorIds = (data || []).map((op) => op.employee_id).filter(Boolean)
+        const statusHistoryMap = await fetchStatusHistoryMap('operators_history', 'operator_id', operatorIds)
+        const formattedOperators = data.map((op) => {
+            const model = new Operator(op)
+            return {
+                ...model,
+                phone: model.phone || '',
+                rating: typeof op.rating === 'number' ? op.rating : Number(op.rating) || 0,
+                smyrnaId: model.smyrnaId || '',
+                statusChangedAt: statusHistoryMap[op.employee_id] || op.created_at || null
+            }
+        })
+        return filterByRegionCodes(formattedOperators, regionCodes, 'plantCode')
+    }
+
+    /** `loadOperators`, but a failure gives an empty list. A caller that keeps the result must use `loadOperators`. */
     async fetchOperators(regionCodes = null) {
         try {
-            const { data, error } = await Database.from('operators').select('*')
-            if (error) throw error
-            const operatorIds = (data || []).map((op) => op.employee_id).filter(Boolean)
-            const statusHistoryMap = await fetchStatusHistoryMap('operators_history', 'operator_id', operatorIds)
-            const formattedOperators = data.map((op) => {
-                const model = new Operator(op)
-                return {
-                    ...model,
-                    phone: model.phone || '',
-                    rating: typeof op.rating === 'number' ? op.rating : Number(op.rating) || 0,
-                    smyrnaId: model.smyrnaId || '',
-                    statusChangedAt: statusHistoryMap[op.employee_id] || op.created_at || null
-                }
-            })
-            return filterByRegionCodes(formattedOperators, regionCodes, 'plantCode')
+            return await this.loadOperators(regionCodes)
         } catch (err) {
             console.error('Failed to fetch operators:', err)
             return []
         }
     }
+
     async fetchTrainers() {
         try {
             const { data, error } = await Database.from('operators').select('employee_id, name').eq('is_trainer', true)

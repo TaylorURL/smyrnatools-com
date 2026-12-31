@@ -61,7 +61,6 @@ def mockup(title, *content_rows):
 
 
 def pill(label, color):
-    """A real UI status pill - shows actual UI color."""
     para = Paragraph(
         f"<font color='white'><b>{label}</b></font>",
         style("PillText", fontSize=8, alignment=TA_CENTER, leading=10),
@@ -100,7 +99,6 @@ def pill_row(pills):
 
 
 def btn(label, primary=False):
-    """A minimalist button. Primary = filled slate; secondary = outlined."""
     if primary:
         text_color = "white"
         bg = SLATE

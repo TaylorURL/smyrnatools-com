@@ -5,17 +5,31 @@ import Dialog from '../dialogs/Dialog'
 import Notice from '../layout/Notice'
 import PlantManagersEditor from './PlantManagersEditor'
 
+const getManagerIds = (plant) => {
+    if (Array.isArray(plant?.manager_user_ids)) return plant.manager_user_ids
+    return Array.isArray(plant?.managerUserIds) ? plant.managerUserIds : []
+}
+
+/** The managers saved now with only what was added or removed here, so a save keeps what someone else changed meanwhile.
+ *  When the plant can't be read again, the list is saved as shown. */
+const mergeWithSaved = async (plantCode, loadedIds, editedIds) => {
+    const plants = await PlantService.fetchAllPlants().catch(() => [])
+    const saved = (plants || []).find((p) => (p?.plant_code || p?.plantCode) === plantCode)
+    if (!saved) return editedIds
+    const savedIds = getManagerIds(saved)
+    return [
+        ...savedIds.filter((id) => editedIds.includes(id) || !loadedIds.includes(id)),
+        ...editedIds.filter((id) => !loadedIds.includes(id) && !savedIds.includes(id))
+    ]
+}
+
 /** Edits one plant's managers from the plants list and saves with `updatePlantManagers`.
  *  `onSaved(ids)` updates the list after; it can't be closed while saving. */
 export default function PlantManagersQuickEditModal({ plant, onClose, onSaved }) {
     const plantCode = plant?.plant_code || plant?.plantCode || ''
     const plantName = plant?.plant_name || plant?.plantName || plantCode
-    const initialIds = Array.isArray(plant?.manager_user_ids)
-        ? plant.manager_user_ids
-        : Array.isArray(plant?.managerUserIds)
-          ? plant.managerUserIds
-          : []
-    const [managerIds, setManagerIds] = useState(initialIds)
+    const [loadedIds] = useState(() => getManagerIds(plant))
+    const [managerIds, setManagerIds] = useState(loadedIds)
     const [isSaving, setIsSaving] = useState(false)
     const [error, setError] = useState('')
 
@@ -34,7 +48,8 @@ export default function PlantManagersQuickEditModal({ plant, onClose, onSaved })
         setIsSaving(true)
         setError('')
         try {
-            const persisted = await PlantService.updatePlantManagers(plantCode, managerIds)
+            const merged = await mergeWithSaved(plantCode, loadedIds, managerIds)
+            const persisted = await PlantService.updatePlantManagers(plantCode, merged)
             onSaved?.(persisted)
             onClose?.()
         } catch (err) {

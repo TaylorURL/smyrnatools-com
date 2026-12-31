@@ -17,7 +17,6 @@ const base = createAssetService({
     servicePrefix: '/trailer-service'
 })
 
-/** Trailer CRUD, comments, issues, and history service. */
 export const TrailerService = {
     ...base,
 

@@ -48,7 +48,6 @@ const base = createAssetService({
     uppercaseVin: true
 })
 
-/** Tractor CRUD, history, comments, issues, and verification service. */
 export const TractorService = {
     ...base,
     /** Batch-corrects null operator fields by setting affected tractors to Spare. */

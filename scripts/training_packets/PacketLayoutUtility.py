@@ -91,7 +91,6 @@ def step(num, title, *body_lines):
 
 
 def note(text, label="Note"):
-    """Subtle note with a single thin left rule, no fill."""
     para = Paragraph(
         f"<font color='#1F2937'><b>{label}.</b></font>  "
         f"<font color='#4B5563'>{text}</font>",
@@ -121,7 +120,6 @@ def tip(text):
 
 
 def table(rows, col_widths, header=True):
-    """Borderless table with hairline horizontal rules. No fills."""
     para_rows = []
     for r_idx, row in enumerate(rows):
         row_paras = []

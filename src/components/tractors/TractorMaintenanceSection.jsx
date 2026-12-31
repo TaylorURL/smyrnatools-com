@@ -5,7 +5,6 @@ import AssetRatingField from '../assets/AssetRatingField'
 import AssetServiceInfoCard from '../assets/AssetServiceInfoCard'
 import DetailViewSection from '../sections/DetailViewSection'
 
-/** Formats a Date instance into YYYY-MM-DD for the `<input type="date">` value. */
 function formatIsoDate(date) {
     if (!date) return ''
     return date instanceof Date ? date.toISOString().split('T')[0] : date

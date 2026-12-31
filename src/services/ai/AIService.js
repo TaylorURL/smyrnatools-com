@@ -28,7 +28,6 @@ class AIServiceImpl {
             return { error: 'network_error' }
         }
     }
-    /** Convenience wrapper for single-prompt API calls. */
     async callAPI(systemPrompt, userPrompt, options = {}) {
         return this.fetchFromAPI(systemPrompt, [{ content: userPrompt, role: 'user' }], options)
     }

@@ -15,6 +15,9 @@ export async function postPresence(endpoint, body = {}, options) {
     return res.ok
 }
 
+// Postgres's code for a column that does not exist.
+const MISSING_COLUMN = '42703'
+
 let _hasActiveDevicesCol = null
 /** Checks once whether `users_presence` has `active_devices`; device tracking is skipped if not. Only a server's
  *  answer is remembered: a dropped connection would otherwise turn tracking off for the visit. */
@@ -22,8 +25,8 @@ export async function checkActiveDevicesCol() {
     if (_hasActiveDevicesCol !== null) return _hasActiveDevicesCol
     try {
         const { error } = await Database.from('users_presence').select('active_devices').limit(0)
-        _hasActiveDevicesCol = !error
-        return _hasActiveDevicesCol
+        if (!error || error.code === MISSING_COLUMN) _hasActiveDevicesCol = !error
+        return !error
     } catch (err) {
         console.error('Failed to check active_devices column:', err)
         return false

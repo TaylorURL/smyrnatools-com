@@ -4,7 +4,6 @@ import React from 'react'
 import { useIsMobile } from '../../hooks/devices/useIsMobile'
 import { Panel } from '../layout/Panel'
 
-/** Resolve allocation bar color via semantic status tokens. */
 const allocationColorClass = (pct) =>
     pct >= 80 ? 'bg-status-active' : pct >= 50 ? 'bg-status-warning' : 'bg-status-danger'
 
@@ -23,7 +22,6 @@ const COUNT_CELL =
 const LAST_CELL =
     'sticky right-0 z-10 border-l border-l-border-light bg-inherit py-2 pl-2 pr-4 [@container(min-width:640px)]:border-l-0'
 
-/** Allocation bar with its percent. */
 function AllocationBar({ percent }) {
     const pct = Math.min(100, Math.max(0, percent || 0))
     return (

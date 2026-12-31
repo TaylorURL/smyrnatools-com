@@ -41,11 +41,19 @@ function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, d
     }, [])
     const cancelDelete = useCallback(() => setPendingDeleteId(null), [])
 
+    // The panel keeps its place while the asset changes, so only the newest load of the asset now
+    // shown may fill it.
+    const shownItemRef = useRef(itemId)
+    const latestLoadRef = useRef(0)
     const fetchComments = useCallback(async () => {
+        if (shownItemRef.current !== itemId) return
+        const load = ++latestLoadRef.current
+        const isLatest = () => latestLoadRef.current === load
         setIsLoading(true)
         setError(null)
         try {
             const fetchedComments = await service.fetchComments(itemId)
+            if (!isLatest()) return
             setComments(Array.isArray(fetchedComments) ? fetchedComments : [])
             const userIds = new Set()
             fetchedComments.forEach((comment) => {
@@ -62,14 +70,16 @@ function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, d
             }
             setUserNames((prev) => ({ ...prev, ...names }))
         } catch {
+            if (!isLatest()) return
             setError('Failed to load comments. Please try again.')
             setComments([])
         } finally {
-            setIsLoading(false)
+            if (isLatest()) setIsLoading(false)
         }
     }, [itemId, service])
 
     useEffect(() => {
+        shownItemRef.current = itemId
         if (itemId) fetchComments()
     }, [itemId, fetchComments])
 

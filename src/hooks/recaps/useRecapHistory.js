@@ -58,7 +58,7 @@ const fetchUserDisplayName = async (userId) => {
         const displayName = await UserService.getUserDisplayName(userId)
         return { id: userId, name: displayName || 'Unknown' }
     } catch {
-        return { id: userId, name: 'Unknown' }
+        return { failed: true, id: userId, name: 'Unknown' }
     }
 }
 
@@ -75,6 +75,7 @@ const fetchOperatorData = async (opId) => {
     } catch {
         return {
             data: { name: 'Unknown Operator', status: 'Unknown' },
+            failed: true,
             id: opId
         }
     }
@@ -93,8 +94,14 @@ export function useRecapHistory({ mixerIds, operatorIds, dateFilter }) {
     const operatorNamesRef = useRef(operatorNames)
     operatorNamesRef.current = operatorNames
 
+    // The newest read, so a slow answer for the last date range never replaces this one's.
+    const readRunRef = useRef(0)
+    // Ids whose name could not be read; they show as unknown and are asked for again.
+    const failedIdsRef = useRef(new Set())
+
     const fetchHistory = useCallback(async () => {
         if (mixerIds.length === 0 && operatorIds.length === 0) return
+        const run = ++readRunRef.current
         setIsLoading(true)
         try {
             const startDate = startDateForFilter(dateFilter)
@@ -116,6 +123,7 @@ export function useRecapHistory({ mixerIds, operatorIds, dateFilter }) {
                           .limit(HISTORY_LIMIT)
                     : Promise.resolve({ data: [], error: null })
             ])
+            if (run !== readRunRef.current) return
             const mixerData = !mixerResult.error ? mixerResult.data || [] : []
             const operatorData = !operatorResult.error ? operatorResult.data || [] : []
             const filteredMixerHistory = filterHistory(mixerData)
@@ -127,13 +135,18 @@ export function useRecapHistory({ mixerIds, operatorIds, dateFilter }) {
             const { opIdsForNames, userIds } = collectReferenceIds(allHistory)
             const cachedUserNames = userNamesRef.current
             const cachedOpNames = operatorNamesRef.current
-            const userIdsToFetch = [...userIds].filter((id) => !cachedUserNames[id])
-            const opIdsToFetch = [...opIdsForNames].filter((id) => !cachedOpNames[id])
+            const failedIds = failedIdsRef.current
+            const userIdsToFetch = [...userIds].filter((id) => !cachedUserNames[id] || failedIds.has(id))
+            const opIdsToFetch = [...opIdsForNames].filter((id) => !cachedOpNames[id] || failedIds.has(id))
 
             const [userNamesResults, opNamesResults] = await Promise.all([
                 Promise.all(userIdsToFetch.map(fetchUserDisplayName)),
                 Promise.all(opIdsToFetch.map(fetchOperatorData))
             ])
+            for (const { failed, id } of [...userNamesResults, ...opNamesResults]) {
+                if (failed) failedIds.add(id)
+                else failedIds.delete(id)
+            }
             if (userNamesResults.length > 0) {
                 setUserNames((prev) => {
                     const next = { ...prev }
@@ -154,7 +167,7 @@ export function useRecapHistory({ mixerIds, operatorIds, dateFilter }) {
             }
         } catch {
         } finally {
-            setIsLoading(false)
+            if (run === readRunRef.current) setIsLoading(false)
         }
     }, [mixerIds, operatorIds, dateFilter])
 

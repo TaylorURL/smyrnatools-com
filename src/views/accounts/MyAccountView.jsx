@@ -87,7 +87,7 @@ function MyAccountView({ onSelectView, userId }) {
         }
         try {
             await APIService.post(`${AUTH_FUNCTION}/delete-session`, { sessionId })
-            setSessions(sessions.filter((s) => s.id !== sessionId))
+            setSessions((prev) => prev.filter((s) => s.id !== sessionId))
             setMessage('Session revoked successfully')
             setTimeout(() => setMessage(''), 3000)
         } catch (error) {

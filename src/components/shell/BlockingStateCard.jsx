@@ -1,7 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
 
-/** Full-screen card when the app can't let you in (offline, locked, not set up). No close button; only
+/** Full-screen card when the app can't let the user in (offline, locked, not set up). No close button; only
  *  `actions` lead out. `backdrop` goes behind the card, `media` above the title. */
 export default function BlockingStateCard({
     actions,

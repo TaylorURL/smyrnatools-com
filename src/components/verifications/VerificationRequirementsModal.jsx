@@ -250,7 +250,9 @@ export default function VerificationRequirementsModal({
         setVerifyError(null)
         setIsVerifying(true)
         try {
-            if (assignedOperator && operatorPhone && operatorPhone.trim().length > 0) {
+            // An unedited phone is not sent, or it would undo a change someone else just made.
+            const isPhoneSaved = GrammarUtility.formatPhone(operatorPhone) === operatorData?.phone
+            if (assignedOperator && operatorPhone && operatorPhone.trim().length > 0 && !isPhoneSaved) {
                 await handleSaveOperatorPhone()
             }
             await onSaveAndVerify()

@@ -53,9 +53,6 @@ export async function sendEmail({
         name: envOrDefault('MAILERSEND_FROM_NAME', DEFAULT_FROM_NAME)
     }
 
-    // Debug redirect is handled upstream (notify-report-submitted) — no filtering here.
-
-    // Deduplicate within and across all recipient lists (MailerSend rejects any duplicates)
     const dedup = (list: Array<{ email: string; name?: string }>, seen: Set<string>) =>
         list.filter((r) => {
             const key = r.email.toLowerCase()

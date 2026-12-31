@@ -1,7 +1,5 @@
 import { ValidationUtility } from '../ValidationUtility'
 
-// Covers only the pure, synchronous methods; the async ones hit edge functions.
-
 describe('ValidationUtility', () => {
     describe('isVIN', () => {
         it('accepts a valid 17-character VIN', () => {

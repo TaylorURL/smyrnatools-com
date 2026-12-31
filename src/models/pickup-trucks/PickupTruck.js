@@ -1,5 +1,3 @@
-/** Pickup truck domain model. Maps snake_case API data to camelCase properties
- *  with safe mileage coercion. */
 export class PickupTruck {
     constructor(data = {}) {
         this.id = data.id ?? null

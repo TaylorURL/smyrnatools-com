@@ -234,7 +234,6 @@ Deno.serve(async (req) => {
                     realSiblings = siblings.filter((c: string) => existingSet.has(c))
                     aliasCodes = siblings.filter((c: string) => !existingSet.has(c))
 
-                    /* Real-sibling side: pick a group id and apply it. */
                     if (realSiblings.length > 0) {
                         let newGroupId: string | null = oldGroupId
                         if (!newGroupId) {
@@ -258,7 +257,6 @@ Deno.serve(async (req) => {
                         if (clearErr) return errorResponse(clearErr.message || 'Update failed', headers, 400)
                     }
                 } else {
-                    /* Empty selection — clear both halves for this plant. */
                     const { error: clearErr } = await supabase
                         .from(PLANTS_TABLE)
                         .update({ location_group_id: null, updated_at: nowISO() })
@@ -273,7 +271,7 @@ Deno.serve(async (req) => {
                     .eq('plant_code', plantCode)
                 if (aliasErr) return errorResponse(aliasErr.message || 'Update failed', headers, 400)
 
-                /* If the old group now has fewer than 2 plants, clear it. */
+                /* A group of one plant is no group. */
                 if (oldGroupId) {
                     const { data: oldGroupMembers } = await supabase
                         .from(PLANTS_TABLE)

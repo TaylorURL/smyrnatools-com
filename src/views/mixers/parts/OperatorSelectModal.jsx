@@ -16,7 +16,6 @@ function OperatorSelectModal({
     operators,
     onRefresh
 }) {
-    /** Returns true if the operator is already assigned to an active asset (prevents double-assignment). */
     function isOperatorAssigned(operatorId) {
         if (!operatorId || operatorId === '0' || !Array.isArray(assets)) return false
         return assets.some((asset) => asset.assignedOperator === operatorId && asset.status === 'Active')

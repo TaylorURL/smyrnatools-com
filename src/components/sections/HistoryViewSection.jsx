@@ -23,7 +23,6 @@ import Skeleton, { SkeletonStack } from '../layout/Skeleton'
 import RatingChart from '../ratings/RatingChart'
 import StarRating from '../ratings/StarRating'
 
-/** Builds the field-value formatter the timeline change cards render with. */
 function buildFormatValue({ getOperatorName, getUserName, type }) {
     // eslint-disable-next-line react/display-name -- value formatter that occasionally returns JSX (cleanliness_rating), not a React component
     return (fieldName, value) => {

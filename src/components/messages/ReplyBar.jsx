@@ -16,8 +16,7 @@ export default function ReplyBar({ onSend, otherName }) {
         try {
             await onSend(text)
         } catch {
-            // onSend surfaces its own error; this only has to stop the throw from
-            // leaving the composer stuck in the sending state.
+            // Caught so a failed send can't leave the composer stuck in the sending state.
         }
         setSending(false)
         textareaRef.current?.focus()

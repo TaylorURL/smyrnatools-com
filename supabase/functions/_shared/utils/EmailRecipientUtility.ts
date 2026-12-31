@@ -19,7 +19,6 @@ export function filterRecipients(
     return recipients.filter((r) => whitelist.has(r.email.trim().toLowerCase()))
 }
 
-/** Validates that a string looks like an email address. */
 function isEmail(value: string): boolean {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 }

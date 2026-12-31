@@ -150,7 +150,6 @@ class BaseAssetService {
         return (json?.data ?? []).map((row) => this.parseRow(row))
     }
 
-    /** Returns all entities currently assigned to the given operator UUID. */
     async getByOperator(operatorId) {
         ValidationUtility.requireUUID(operatorId, 'Operator ID is required')
         const json = await apiPostOrThrow(

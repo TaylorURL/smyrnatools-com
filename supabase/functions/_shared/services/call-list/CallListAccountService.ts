@@ -97,7 +97,6 @@ export async function bulkAssignSalesReps(req: Request, headers: Record<string, 
             continue
         }
         let accountId: string | null = null
-        // Try exact customer_num match first.
         if (typeof assignment?.customerNum === 'string' && assignment.customerNum) {
             const { data: byNum } = await admin
                 .from(ACCOUNTS_TABLE)
@@ -106,7 +105,6 @@ export async function bulkAssignSalesReps(req: Request, headers: Record<string, 
                 .maybeSingle()
             accountId = byNum?.id ?? null
         }
-        // Fall back to case-insensitive name match.
         if (!accountId && typeof assignment?.customerName === 'string' && assignment.customerName) {
             const { data: byName } = await admin
                 .from(ACCOUNTS_TABLE)

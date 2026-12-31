@@ -10,7 +10,6 @@ import StatCard from '../statistics/StatCard'
 import StatCardGrid from '../statistics/StatCardGrid'
 import TimelineItem, { Timeline } from './TimelineItem'
 
-/** Combines service entries and issues into one chronological timeline. */
 function buildCombinedTimeline(serviceData, issues) {
     return [
         ...serviceData.map((s) => ({

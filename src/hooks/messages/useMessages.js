@@ -21,7 +21,6 @@ export function useMessages(userId) {
         MessageService.resolveId(userId).then((id) => setResolvedUserId(id))
     }, [userId])
 
-    // Load pin/mute flags whenever the resolved user ID lands.
     useEffect(() => {
         if (!resolvedUserId) return
         let cancelled = false
@@ -38,7 +37,6 @@ export function useMessages(userId) {
         }
     }, [resolvedUserId])
 
-    /** Full refresh — used on initial load and as a fallback. */
     const refresh = useCallback(async () => {
         if (!userId) {
             setAllMessages([])
@@ -185,7 +183,6 @@ export function useMessages(userId) {
         [allMessages, resolvedUserId]
     )
 
-    /** Conversations grouped by the other user, sorted by most recent message. */
     const conversations = useMemo(() => {
         if (!resolvedUserId || !allMessages.length) return []
         const threadMap = new Map()
@@ -282,7 +279,12 @@ export function useMessages(userId) {
             }
             setAllMessages((prev) => [optimisticMessage, ...prev])
             const id = await MessageService.sendMessage(userId, recipientId, subject, body, attachment)
-            setAllMessages((prev) => prev.map((m) => (m.id === optimisticId ? { ...m, id } : m)))
+            // The live insert can arrive before this reply; then the placeholder goes instead.
+            setAllMessages((prev) =>
+                prev.some((m) => m.id === id)
+                    ? prev.filter((m) => m.id !== optimisticId)
+                    : prev.map((m) => (m.id === optimisticId ? { ...m, id } : m))
+            )
             return id
         },
         [userId, resolvedUserId]
@@ -318,7 +320,6 @@ export function useMessages(userId) {
         [conversationFlags, setConversationFlag]
     )
 
-    /** Quick-access lookup sets — derived once per flag-state change. */
     const pinnedSet = useMemo(
         () =>
             new Set(

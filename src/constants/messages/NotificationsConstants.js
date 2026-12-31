@@ -26,7 +26,6 @@ export const ITEM_TYPE_VIEW_MAP = {
     Trailer: 'trailers'
 }
 
-/** Kept short on purpose: Pinned, Unread and All. */
 export const FILTER_PILLS = [
     { icon: 'fa-inbox', id: 'all', label: 'All' },
     { icon: 'fa-bell', id: 'unread', label: 'Unread' },

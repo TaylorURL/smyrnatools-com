@@ -2,21 +2,19 @@ import { Plant } from '../../models/plants/Plant'
 import Region from '../../models/regions/Region'
 import CacheUtility from '../../utils/caches/CacheUtility'
 import APIService from '../network/APIService'
+import { PLANTS_CACHE_KEY } from '../reports/ReportService'
 import { UserService } from '../users/UserService'
 
 const SERVICE_PREFIX = 'plant-service'
 /** Plants and regions (Concrete, Aggregate or Office). `getAllowedPlantCodes` gives the plant codes
- *  lists filter by. `allPlants`/`allRegions` are last-fetched rows, used only by `getRegionByCode`. */
+ *  lists filter by. `allRegions` is the last-fetched rows, used only by `getRegionByCode`. */
 class PlantServiceImpl {
-    allPlants = []
     allRegions = []
 
     async fetchAllPlants() {
         const { res, json } = await APIService.post(`/${SERVICE_PREFIX}/fetch-all`)
         if (!res.ok) throw new Error(json?.error || 'Failed to fetch plants')
-        const data = json?.data ?? []
-        this.allPlants = data
-        return data.map((row) => Plant.fromRow(row))
+        return (json?.data ?? []).map((row) => Plant.fromRow(row))
     }
     /** All plants, limited to `regionCodes` (a set of plant codes from `getAllowedPlantCodes`).
      *  A null or empty set means all. */
@@ -37,6 +35,7 @@ class PlantServiceImpl {
         if (!plantCode?.trim() || !plantName?.trim()) throw new Error('Plant code and name are required')
         const { res, json } = await APIService.post(`/${SERVICE_PREFIX}/create`, { plantCode, plantName })
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to create plant')
+        CacheUtility.delete(PLANTS_CACHE_KEY)
         await this.fetchAllPlants()
         return true
     }
@@ -50,7 +49,7 @@ class PlantServiceImpl {
         if (longitude !== undefined) payload.longitude = longitude
         const { res, json } = await APIService.post(`/${SERVICE_PREFIX}/update`, payload)
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to update plant')
-        CacheUtility.delete('plants:all')
+        CacheUtility.delete(PLANTS_CACHE_KEY)
         await this.fetchAllPlants()
         return true
     }
@@ -64,7 +63,7 @@ class PlantServiceImpl {
             siblingPlantCodes: siblings
         })
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to update plant co-location')
-        CacheUtility.delete('plants:all')
+        CacheUtility.delete(PLANTS_CACHE_KEY)
         await this.fetchAllPlants()
         return true
     }
@@ -78,7 +77,7 @@ class PlantServiceImpl {
             plantCode
         })
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to update plant managers')
-        CacheUtility.delete('plants:all')
+        CacheUtility.delete(PLANTS_CACHE_KEY)
         await this.fetchAllPlants()
         return Array.isArray(json?.managerUserIds) ? json.managerUserIds : payload
     }
@@ -86,6 +85,7 @@ class PlantServiceImpl {
         if (!plantCode) throw new Error('Plant code is required')
         const { res, json } = await APIService.post(`/${SERVICE_PREFIX}/delete`, { plantCode })
         if (!res.ok || json?.success !== true) throw new Error(json?.error || 'Failed to delete plant')
+        CacheUtility.delete(PLANTS_CACHE_KEY)
         await this.fetchAllPlants()
         return true
     }
@@ -111,7 +111,6 @@ class PlantServiceImpl {
         const region = this.allRegions.find((r) => r.region_code === regionCode)
         return region ? Region.fromRow(region) : null
     }
-    /** Creates a new region with a type classification and refreshes the cache. */
     async createRegion(regionCode, regionName, type) {
         if (!regionCode?.trim() || !regionName?.trim()) throw new Error('Region code and name are required')
         if (!type || !['Concrete', 'Aggregate', 'Office'].includes(type)) throw new Error('Region type is invalid')

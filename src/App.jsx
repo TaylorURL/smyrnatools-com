@@ -125,7 +125,7 @@ function AppContent() {
             triggerTutorial('account-nav-hint', 2000)
         }
     }, [userId, rolesLoaded, triggerTutorial])
-    // Start loading that code as soon as there is a session, while roles are still loading.
+    // The navigation and messages code loads as soon as there is a session, while roles still load.
     useEffect(() => {
         if (!userId) return
         importChunk(importNavigation).catch(() => {})

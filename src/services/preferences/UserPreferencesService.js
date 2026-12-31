@@ -40,7 +40,6 @@ class UserPreferencesService {
         if (!res.ok) throw new Error(json?.error || 'Failed to fetch accent colors')
         return json?.data ?? {}
     }
-    /** Persists the filter configuration to restore the next time a list view opens. */
     static async saveLastViewedFilters(userId, filters) {
         if (!userId) throw new Error('User ID is required')
         if (!filters) throw new Error('Filters are required')
@@ -85,7 +84,6 @@ class UserPreferencesService {
         }
     }
 
-    /** Resets all tutorial dismissals for the current user (localStorage + database). */
     static async resetAllTutorials() {
         localStorage.removeItem(TUTORIAL_STORAGE_KEY)
         try {
@@ -99,7 +97,6 @@ class UserPreferencesService {
         }
     }
 
-    /** Resets a single tutorial's dismissal status for the current user. */
     static async resetTutorial(tutorialId) {
         const localList = safeParseTutorialList(localStorage.getItem(TUTORIAL_STORAGE_KEY))
         const filtered = localList.filter((id) => id !== tutorialId)
@@ -116,7 +113,7 @@ class UserPreferencesService {
     }
 
     /** The live app version from `/release.json`, skipping the browser cache. A failure gives ''
-     *  and is cached too, so it isn't retried too often. */
+     *  and is not kept. */
     static async getVersion() {
         const cached = CacheUtility.get(VERSION_CACHE_KEY)
         if (cached) return cached
@@ -125,7 +122,7 @@ class UserPreferencesService {
             if (!ok) throw new Error('failed')
             return CacheUtility.set(VERSION_CACHE_KEY, version, VERSION_CACHE_TTL_MS)
         } catch {
-            return CacheUtility.set(VERSION_CACHE_KEY, '', VERSION_CACHE_TTL_MS)
+            return ''
         }
     }
 
@@ -163,22 +160,18 @@ class UserPreferencesService {
         }
     }
 
-    /** Convenience shorthand for recording an "installed" action. */
     static async markAsInstalled(userId, promptType, deviceType) {
         return UserPreferencesService.recordPromptAction(userId, promptType, 'installed', deviceType)
     }
 
-    /** Convenience shorthand for recording a "dismissed_forever" action. */
     static async dismissForever(userId, promptType, deviceType) {
         return UserPreferencesService.recordPromptAction(userId, promptType, 'dismissed_forever', deviceType)
     }
 
-    /** Convenience shorthand for recording a "remind_later" action. */
     static async remindLater(userId, promptType, deviceType) {
         return UserPreferencesService.recordPromptAction(userId, promptType, 'remind_later', deviceType)
     }
 
-    /** Detects the user's device type from the user-agent string. */
     static detectDeviceType() {
         return detectPlatformType()
     }

@@ -25,7 +25,10 @@ export async function assignGuestRole(supabase: any, userId: string, now: string
         .from(USERS_ROLES_TABLE)
         .select('id, name')
         .eq('name', GUEST_ROLE_NAME)
-        .single()
+        // Two first sign-ups at once can each create the role, so the oldest one is used.
+        .order('created_at', { ascending: true })
+        .limit(1)
+        .maybeSingle()
     const roleId = existingRole?.id ?? (await createGuestRole(supabase, now))
     if (!roleId) return
     await supabase

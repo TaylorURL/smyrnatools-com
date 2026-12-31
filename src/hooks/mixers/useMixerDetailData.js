@@ -5,7 +5,6 @@ import { MixerService } from '../../services/mixers/MixerService'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
-import { DateUtility } from '../../utils/dates/DateUtility'
 import { isResolvedComment } from '../../utils/notes/StaleNoteUtility'
 
 /** Loads everything the mixer page needs (mixer, operators, plants, comments, issues, region and
@@ -212,10 +211,4 @@ export default function useMixerDetailData(mixerId) {
         setUpdatedByEmail,
         updatedByEmail
     }
-}
-
-/** Returns the parsed local-date or null fall-through for a date-like value.
- *  Centralized here so both the data hook and edit-state hook agree on parsing. */
-export function parseLocalDateOrNull(value) {
-    return value ? DateUtility.parseLocalDate(value) : null
 }

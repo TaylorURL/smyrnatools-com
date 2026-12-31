@@ -44,7 +44,7 @@ export function useMyAccountLoad({ preferences, updatePreferences, userId }) {
                         .then((r) => r.data)
                         .catch(() => null),
                     UserService.getHighestRole(uid).catch(() => null),
-                    UserService.getPermittedRegions(uid).catch(() => [])
+                    UserService.getPermittedRegions(uid).catch(() => null)
                 ])
                 if (cancelled) return
                 const userEmail = userData?.email || ''
@@ -68,7 +68,7 @@ export function useMyAccountLoad({ preferences, updatePreferences, userId }) {
                         name: chosen.regionName || chosen.region_name || '',
                         type: chosen.type || chosen.region_type || ''
                     })
-                } else {
+                } else if (regionsList) {
                     setPermittedRegions([])
                     updatePreferences('selectedRegion', { code: '', name: '', type: '' })
                 }

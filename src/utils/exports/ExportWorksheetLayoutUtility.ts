@@ -27,10 +27,8 @@ interface DataCellDescriptor {
     value?: CellValue
 }
 
-/** One cell of a data row — a bare value, or a descriptor that styles it. */
 type DataRowValue = DataCellDescriptor | string | number
 
-/** The report-header band's content and the row it starts on. */
 interface ReportHeaderOptions {
     logoBase64?: string | null
     row?: number

@@ -14,7 +14,6 @@ const RSS_URL = `https://rss.buzzsprout.com/${SHOW_ID}.rss`
 const AUDIO_PROXY_URL = `${import.meta.env.REACT_APP_EDGE_FUNCTIONS_URL}/audio-proxy`
 const proxiedAudioUrl = (target) => reachableUrl(`${AUDIO_PROXY_URL}?url=${encodeURIComponent(target)}`)
 
-/** Strip HTML tags + collapse whitespace from a feed description. */
 const stripHtml = (raw) =>
     String(raw || '')
         .replace(/<[^>]*>/g, ' ')
@@ -45,7 +44,6 @@ const formatDuration = (input) => {
     return `${m}:${String(s).padStart(2, '0')}`
 }
 
-/** Format a number of seconds for the player's elapsed / total readouts. */
 const formatPlayerTime = (seconds) => {
     if (!Number.isFinite(seconds) || seconds < 0) return '0:00'
     const total = Math.floor(seconds)

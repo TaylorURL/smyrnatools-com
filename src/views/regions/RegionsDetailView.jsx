@@ -54,10 +54,26 @@ function DistrictBox({ name, onAdd, onRemove, otherCodes, plantCodes, plantNameO
     )
 }
 
+/** `current` with only what was added to or removed from `loaded` on this page, so a save keeps what someone else changed
+ *  meanwhile. */
+const mergeListEdits = (current, loaded, edited) => [
+    ...current.filter((item) => edited.includes(item) || !loaded.includes(item)),
+    ...edited.filter((item) => !loaded.includes(item) && !current.includes(item))
+]
+
+const getDistrictsByPlant = (plants) =>
+    Object.fromEntries(
+        plants
+            .filter((p) => Array.isArray(p.districts) && p.districts.length)
+            .map((p) => [p.plant_code || p.plantCode, p.districts])
+    )
+
 /** `onDelete` gets the region code after deletion; `onUpdate` gets the code and the new name after a save. */
 function RegionsDetailView({ region, onClose, onDelete, onUpdate }) {
     const [regionName, setRegionName] = useState(region.region_name || region.regionName || '')
     const [regionType, setRegionType] = useState(region.type || region.region_type || '')
+    const [loadedDetails, setLoadedDetails] = useState({ name: regionName, type: regionType })
+    const [loadedPlants, setLoadedPlants] = useState({ codes: [], districts: {} })
     const [plantCodes, setPlantCodes] = useState([])
     const [plantDistricts, setPlantDistricts] = useState({})
     const [allPlants, setAllPlants] = useState([])
@@ -100,16 +116,12 @@ function RegionsDetailView({ region, onClose, onDelete, onUpdate }) {
             }
             setAllPlants(normalizedAll)
             const validPlants = Array.isArray(regionPlants) ? regionPlants : []
-            setPlantCodes(
-                validPlants
-                    .map((p) => p.plant_code || p.plantCode)
-                    .filter((code) => !!code && normalizedAll.some((ap) => ap.plant_code === code))
-            )
-            const districts = {}
-            validPlants.forEach((p) => {
-                const code = p.plant_code || p.plantCode
-                if (code && Array.isArray(p.districts) && p.districts.length) districts[code] = p.districts
-            })
+            const codes = validPlants
+                .map((p) => p.plant_code || p.plantCode)
+                .filter((code) => !!code && normalizedAll.some((ap) => ap.plant_code === code))
+            const districts = getDistrictsByPlant(validPlants)
+            setLoadedPlants({ codes, districts })
+            setPlantCodes(codes)
             setPlantDistricts(districts)
             setDistrictNames([...new Set(Object.values(districts).flat())])
             setPlantQuery('')
@@ -117,13 +129,49 @@ function RegionsDetailView({ region, onClose, onDelete, onUpdate }) {
         }
         fetchPlants()
     }, [region, regionCode])
+    /** The region as it is now with this page's edits on top. The update replaces the whole region, so the page's own
+     *  copy would undo newer changes, and an empty list from a failed load would remove every plant. */
+    const getRegionToSave = async () => {
+        const [regions, currentPlants] = await Promise.all([
+            PlantService.fetchRegions().catch(() => []),
+            PlantService.fetchRegionPlants(regionCode)
+        ])
+        const current = regions.find((r) => r.regionCode === regionCode)
+        // An empty answer is also what a failed load gives, so it falls back to the plants loaded here.
+        const currentCodes = currentPlants.length ? currentPlants.map((p) => p.plantCode) : loadedPlants.codes
+        const currentDistricts = currentPlants.length ? getDistrictsByPlant(currentPlants) : loadedPlants.districts
+        const codes = mergeListEdits(currentCodes, loadedPlants.codes, plantCodes)
+        const districts = {}
+        codes.forEach((code) => {
+            const names = mergeListEdits(
+                currentDistricts[code] || [],
+                loadedPlants.districts[code] || [],
+                plantDistricts[code] || []
+            )
+            if (names.length) districts[code] = names
+        })
+        return {
+            codes,
+            districts,
+            name: regionName === loadedDetails.name && current ? current.regionName : regionName,
+            type: regionType === loadedDetails.type && current ? current.type || '' : regionType
+        }
+    }
     const handleSave = async () => {
         setSaving(true)
         setMessage('')
         try {
-            await PlantService.updateRegion(regionCode, regionName, plantCodes, regionType, plantDistricts)
+            const next = await getRegionToSave()
+            await PlantService.updateRegion(regionCode, next.name, next.codes, next.type, next.districts)
+            setLoadedDetails({ name: next.name, type: next.type })
+            setRegionName(next.name)
+            setRegionType(next.type)
+            setLoadedPlants({ codes: next.codes, districts: next.districts })
+            setPlantCodes(next.codes)
+            setPlantDistricts(next.districts)
+            setDistrictNames((prev) => [...new Set([...prev, ...Object.values(next.districts).flat()])])
             setMessage('Changes saved')
-            if (onUpdate) onUpdate(regionCode, regionName)
+            if (onUpdate) onUpdate(regionCode, next.name)
             setTimeout(() => setMessage(''), 2000)
         } catch {
             setMessage('Error saving changes')

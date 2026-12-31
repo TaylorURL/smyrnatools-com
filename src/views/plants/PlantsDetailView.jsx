@@ -17,24 +17,56 @@ const formatCoordinate = (value) => {
     return String(value)
 }
 
-/** View and edit one plant, its managers and the plants sharing its site. Save makes three calls,
- *  so a failure can leave earlier parts saved; a full save calls `onUpdate`. */
+const findPlant = (list, plantCode) => (list || []).find((p) => (p?.plantCode || p?.plant_code) === plantCode)
+
+/** The plants at the same site: same `location_group_id`, plus the codes in `colocated_alias_codes`. */
+const getSiblingCodes = (list, plant, plantCode) => {
+    const groupId = plant?.locationGroupId ?? plant?.location_group_id ?? null
+    const grouped = groupId
+        ? list
+              .filter((p) => p?.locationGroupId === groupId || p?.location_group_id === groupId)
+              .map((p) => p?.plantCode || p?.plant_code)
+              .filter((code) => code && code !== plantCode)
+        : []
+    const aliases = plant?.colocatedAliasCodes ?? plant?.colocated_alias_codes
+    return Array.from(new Set([...grouped, ...(Array.isArray(aliases) ? aliases : [])].filter(Boolean)))
+}
+
+const getFormValues = (plant) => ({
+    address: plant?.plant_address || plant?.plantAddress || '',
+    latitude: formatCoordinate(plant?.latitude),
+    longitude: formatCoordinate(plant?.longitude),
+    managerIds: getInitialManagerIds(plant),
+    name: plant?.plant_name || plant?.plantName || ''
+})
+
+const isSameList = (a, b) => a.length === b.length && a.every((item) => b.includes(item))
+
+/** `current` with only what was added to or removed from `loaded` on this page, so a save keeps what someone else changed
+ *  meanwhile. */
+const mergeListEdits = (current, loaded, edited) => [
+    ...current.filter((item) => edited.includes(item) || !loaded.includes(item)),
+    ...edited.filter((item) => !loaded.includes(item) && !current.includes(item))
+]
+
+/** View and edit one plant, its managers and the plants sharing its site. Save sends only what was changed here, in up to
+ *  three calls, so a failure can leave earlier parts saved; a full save calls `onUpdate`. */
 function PlantsDetailView({ plant, onClose, onDelete, onUpdate }) {
     const plantCode = plant.plant_code || plant.plantCode || ''
-    const [plantName, setPlantName] = useState(plant.plant_name || plant.plantName || '')
-    const [plantAddress, setPlantAddress] = useState(plant.plant_address || plant.plantAddress || '')
-    const [latitudeInput, setLatitudeInput] = useState(formatCoordinate(plant.latitude))
-    const [longitudeInput, setLongitudeInput] = useState(formatCoordinate(plant.longitude))
-    const [managerIds, setManagerIds] = useState(() => getInitialManagerIds(plant))
+    const [loaded, setLoaded] = useState(() => getFormValues(plant))
+    const [plantName, setPlantName] = useState(loaded.name)
+    const [plantAddress, setPlantAddress] = useState(loaded.address)
+    const [latitudeInput, setLatitudeInput] = useState(loaded.latitude)
+    const [longitudeInput, setLongitudeInput] = useState(loaded.longitude)
+    const [managerIds, setManagerIds] = useState(loaded.managerIds)
     // Codes of plants at the same site. Save gives them all one `location_group_id`.
     const [siblingPlantCodes, setSiblingPlantCodes] = useState([])
+    const [loadedSiblingCodes, setLoadedSiblingCodes] = useState([])
     const [allPlants, setAllPlants] = useState([])
     const [isSaving, setIsSaving] = useState(false)
     const [message, setMessage] = useState('')
     const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false)
 
-    // Loads all plants and picks the same-site ones: same `location_group_id`, plus codes in
-    // `colocated_alias_codes`. This plant's fields come from that fresh list, not the prop.
     useEffect(() => {
         let cancelled = false
         ;(async () => {
@@ -42,21 +74,9 @@ function PlantsDetailView({ plant, onClose, onDelete, onUpdate }) {
                 const list = await PlantService.fetchAllPlants()
                 if (cancelled) return
                 setAllPlants(list || [])
-                const freshPlant = (list || []).find((p) => (p?.plantCode || p?.plant_code) === plantCode) || plant
-                const groupId = freshPlant?.locationGroupId ?? freshPlant?.location_group_id ?? null
-                const realSiblings = groupId
-                    ? (list || [])
-                          .filter((p) => p?.locationGroupId === groupId || p?.location_group_id === groupId)
-                          .map((p) => p?.plantCode || p?.plant_code)
-                          .filter((code) => code && code !== plantCode)
-                    : []
-                const aliasCodes = Array.isArray(freshPlant?.colocatedAliasCodes)
-                    ? freshPlant.colocatedAliasCodes
-                    : Array.isArray(freshPlant?.colocated_alias_codes)
-                      ? freshPlant.colocated_alias_codes
-                      : []
-                const merged = Array.from(new Set([...realSiblings, ...aliasCodes].filter(Boolean)))
-                setSiblingPlantCodes(merged)
+                const siblings = getSiblingCodes(list || [], findPlant(list, plantCode) || plant, plantCode)
+                setSiblingPlantCodes(siblings)
+                setLoadedSiblingCodes(siblings)
             } catch {
                 if (!cancelled) setAllPlants([])
             }
@@ -116,14 +136,46 @@ function PlantsDetailView({ plant, onClose, onDelete, onUpdate }) {
             return
         }
         try {
-            await PlantService.updatePlant(plantCode, plantName, {
-                latitude,
-                longitude,
-                plantAddress: plantAddress.trim()
-            })
-            const persisted = await PlantService.updatePlantManagers(plantCode, managerIds)
-            setManagerIds(persisted)
-            await PlantService.updatePlantColocation(plantCode, siblingPlantCodes)
+            const list = await PlantService.fetchAllPlants().catch(() => allPlants)
+            const current = findPlant(list, plantCode) || plant
+            const saved = getFormValues(current)
+            const edits = {}
+            if (plantName !== loaded.name) saved.name = plantName
+            if (plantAddress !== loaded.address) {
+                edits.plantAddress = plantAddress.trim()
+                saved.address = plantAddress
+            }
+            if (latitudeInput !== loaded.latitude) {
+                edits.latitude = latitude
+                saved.latitude = latitudeInput
+            }
+            if (longitudeInput !== loaded.longitude) {
+                edits.longitude = longitude
+                saved.longitude = longitudeInput
+            }
+            await PlantService.updatePlant(plantCode, saved.name, edits)
+            if (!isSameList(managerIds, loaded.managerIds)) {
+                saved.managerIds = await PlantService.updatePlantManagers(
+                    plantCode,
+                    mergeListEdits(saved.managerIds, loaded.managerIds, managerIds)
+                )
+            }
+            if (!isSameList(siblingPlantCodes, loadedSiblingCodes)) {
+                const siblings = mergeListEdits(
+                    getSiblingCodes(list, current, plantCode),
+                    loadedSiblingCodes,
+                    siblingPlantCodes
+                )
+                await PlantService.updatePlantColocation(plantCode, siblings)
+                setSiblingPlantCodes(siblings)
+                setLoadedSiblingCodes(siblings)
+            }
+            setLoaded(saved)
+            setPlantName(saved.name)
+            setPlantAddress(saved.address)
+            setLatitudeInput(saved.latitude)
+            setLongitudeInput(saved.longitude)
+            setManagerIds(saved.managerIds)
             if (onUpdate) onUpdate(plantCode)
             setMessage('Changes saved')
             setTimeout(() => setMessage(''), 2000)

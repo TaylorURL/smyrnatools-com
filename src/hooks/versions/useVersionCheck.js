@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { fetchRelease } from '../../services/network/NetworkService'
 
-const VERSION_POLL_INTERVAL = 60 * 1000 // 1 minute
+const VERSION_POLL_INTERVAL = 60 * 1000
 async function fetchDeployedVersion() {
     const { ok, version } = await fetchRelease()
     if (!ok) throw new Error('Failed to fetch version')

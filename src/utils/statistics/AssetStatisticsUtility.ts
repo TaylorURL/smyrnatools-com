@@ -26,7 +26,6 @@ export const SHOP_SUB_LABELS: Record<string, string> = {
     waiting_for_shop: 'Waiting For Shop'
 }
 
-/** Ordered bucket labels for the fleet-wide status-tenure histogram. */
 export const TENURE_BUCKET_ORDER = ['0–7d', '8–30d', '31–90d', '91–180d', '181–365d', '> 1 year']
 
 /** Ordered bucket labels for the asset-age histogram. Bins widen with age,

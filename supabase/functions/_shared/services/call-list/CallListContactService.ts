@@ -56,7 +56,6 @@ export async function saveContact(req: Request, headers: Record<string, string>)
     const isHidden = body?.isHidden === true
     const source = body?.source === 'dispatch' ? 'dispatch' : 'manual'
     const admin = getAdminClient()
-    // Resolve account_id from customer_num when not supplied directly.
     let accountId: string | null = typeof body?.accountId === 'string' ? body.accountId : null
     if (!accountId && customerNum) {
         const { data: acct } = await admin
@@ -66,8 +65,7 @@ export async function saveContact(req: Request, headers: Record<string, string>)
             .maybeSingle()
         accountId = acct?.id ?? null
     }
-    // Enforce a single visible primary per customer — clear the
-    // flag on any other rows before upserting this one as primary.
+    // Only one visible contact per customer is primary.
     if (isPrimary && !isHidden) {
         const { error: clearError } = await admin
             .from(CONTACTS_TABLE)

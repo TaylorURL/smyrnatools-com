@@ -12,7 +12,6 @@ const ALWAYS_PERMITTED = 'my_account.view'
 const ALL_REGIONS_PERMISSION = 'regions.select.all'
 /** Users with a role weight of at least this see every region, whatever their profile says. */
 const ALL_REGIONS_ROLE_WEIGHT_THRESHOLD = 70
-/** Centralized API helper for all user-service endpoints. */
 const postUser = (endpoint, body, options) => APIService.post(`${USER_FUNCTION}/${endpoint}`, body, options)
 const resolveUser = (userId) => requireEntityId(userId, USER_ID_REQUIRED)
 const fallbackName = (userId) => `User ${userId.slice(0, 8)}`
@@ -36,7 +35,6 @@ const checkPermission = async (userId, endpoint, payload) => {
     const { json } = await postUser(endpoint, { ...payload, userId: resolveEntityId(userId) })
     return !!json
 }
-/** Safely fetches regions, returning empty array on failure. */
 const safelyFetchRegions = async (fetcher) => {
     try {
         return await fetcher()
@@ -55,7 +53,6 @@ const findMatchingRegion = (normalizedInput, allRegions) =>
             .trim()
         return code === normalizedInput || name === normalizedInput
     })
-/** Throws the first error found in an array of database query results. */
 const throwFirstError = (results) => {
     const firstError = results.find((r) => r.error)?.error
     if (firstError) throw firstError
@@ -65,7 +62,7 @@ const throwFirstError = (results) => {
 class UserServiceImpl {
     userRolesCache = new Map()
     clearCache() {
-        this.userRolesCache.clear()
+        this.userRolesCache = new Map()
     }
     /** The signed-in user as `{ id }`, or null before sign-in is restored. */
     async getCurrentUser() {
@@ -92,18 +89,20 @@ class UserServiceImpl {
         const { json } = await postUser('all-roles')
         return Array.isArray(json) ? json : []
     }
-    /** A user's roles, cached until `clearCache`. A failure is cached as no roles, so the retries
-     *  here matter. */
+    /** A user's roles, cached until `clearCache`. A failure gives no roles and is not kept. */
     async getUserRoles(userId) {
         const id = resolveUser(userId)
-        if (this.userRolesCache.has(id)) return this.userRolesCache.get(id)
-        const { json } = await postUser(
+        // Held across the wait, so an answer from before a `clearCache` lands in the dropped map.
+        const cache = this.userRolesCache
+        if (cache.has(id)) return cache.get(id)
+        const { json, res } = await postUser(
             'user-roles',
             { userId: id },
             { maxRetries: 3, retryDelay: 2000, skipAuthCheck: true }
         )
+        if (!res.ok) return []
         const roles = json ?? []
-        this.userRolesCache.set(id, roles)
+        cache.set(id, roles)
         return roles
     }
     async getUserProfile(userId) {

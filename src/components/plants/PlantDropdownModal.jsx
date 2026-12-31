@@ -18,8 +18,7 @@ const sortPlantsByCode = (list) =>
         return numericRank(codeA) - numericRank(codeB)
     })
 
-/** Compute the district groupings from a flat plants list. Each plant can
- *  contribute to multiple districts via its `.districts` array. */
+/** A plant can be in several districts. */
 const computeDistrictGroups = (plants) => {
     const map = {}
     plants.forEach((plant) => {

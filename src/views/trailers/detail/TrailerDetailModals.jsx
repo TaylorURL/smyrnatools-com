@@ -7,8 +7,6 @@ import IssueModalSection from '../../../components/sections/IssueModalSection'
 import { TrailerService } from '../../../services/trailers/TrailerService'
 import TractorSelectModal from '../parts/TractorSelectModal'
 
-/** Renders the stacked modal layer for the trailer detail view (comments,
- *  issues, plant picker, tractor picker, history). */
 export default function TrailerDetailModals({
     trailer,
     trailerId,

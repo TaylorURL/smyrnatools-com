@@ -21,7 +21,6 @@ export async function listFollowups(req: Request, headers: Record<string, string
     let q = admin.from(FOLLOWUPS_TABLE).select('*').order('due_at', { ascending: true, nullsFirst: false })
     if (body?.mineOnly === true) {
         q = q.eq('assigned_to', auth)
-        // Default to open status when mineOnly is set and no explicit status given.
         if (!body?.status) q = q.eq('status', 'open')
     } else if (typeof body?.assignedTo === 'string' && body.assignedTo) {
         q = q.eq('assigned_to', body.assignedTo)
@@ -69,7 +68,6 @@ export async function saveFollowup(req: Request, headers: Record<string, string>
             .maybeSingle()
     }
     if (result.error) return errorResponse('Failed to save followup', headers, 400, { detail: result.error.message })
-    // Notify the assignee when it's someone other than the creator.
     const assignedTo = typeof body?.assignedTo === 'string' ? body.assignedTo : null
     if (assignedTo && assignedTo !== auth) {
         const assignerName = await lookupUserDisplayName(admin, auth)

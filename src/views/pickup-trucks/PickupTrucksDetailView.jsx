@@ -260,8 +260,6 @@ function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {
             setIsSaving(false)
         }
     }
-    /** Runs from the shell's confirm dialog, as on the other asset types: the
-     *  Delete button only opens the dialog, and the user is told either way. */
     async function handleDelete() {
         if (!pickup?.id) return
         if (!showDeleteConfirmation) return setShowDeleteConfirmation(true)

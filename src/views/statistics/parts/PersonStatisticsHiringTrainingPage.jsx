@@ -122,8 +122,7 @@ export function PersonStatisticsHiringTrainingPage({ stats }) {
                 />
             </StatGroup>
 
-            {/* Live pipeline snapshot — independent of the selected period
-                so dispatch always sees who's currently in the funnel. */}
+            {/* Who is in the pipeline now, whatever dates are chosen. */}
             <StatGroup>
                 <Stat
                     label="Pending starts"

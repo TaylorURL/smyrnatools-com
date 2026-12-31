@@ -1,5 +1,3 @@
-/** Pure functions. No DOM, no React. Mirror the Schedule tab's headline
- *  styling so cross-tab numbers always read the same. */
 import { formatCentralDate } from './PlanUtility'
 
 /** ISO `YYYY-MM-DD` -> local-zone `Date` (no UTC drift). Returns null when

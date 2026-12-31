@@ -9,8 +9,7 @@ import HistoryViewSection from '../sections/HistoryViewSection'
 import IssueModalSection from '../sections/IssueModalSection'
 import VerificationRequirementsModal from '../verifications/VerificationRequirementsModal'
 
-/** Renders every sibling/overlay modal for the mixer detail view. Keeps the
- *  orchestrator's JSX focused on the form itself. */
+/** Every dialog the mixer detail view can open. */
 export default function MixerDetailModals({
     assignedOperator,
     assignedPlant,

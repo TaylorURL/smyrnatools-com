@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { PlantService } from '../../services/plants/PlantService'
 
-/** Sorts plants by the leading numeric portion of plantCode. Non-numeric codes resolve to 0 (collapse together). */
+/** Sorts plants by the digits in their code. A code with none counts as 0. */
 const byPlantCodeNumeric = (a, b) => {
     const aCode = String(a.plantCode || a.plant_code || '')
     const bCode = String(b.plantCode || b.plant_code || '')
