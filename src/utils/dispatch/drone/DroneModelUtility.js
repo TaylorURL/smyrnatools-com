@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { paintGround, yardOf } from './DroneGroundUtility'
 import { Loader } from './DroneLoaderUtility'
 import { flatTop, rounded } from './DroneShapeUtility'
+import { clearWords } from './DroneSightUtility'
 import { groundSurface } from './DroneSurfaceUtility'
 import { plantTrees } from './DroneTreeUtility'
 import { buildYard } from './DroneYardUtility'
@@ -52,7 +53,7 @@ export function buildModel(code, plan, materials, water, words) {
     for (const [name, shape] of Object.entries(buildYard(code)))
         add(shape, materials[name], ox, 0, oz).castShadow = true
     const trees = yardOf(code).trees.map(([x, y, h]) => ({ ...plan.P(x, y), h, near: true, y: 0 }))
-    group.add(plantTrees(trees, materials, +code || 1))
+    group.add(plantTrees(clearWords(trees, yardOf(code).label, plan), materials, +code || 1))
     const [x0, x1, y0, y1] = yardOf(code).view
     for (const pond of yardOf(code).water || []) {
         const inside = pond.map(
