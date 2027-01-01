@@ -28,7 +28,7 @@ function applyTheme(scene) {
 
 /** Runs one 3D scene in a box on the page, `Scene` being its class: kept to the box's size and the theme, and resting while
  *  it is scrolled out of view. `label` gives each label's ref by its key. */
-export default function useDroneCanvas(Scene, { inPage, onPick }) {
+export default function useDroneCanvas(Scene, { inPage, onHold, onPick }) {
     const small = useIsMobile()
     const reduced = useReducedMotion()
     const boxRef = useRef(null)
@@ -36,12 +36,20 @@ export default function useDroneCanvas(Scene, { inPage, onPick }) {
     const sceneRef = useRef(null)
     const pick = useRef(onPick)
     pick.current = onPick
+    const hold = useRef(onHold)
+    hold.current = onHold
     const [state, setState] = useState('loading')
 
     useEffect(() => {
         let scene
         try {
-            scene = new Scene(canvasRef.current, { inPage, onPick: (found) => pick.current(found), reduced, small })
+            scene = new Scene(canvasRef.current, {
+                inPage,
+                onHold: (on) => hold.current?.(on),
+                onPick: (found) => pick.current(found),
+                reduced,
+                small
+            })
         } catch {
             setState('failed')
             return undefined

@@ -8,9 +8,21 @@ const FADE_MS = 200
 
 /** The 3D model of one plant's yard, or of every yard when `code` is null, with its trucks where they really stand.
  *  `plants` comes from `DispatchDroneModel`. */
-export default function DispatchDroneStage({ camera, code, inPage, next, now, onPlant, onTruck, plants, words }) {
+export default function DispatchDroneStage({
+    camera,
+    code,
+    inPage,
+    next,
+    now,
+    onHold,
+    onPlant,
+    onTruck,
+    plants,
+    words
+}) {
     const { boxRef, canvasRef, label, sceneRef, state } = useDroneCanvas(DroneScene, {
         inPage,
+        onHold,
         onPick: (pick) => (pick?.plant ? onPlant(pick.plant) : onTruck(pick?.truck || null))
     })
     const [shown, setShown] = useState(code)
@@ -52,7 +64,7 @@ export default function DispatchDroneStage({ camera, code, inPage, next, now, on
             <div
                 className={`absolute inset-0 transition-opacity duration-200 ease-out motion-reduce:transition-none ${visible ? 'opacity-100' : 'opacity-0'}`}
             >
-                <canvas ref={canvasRef} className="block h-full w-full" aria-hidden="true" />
+                <canvas ref={canvasRef} className="block h-full w-full select-none" aria-hidden="true" />
                 {state === 'ready' && (
                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
                         {plants
