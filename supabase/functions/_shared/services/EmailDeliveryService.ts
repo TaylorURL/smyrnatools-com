@@ -53,7 +53,9 @@ export async function sendEmail({
         name: envOrDefault('MAILERSEND_FROM_NAME', DEFAULT_FROM_NAME)
     }
 
-    // MailerSend rejects a recipient who appears twice, across the lists too.
+    // Debug redirect is handled upstream (notify-report-submitted) — no filtering here.
+
+    // Deduplicate within and across all recipient lists (MailerSend rejects any duplicates)
     const dedup = (list: Array<{ email: string; name?: string }>, seen: Set<string>) =>
         list.filter((r) => {
             const key = r.email.toLowerCase()
