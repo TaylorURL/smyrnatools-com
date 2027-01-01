@@ -6,6 +6,7 @@ import { flatTop, rounded } from './DroneShapeUtility'
 import { clearWords } from './DroneSightUtility'
 import { groundSurface } from './DroneSurfaceUtility'
 import { plantTrees } from './DroneTreeUtility'
+import { paintWet } from './DroneWearUtility'
 import { buildYard } from './DroneYardUtility'
 
 const EDGE = 7
@@ -38,7 +39,10 @@ export function buildModel(code, plan, materials, water, words) {
     const coarse = texture(paintGround(code, 1100, words))
     const ground = add(
         flatTop(w, d, EDGE),
-        groundSurface(new THREE.MeshStandardMaterial({ map: coarse, roughness: 0.94 }), { fade: [w, d] }),
+        groundSurface(new THREE.MeshStandardMaterial({ map: coarse, roughness: 0.94 }), {
+            fade: [w, d],
+            puddles: new THREE.CanvasTexture(paintWet(yardOf(code), +code || 1))
+        }),
         0,
         0,
         0

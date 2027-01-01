@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 
-import { weathered } from './DroneSurfaceUtility'
+import { poolSurface, weathered } from './DroneSurfaceUtility'
 import { leafMaterial } from './DroneTreeUtility'
 
 const WHITE_PAINT = '#f7f7f4'
@@ -119,7 +119,7 @@ export const droneMaterials = (skin, sheet, clock) => ({
     matte: weathered(painted({ roughness: 0.93, side: THREE.DoubleSide }), 0.16, { foot: 0.25 }),
     metal: painted({ metalness: 0.85, roughness: 0.28 }),
     paint: weathered(painted({ envMapIntensity: 1.25, roughness: 0.36, side: THREE.DoubleSide }), 0.07, { foot: 0.22 }),
-    pool: new THREE.MeshStandardMaterial({ envMapIntensity: 1.3, roughness: 0.09, vertexColors: true }),
+    pool: poolSurface(painted({ envMapIntensity: 1.15 }), clock),
     roofing: weathered(painted({ metalness: 0.15, roughness: 0.5 }), 0.17, { foot: 0, ribs: 0.9 }),
     shingle: weathered(painted({ roughness: 0.96 }), 0.3, { foot: 0, ribs: 0.5, scale: 0.6 }),
     siding: weathered(painted({ metalness: 0.1, roughness: 0.58, side: THREE.DoubleSide }), 0.13, { ribs: 0.62 }),

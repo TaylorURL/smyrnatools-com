@@ -45,8 +45,7 @@ export class DroneScene extends DroneCanvas {
         this.controls = new OrbitControls(this.camera, canvas)
         canvas.style.touchAction = touchAction
         Object.assign(this.controls, {
-            dampingFactor: 0.08,
-            enableDamping: true,
+            enableDamping: false,
             maxPolarAngle: 1.14,
             minPolarAngle: 0.1,
             rotateSpeed: 0.5,

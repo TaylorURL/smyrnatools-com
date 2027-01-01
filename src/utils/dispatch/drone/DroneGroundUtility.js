@@ -1,6 +1,7 @@
 import YARDS from '../../../constants/dispatch/DroneYards.json'
 import { footprint } from './DroneBatchPlantUtility'
 import { dice } from './DroneShapeUtility'
+import { paintWear } from './DroneWearUtility'
 
 export const FONT = '"IBM Plex Sans Condensed", "IBM Plex Sans", Arial, sans-serif'
 const rad = Math.PI / 180
@@ -187,6 +188,7 @@ export function paintGround(code, longest, words = true) {
             c.arc(-2, 0, 11, 0, 7)
             c.fill()
         })
+    paintWear(c, Y, +code || 1)
     for (const [x, y, w, d, a] of Y.bld || [])
         turned(c, x, y, a, () => {
             c.save()

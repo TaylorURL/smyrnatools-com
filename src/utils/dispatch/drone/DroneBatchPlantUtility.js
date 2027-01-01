@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 
-import { box, cyl, rbox } from './DroneShapeUtility'
+import { box, cyl, noise, rbox } from './DroneShapeUtility'
 
 const R = Math.PI / 180,
     X = Math.PI / 2
@@ -70,15 +70,21 @@ const BUILD = {
         for (const s of [-1, 1]) put('block', box(w + 0.35, 1.1, 0.32), 0, 0.55, (s * d) / 2, BLOCK)
         for (let i = 0; i <= n; i++)
             put('block', box(0.32, 1.1, d), -w / 2 + i * cell, 0.55, 0, i % 2 ? '#bab7ad' : BLOCK)
-        for (let i = 0; i < n; i++)
-            put(
-                'pool',
-                box(cell - 0.34, 0.5, d - 0.34),
-                -w / 2 + (i + 0.5) * cell,
-                0.45,
-                0,
-                water[i % water.length] || '#4d7a63'
-            )
+        for (let i = 0; i < n; i++) {
+            const mid = -w / 2 + (i + 0.5) * cell
+            put('pool', box(cell - 0.34, 0.3, d - 0.34), mid, 0.35, 0, water[i % water.length] || '#4d7a63')
+            // What has settled, banked up at the end the trucks wash into
+            const long = d * (0.22 + 0.2 * noise(x + y + i * 3))
+            const bank = new THREE.PlaneGeometry(cell - 0.34, long, 7, 5).rotateX(-Math.PI / 2)
+            const { position } = bank.attributes
+            for (let j = 0; j < position.count; j++) {
+                const t = position.getZ(j) / long + 0.5
+                const rough = noise(j + i * 50 + x) * 0.14 + Math.sin(position.getX(j) * 1.7 + i) * 0.1
+                position.setY(j, t * 0.62 - 0.12 + rough * (1 - t * 0.4))
+            }
+            bank.computeVertexNormals()
+            put('block', bank, mid, 0.45, (d - 0.34 - long) / 2, '#aaa79d')
+        }
     },
 
     /** A belt from one point to another, each with its height: [x, y, height, x, y, height]. */
