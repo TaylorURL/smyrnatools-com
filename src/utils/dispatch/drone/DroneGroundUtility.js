@@ -307,6 +307,8 @@ export function paintGround(code, longest, words = true) {
     return cv
 }
 
+/** What a square no truck can drive over costs. */
+export const BLOCKED = 70
 /** What each two-metre square costs to drive over, so trucks keep to where trucks really go. */
 export function driveMap(code) {
     const Y = yardOf(code),
@@ -364,7 +366,7 @@ export function driveMap(code) {
         cost = new Float32Array(w * h)
     for (let i = 0; i < w * h; i++) {
         const v = px[i * 4]
-        cost[i] = v < 24 ? 70 : v < 110 ? 9 : 1 + 2.6 * (1 - Math.min(1, tr[i * 4] / 90))
+        cost[i] = v < 24 ? BLOCKED : v < 110 ? 9 : 1 + 2.6 * (1 - Math.min(1, tr[i * 4] / 90))
     }
     return { cost, h, w, x0, y1 }
 }

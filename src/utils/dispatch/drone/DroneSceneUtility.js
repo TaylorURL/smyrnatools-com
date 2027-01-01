@@ -327,13 +327,16 @@ export class DroneScene extends DroneCanvas {
         this.shade(Math.hypot(w, d) * 0.52)
     }
 
-    /** Each plant's edge in its row's flash colour, and its belts running while it loads. */
+    /** Each plant's edge in its row's flash colour, its whole ground too when every plant is in view, and its belts running while it loads. */
     animate(time) {
-        const beat = this.reduced ? 0.6 : 0.5 + 0.5 * Math.cos(time / 620)
+        // On the same two-second beat as the rows
+        const beat = this.reduced ? 0.6 : 0.5 - 0.5 * Math.cos((time / 1000) * Math.PI)
         for (const [code, yard] of this.yards) {
             if (!yard.group?.visible) continue
             yard.rim.opacity = yard.flash ? 0.45 + beat * 0.55 : 0
-            if (yard.flash) yard.rim.color.set(yard.flash === 'red' ? '#e0383e' : '#f2b824')
+            yard.film.opacity = yard.flash && !this.focus ? beat * 0.45 : 0
+            if (yard.flash)
+                for (const paint of [yard.rim, yard.film]) paint.color.set(yard.flash === 'red' ? '#e0383e' : '#f2b824')
             const loading = (truck) => truck.plant === code && truck.stage === 'loading' && !truck.legs
             if (!this.reduced && this.fleet.shown.some(loading)) this.effects.belts(code, yard, time / 1000)
         }

@@ -36,6 +36,9 @@ export function buildModel(code, plan, materials, water, words) {
     // A line round the property, lit only while its row on the board would flash
     const rim = new THREE.MeshBasicMaterial({ opacity: 0, transparent: true })
     add(border(w, d, EDGE, 2.4), rim, 0, 0.08, 0).receiveShadow = false
+    // The same over its whole ground, for when every plant is in view
+    const film = new THREE.MeshBasicMaterial({ depthWrite: false, opacity: 0, transparent: true })
+    add(flatTop(w, d, EDGE), film, 0, 0.1, 0).receiveShadow = false
     for (const [name, shape] of Object.entries(buildYard(code)))
         add(shape, materials[name], ox, 0, oz).castShadow = true
     const [x0, x1, y0, y1] = yardOf(code).view
@@ -46,5 +49,5 @@ export function buildModel(code, plan, materials, water, words) {
         )
         add(new THREE.ShapeGeometry(new THREE.Shape(inside)).rotateX(-Math.PI / 2), water, ox, 0.05, oz)
     }
-    return { coarse, ground, group, rim }
+    return { coarse, film, ground, group, rim }
 }
