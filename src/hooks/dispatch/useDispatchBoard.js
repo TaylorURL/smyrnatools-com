@@ -114,5 +114,5 @@ export default function useDispatchBoard(regionCode) {
         [orderedPlants, rotationByPlant, lateByPlant, sitesByPlant, yardByPlant, yards, feed, now]
     )
 
-    return { aujsLive: aujs === 'live', feed, isLoading, mixerInfo, now, orderedPlants, rows, yards }
+    return { aujsLive: aujs === 'live', feed, isLoading, mixerInfo, now, orderedPlants, rows, trucks, yards }
 }

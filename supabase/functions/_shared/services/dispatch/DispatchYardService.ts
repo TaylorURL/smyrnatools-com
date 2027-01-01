@@ -24,6 +24,8 @@ import {
 // @ts-ignore
 import { needsSave } from '../../utils/dispatch/DispatchSaveUtility.ts'
 // @ts-ignore
+import { nextSpots } from '../../utils/dispatch/DispatchSpotUtility.ts'
+// @ts-ignore
 import { uniqueVisits, visitChanges } from '../../utils/dispatch/DispatchVisitUtility.ts'
 // @ts-ignore
 import { errorResponse, jsonResponse } from '../../utils/CORSUtility.ts'
@@ -79,7 +81,7 @@ export async function saveYardSnapshot(
             ),
         supabase
             .from('dispatch_feed')
-            .select('aujs_plants, aujs_loaded, aujs_yards_at, last_push_at, status')
+            .select('aujs_plants, aujs_loaded, aujs_yards_at, last_push_at, status, truck_spots')
             .eq('id', 1)
             .maybeSingle()
     ])
@@ -190,14 +192,10 @@ export async function saveYardSnapshot(
         })
     )
 
+    const followed = vehicles.filter((vehicle) => seen.has(vehicle.id))
     const following =
         feed?.status === 'live' && !!feed.last_push_at && now.getTime() - Date.parse(feed.last_push_at) <= SPOT_GAP_MS
-    await saveSpotStays(
-        supabase,
-        vehicles.filter((vehicle) => seen.has(vehicle.id)),
-        new Set(following ? previous.keys() : []),
-        now
-    )
+    await saveSpotStays(supabase, followed, new Set(following ? previous.keys() : []), now)
     if (changed.length) {
         const { error } = await supabase.from('dispatch_yard_trucks').upsert(changed, { onConflict: 'samsara_id' })
         if (error) return errorResponse('Could not save yard state', headers, 500)
@@ -206,9 +204,17 @@ export async function saveYardSnapshot(
         const { error } = await supabase.rpc('record_dispatch_yard_visits', { visits: uniqueVisits(visits) })
         if (error) return errorResponse('Could not save yard visits', headers, 500)
     }
+    // The spots are large, so they go to open pages only when a truck has moved.
+    const spots = nextSpots(followed, feed?.truck_spots)
     await supabase
         .from('dispatch_feed')
-        .update({ detail: null, last_push_at: now.toISOString(), status: 'live', trucks_in_yard: inYard })
+        .update({
+            detail: null,
+            last_push_at: now.toISOString(),
+            status: 'live',
+            trucks_in_yard: inYard,
+            ...(spots ? { truck_spots: spots } : {})
+        })
         .eq('id', 1)
     // The bridge sends these mixers wherever they are, so a truck sent home is still seen.
     const watch = [...new Set([...previous.keys(), ...seen])]

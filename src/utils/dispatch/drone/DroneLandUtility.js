@@ -52,7 +52,7 @@ export async function buildLand(code, plan, materials, most) {
         new THREE.PlaneGeometry(LAND * 2, LAND * 2).rotateX(-Math.PI / 2),
         new THREE.MeshStandardMaterial({ map, roughness: 0.97 })
     )
-    ground.position.set(0, -0.3, -plan.d / 2 + plan.yardD / 2)
+    ground.position.y = -0.3
     ground.receiveShadow = true
     group.add(ground)
 

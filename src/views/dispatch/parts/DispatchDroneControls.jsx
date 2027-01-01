@@ -1,13 +1,17 @@
 import React from 'react'
 
+import { useReducedMotion } from '../../../hooks/motion/useReducedMotion'
+
 const STEP_CLS =
     'flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent text-text-primary transition-colors duration-150 hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent'
 const SELECT_CLS =
     'h-9 min-w-0 flex-1 cursor-pointer rounded-none border-0 border-x border-solid border-border-medium bg-transparent pl-3 pr-9 text-[13px] font-medium text-text-primary hover:bg-bg-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent'
 
-/** Which plant the drone is over: a picker for any of them, the ones either side, and the rotation's pause and play. */
+/** Which plant the drone is over: a picker for any of them, the ones either side, the rotation's pause and play, and a
+ *  switch for the camera's own movement. */
 export default function DispatchDroneControls({ plants, view, className = '' }) {
-    const { code, go, play, playing, saved, turn } = view
+    const { code, go, move, moving, play, playing, saved, turn } = view
+    const reduced = useReducedMotion()
     return (
         <div
             className={`relative flex items-center overflow-hidden rounded-[4px] border border-border-medium bg-bg-primary ${className}`}
@@ -40,6 +44,17 @@ export default function DispatchDroneControls({ plants, view, className = '' }) 
             >
                 <i className={`fas ${playing ? 'fa-pause' : 'fa-play'} text-[12px]`} aria-hidden="true" />
             </button>
+            {!reduced && code && (
+                <button
+                    type="button"
+                    aria-label={moving ? 'Stop the camera moving' : 'Start the camera moving'}
+                    title={moving ? 'Stop the Camera' : 'Start the Camera'}
+                    onClick={move}
+                    className={`${STEP_CLS} border-l border-solid border-border-medium`}
+                >
+                    <i className={`fas ${moving ? 'fa-video' : 'fa-video-slash'} text-[12px]`} aria-hidden="true" />
+                </button>
+            )}
             {playing && (
                 <span
                     key={code}

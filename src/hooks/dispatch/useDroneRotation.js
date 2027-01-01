@@ -5,8 +5,8 @@ import { UserService } from '../../services/users/UserService'
 import { isPlantManagerRole } from '../../utils/notes/StaleNoteUtility'
 
 const SAVED_KEY = 'dispatch.drone'
-/** `open` is what the view shows first: `auto`, `mine`, `rotation`, `all` or a plant's code. */
-const DEFAULTS = { camera: 'sweep', open: 'auto', seconds: 20, skip: [], words: true }
+/** `moves` is how the camera goes when it is started again after being stopped. `open` is what the view shows first: `auto`, `mine`, `rotation`, `all` or a plant's code. */
+const DEFAULTS = { camera: 'sweep', moves: 'sweep', open: 'auto', seconds: 20, skip: [], words: true }
 /** Plants that share a yard with another, which has the row for both. */
 const SHARED_YARD = { 404: '403', 409: '408' }
 
@@ -56,6 +56,12 @@ export default function useDroneRotation(codes, enabled = true) {
         })
     }, [])
 
+    const moving = saved.camera !== 'still'
+    const move = useCallback(
+        () => change(moving ? { camera: 'still', moves: saved.camera } : { camera: saved.moves }),
+        [change, moving, saved.camera, saved.moves]
+    )
+
     const home = own && codes.includes(own.code) ? own.code : null
     const route = useMemo(() => {
         const kept = key.split(',').filter((code) => code && !saved.skip.includes(code))
@@ -95,5 +101,18 @@ export default function useDroneRotation(codes, enabled = true) {
         return () => clearInterval(id)
     }, [enabled, playing, saved.seconds, turn])
 
-    return { change, code, go, home, next: playing ? beside(1) : null, play, playing, ready: !!spot, saved, turn }
+    return {
+        change,
+        code,
+        go,
+        home,
+        move,
+        moving,
+        next: playing ? beside(1) : null,
+        play,
+        playing,
+        ready: !!spot,
+        saved,
+        turn
+    }
 }

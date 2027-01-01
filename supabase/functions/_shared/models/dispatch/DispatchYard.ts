@@ -19,6 +19,13 @@ export interface SnapshotVehicle {
     locationTime: number | null
 }
 
+/** Where a truck by a plant stands: latitude, longitude, and the way its nose points in degrees clockwise from north,
+ *  null until it has been seen to move. */
+export type TruckSpot = [number, number, number | null]
+
+/** Every truck by a plant, by its Samsara id. */
+export type TruckSpots = Record<string, TruckSpot>
+
 /** Which way a truck out of the yards is headed. `empty` left its yard without a load. */
 export type RoadLeg = 'to_job' | 'to_plant' | 'empty'
 
