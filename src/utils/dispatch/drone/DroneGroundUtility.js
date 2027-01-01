@@ -219,18 +219,6 @@ export function paintGround(code, longest, words = true) {
             }
         })
     for (const q of Y.park || []) stall(...q)
-    for (const [x, y, w, d, a] of Y.lanes || [])
-        turned(p, x, y, a, () => {
-            p.lineWidth = 0.14
-            for (let i = 0; i <= w / 2.7; i++)
-                for (const e of [-1, 1]) {
-                    const u = -w / 2 + i * 2.7
-                    p.beginPath()
-                    p.moveTo(u, e * d * 0.5)
-                    p.lineTo(u, e * (d * 0.5 - 4.6))
-                    p.stroke()
-                }
-        })
     for (const [x, y, a] of Y.slump || [])
         turned(p, x, y, a, () => {
             p.lineWidth = 0.34
