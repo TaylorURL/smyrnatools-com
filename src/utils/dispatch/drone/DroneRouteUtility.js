@@ -4,7 +4,7 @@ import { step } from './DronePlanUtility'
 const maps = {}
 const mapOf = (code) => (maps[code] ||= driveMap(code))
 /** Whether a point in a yard is clear of its buildings, piles and water. */
-function openAt(code, [x, y]) {
+export function openAt(code, [x, y]) {
     const { cost, h, w, x0, y1 } = mapOf(code)
     const [u, v] = [Math.floor((x - x0) / 2), Math.floor((y1 - y) / 2)]
     return u >= 0 && v >= 0 && u < w && v < h && cost[v * w + u] < BLOCKED

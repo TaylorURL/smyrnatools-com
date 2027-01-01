@@ -80,6 +80,23 @@ function standing(Y) {
     beside.sort((a, b) => far(a) - far(b)).forEach((place) => offer(place))
     return found
 }
+/** The side of a yard its camera starts on and the ground it starts over: everything painted there and where trucks load,
+ *  in the model's own metres. `Y.look` is how far round from the south that side is, in degrees. */
+function lookOf(Y, P) {
+    const points = Y.load.map(([x, y]) => P(x, y))
+    for (const [text, x, y, deg, h] of Y.label)
+        for (const k of [-0.42, 0.42]) {
+            const reach = text.length * h * k
+            points.push(P(x + Math.cos(deg * rad) * reach, y + Math.sin(deg * rad) * reach))
+        }
+    const [x0, x1, z0, z1] = [
+        Math.min(...points.map(({ x }) => x)),
+        Math.max(...points.map(({ x }) => x)),
+        Math.min(...points.map(({ z }) => z)),
+        Math.max(...points.map(({ z }) => z))
+    ]
+    return { az: (Y.look || 0) * rad, d: z1 - z0 + 14, w: x1 - x0 + 14, x: (x0 + x1) / 2, z: (z0 + z1) / 2 }
+}
 /** A yard's measurements and every place a truck can stand, in the model's own metres: x right, z toward the viewer. */
 export function yardPlan(code) {
     const Y = yardOf(code),
@@ -110,6 +127,7 @@ export function yardPlan(code) {
         P,
         d: y1 - y0,
         load,
+        look: lookOf(Y, P),
         ox,
         oz,
         rest,

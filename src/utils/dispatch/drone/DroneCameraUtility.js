@@ -4,9 +4,9 @@ const FULL_TURN = Math.PI * 2
 /** A small yard is seen from no nearer than one this size, so it still looks small. */
 const LEAST = { d: 100, w: 165 }
 /** How much nearer the camera rests than where the whole property is in view. */
-const CLOSER = 1.15
+const CLOSER = 1.265
 /** The camera's rest: how far over it leans, in radians. */
-const LEAN = 0.88
+const LEAN = 0.8
 const LEAN_TALL = 0.72
 
 /** The shorter way round from angle `a` to `b`, `t` of the way there. */
@@ -45,21 +45,31 @@ export function frameGround({ aspect, fov }, width, depth, az, pol, tall = 9) {
     }
 }
 
-/** Where a drone over one yard is, `seconds` after it started moving and `round` turned from its own path. It
- *  drifts side to side over the property, circles it, or holds still. */
-export function overYard(camera, { d, w }, motion, seconds, round = 0) {
+/** How far back the camera rests from a yard of this size, whichever way it is then seen from. */
+function restAt(camera, { d, w }, tall, wide, pol) {
+    // In a frame far wider than it is high, a deep yard is measured from its side so it isn't small in the middle
+    const az = tall && w > d * 1.05 ? -1.25 : !tall && d > w * (wide ? 0.95 : 1.45) ? (wide ? -1.2 : -0.95) : -0.28
+    const { across, dist } = frameGround(camera, tall ? w : Math.max(w, LEAST.w), Math.max(d, LEAST.d), az, pol, 14)
+    return Math.max(dist * (tall ? 0.84 : wide ? 0.88 : 0.95), across * (tall ? 0.96 : 1)) / CLOSER
+}
+
+/** Where a drone over one yard is, `seconds` after it started moving and `round` turned from its own path. It starts from
+ *  the side the words on the ground read best from, then drifts side to side over the property, circles it, or holds
+ *  still. */
+export function overYard(camera, plan, motion, seconds, round = 0) {
     const tall = camera.aspect < 0.95
-    // In a frame far wider than it is high, a deep yard is seen from its side so it isn't small in the middle
     const wide = camera.aspect > 2.1
-    const base = tall && w > d * 1.05 ? -1.25 : !tall && d > w * (wide ? 0.95 : 1.45) ? (wide ? -1.2 : -0.95) : -0.28
-    const lean = tall ? LEAN_TALL : LEAN
-    let az = base + round
-    let pol = lean
+    const { look } = plan
+    const turned = (seconds / 50) * FULL_TURN
+    let az = look.az + round
+    let pol = tall ? LEAN_TALL : LEAN
+    const rest = restAt(camera, plan, tall, wide, pol)
     if (motion !== 'still') pol += 0.07 * Math.sin((seconds / 34) * FULL_TURN)
     if (motion === 'circle') az += (seconds / 80) * FULL_TURN
-    if (motion === 'sweep') az += (tall || wide ? 0.24 : 0.5) * Math.sin((seconds / 50) * FULL_TURN - 0.9)
-    const view = frameGround(camera, tall ? w : Math.max(w, LEAST.w), Math.max(d, LEAST.d), az, pol, 14)
-    view.dist = Math.max(view.dist * (tall ? 0.84 : wide ? 0.88 : 0.95), view.across * (tall ? 0.96 : 1)) / CLOSER
+    if (motion === 'sweep') az += (tall || wide ? 0.24 : 0.5) * Math.sin(turned)
+    const view = frameGround(camera, look.w, look.d, az, pol, 8)
+    view.target.add(new THREE.Vector3(look.x, 0, look.z))
+    view.dist = Math.min(rest, Math.max(view.dist, rest * (tall ? 0.6 : 0.92)))
     return view
 }
 

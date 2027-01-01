@@ -1,11 +1,11 @@
 import * as THREE from 'three'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
 import { Fleet } from './DroneFleetUtility'
 import { loadDronePictures } from './DroneGroundUtility'
 import { placeLabels } from './DroneLabelUtility'
 import { HAZE } from './DroneLandUtility'
 import { StageEffects } from './DroneStageUtility'
+import { skyLight } from './DroneSurfaceUtility'
 import { droneMaterials, truckPaint } from './DroneTruckPaintUtility'
 
 /** What a slower computer draws with, a step at a time: how sharp, and how many frames share one set of shadows. */
@@ -15,7 +15,7 @@ const EASE = [
     { ratio: 0.8, shadows: 6 }
 ]
 const SLOW = 1 / 26
-const LIGHT = { day: ['#ffeed6', 2.9, 0.42], night: ['#b9cdf2', 1.25, 0.24] }
+const LIGHT = { day: ['#fff0da', 3.1, 0.62], night: ['#b9cdf2', 1.25, 0.24] }
 
 /** What the yard's scene and the road's scene share: the light, the land, the trucks, their labels and the frame loop.
  *  Each scene says when it is ready (`standing`), where its camera goes (`fly`) and what moves in it (`animate`). */
@@ -27,6 +27,8 @@ export class DroneCanvas {
     slow = 0
     count = 0
     seen = true
+    /** Seconds on show, for what stirs by itself. */
+    wind = { value: 0 }
     constructor(canvas, { onPick, reduced, shadows, small }) {
         Object.assign(this, { canvas, onPick, reduced, small })
         this.renderer = new THREE.WebGLRenderer({
@@ -39,9 +41,7 @@ export class DroneCanvas {
         this.renderer.shadowMap.enabled = true
         this.renderer.shadowMap.type = THREE.PCFShadowMap
         this.scene = new THREE.Scene()
-        const room = new THREE.PMREMGenerator(this.renderer)
-        this.scene.environment = room.fromScene(new RoomEnvironment(), 0.03).texture
-        room.dispose()
+        this.scene.environment = skyLight(this.renderer)
         this.sun = new THREE.DirectionalLight()
         this.sun.position.set(330, 560, 330)
         this.sun.castShadow = true
@@ -88,7 +88,7 @@ export class DroneCanvas {
 
     start(skin, sheet) {
         if (this.stopped) return
-        this.materials = droneMaterials(skin, sheet)
+        this.materials = droneMaterials(skin, sheet, this.wind)
         this.fleet = new Fleet(this.scene, this.materials, this.reduced)
         this.effects = new StageEffects(this.scene, this.materials.matte)
         this.last = performance.now()
@@ -158,6 +158,7 @@ export class DroneCanvas {
         this.last = time
         if (!this.seen || !this.standing) return
         this.pace(gap)
+        if (!this.reduced) this.wind.value += dt
         this.fly(time, dt)
         this.effects.begin()
         this.animate(time, dt)

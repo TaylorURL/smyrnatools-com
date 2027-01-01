@@ -18,6 +18,62 @@ function decal(name, w, h) {
     return g
 }
 
+/** The small things a mixer carries: hoses, lamps, wipers, handles, rollers, rams, a ladder and a seat with a wheel. */
+function fittings(k) {
+    for (const z of [-1, 1]) {
+        // Drum rollers and their stand, air chambers over each axle, and brake hoses
+        k.add('steel', cyl(0.17, 0.3, 14), { at: [1.12, 3.62, z * 0.72], color: '#8b9095', rot: [X, 0, 0] })
+        k.add('paint', box(0.5, 0.5, 0.36), { at: [1.12, 3.24, z * 0.72], color: WHITE })
+        for (const x of [-1.35, -2.5, -3.6]) {
+            k.add('dark', cyl(0.15, 0.22, 10), { at: [x + 0.35, 1.05, z * 0.56], color: '#2b2e32', rot: [0, 0, X] })
+            k.add('dark', bar([x, 0.55, 0], [x, 0.55, z * 0.9], 0.09, 8), { color: '#33373b' })
+        }
+        k.add('dark', bar([2.3, 0.66, 0], [2.3, 0.66, z * 0.95], 0.1, 8), { color: '#33373b' })
+        // Tank straps, a filler cap and a step plate
+        for (const x of [-0.1, 0.34])
+            k.add('metal', new THREE.TorusGeometry(0.456, 0.02, 5, 26), {
+                at: [x, 1.02, z * 0.95],
+                color: STEEL,
+                rot: [0, X, 0]
+            })
+        k.add('metal', cyl(0.09, 0.08, 10), { at: [0.12, 1.5, z * 1.05], color: STEEL })
+        // Door seam, handle, grab bar, marker lamps and a wiper
+        for (const x of [1.44, 2.54])
+            k.add('dark', box(0.018, 1.5, 0.014), { at: [x, 2.52, z * 0.856], color: '#9ea2a5' })
+        k.add('dark', rbox(0.2, 0.05, 0.05, 0.02), { at: [1.62, 2.36, z * 0.88], color: DARK })
+        k.add('metal', bar([2.66, 2, z * 0.9], [2.66, 3, z * 0.9], 0.02, 6), { color: STEEL })
+        k.add('dark', bar([3.37, 2.5, z * 0.12], [3.37, 3.1, z * 0.46], 0.016, 5), { color: '#101214' })
+        k.add('light', box(0.1, 0.06, 0.14), { at: [3.3, 3.52, z * 0.66], color: '#ffae3a' })
+        for (const x of [-4.4, -2.2])
+            k.add('light', box(0.12, 0.08, 0.03), { at: [x, 1.52, z * 1.25], color: '#ffae3a' })
+        // Chute rams and the hose down from the mouth
+        k.add('metal', bar([3.3, 2.2, z * 0.3], [4.1, 3.35, z * 0.28], 0.035, 8), { color: STEEL })
+        k.add('dark', bar([0.7, 3.1, z * 1.06], [2.9, 4.5, z * 1.02], 0.028, 6), { color: '#22262a' })
+        // Mirrors low on the nose, and mud flaps ahead of the back wheels
+        k.add('dark', rbox(0.06, 0.2, 0.2, 0.03), { at: [3.62, 2.35, z * 1.16], color: DARK })
+        k.add('dark', box(0.04, 0.55, 0.56), { at: [-0.72, 0.9, z * 0.9], color: RUBBER })
+        k.add('light', cyl(0.1, 0.05, 14), { at: [4.07, 1.18, z * 0.72], color: '#fff6dd', rot: [0, 0, X] })
+        k.add('paint', rbox(0.7, 0.5, 0.42, 0.05), { at: [-0.5, 1.55, z * 0.95], color: '#e9e9e5' })
+    }
+    for (const z of [-0.3, 0, 0.3]) k.add('light', box(0.08, 0.06, 0.13), { at: [3.3, 3.53, z], color: '#ffae3a' })
+    // Ladder up the back of the cab to the drum's mouth, and the operator's seat and wheel behind the glass
+    for (const z of [0.98, 1.3]) k.add('metal', bar([1.28, 1.3, z], [2.9, 4, z], 0.024, 6), { color: STEEL })
+    for (let i = 0; i < 8; i++) {
+        const t = (i + 0.5) / 8
+        k.add('metal', bar([1.28 + 1.62 * t, 1.3 + 2.7 * t, 0.98], [1.28 + 1.62 * t, 1.3 + 2.7 * t, 1.3], 0.02, 6), {
+            color: STEEL
+        })
+    }
+    k.add('matte', new THREE.SphereGeometry(0.16, 12, 9), { at: [2.35, 3, 0], color: '#c99873' })
+    k.add('matte', rbox(0.36, 0.5, 0.5, 0.1), { at: [2.25, 2.6, 0], color: '#d8e23a' })
+    // Engine hood vents, hinges and lifting eyes
+    for (const z of [-1, 1]) {
+        for (let i = 0; i < 5; i++)
+            k.add('dark', box(0.34, 0.03, 0.02), { at: [-3.42, 2.1 + i * 0.13, z * 1.125], color: '#5a0a11' })
+        k.add('metal', cyl(0.05, 0.14, 8), { at: [-4.1, 3.56, z * 0.7], color: STEEL })
+    }
+}
+
 const LOW = 1.7,
     SQUEEZE = 0.62
 /** The SRM mixer: unloads over the front, one seat cab, white and starred drum, red engine hood at the back. Nose along
@@ -153,20 +209,20 @@ export function truckParts() {
     k.add('paint', rbox(1.15, 0.8, 1.3, 0.12), { at: [3.75, 4.3, 0], color: WHITE })
     // The chute, in two lengths that swing: folded to drive, let down to pour
     const trough = (len) =>
-        new THREE.CylinderGeometry(0.44, 0.4, len, 18, 1, true, 0, Math.PI * 1.1)
-            .rotateY(Math.PI * 0.45)
+        new THREE.CylinderGeometry(0.44, 0.4, len, 24, 1, true, 0, Math.PI * 1.1)
+            .rotateY(-Math.PI * 0.05)
             .rotateZ(-X)
             .translate(len / 2, 0, 0)
     const main = new Kit(),
         flip = new Kit()
     main.add('paint', trough(2.1), { color: '#fbfbf9' }).add(
         'dark',
-        new THREE.TorusGeometry(0.44, 0.035, 6, 18).rotateY(X),
+        new THREE.TorusGeometry(0.44, 0.035, 6, 18, Math.PI * 1.1).rotateZ(-Math.PI * 1.05).rotateY(X),
         { at: [2.06, 0, 0], color: '#a9adb1' }
     )
     flip.add('paint', trough(1.9), { color: '#fbfbf9' }).add(
         'dark',
-        new THREE.TorusGeometry(0.42, 0.03, 6, 18).rotateY(X),
+        new THREE.TorusGeometry(0.42, 0.03, 6, 18, Math.PI * 1.1).rotateZ(-Math.PI * 1.05).rotateY(X),
         { at: [1.88, 0, 0], color: '#a9adb1' }
     )
     // Red engine hood at the back, open toward the drum
@@ -214,14 +270,23 @@ export function truckParts() {
         [3.1, 0.62],
         [3.42, 0.58]
     ]
-    const pts = new THREE.SplineCurve(R.map(([x, r]) => new THREE.Vector2(r, x))).getPoints(34)
-    const drum = new THREE.LatheGeometry(pts, 40),
+    const pts = new THREE.SplineCurve(R.map(([x, r]) => new THREE.Vector2(r, x))).getPoints(32)
+    const drum = new THREE.LatheGeometry(pts, 44),
         uv = drum.attributes.uv,
         pos = drum.attributes.position
     for (let i = 0; i < uv.count; i++) uv.setY(i, (pos.getY(i) + 2.95) / 6.37)
     const d = new Kit()
     d.add('skin', drum, { rot: [0, 0, -X], uv: true })
     d.add('metal', new THREE.TorusGeometry(0.985, 0.06, 8, 40), { at: [0.95, 0, 0], color: '#6d7176', rot: [0, X, 0] })
+
+    for (const [x, r] of [
+        [-1.6, 1.205],
+        [0, 1.165],
+        [1.9, 0.805]
+    ])
+        d.add('paint', new THREE.TorusGeometry(r, 0.014, 3, 40), { at: [x, 0, 0], color: '#c9cac8', rot: [0, X, 0] })
+    d.add('dark', new THREE.TorusGeometry(0.58, 0.035, 8, 32), { at: [3.42, 0, 0], color: '#3a3d41', rot: [0, X, 0] })
+    d.add('steel', cyl(0.3, 0.34, 18), { at: [-3.02, 0, 0], color: '#8b9095', rot: [0, 0, X] })
 
     // One wheel, axle along z
     const w = new Kit()
@@ -235,28 +300,38 @@ export function truckParts() {
             [0.47, 0.22],
             [0.3, 0.2]
         ].map(([r, y]) => new THREE.Vector2(r, y)),
-        24
+        22
     )
+    for (let i = 0; i < 14; i++) {
+        const a = (i * Math.PI) / 7
+        w.add('dark', box(0.06, 0.02, 0.36), {
+            at: [Math.cos(a) * 0.545, Math.sin(a) * 0.545, 0],
+            color: '#0f1011',
+            rot: [0, 0, a + X]
+        })
+    }
     w.add('dark', tire, { color: RUBBER, rot: [X, 0, 0] })
     w.add('metal', cyl(0.32, 0.26, 20), { color: '#e6e8ea', rot: [X, 0, 0] })
     for (const s of [-1, 1]) {
         w.add('metal', cyl(0.13, 0.1, 10), { at: [0, 0, s * 0.16], color: '#a7abb0', rot: [X, 0, 0] })
         for (let i = 0; i < 6; i++) {
             const a = (i * Math.PI) / 3
-            w.add('dark', cyl(0.045, 0.03, 6), {
+            w.add('dark', box(0.07, 0.07, 0.03), {
                 at: [Math.cos(a) * 0.22, Math.sin(a) * 0.22, s * 0.13],
-                color: '#3a3e43',
-                rot: [X, 0, 0]
+                color: '#3a3e43'
             })
         }
     }
     // The upper works were drawn tall; bring them down to a real mixer's height
+    const small = new Kit()
+    fittings(small)
     const body = k.done()
-    for (const g of Object.values(body)) {
+    const extras = small.done()
+    for (const g of [...Object.values(body), ...Object.values(extras)]) {
         const at = g.attributes.position
         for (let i = 0; i < at.count; i++) if (at.getY(i) > LOW) at.setY(i, LOW + (at.getY(i) - LOW) * SQUEEZE)
     }
-    return { body, drum: d.done(), flip: flip.done(), main: main.done(), wheel: w.done() }
+    return { body, drum: d.done(), extras, flip: flip.done(), main: main.done(), wheel: w.done() }
 }
 /** Where the chute hangs, and how far it is swung: [main, flip] in radians while driving and while pouring. */
 export const CHUTE = { at: [3.45, 2.82, 0], drive: [-0.06, 1.95], len: 2.05, pour: [-0.5, -0.12] }

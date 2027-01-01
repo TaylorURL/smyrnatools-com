@@ -54,6 +54,8 @@ function rails(put, w, d, h, color = RAIL) {
             put('steel', box(0.05, 1.1, 0.05), (s * w) / 2, h + 0.55, -d / 2 + (i * d) / Math.round(d / 1.3), color)
     }
 }
+/** A half turn of pipe over the top of something, across its side. */
+const bend = (r, thick) => new THREE.TorusGeometry(r, thick, 8, 12, Math.PI).rotateY(X)
 function ladder(put, u, v, low, high, color = DEEP) {
     for (const o of [-0.22, 0.22]) put('steel', box(0.05, high - low, 0.05), u + o, (low + high) / 2, v, color)
     for (let h = low + 0.3; h < high; h += 0.6) put('steel', box(0.44, 0.04, 0.04), u, h, v, color)
@@ -65,12 +67,12 @@ const BUILD = {
         const put = spot(k, x, y, a),
             cell = w / n
         put('matte', box(w + 0.5, 0.08, d + 0.5), 0, 0.04, 0, '#b9b6ad')
-        for (const s of [-1, 1]) put('matte', box(w + 0.35, 1.1, 0.32), 0, 0.55, (s * d) / 2, BLOCK)
+        for (const s of [-1, 1]) put('block', box(w + 0.35, 1.1, 0.32), 0, 0.55, (s * d) / 2, BLOCK)
         for (let i = 0; i <= n; i++)
-            put('matte', box(0.32, 1.1, d), -w / 2 + i * cell, 0.55, 0, i % 2 ? '#bab7ad' : BLOCK)
+            put('block', box(0.32, 1.1, d), -w / 2 + i * cell, 0.55, 0, i % 2 ? '#bab7ad' : BLOCK)
         for (let i = 0; i < n; i++)
             put(
-                'paint',
+                'pool',
                 box(cell - 0.34, 0.5, d - 0.34),
                 -w / 2 + (i + 0.5) * cell,
                 0.45,
@@ -95,6 +97,13 @@ const BUILD = {
             slab('steel', box(full, 0.05, 0.05), 1.05, s * 1.15, RAIL)
         }
         slab('steel', box(full, 0.06, 0.55), -0.02, 0.86, '#9da1a4')
+        slab('dark', box(full, 0.05, 0.8), -0.62, 0, '#2c2f32')
+        for (let i = 1; i < run / 1.2; i++) {
+            const t = (i * 1.2) / run
+            for (const s of [-1, 1])
+                put('steel', cyl(0.07, 0.42, 7).rotateX(X + s * 0.5), t * run, lift(t) + 0.02, s * 0.28, '#8b9094')
+        }
+        put('steel', rbox(0.7, 0.45, 0.45, 0.06), run - 0.2, high - 0.1, -0.95, '#5f7f9b')
         const bays = Math.round(run / 1.5)
         for (let i = 0; i < bays; i++)
             for (const s of [-1, 1]) {
@@ -134,14 +143,14 @@ const BUILD = {
                 .scale(cell, 1, d)
             put('paint', hop, u, top - side - slope / 2, 0, new THREE.Color(color).multiplyScalar(0.94))
             put(
-                'matte',
+                'grit',
                 new THREE.ConeGeometry(0.6, 1.1, 14).scale(cell * 0.8, 1, d * 0.8),
                 u,
                 top - 0.65,
                 0,
                 ROCK[i % 5]
             )
-            put('matte', box(cell - 0.1, 0.1, d - 0.1), u, top - 1.05, 0, ROCK[i % 5])
+            put('grit', box(cell - 0.1, 0.1, d - 0.1), u, top - 1.05, 0, ROCK[i % 5])
             put('steel', rbox(0.9, 0.6, 0.9, 0.05), u, low - 0.2, 0, DEEP)
         }
         for (const s of [-1, 1]) {
@@ -187,6 +196,19 @@ const BUILD = {
         if (stripe) put('matte', box(w + 0.12, 0.05, 0.5), 0, h + 0.12, 0, stripe)
         for (const o of [-0.5, 0.5])
             put('matte', box(0.05, h - 0.5, d * 0.44), w / 2 + 0.02, h / 2 + 0.1, o * d * 0.47, dim)
+        for (const i of [-1, 1])
+            for (const j of [-1, 1]) {
+                put('steel', box(0.2, h, 0.2), i * (w / 2 - 0.07), h / 2 + 0.05, j * (d / 2 - 0.07), dim)
+                if (i > 0) put('steel', cyl(0.035, h - 0.5, 6), w / 2 + 0.08, h / 2 + 0.1, j * d * 0.16, STEEL)
+            }
+        // One somebody works in has a door, windows and an air unit
+        if (color === WHITE && w > 4) {
+            put('glass', box(1.5, 0.95, 0.06), w * 0.2, h * 0.6, d / 2 + 0.08)
+            put('steel', box(1.66, 0.08, 0.1), w * 0.2, h * 0.6 - 0.52, d / 2 + 0.08, STEEL)
+            put('matte', box(0.95, 2.05, 0.07), -w * 0.22, 1.2, d / 2 + 0.08, '#6a7178')
+            put('steel', rbox(0.9, 0.7, 0.5, 0.05), -w * 0.02, h * 0.66, -d / 2 - 0.25, '#c6c9ca')
+            put('dark', box(0.7, 0.5, 0.04), -w * 0.02, h * 0.66, -d / 2 - 0.52, '#3b4045')
+        }
     },
 
     /** The steel tower trucks load under: [x, y, along, across, degrees, height]. */
@@ -211,6 +233,17 @@ const BUILD = {
         put('dark', cyl(0.5, boot, 18, 0.62), 0, 4.15 + boot / 2, 0, '#2b2d30')
         rails(put, w, d, h)
         ladder(put, u + 0.35, 0, 0.3, h + 1)
+        // Batcher ribs and air rams, pipes down a leg, and lamps over the truck
+        for (const i of [-1, 0, 1])
+            for (const s of [-1, 1])
+                put('paint', box(0.09, 1.8, 0.07), i * w * 0.2, h - 1.35, s * (d * 0.31 + 0.03), '#c9c8c2')
+        for (const s of [-1, 1]) {
+            put('metal', cyl(0.09, 1, 10).rotateZ(0.5), s * 0.5, h - 3.2, 0.5, '#d4d7d9')
+            put('light', box(0.4, 0.14, 0.3), s * (u - 0.3), h - 0.5, v, '#fff4d6')
+        }
+        for (const o of [0.16, 0.3]) put('steel', cyl(0.05, h, 8), -u + o, h / 2, v + 0.2, o > 0.2 ? '#4f7ea8' : DEEP)
+        put('steel', rbox(0.7, 1.1, 0.35, 0.04), -u + 0.2, 1.5, -v - 0.3, '#8f979c')
+        put('light', cyl(0.14, 0.26, 12), u, h + 1.3, v, '#ff9d1c')
     },
 
     /** The hoppers a loader fills: [x, y, length, across, degrees, how many, top]. */
@@ -223,7 +256,7 @@ const BUILD = {
                 .rotateY(Math.PI / 4)
                 .scale(cell - 0.1, 1, d - 0.1)
             put('paint', hop, u, top - 1.35, 0, color)
-            put('matte', new THREE.ConeGeometry(0.42, 0.7, 12).scale(cell, 1, d), u, top - 1, 0, ROCK[i % 3])
+            put('grit', new THREE.ConeGeometry(0.42, 0.7, 12).scale(cell, 1, d), u, top - 1, 0, ROCK[i % 3])
         }
         for (const s of [-1, 1]) {
             put('paint', box(len + 0.1, 0.5, 0.1), 0, top, (s * d) / 2, color)
@@ -256,25 +289,6 @@ const BUILD = {
                 put('paint', box(0.08, h * 0.44, 0.06), (i * w) / 5, h * 0.75, s * (d / 2 + 0.03), '#cfcec8')
         put('steel', cyl(0.28, h * 0.5, 14), w / 2 + 0.3, h * 0.72, 0, STEEL)
         rails(put, w, d, h)
-    },
-
-    /** The wheel loader that feeds the hoppers: [x, y, degrees]. */
-    loader(k, [x, y, a]) {
-        const put = spot(k, x, y, a),
-            YELLOW = '#d9a21b'
-        for (const u of [-1.55, 1.55])
-            for (const v of [-1.05, 1.05]) {
-                put('dark', cyl(0.8, 0.6, 20).rotateX(X), u, 0.8, v, '#25272a')
-                put('paint', cyl(0.38, 0.64, 14).rotateX(X), u, 0.8, v, YELLOW)
-            }
-        put('paint', rbox(2.7, 1.15, 1.6, 0.12), -1.75, 1.75, 0, YELLOW)
-        put('paint', rbox(1.7, 0.8, 1.3, 0.08), 0.85, 1.3, 0, YELLOW)
-        put('glass', rbox(1.3, 1.35, 1.4, 0.08), -0.15, 2.65, 0)
-        put('paint', rbox(1.5, 0.12, 1.55, 0.05), -0.15, 3.38, 0, '#3a3d41')
-        put('dark', cyl(0.07, 0.9, 8), -2.1, 2.7, 0.4, '#2d3033')
-        for (const v of [-0.55, 0.55]) put.bar([0.9, 1.8, v], [3, 0.75, v], 0.2, YELLOW, 'paint')
-        put('dark', rbox(0.9, 0.95, 2.9, 0.08), 3.4, 0.6, 0, '#77705f')
-        put('matte', new THREE.SphereGeometry(0.6, 10, 6).scale(0.7, 0.6, 2), 3.4, 1, 0, '#cdb185')
     },
 
     /** A tank lying on its side: [x, y, length, degrees, radius, colour]. */
@@ -317,7 +331,7 @@ const BUILD = {
             new THREE.Vector2(0, h)
         ])
         const g = new THREE.ExtrudeGeometry(shape, { bevelEnabled: false, depth: w, steps: 1 })
-        put('matte', g, 0, 0.01, w / 2, color)
+        put('grit', g, 0, 0.01, w / 2, color)
         for (const s of [-0.28, 0.28]) {
             const track = box(Math.hypot(len * 0.78, h), 0.03, w * 0.17).rotateZ(-Math.atan2(h, len * 0.78))
             put('matte', track, len * 0.61, h / 2 + 0.03, s * w, new THREE.Color(color).multiplyScalar(0.88))
@@ -330,7 +344,7 @@ const BUILD = {
             for (let j = 0; j * 0.6 < rise; j++)
                 for (const s of [-1, 1])
                     put(
-                        'matte',
+                        'block',
                         box(len / n - 0.05, 0.57, 0.6),
                         t * len,
                         j * 0.6 + 0.3,
@@ -379,7 +393,24 @@ const BUILD = {
                     RAIL
                 )
         }
-        put('steel', rbox(1, 1.25, 1, 0.08), r * 0.25, lip + 0.95, 0, '#d2d4d4')
+        // Upright seams, a hatch and a dust filter on its roof, and the pipe cement is blown up
+        for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3 + 0.3
+            const seam = box(0.05, lip - leg, 0.07).rotateY(-a)
+            put(
+                'paint',
+                seam,
+                Math.cos(a) * (r + 0.01),
+                (lip + leg) / 2,
+                Math.sin(a) * (r + 0.01),
+                shell.clone().multiplyScalar(0.94)
+            )
+        }
+        put('steel', rbox(1, 1.5, 1, 0.08), r * 0.25, lip + 1.05, 0, '#d2d4d4')
+        put('steel', rbox(1.14, 0.12, 1.14, 0.04), r * 0.25, lip + 1.82, 0, DEEP)
+        put('steel', cyl(0.34, 0.24, 14), -r * 0.42, lip + 0.52, r * 0.2, '#a7abae')
+        put('steel', bend(0.32, 0.1), 0, lip + 0.66, r - 0.16, STEEL)
+        put('dark', cyl(0.13, 0.3, 10), 0, 1, r + 0.16, '#3a3d41')
         put('steel', cyl(0.1, lip - 0.4, 8), 0, lip / 2 + 0.5, r + 0.16, STEEL)
         ladder(put, 0, -r - 0.22, 2.4, lip + 1.1)
         for (let h = leg; h < lip; h += 1.1)
@@ -432,9 +463,9 @@ const BUILD = {
         }
     }
 }
-/** Every machine of a plant, each built from its own measured place, turn and size. */
+/** Every machine of a plant that stays put, each built from its own measured place, turn and size. */
 export function batchPlant(k, rig) {
-    for (const [name, ...sizes] of rig) BUILD[name](k, sizes)
+    for (const [name, ...sizes] of rig) BUILD[name]?.(k, sizes)
 }
 /** What a machine covers on the ground, as [x, y, along, across, degrees], for trucks to go round. */
 export function footprint([name, x, y, ...q]) {
@@ -449,5 +480,5 @@ export function footprint([name, x, y, ...q]) {
     }
     return null
 }
-/** Where a yard's belts run, for the rock and sand riding them. */
-export const beltsOf = (Y) => (Y.rig || []).filter(([name]) => name === 'belt').map(([, ...sizes]) => sizes)
+/** Where a yard's machines of one kind stand or run. */
+export const rigsOf = (Y, kind) => (Y.rig || []).filter(([name]) => name === kind).map(([, ...sizes]) => sizes)

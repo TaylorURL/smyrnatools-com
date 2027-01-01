@@ -1,7 +1,10 @@
 import * as THREE from 'three'
 
 import { paintGround, yardOf } from './DroneGroundUtility'
+import { Loader } from './DroneLoaderUtility'
 import { flatTop, rounded } from './DroneShapeUtility'
+import { groundSurface } from './DroneSurfaceUtility'
+import { plantTrees } from './DroneTreeUtility'
 import { buildYard } from './DroneYardUtility'
 
 const EDGE = 7
@@ -32,7 +35,14 @@ export function buildModel(code, plan, materials, water, words) {
         return mesh
     }
     const coarse = texture(paintGround(code, 1100, words))
-    const ground = add(flatTop(w, d, EDGE), new THREE.MeshStandardMaterial({ map: coarse, roughness: 0.96 }), 0, 0, 0)
+    const ground = add(
+        flatTop(w, d, EDGE),
+        groundSurface(new THREE.MeshStandardMaterial({ map: coarse, roughness: 0.94 }), { fade: [w, d] }),
+        0,
+        0,
+        0
+    )
+    ground.renderOrder = -1
     // A line round the property, lit only while its row on the board would flash
     const rim = new THREE.MeshBasicMaterial({ opacity: 0, transparent: true })
     add(border(w, d, EDGE, 2.4), rim, 0, 0.08, 0).receiveShadow = false
@@ -41,6 +51,8 @@ export function buildModel(code, plan, materials, water, words) {
     add(flatTop(w, d, EDGE), film, 0, 0.1, 0).receiveShadow = false
     for (const [name, shape] of Object.entries(buildYard(code)))
         add(shape, materials[name], ox, 0, oz).castShadow = true
+    const trees = yardOf(code).trees.map(([x, y, h]) => ({ ...plan.P(x, y), h, near: true, y: 0 }))
+    group.add(plantTrees(trees, materials, +code || 1))
     const [x0, x1, y0, y1] = yardOf(code).view
     for (const pond of yardOf(code).water || []) {
         const inside = pond.map(
@@ -49,5 +61,7 @@ export function buildModel(code, plan, materials, water, words) {
         )
         add(new THREE.ShapeGeometry(new THREE.Shape(inside)).rotateX(-Math.PI / 2), water, ox, 0.05, oz)
     }
-    return { coarse, film, ground, group, rim }
+    const loader = new Loader(code, plan, materials)
+    if (loader.group) group.add(loader.group)
+    return { coarse, film, ground, group, loader, rim }
 }

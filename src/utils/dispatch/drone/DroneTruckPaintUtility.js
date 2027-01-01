@@ -1,5 +1,8 @@
 import * as THREE from 'three'
 
+import { weathered } from './DroneSurfaceUtility'
+import { leafMaterial } from './DroneTreeUtility'
+
 const WHITE_PAINT = '#f7f7f4'
 const RED = '#b3131f'
 const X = Math.PI / 2
@@ -101,16 +104,25 @@ export async function truckPaint() {
 }
 
 const painted = (options) => new THREE.MeshStandardMaterial({ vertexColors: true, ...options })
-/** The materials trucks and yards are made of, given the drum's wrap and the sheet of logos. */
-export const droneMaterials = (skin, sheet) => ({
-    dark: painted({ roughness: 0.65 }),
+/** The materials trucks, yards and the land round them are made of, given the drum's wrap, the sheet of logos, and the
+ *  `clock` that stirs the leaves and the water. */
+export const droneMaterials = (skin, sheet, clock) => ({
+    bark: weathered(painted({ roughness: 0.95 }), 0.4, { foot: 0, scale: 0.5 }),
+    block: weathered(painted({ roughness: 0.94 }), 0.3, { foot: 0.45, scale: 0.34 }),
+    clock,
+    dark: weathered(painted({ roughness: 0.68 }), 0.2, { foot: 0.1, scale: 0.4 }),
     decal: painted({ alphaTest: 0.35, map: sheet, polygonOffset: true, polygonOffsetFactor: -2, roughness: 0.35 }),
-    glass: new THREE.MeshStandardMaterial({ color: '#16202a', metalness: 0.2, roughness: 0.08 }),
-    leaf: painted({ roughness: 0.9 }),
+    glass: new THREE.MeshStandardMaterial({ color: '#1a2630', envMapIntensity: 1.6, metalness: 0.35, roughness: 0.06 }),
+    grit: weathered(painted({ roughness: 0.98, side: THREE.DoubleSide }), 0.34, { foot: 0, scale: 0.42, stones: 0.55 }),
+    leaf: leafMaterial(clock),
     light: painted({ roughness: 0.2 }),
-    matte: painted({ roughness: 0.95, side: THREE.DoubleSide }),
+    matte: weathered(painted({ roughness: 0.93, side: THREE.DoubleSide }), 0.16, { foot: 0.25 }),
     metal: painted({ metalness: 0.85, roughness: 0.28 }),
-    paint: painted({ roughness: 0.32, side: THREE.DoubleSide }),
+    paint: weathered(painted({ envMapIntensity: 1.25, roughness: 0.36, side: THREE.DoubleSide }), 0.07, { foot: 0.22 }),
+    pool: new THREE.MeshStandardMaterial({ envMapIntensity: 1.3, roughness: 0.09, vertexColors: true }),
+    roofing: weathered(painted({ metalness: 0.15, roughness: 0.5 }), 0.17, { foot: 0, ribs: 0.9 }),
+    shingle: weathered(painted({ roughness: 0.96 }), 0.3, { foot: 0, ribs: 0.5, scale: 0.6 }),
+    siding: weathered(painted({ metalness: 0.1, roughness: 0.58, side: THREE.DoubleSide }), 0.13, { ribs: 0.62 }),
     skin: painted({ map: skin, roughness: 0.28 }),
-    steel: painted({ metalness: 0.2, roughness: 0.5 })
+    steel: weathered(painted({ metalness: 0.3, roughness: 0.48 }), 0.2, { foot: 0.2, scale: 0.5 })
 })
