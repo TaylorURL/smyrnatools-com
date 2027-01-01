@@ -1,10 +1,18 @@
-import { driveMap } from './DroneGroundUtility'
+import { BLOCKED, driveMap } from './DroneGroundUtility'
 import { step } from './DronePlanUtility'
 
 const maps = {}
+const mapOf = (code) => (maps[code] ||= driveMap(code))
+/** Whether a point in a yard is clear of its buildings, piles and water. */
+function openAt(code, [x, y]) {
+    const { cost, h, w, x0, y1 } = mapOf(code)
+    const [u, v] = [Math.floor((x - x0) / 2), Math.floor((y1 - y) / 2)]
+    return u >= 0 && v >= 0 && u < w && v < h && cost[v * w + u] < BLOCKED
+}
+
 /** The cheapest way across a yard from one point to another, over the squares `driveMap` has priced. */
 function across(code, A, B, busy = []) {
-    const m = (maps[code] ||= driveMap(code)),
+    const m = mapOf(code),
         { h, w, x0, y1 } = m,
         cost = busy.length ? m.cost.slice() : m.cost
     const cell = ([x, y]) =>
@@ -100,6 +108,18 @@ export function curve(from, to) {
     return leg([from, ...out, step(to, to.a, -reach), to])
 }
 
+/** How a truck pulls out towards `first`: backing round to face it when it lies behind and there is room, as `clear` says,
+ *  or straight from where it is. */
+function setOff(from, first, clear) {
+    if (facing(from.a, from, first) > -0.3) return { out: [], start: from }
+    const side = Math.sin(Math.atan2(first.z - from.z, first.x - from.x) - from.a) > 0 ? -1 : 1
+    const bend = step(from, from.a, -5)
+    const end = step(from, from.a, -10, 5 * side)
+    if (!clear(end)) return { out: [], start: from }
+    const a = Math.atan2(bend.z - end.z, bend.x - end.x)
+    return { out: [leg([from, bend, end], { back: true })], start: { ...end, a } }
+}
+
 /** The legs from where a truck stands to its next place in a yard, going round buildings and piles, and round trucks
  *  `standing` in the way. It backs up when its nose still points away from where it went. */
 export function drive(code, plan, from, to, standing = []) {
@@ -107,16 +127,18 @@ export function drive(code, plan, from, to, standing = []) {
     const far = Math.hypot(to.x - from.x, to.z - from.z)
     if (far < 30 && facing(to.a, from, to) < -0.5) return [leg([from, step(to, to.a, 5), to], { back: true })]
     if (far < 14) return [curve(from, to)]
-    const path = (end) => {
-        const points = across(code, back(from), back(end), standing.map(back))
+    const path = (start, end) => {
+        const points = across(code, back(start), back(end), standing.map(back))
         return thin(points).map(([x, y]) => plan.P(x, y))
     }
+    const { out, start } = setOff(from, path(from, to)[0] || to, (p) => openAt(code, back(p)))
+    const ahead = step(start, start.a, 6)
     const before = step(to, to.a, -7)
-    if (facing(to.a, from, to) > -0.3) return [leg([from, ...path(before), before, to])]
+    if (facing(to.a, from, to) > -0.3) return [...out, leg([start, ahead, ...path(ahead, before), before, to])]
     // Facing back the way it came, so it pulled past its place and backed in
     const side = Math.sin(Math.atan2(to.z - from.z, to.x - from.x) - to.a) > 0 ? 1 : -1
     const past = step(to, to.a, 14, 5 * side)
-    return [leg([from, ...path(past), past]), leg([past, step(to, to.a, 6), to], { back: true })]
+    return [...out, leg([start, ahead, ...path(ahead, past), past]), leg([past, step(to, to.a, 6), to], { back: true })]
 }
 
 /** Where a truck is `d` metres along a leg, and the way it faces. */

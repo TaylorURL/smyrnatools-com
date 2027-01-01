@@ -13,6 +13,8 @@ export const ROLLING = { toJob: true, toPlant: true, transit: true }
 const ROAD_SPEED = 7
 const UP = new THREE.Vector3(0, 1, 0)
 
+/** The sharpest a truck turns, in radians for each metre it rolls. */
+const TURN_PER_M = 0.5
 /** How fast a truck should be going on a leg: its own speed, slower as it starts and stops. */
 function pace({ v, run }, { len, shrink, speed = 8 }, dt) {
     const want = Math.min(speed, shrink ? Infinity : Math.sqrt(3.2 * Math.max(0, len - run)) + 0.35)
@@ -99,7 +101,10 @@ export class Fleet {
         truck.v = pace(truck, leg, dt)
         truck.run += truck.v * dt
         const at = along(leg, truck.run)
-        Object.assign(truck, { a: turn(truck.a, at.a, Math.min(1, dt * 5)), x: at.x, z: at.z })
+        // It turns only as far as it has rolled
+        const off = Math.abs(turn(0, at.a - truck.a, 1)) || 1
+        const most = (TURN_PER_M * (truck.run - before)) / off
+        Object.assign(truck, { a: turn(truck.a, at.a, Math.min(1, dt * 5, most)), x: at.x, z: at.z })
         truck.turned += (truck.run - before) * (leg.back ? -1 : 1)
         const show = leg.shrink ? Math.min(truck.fade, (leg.len - truck.run) / 7) : truck.fade
         if (truck.run >= leg.len) {

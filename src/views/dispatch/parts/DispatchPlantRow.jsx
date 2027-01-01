@@ -36,14 +36,16 @@ function flashTogether(film) {
     for (const animation of film?.getAnimations?.() || []) animation.startTime = 0
 }
 
+const ROW_TINT = { red: 'bg-status-danger/15', yellow: 'bg-warning/[0.18]' }
+
 /** A slight red or yellow flash over the whole row of a plant with trucks idle in its yard, as `idleFlash` says.
  *  It fills the row the way ShutDownFilm does, and holds a steady tint for anyone who has motion turned down. */
-function IdleFilm({ flash }) {
+export function IdleFilm({ flash, tint = ROW_TINT }) {
     return (
         <span
             ref={flashTogether}
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 animate-row-flash motion-reduce:animate-none motion-reduce:opacity-60 ${flash === 'red' ? 'bg-status-danger/15' : 'bg-warning/[0.18]'}`}
+            className={`pointer-events-none absolute inset-0 animate-row-flash motion-reduce:animate-none motion-reduce:opacity-60 ${tint[flash]}`}
         />
     )
 }

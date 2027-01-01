@@ -5,8 +5,13 @@ import DispatchDroneControls from './DispatchDroneControls'
 import DispatchDroneRoad from './DispatchDroneRoad'
 import DispatchDroneStage from './DispatchDroneStage'
 import DispatchDroneTruck from './DispatchDroneTruck'
+import { IdleFilm } from './DispatchPlantRow'
 
-/** The yard with its plant picker over it, the picked truck's details, and the road in its own frame below. `view` comes
+/** Stronger than over a white row, to read as well over a picture. */
+const SCENE_TINT = { red: 'bg-status-danger/30', yellow: 'bg-warning/30' }
+
+/** The yard with its plant picker over it, the picked truck's details, and the road in its own frame below. Both flash as the
+ *  plant's row on the Live tab does. `view` comes
  *  from `useDroneRotation`. */
 export default function DispatchDroneModel({ board, inPage = false, view }) {
     const { code, go, next, saved } = view
@@ -26,6 +31,7 @@ export default function DispatchDroneModel({ board, inPage = false, view }) {
             yard: items[i].filter(({ stage }) => !ROAD_STAGES.includes(stage))
         }))
     }, [rows, spots, trucks])
+    const flash = plants.find((plant) => plant.code === code)?.flash
     const picked =
         truckId &&
         plants.flatMap(({ road, yard }) => [...yard, ...road]).find(({ truck }) => truck.samsara_id === truckId)
@@ -53,6 +59,7 @@ export default function DispatchDroneModel({ board, inPage = false, view }) {
                     plants={plants}
                 />
             </div>
+            {flash && <IdleFilm flash={flash} tint={SCENE_TINT} />}
             <DispatchDroneControls
                 plants={board.orderedPlants}
                 view={view}
