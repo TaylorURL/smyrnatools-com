@@ -47,16 +47,18 @@ export function frameGround({ aspect, fov }, width, depth, az, pol, tall = 9) {
  *  or holds still. */
 export function overYard(camera, { d, w }, motion, seconds) {
     const tall = camera.aspect < 0.95
-    const base = tall && w > d * 1.05 ? -1.25 : !tall && d > w * 1.45 ? -0.95 : -0.28
+    // In a frame far wider than it is high, a deep yard is seen from its side so it isn't small in the middle
+    const wide = camera.aspect > 2.1
+    const base = tall && w > d * 1.05 ? -1.25 : !tall && d > w * (wide ? 0.95 : 1.45) ? (wide ? -1.2 : -0.95) : -0.28
     const lean = tall ? LEAN_TALL : LEAN
     let az = base
     let pol = lean
     if (motion !== 'still') pol += 0.07 * Math.sin((seconds / 34) * FULL_TURN)
     if (motion === 'circle') az += (seconds / 80) * FULL_TURN
-    if (motion === 'sweep') az += (tall ? 0.24 : 0.5) * Math.sin((seconds / 50) * FULL_TURN - 0.9)
+    if (motion === 'sweep') az += (tall || wide ? 0.24 : 0.5) * Math.sin((seconds / 50) * FULL_TURN - 0.9)
     const view = frameGround(camera, tall ? w : Math.max(w, LEAST.w), Math.max(d, LEAST.d), az, pol, 14)
     // A little nearer than all of it, but never so near that the road runs off it
-    view.dist = Math.max(view.dist * (tall ? 0.84 : 0.95), view.across * (tall ? 0.96 : 1))
+    view.dist = Math.max(view.dist * (tall ? 0.84 : wide ? 0.88 : 0.95), view.across * (tall ? 0.96 : 1))
     return view
 }
 

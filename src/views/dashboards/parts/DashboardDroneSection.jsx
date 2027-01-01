@@ -23,7 +23,7 @@ function DronePlants({ regionCode }) {
             aria-label="Plants from above"
             className="overflow-hidden rounded-card border border-border-light bg-bg-primary"
         >
-            <div className="relative h-[clamp(320px,52svh,560px)] bg-bg-tertiary">
+            <div className="relative h-[clamp(400px,62svh,680px)] bg-bg-tertiary">
                 {view.ready && (
                     <Suspense fallback={null}>
                         <DispatchDroneModel board={board} inPage showParked={false} view={view} />
