@@ -1,87 +1,42 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
 import { overAll, overYard, turn } from './DroneCameraUtility'
-import { Fleet, ROLLING } from './DroneFleetUtility'
-import { loadDronePictures, paintGround } from './DroneGroundUtility'
-import { placeLabels } from './DroneLabelUtility'
-import { buildLand, HAZE, hazeFor } from './DroneLandUtility'
-import { buildModel, rollRoad, texture } from './DroneModelUtility'
+import { DroneCanvas } from './DroneCanvasUtility'
+import { paintGround } from './DroneGroundUtility'
+import { buildLand, hazeFor } from './DroneLandUtility'
+import { buildModel, texture } from './DroneModelUtility'
 import { yardPlan } from './DronePlanUtility'
-import { StageEffects } from './DroneStageUtility'
-import { droneMaterials, truckPaint } from './DroneTruckPaintUtility'
+import { YardTraffic } from './DroneTrafficUtility'
 
 /** The space between two plants in All Plants, in metres. */
 const GAP = 22
 const clamp = (value, most) => Math.max(-most, Math.min(most, value))
-/** How long the camera stays where someone left it before it drifts again. */
-const HOLD_MS = 9000
-/** What a slower computer draws with, a step at a time: how sharp, and how many frames share one set of shadows. */
-const EASE = [
-    { ratio: 2, shadows: 1 },
-    { ratio: 1, shadows: 2 },
-    { ratio: 0.8, shadows: 6 }
-]
-const SLOW = 1 / 26
-const LIGHT = { day: ['#ffeed6', 2.9, 0.42], night: ['#b9cdf2', 1.25, 0.24] }
+/** How far out the camera goes from where it rests, short of the land's edge. */
+const FARTHEST = 1.32
+/** What someone has turned, leaned and zoomed the camera by, which it then carries on from. */
+const untouched = () => ({ az: 0, pan: new THREE.Vector3(), pol: 0, zoom: 1 })
 
-/** The Drone View's three.js scene: every plant as a scale model of its own property, with its trucks at their stages. */
-export class DroneScene {
-    labels = new Map()
+/** The Drone View's three.js scene: every plant as a scale model of its own property, with its trucks where they
+ *  really stand. */
+export class DroneScene extends DroneCanvas {
     yards = new Map()
     fine = new Map()
     lands = new Set()
     focus = null
-    motion = 'sweep'
     words = true
-    held = 0
-    level = 0
-    slow = 0
-    count = 0
-    seen = true
-    constructor(canvas, { inPage, onPick, reduced, small }) {
-        Object.assign(this, { canvas, inPage, onPick, reduced, small })
-        this.colors = {}
-        this.renderer = new THREE.WebGLRenderer({
-            alpha: true,
-            antialias: true,
-            canvas,
-            powerPreference: 'high-performance'
-        })
-        this.renderer.toneMapping = THREE.NeutralToneMapping
-        this.renderer.shadowMap.enabled = true
-        this.renderer.shadowMap.type = THREE.PCFShadowMap
-        this.scene = new THREE.Scene()
-        const room = new THREE.PMREMGenerator(this.renderer)
-        this.scene.environment = room.fromScene(new RoomEnvironment(), 0.03).texture
-        room.dispose()
-        this.sun = new THREE.DirectionalLight()
-        this.sun.position.set(330, 560, 330)
-        this.sun.castShadow = true
-        this.sun.shadow.mapSize.setScalar(small ? 2048 : 4096)
-        Object.assign(this.sun.shadow, { bias: -0.0005, normalBias: 0.12, radius: 2.5 })
-        this.scene.background = new THREE.Color()
-        this.scene.fog = new THREE.Fog('#fff', 1, 1e5)
-        // Pasture as far as anyone can see: past the end of a plant's own land, and under every plant at once
-        this.field = new THREE.Mesh(
-            new THREE.PlaneGeometry(16000, 16000).rotateX(-Math.PI / 2),
-            new THREE.MeshStandardMaterial({ roughness: 1 })
-        )
-        this.field.material.map = new THREE.TextureLoader().load('/drone/field.jpg')
-        Object.assign(this.field.material.map, {
-            anisotropy: 8,
-            colorSpace: THREE.SRGBColorSpace,
-            wrapS: THREE.MirroredRepeatWrapping,
-            wrapT: THREE.MirroredRepeatWrapping
-        })
-        // A metre to a pixel, each copy a mirror of the last so no seam shows
-        this.field.material.map.repeat.set(16000 / 225, 16000 / 530)
-        this.field.position.y = -2
-        this.field.receiveShadow = true
-        this.scene.add(this.sun, this.sun.target, this.field)
-        this.camera = new THREE.PerspectiveCamera(24, 1, 5, 6000)
-        this.camera.position.set(0, 400, 400)
+    own = untouched()
+    clock = 0
+    path = 'still'
+    idleCursor = 'grab'
+    constructor(canvas, { inPage, ...options }) {
+        super(canvas, { ...options, shadows: options.small ? 2048 : 4096 })
+        const { small } = options
+        // Inside a longer page the wheel scrolls that page, and a pinch or Ctrl and the wheel zooms
+        if (inPage)
+            canvas.addEventListener('wheel', (event) => !event.ctrlKey && event.stopImmediatePropagation(), {
+                capture: true
+            })
         this.controls = new OrbitControls(this.camera, canvas)
         Object.assign(this.controls, {
             dampingFactor: 0.08,
@@ -96,34 +51,12 @@ export class DroneScene {
             this.controls.touches = { ONE: null, TWO: THREE.TOUCH.DOLLY_ROTATE }
             canvas.style.touchAction = 'pan-y'
         } else this.controls.enableZoom = true
-        this.controls.addEventListener('start', () => (this.held = Infinity))
-        this.controls.addEventListener('end', () => (this.held = performance.now() + HOLD_MS))
-        this.ray = new THREE.Raycaster()
-        this.listen()
-        this.ready = Promise.all([truckPaint(), loadDronePictures()]).then(([[skin, sheet]]) => this.start(skin, sheet))
-    }
-
-    listen() {
-        let down = null
-        // Inside a longer page the wheel scrolls that page, and a pinch or Ctrl and the wheel zooms
-        if (this.inPage)
-            this.canvas.addEventListener('wheel', (event) => !event.ctrlKey && event.stopImmediatePropagation(), {
-                capture: true
-            })
-        this.canvas.addEventListener('pointerdown', (event) => (down = event))
-        this.canvas.addEventListener('pointerup', (event) => {
-            const moved = down && Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY)
-            if (moved !== null && moved < 6) this.onPick(this.under(event))
-        })
-        this.canvas.addEventListener('pointermove', (event) => {
-            if (event.pointerType === 'mouse' && !event.buttons)
-                this.canvas.style.cursor = this.under(event) ? 'pointer' : 'grab'
-        })
+        this.controls.addEventListener('start', () => (this.holding = true))
+        this.controls.addEventListener('end', () => Object.assign(this, { holding: false, letGo: true }))
     }
 
     start(skin, sheet) {
         if (this.stopped) return
-        this.materials = droneMaterials(skin, sheet)
         this.water = new THREE.MeshStandardMaterial({
             color: '#3c6163',
             depthWrite: false,
@@ -133,21 +66,17 @@ export class DroneScene {
             roughness: 0.22,
             transparent: true
         })
-        this.fleet = new Fleet(this.scene, this.materials, this.reduced)
-        this.effects = new StageEffects(this.scene, this.materials.matte)
-        this.last = performance.now()
-        this.renderer.setAnimationLoop((time) => this.frame(time))
+        super.start(skin, sheet)
+        this.traffic = new YardTraffic(this.fleet)
     }
 
-    /** The stage colours, and a daylight or evening light to match the theme. */
-    setTheme(colors, dark) {
-        this.colors = colors
-        const [color, sun, sky] = dark ? LIGHT.night : LIGHT.day
-        this.sun.color.set(color)
-        this.sun.intensity = sun
-        this.scene.environmentIntensity = sky
-        this.scene.background.set(dark ? HAZE.night : HAZE.day)
-        this.scene.fog.color.copy(this.scene.background)
+    /** Whether there are plants to draw, in a frame of known size. */
+    get standing() {
+        return !!this.grid && this.yards.size > 0
+    }
+
+    get places() {
+        return this.yards
     }
 
     /** A plant with its model built, which waits until the plant is first looked at. */
@@ -226,19 +155,25 @@ export class DroneScene {
 
     /** Takes every plant's trucks and standing as the board has them now. */
     setPlants(plants) {
+        // The page can hand a new scene its trucks before its pictures are in, and does so again once they are
+        if (!this.traffic) return
         const before = this.yards.size
-        const ids = new Set()
-        for (const { code, done, flash, off, trucks } of plants) {
+        const codes = new Set(plants.map((p) => p.code))
+        for (const { code, flash, trucks } of plants) {
             if (!this.yards.has(code)) this.yards.set(code, { plan: yardPlan(code), s: 1, x: 0, z: 0 })
             const yard = this.yards.get(code)
-            Object.assign(yard, { done, flash, off })
-            this.fleet.update(code, trucks, yard.plan, this.focus === code)
-            for (const { id } of trucks) ids.add(id)
+            yard.flash = flash
+            this.traffic.update(
+                code,
+                trucks,
+                yard.plan,
+                this.looked && (!this.focus || this.focus === code),
+                this.focus
+            )
         }
-        this.fleet.keepOnly(ids)
-        const codes = new Set(plants.map((p) => p.code))
         for (const [code, yard] of this.yards) {
             if (codes.has(code)) continue
+            this.traffic.update(code, [], yard.plan, false)
             if (yard.group) this.scene.remove(yard.group)
             this.yards.delete(code)
         }
@@ -292,20 +227,15 @@ export class DroneScene {
         this.grid = { d: best.d, w: best.w }
     }
 
-    resize(width, height) {
-        if (!width || !height) return
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.small ? 1.75 : 2, EASE[this.level].ratio))
-        this.renderer.setSize(width, height, false)
-        this.camera.aspect = width / height
-        this.sized = true
-        if (this.yards.size) {
-            this.layout()
-            this.look(this.focus)
-        }
+    fit() {
+        if (!this.yards.size) return
+        this.layout()
+        this.look(this.focus)
     }
 
     /** Goes to one plant, or back out over all of them. */
     look(code) {
+        if (!this.traffic) return
         this.focus = this.yards.has(code) ? code : null
         for (const [key, yard] of this.yards) {
             const shown = !this.focus || key === this.focus
@@ -317,24 +247,19 @@ export class DroneScene {
             yard.group.scale.setScalar(yard.s)
             yard.ground.material.map = key === this.focus ? this.sharpen(key) : yard.coarse
         }
-        for (const truck of this.fleet.trucks.values())
-            if (truck.legs && truck.plant !== this.focus) this.fleet.settle(truck)
+        for (const truck of this.fleet.trucks.values()) this.fleet.settle(truck)
+        this.looked = true
         if (this.focus) this.surround(this.focus)
         for (const [key, { land }] of this.yards) if (land?.group) land.group.visible = key === this.focus
         this.controls.enablePan = !this.focus
-        Object.assign(this, { held: 0, since: performance.now(), snap: true })
+        if (this.looking !== this.focus)
+            Object.assign(this, { clock: 0, holding: false, letGo: false, own: untouched() })
+        Object.assign(this, { looking: this.focus, snap: true })
     }
 
     under(event) {
-        if (!this.grid) return null
-        const box = this.canvas.getBoundingClientRect()
-        const x = ((event.clientX - box.left) / box.width) * 2 - 1
-        const y = 1 - ((event.clientY - box.top) / box.height) * 2
-        this.ray.setFromCamera(new THREE.Vector2(x, y), this.camera)
-        if (this.focus) {
-            const truck = this.fleet.under(this.ray)
-            return truck ? { truck } : null
-        }
+        if (this.focus || !this.standing) return super.under(event)
+        this.aim(event)
         const at = this.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3())
         for (const [code, { plan, s, x: px, z: pz }] of this.yards)
             if (at && Math.abs(at.x - px) < (plan.w / 2) * s && Math.abs(at.z - pz) < (plan.d / 2) * s)
@@ -343,28 +268,49 @@ export class DroneScene {
     }
 
     fly(time, dt) {
-        if (time < this.held) {
-            const { target } = this.controls
+        this.steer(dt)
+        this.fitDepth()
+    }
+
+    /** Where the camera's own path has it now, `round` turned from there. */
+    view(round) {
+        if (!this.focus) return overAll(this.camera, this.grid)
+        return overYard(this.camera, this.yards.get(this.focus).plan, this.path, this.clock, round)
+    }
+
+    /** Moves the camera along its path. A drag, pinch or wheel takes it over, and on letting go it carries on from there. */
+    steer(dt) {
+        const { target } = this.controls
+        if (this.holding) {
             const { d, w } = this.focus ? { d: 0, w: 0 } : this.grid
             if (!this.focus) target.set(clamp(target.x, w / 2), 0, clamp(target.z, d / 2))
             this.controls.update(dt)
             return
         }
-        const motion = this.reduced ? 'still' : this.motion
-        const view = this.focus
-            ? overYard(this.camera, this.yards.get(this.focus).plan, motion, (time - this.since) / 1000)
-            : overAll(this.camera, this.grid)
-        const { target } = this.controls
-        // Close enough, and never so far or so low that the land's edge shows
-        Object.assign(this.controls, { maxDistance: view.dist * 1.15, minDistance: view.dist * 0.2 })
+        if (!this.reduced && this.motion !== 'still') {
+            this.path = this.motion
+            this.clock += dt
+        }
         const at = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(target))
-        const off = Math.abs(turn(0, view.az - at.theta, 1)) + Math.abs(view.dist / at.radius - 1)
-        // After someone lets go, it settles back onto its path instead of jumping to it.
+        if (this.letGo) {
+            const az = at.theta - this.view(0).az
+            const view = this.view(az)
+            const pan = this.focus ? new THREE.Vector3() : target.clone().sub(view.target)
+            this.own = { az, pan, pol: at.phi - view.pol, zoom: at.radius / view.dist }
+            this.letGo = false
+        }
+        const { own } = this
+        const view = this.view(own.az)
+        Object.assign(this.controls, { maxDistance: view.dist * FARTHEST, minDistance: view.dist * 0.2 })
+        const lean = Math.min(this.controls.maxPolarAngle, Math.max(this.controls.minPolarAngle, view.pol + own.pol))
+        const dist = view.dist * own.zoom
+        const off = Math.abs(turn(0, view.az - at.theta, 1)) + Math.abs(dist / at.radius - 1)
+        // A new path is eased onto, never jumped to
         const ease = this.snap || this.reduced || off < 0.02 ? 1 : Math.min(1, dt * 1.6)
         at.theta = turn(at.theta, view.az, ease)
-        at.phi += (view.pol - at.phi) * ease
-        at.radius += (view.dist - at.radius) * ease
-        target.lerp(view.target, ease)
+        at.phi += (lean - at.phi) * ease
+        at.radius += (dist - at.radius) * ease
+        target.lerp(view.target.add(own.pan), this.snap ? 1 : Math.min(1, dt * 1.6))
         this.camera.position.setFromSpherical(at).add(target)
         this.camera.lookAt(target)
         this.snap = false
@@ -378,87 +324,37 @@ export class DroneScene {
         if (this.focus) hazeFor(this.scene.fog, this.camera, this.controls.target)
         else Object.assign(this.scene.fog, { far: 1e5, near: 9e4 })
         const { d, w } = this.focus ? this.yards.get(this.focus).plan : this.grid
-        const half = Math.hypot(w, d) * 0.52
-        const shadow = this.sun.shadow.camera
-        if (Math.abs(half - shadow.right) < 1) return
-        Object.assign(shadow, { bottom: -half, far: 2600, left: -half, near: 1, right: half, top: half })
-        shadow.updateProjectionMatrix()
+        this.shade(Math.hypot(w, d) * 0.52)
     }
 
-    /** Each plant's edge in its row's flash colour, its slab filling up, its belts and road running. */
-    drawYards(time, dt) {
+    /** Each plant's edge in its row's flash colour, and its belts running while it loads. */
+    animate(time) {
         const beat = this.reduced ? 0.6 : 0.5 + 0.5 * Math.cos(time / 620)
         for (const [code, yard] of this.yards) {
             if (!yard.group?.visible) continue
             yard.rim.opacity = yard.flash ? 0.45 + beat * 0.55 : 0
             if (yard.flash) yard.rim.color.set(yard.flash === 'red' ? '#e0383e' : '#f2b824')
-            yard.grow += ((yard.done || 0) - yard.grow) * Math.min(1, dt * 2)
-            yard.fill.scale.x = Math.max(0.001, yard.grow * yard.fillWidth)
-            const there = this.fleet.shown.filter((truck) => truck.plant === code && !truck.legs)
-            if (!this.reduced && there.some((truck) => truck.stage === 'loading'))
-                this.effects.belts(code, yard, time / 1000)
-            for (const line of yard.dashes) {
-                const used = there.some((truck) => ROLLING[truck.stage] && truck.slot.dir === -line.userData.dir)
-                rollRoad(line, used && !this.reduced ? 7 : 0, dt)
-            }
+            const loading = (truck) => truck.plant === code && truck.stage === 'loading' && !truck.legs
+            if (!this.reduced && this.fleet.shown.some(loading)) this.effects.belts(code, yard, time / 1000)
         }
     }
 
-    /** Draws more simply once frames have been coming slowly for a few seconds. */
-    pace(gap) {
-        // A long gap is the tab coming back or a plant being built, not a slow computer
-        if (gap < 0.5) this.slow = Math.max(0, this.slow + (gap > SLOW ? gap : -gap))
-        if (this.slow > 3 && this.level < EASE.length - 1) {
-            this.level++
-            this.slow = 0
-            this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, EASE[this.level].ratio))
-        }
-        this.renderer.shadowMap.autoUpdate = this.snap || this.count++ % EASE[this.level].shadows === 0
-    }
-
-    frame(time) {
-        const gap = (time - this.last) / 1000
-        const dt = Math.min(0.05, gap)
-        this.last = time
-        if (!this.seen || !this.grid || !this.yards.size) return
-        this.pace(gap)
-        this.fly(time, dt)
-        this.fitDepth()
-        this.effects.begin()
-        this.drawYards(time, dt)
-        this.fleet.draw(this.yards, this.colors, this.effects, time / 1000, dt)
-        this.effects.end()
-        this.renderer.render(this.scene, this.camera)
-        this.drawLabels(dt)
-    }
-
-    drawLabels(dt) {
-        const tags = []
+    tags() {
+        const tags = super.tags()
         for (const [key, el] of this.labels) {
             const [kind, id] = key.split('|')
-            if (kind === 'plant') {
-                const yard = this.yards.get(id)
-                if (!yard) continue
-                const { plan, s, x, z } = yard
-                tags.push({ el, x: x - (plan.w / 2) * s, y: -3, z: z + (plan.d / 2) * s + 4 })
-                continue
-            }
-            const truck = this.fleet.trucks.get(id)
-            if (truck?.size && truck.show > 0.4 && this.yards.get(truck.plant)?.group?.visible)
-                tags.push({ el, loose: true, x: truck.wx, y: 5.4 * truck.size, z: truck.wz })
-            else el.style.opacity = 0
+            const yard = kind === 'plant' && this.yards.get(id)
+            if (!yard) continue
+            const { plan, s, x, z } = yard
+            tags.push({ el, x: x - (plan.w / 2) * s, y: -3, z: z + (plan.d / 2) * s + 4 })
         }
-        placeLabels(tags, this.camera, this.canvas.clientWidth, this.canvas.clientHeight, dt)
+        return tags
     }
 
     stop() {
-        this.stopped = true
-        this.renderer.setAnimationLoop(null)
+        super.stop()
         this.controls.dispose()
-        this.field.material.map.dispose()
-        this.scene.traverse((item) => item.geometry?.dispose())
         for (const map of this.fine.values()) map.dispose()
         for (const yard of this.yards.values()) yard.coarse?.dispose()
-        this.renderer.dispose()
     }
 }

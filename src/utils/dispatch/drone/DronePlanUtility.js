@@ -1,5 +1,5 @@
 import { footprint } from './DroneBatchPlantUtility'
-import { ROAD, yardOf } from './DroneGroundUtility'
+import { yardOf } from './DroneGroundUtility'
 
 const rad = Math.PI / 180
 /** The point `d` metres ahead of `p` and `side` metres to its right, facing `a`. */
@@ -84,13 +84,8 @@ function standing(Y) {
 export function yardPlan(code) {
     const Y = yardOf(code),
         [x0, x1, y0, y1] = Y.view,
-        w = Math.max(190, x1 - x0),
-        gap = 5,
-        d = y1 - y0 + gap + ROAD.d
-    const ox = -(x0 + x1) / 2,
-        oz = y1 - d / 2,
-        rz = d / 2 - ROAD.d,
-        X = w * ROAD.split
+        ox = -(x0 + x1) / 2,
+        oz = (y0 + y1) / 2
     const P = (x, y) => ({ x: x + ox, z: -y + oz })
     // A truck's GPS sits up by its cab, so the truck itself is a few metres behind the spot. A loading spot is where the
     // plant drops into the hopper at the truck's nose.
@@ -105,24 +100,6 @@ export function yardPlan(code) {
         rest = places.map((place) => spot(Y.park.includes(place) ? 'park' : 'wait')(place)),
         wait = rest.slice(0, 2),
         slump = Y.slump.map(spot('slump'))
-    const lane = (n, z, dir) =>
-        Array.from({ length: n }, (_, i) => ({
-            a: dir > 0 ? 0 : Math.PI,
-            dir,
-            kind: 'lane',
-            x: -w / 2 + (dir > 0 ? X - 10 - i * 15 : 10 + i * 15),
-            z: rz + z
-        }))
-    const room = Math.max(4, Math.floor((X - 12) / 15))
-    const more = (list) => [...list, ...list.slice(0, -1).map((s) => ({ ...s, x: s.x - 7.5 * s.dir, z: s.z + 4.6 }))]
-    const pad = w - X - 17,
-        cols = Math.floor(pad / 6.4)
-    const site = Array.from({ length: cols * 2 }, (_, i) => ({
-        a: i % 2 ? -Math.PI / 2 : Math.PI / 2,
-        kind: 'site',
-        x: -w / 2 + X + 19 + (i >> 1) * 6.4,
-        z: rz + (i % 2 ? 27.2 : 7)
-    }))
     // Parked trucks fill the stalls from the far end, clear of the ones waiting, then the rows beside them
     const stalls = (is) => rest.filter((_, i) => is(places[i]))
     const parked = [
@@ -131,27 +108,14 @@ export function yardPlan(code) {
     ]
     return {
         P,
-        X,
-        d,
-        gap,
+        d: y1 - y0,
+        load,
         ox,
         oz,
-        pad,
-        rz,
-        slots: {
-            idle: rest,
-            loading: [...load, ...wait],
-            parked,
-            site,
-            slumping: [...slump, ...wait],
-            ticketed: rest,
-            toJob: more(lane(room, ROAD.job, 1)),
-            toPlant: more(lane(room, ROAD.plant, -1)),
-            transit: lane(room, ROAD.transit, 1),
-            yard: rest
-        },
-        w,
-        yardD: y1 - y0,
-        yardW: x1 - x0
+        rest,
+        slots: { loading: [...load, ...wait], parked, slumping: [...slump, ...wait] },
+        slump,
+        spot: spot('gps'),
+        w: x1 - x0
     }
 }

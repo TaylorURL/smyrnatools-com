@@ -2,7 +2,7 @@ import YARDS from '../../../constants/dispatch/DroneYards.json'
 import { footprint } from './DroneBatchPlantUtility'
 import { dice } from './DroneShapeUtility'
 
-const FONT = '"IBM Plex Sans Condensed", "IBM Plex Sans", Arial, sans-serif'
+export const FONT = '"IBM Plex Sans Condensed", "IBM Plex Sans", Arial, sans-serif'
 const rad = Math.PI / 180
 const wear = {},
     photo = {}
@@ -26,7 +26,7 @@ export const loadDronePictures = () =>
             .filter((code) => code !== 'default')
             .flatMap((code) => [read(wear, code, 'png'), read(photo, code, 'jpg')])
     ])
-const sheet = (w, h) => {
+export const sheet = (w, h) => {
     const c = document.createElement('canvas')
     c.width = Math.round(w)
     c.height = Math.round(h)
@@ -34,7 +34,7 @@ const sheet = (w, h) => {
 }
 
 let grains
-function grain() {
+export function grain() {
     if (grains) return grains
     grains = sheet(512, 512)
     const c = grains.getContext('2d'),
@@ -305,35 +305,6 @@ export function paintGround(code, longest, words = true) {
     c.shadowBlur = 0.55 * s
     c.drawImage(top, 0, 0)
     return cv
-}
-
-/** The road under a yard: trucks out, trucks back, and trucks on the job. */
-export const ROAD = { d: 34, job: 27, plant: 6.5, split: 0.62, transit: 16.8 }
-export function paintRoad(W) {
-    const s = 11,
-        cv = sheet(W * s, ROAD.d * s),
-        c = cv.getContext('2d'),
-        X = W * ROAD.split
-    c.scale(s, s)
-    c.fillStyle = '#74777a'
-    c.fillRect(0, 0, W, ROAD.d)
-    c.fillStyle = '#b9ad94'
-    c.fillRect(X, 0, W - X, ROAD.d)
-    c.save()
-    c.setTransform(1.4, 0, 0, 1.4, 0, 0)
-    c.fillStyle = c.createPattern(grain(), 'repeat')
-    c.fillRect(0, 0, cv.width, cv.height)
-    c.restore()
-    c.fillStyle = c.strokeStyle = 'rgba(255,255,255,.92)'
-    c.fillRect(2, 1.2, X - 3, 0.3)
-    c.fillRect(2, ROAD.d - 1.5, X - 3, 0.3)
-    c.fillStyle = 'rgba(255,255,255,.92)'
-    c.textBaseline = 'middle'
-    const text = (t, x, y, h) => {
-        c.font = `700 ${h * 1.38}px ${FONT}`
-        c.fillText(t, x, y)
-    }
-    return { X, cv, text }
 }
 
 /** What each two-metre square costs to drive over, so trucks keep to where trucks really go. */

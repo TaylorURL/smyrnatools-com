@@ -1,4 +1,4 @@
-import { driveMap, ROAD, yardOf } from './DroneGroundUtility'
+import { driveMap } from './DroneGroundUtility'
 import { step } from './DronePlanUtility'
 
 const maps = {}
@@ -64,14 +64,6 @@ function across(code, A, B, busy = []) {
     for (let i = e; i >= 0; i = from[i]) out.push([x0 + (i % w) * 2 + 1, y1 - ((i / w) | 0) * 2 - 1])
     return out.reverse()
 }
-function free(code, L, p) {
-    const m = (maps[code] ||= driveMap(code)),
-        x = Math.floor((p.x - L.ox - m.x0) / 2),
-        y = Math.floor((m.y1 - (L.oz - p.z)) / 2)
-    return x >= 0 && y >= 0 && x < m.w && y < m.h && m.cost[y * m.w + x] < 9
-}
-const ahead = (code, L, s, sign) => [9, 12, 15].every((d) => free(code, L, step(s, s.a, d * sign)))
-
 /** Rounds the corners off a path and spaces its points evenly. */
 function smooth(pts) {
     let q = pts.filter((p, i) => !i || Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z) > 0.3)
@@ -88,7 +80,8 @@ function smooth(pts) {
     }
     return q
 }
-function leg(pts, more = {}) {
+/** A path as a leg to drive, `more` saying how: `back` for in reverse, `shrink` to go out of sight at its end. */
+export function leg(pts, more = {}) {
     const points = smooth(pts),
         at = [0]
     for (let i = 1; i < points.length; i++)
@@ -96,98 +89,36 @@ function leg(pts, more = {}) {
     return { at, len: at[at.length - 1], points, ...more }
 }
 const thin = (path) => path.filter((_, i) => i && i < path.length - 1 && i % 4 === 0)
-/** Backs a truck out of `s` so its nose ends up pointing toward `to`. */
-function backOut(s, to) {
-    const k = Math.cos(s.a + Math.PI / 2) * (to.x - s.x) + Math.sin(s.a + Math.PI / 2) * (to.z - s.z) > 0 ? 1 : -1
-    const end = step(s, s.a, -15, -8 * k)
-    return {
-        a: s.a + (k * Math.PI) / 2,
-        end,
-        leg: leg([s, step(s, s.a, -6), step(s, s.a, -11), step(s, s.a, -14, -2.5 * k), end], { back: true })
-    }
+/** How much of the way from `p` to `q` is straight ahead for something facing `a`: 1 all of it, -1 straight back. */
+const facing = (a, p, q) => Math.cos(Math.atan2(q.z - p.z, q.x - p.x) - a)
+
+/** A short drive straight to a place, leaving the way the truck faces and arriving the way it will stand, so it turns as it
+ *  rolls and never on the spot. */
+export function curve(from, to) {
+    const reach = Math.min(8, Math.hypot(to.x - from.x, to.z - from.z) * 0.45)
+    const out = facing(from.a, from, to) > -0.3 ? [step(from, from.a, reach)] : []
+    return leg([from, ...out, step(to, to.a, -reach), to])
 }
 
-/** The legs a truck drives from one place to another. Yard to road goes out of the gate, where it leaves the yard and
- *  turns up on the road below; coming back is the same the other way round. */
-export function drive(code, L, from, to, standing = []) {
-    const Y = yardOf(code),
-        legs = [],
-        P = ([x, y]) => L.P(x, y),
-        back = (p) => [p.x - L.ox, L.oz - p.z]
-    const gate = P(Y.gate),
-        busy = standing.filter((p) => p.yard && p !== from && p !== to).map(back)
-    const yardLeg = (A, a0, B, a1, extra, mid = []) => {
-        const s = a0 === null ? A : step(A, a0, 8),
-            e = a1 === null ? B : step(B, a1, -10)
-        const stops = [s, ...mid, e],
-            pts = [A]
-        if (a0 !== null) pts.push(step(A, a0, 4))
-        for (let i = 1; i < stops.length; i++) {
-            pts.push(stops[i - 1])
-            pts.push(...thin(across(code, back(stops[i - 1]), back(stops[i]), busy)).map(P))
-        }
-        pts.push(e)
-        if (a1 !== null) pts.push(step(B, a1, -5))
-        pts.push(B)
-        legs.push(leg(pts, extra))
+/** The legs from where a truck stands to its next place in a yard, going round buildings and piles, and round trucks
+ *  `standing` in the way. It backs up when its nose still points away from where it went. */
+export function drive(code, plan, from, to, standing = []) {
+    const back = (p) => [p.x - plan.ox, plan.oz - p.z]
+    const far = Math.hypot(to.x - from.x, to.z - from.z)
+    if (far < 30 && facing(to.a, from, to) < -0.5) return [leg([from, step(to, to.a, 5), to], { back: true })]
+    if (far < 14) return [curve(from, to)]
+    const path = (end) => {
+        const points = across(code, back(from), back(end), standing.map(back))
+        return thin(points).map(([x, y]) => plan.P(x, y))
     }
-    const roadLeg = (pts, extra) => legs.push(leg(pts, extra))
-    if (from.yard) {
-        let A = from,
-            a = from.a
-        const aim = to.yard ? to : P(Y.via.out[0])
-        if (from.kind === 'load' || !ahead(code, L, from, 1)) {
-            const b = backOut(from, aim)
-            legs.push(b.leg)
-            A = b.end
-            a = b.a
-        }
-        if (to.yard) {
-            arrive(A, a)
-            return legs
-        }
-        const v = Y.via.out[Y.via.out.length - 1],
-            out = P(v),
-            g = Math.atan2(gate.z - out.z, gate.x - out.x)
-        yardLeg(A, a, gate, g, { shrink: true }, Y.via.out.map(P))
-    } else if (from.kind === 'site') {
-        const b = step(from, from.a, -3.5)
-        if (!to.yard) {
-            const s = { x: -L.w / 2 + L.X - 2, z: to.z }
-            roadLeg([from, b], { back: true })
-            roadLeg(to.dir < 0 ? [b, { x: s.x + 15, z: to.z }, s, { ...to, x: to.x + 6 }, to] : [b, s, to])
-            return legs
-        }
-    }
-    if (to.yard) {
-        if (!from.yard) {
-            const end = { x: -L.w / 2 + 3, z: from.z }
-            if (Math.hypot(from.x - end.x, from.z - end.z) > 2) roadLeg([from, end], { shrink: true })
-            const n = P(Y.via.in[0])
-            arrive(gate, Math.atan2(n.z - gate.z, n.x - gate.x), Y.via.in.map(P), { grow: true })
-        }
-        return legs
-    }
-    const start = { x: -L.w / 2 + 3, z: to.kind === 'site' ? from.z : to.z }
-    if (to.kind === 'site') {
-        const A = from.yard ? { x: start.x, z: L.rz + ROAD.job } : from,
-            mid = { x: -L.w / 2 + L.X + 4, z: A.z }
-        roadLeg([A, mid, { x: to.x - 9, z: L.rz + 17 }, step(to, to.a, -5), to], from.yard ? { grow: true } : {})
-    } else if (from.yard)
-        roadLeg(to.dir > 0 ? [start, { ...to, x: to.x - 6 }, to] : [{ x: -L.w / 2 + L.X, z: to.z }, to], { grow: true })
-    else roadLeg([from, to])
-    return legs
-
-    function arrive(A, a, mid = [], extra = {}) {
-        const nose = to.kind === 'load' || (ahead(code, L, to, -1) && !(to.kind === 'park' && ahead(code, L, to, 1)))
-        if (nose) return yardLeg(A, a, to, to.a, extra, mid)
-        // Pull past the spot, then back into it.
-        const k = Math.cos(to.a + Math.PI / 2) * (to.x - A.x) + Math.sin(to.a + Math.PI / 2) * (to.z - A.z) > 0 ? 1 : -1
-        const q = step(to, to.a, 15, 8 * k)
-        yardLeg(A, a, q, to.a + (k * Math.PI) / 2, extra, mid)
-        legs.push(leg([q, step(to, to.a, 14, 2.5 * k), step(to, to.a, 11), step(to, to.a, 5), to], { back: true }))
-    }
+    const before = step(to, to.a, -7)
+    if (facing(to.a, from, to) > -0.3) return [leg([from, ...path(before), before, to])]
+    // Facing back the way it came, so it pulled past its place and backed in
+    const side = Math.sin(Math.atan2(to.z - from.z, to.x - from.x) - to.a) > 0 ? 1 : -1
+    const past = step(to, to.a, 14, 5 * side)
+    return [leg([from, ...path(past), past]), leg([past, step(to, to.a, 6), to], { back: true })]
 }
+
 /** Where a truck is `d` metres along a leg, and the way it faces. */
 export function along({ at, back, len, points }, d) {
     const find = (q) => {

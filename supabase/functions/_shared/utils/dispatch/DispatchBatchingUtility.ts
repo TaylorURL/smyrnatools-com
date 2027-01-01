@@ -32,7 +32,8 @@ const SIDE_PATTERN = /^((\d{5})[A-Z]?)(?![A-Z\d])/i
 
 const minuteOf = (iso: string) => Math.floor(Date.parse(iso) / MINUTE_MS) * MINUTE_MS
 
-function metresApart(spot: LoadingSpot, latitude: number, longitude: number): number {
+/** How far a place is from a loading spot, in metres. */
+export function metresApart(spot: LoadingSpot, latitude: number, longitude: number): number {
     const north = (latitude - spot.latitude) * METRES_PER_DEGREE
     const east = (longitude - spot.longitude) * METRES_PER_DEGREE * Math.cos((spot.latitude * Math.PI) / 180)
     return Math.hypot(north, east)
