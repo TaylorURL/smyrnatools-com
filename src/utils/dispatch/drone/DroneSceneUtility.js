@@ -63,7 +63,7 @@ export class DroneScene {
         Object.assign(this.sun.shadow, { bias: -0.0005, normalBias: 0.12, radius: 2.5 })
         this.scene.background = new THREE.Color()
         this.scene.fog = new THREE.Fog('#fff', 1, 1e5)
-        // Pasture under every plant at once, where each one's own surroundings would run into the next
+        // Pasture as far as anyone can see: past the end of a plant's own land, and under every plant at once
         this.field = new THREE.Mesh(
             new THREE.PlaneGeometry(16000, 16000).rotateX(-Math.PI / 2),
             new THREE.MeshStandardMaterial({ roughness: 1 })
@@ -77,7 +77,7 @@ export class DroneScene {
         })
         // A metre to a pixel, each copy a mirror of the last so no seam shows
         this.field.material.map.repeat.set(16000 / 225, 16000 / 530)
-        this.field.position.y = -0.6
+        this.field.position.y = -2
         this.field.receiveShadow = true
         this.scene.add(this.sun, this.sun.target, this.field)
         this.camera = new THREE.PerspectiveCamera(24, 1, 5, 6000)
@@ -321,7 +321,6 @@ export class DroneScene {
             if (truck.legs && truck.plant !== this.focus) this.fleet.settle(truck)
         if (this.focus) this.surround(this.focus)
         for (const [key, { land }] of this.yards) if (land?.group) land.group.visible = key === this.focus
-        this.field.visible = !this.focus
         this.controls.enablePan = !this.focus
         Object.assign(this, { held: 0, since: performance.now(), snap: true })
     }
