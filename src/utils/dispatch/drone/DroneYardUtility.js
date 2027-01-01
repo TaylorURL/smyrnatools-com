@@ -271,16 +271,7 @@ export function buildYard(code) {
         for (let i = 0; i < 7; i++) put('steel', box(0.42, 0.06, 1), -1.7 - i * 0.38, 2.5 - i * 0.38, 3.7, '#a8adb2')
     }
     const paint = ['#eceded', '#2f3338', '#8c1c22', '#b9bec3', '#39506e', '#eceded', '#6c7177']
-    for (const [x, y, w, d, a] of Y.lanes || [])
-        for (let i = 0; i < Math.floor(w / 2.7); i++)
-            for (const e of [-1, 1]) {
-                if (r() < 0.35) continue
-                const u = -w / 2 + (i + 0.5) * 2.7,
-                    v = e * (d / 2 - 2.4),
-                    c = Math.cos(a * R),
-                    s = Math.sin(a * R)
-                car(k, x + u * c - v * s, y + u * s + v * c, a * R + X * e, paint[Math.floor(r() * 7)])
-            }
+    for (const [x, y, a] of Y.cars || []) car(k, x, y, a * R, paint[Math.floor(r() * 7)])
     for (const [x, y, h] of Y.trees) tree(k, x, y, h, r)
     return k.done()
 }
