@@ -1,14 +1,7 @@
 // @ts-ignore
 import { JWT_TTL_SECONDS, PROFILES_TABLE, SESSIONS_TABLE, USERS_TABLE } from '../constants/AuthConstants.ts'
 // @ts-ignore
-import {
-    assignGuestRole,
-    isValidEmail,
-    normalizeName,
-    nowISO,
-    sanitizeEmail,
-    validatePasswordStrength
-} from '../utils/AuthUtility.ts'
+import { isValidEmail, normalizeName, nowISO, sanitizeEmail, validatePasswordStrength } from '../utils/AuthUtility.ts'
 // @ts-ignore
 import { errorResponse } from '../utils/CORSUtility.ts'
 // @ts-ignore
@@ -17,6 +10,10 @@ import { generateSalt, hashPassword } from '../utils/CryptoUtility.ts'
 import { mintSessionJwt } from '../utils/JWTUtility.ts'
 // @ts-ignore
 import { buildSessionCookieHeaders, respondWithCookies } from '../utils/SessionCookieUtility.ts'
+// @ts-ignore
+import { isEmailTakenEarlier } from './AuthEmailService.ts'
+// @ts-ignore
+import { assignGuestRole } from './AuthGuestRoleService.ts'
 // @ts-ignore
 import { getRateLimitKey, isRateLimited } from './AuthRateLimitService.ts'
 
@@ -54,6 +51,11 @@ export async function handleSignUp(supabase: any, req: Request, headers: Record<
         updated_at: now
     })
     if (userError) return errorResponse('User creation failed', headers, 500)
+    // Two sign-ups with one email can both pass the check above, so the later one is taken back here.
+    if (await isEmailTakenEarlier(supabase, userId, trimmedEmail, now)) {
+        await supabase.from(USERS_TABLE).delete().eq('id', userId)
+        return errorResponse('Email already registered', headers, 409)
+    }
 
     const profile = {
         id: userId,

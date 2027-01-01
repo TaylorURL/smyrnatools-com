@@ -1,6 +1,6 @@
-import APIUtility from '../../utils/network/APIUtility'
 import { importChunk } from '../../utils/network/ChunkRecoveryUtility'
 import { Database } from '../database/DatabaseService'
+import APIService from '../network/APIService'
 import { UserService } from '../users/UserService'
 
 const MESSAGES_VIEW = 'messages_decrypted'
@@ -21,14 +21,12 @@ async function resolveUserId(sessionId) {
 /** Messages between users, stored encrypted (read via `messages_decrypted`). Each side deletes
  *  separately, so a message one person deletes still shows for the other. */
 const MessageService = {
-    /** Soft-deletes a message for the recipient. */
     async deleteForRecipient(messageId) {
         if (!messageId) return
         const { error } = await Database.rpc('soft_delete_message_for_recipient', { p_message_id: messageId })
         if (error) console.error('Failed to soft-delete message (recipient):', error)
     },
 
-    /** Soft-deletes a message for the sender. */
     async deleteForSender(messageId) {
         if (!messageId) return
         const { error } = await Database.rpc('soft_delete_message_for_sender', { p_message_id: messageId })
@@ -81,7 +79,6 @@ const MessageService = {
         }))
     },
 
-    /** Fetches a single message by ID from the decrypted view. */
     async getMessageById(messageId) {
         if (!messageId) return null
         const { data, error } = await Database.from(MESSAGES_VIEW).select('*').eq('id', messageId).maybeSingle()
@@ -113,7 +110,6 @@ const MessageService = {
             .sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`))
     },
 
-    /** Marks all unread inbox messages as read. */
     async markAllRead(userId) {
         const resolvedId = await resolveUserId(userId)
         if (!resolvedId) return
@@ -129,7 +125,6 @@ const MessageService = {
         return !error
     },
 
-    /** Marks all unread messages from a specific user as read. */
     async markConversationRead(userId, otherUserId) {
         const resolvedId = await resolveUserId(userId)
         if (!resolvedId || !otherUserId) return
@@ -145,16 +140,8 @@ const MessageService = {
         return resolveUserId(userId)
     },
 
-    /**
-     * Sends a message. Unlike the read paths, this is the one call that
-     * throws — the composer needs to know the send failed.
-     *
-     * @param {string} senderId - Session or users table ID of the sender
-     * @param {string} recipientId - Users table ID of the recipient; not resolved, so it must already be canonical
-     * @param {string} subject - Message subject line
-     * @param {string} body - Plaintext body, encrypted by the `send_message` function
-     * @param {object} [attachment] - Optional `{ type, meta }` attachment context
-     */
+    /** Throws, unlike the read paths: the composer needs to know the send failed. `recipientId` must already be a
+     *  `users.id`; `senderId` may be a session id. `attachment` is `{ type, meta }`. */
     async sendMessage(senderId, recipientId, subject, body, attachment = null) {
         const resolvedSenderId = await resolveUserId(senderId)
         if (!resolvedSenderId || !recipientId) throw new Error('Sender and recipient are required')
@@ -175,7 +162,7 @@ const MessageService = {
      *  server uses the session. */
     async setConversationFlag(userId, otherUserId, { muted, pinned }) {
         if (!otherUserId) return null
-        const { json, res } = await APIUtility.post('/user-preferences-service/set-conversation-flag', {
+        const { json, res } = await APIService.post('/user-preferences-service/set-conversation-flag', {
             muted,
             otherUserId,
             pinned

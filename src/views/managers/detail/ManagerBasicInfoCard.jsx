@@ -2,10 +2,8 @@ import React from 'react'
 
 import DetailViewSection from '../../../components/sections/DetailViewSection'
 
-/**
- * "Basic Information" card for the manager detail view — first name, last
- * name, and email. Pure presentational, state lives in the parent.
- */
+/** "Basic Information" card for the manager detail view — first name, last
+ *  name, and email. Pure presentational, state lives in the parent. */
 export default function ManagerBasicInfoCard({
     firstName,
     onFirstNameChange,

@@ -81,18 +81,15 @@ const unwatchedFetch = (input, init) => {
     return typeof raw === 'function' ? raw(input, init) : fetch(input, init)
 }
 
-/** Tells the error reporter a request it saw fail on one address has since been served on the other.
- *  The reporter withdraws a held failure when the same path answers, and the two addresses are
- *  different paths, so without this a request that was served is still filed as a fault. */
+/** Tells the error reporter a request that failed on one address has since been served on the other. It matches
+ *  failures by path and the two addresses differ, so a served request would still be filed as a fault. */
 const markRecovered = (url) => {
     const raw = typeof window !== 'undefined' ? window.__reporter?.recovered : null
     if (typeof raw === 'function') raw(url)
 }
 
-/** `fetch` on the fallback, which withdraws the custom domain's held failure once an answer is in
- *  hand. A fallback that fails too leaves the failure held, so it still reports. Both addresses
- *  failing points at the visitor's connection, such as a laptop waking up, and says nothing about
- *  the custom domain, so the next request tries that first again. */
+/** `fetch` on the fallback, which withdraws the custom domain's held failure once it answers. Both addresses
+ *  failing points at the visitor's connection, so the next request tries the custom domain first again. */
 const fallbackFetch = async (url, init) => {
     try {
         const response = await fetch(fallbackUrl(url), init)
@@ -140,7 +137,7 @@ const reportPrimaryFailure = async () => {
 }
 
 /** `fetch` that resends once on the fallback only when the custom domain is shown down, so a request that
- *  reached the server is never sent twice. `Request` objects pass through: Supabase and APIUtility send strings. */
+ *  reached the server is never sent twice. `Request` objects pass through: Supabase and APIService send strings. */
 const failoverFetch = async (input, init) => {
     const url = input instanceof URL ? input.href : input
     if (!isOnPrimary(url)) return fetch(input, init)

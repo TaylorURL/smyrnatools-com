@@ -1,8 +1,8 @@
 import { Mixer } from '../../models/mixers/Mixer'
 import { MixerComment } from '../../models/mixers/MixerComment'
 import { MixerHistory } from '../../models/mixers/MixerHistory'
-import CleanupUtility from '../../utils/assets/CleanupUtility'
 import VerifiedUtility from '../../utils/verifications/VerifiedUtility'
+import AssetCleanupService from '../assets/AssetCleanupService'
 import { createAssetService } from '../assets/BaseAssetService'
 
 const SERVICE_PREFIX = '/mixer-service'
@@ -37,7 +37,7 @@ export const MixerService = {
     ...base,
     /** Sets every mixer with no operator to Spare. Uses the list given, or loads all mixers. */
     cleanupNullOperators(mixers = null) {
-        return CleanupUtility.cleanupNullOperators(
+        return AssetCleanupService.cleanupNullOperators(
             mixers,
             (id, updates, userId) => this.updateMixer(id, updates, userId),
             () => this.getAllMixers()

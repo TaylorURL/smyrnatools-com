@@ -4,10 +4,6 @@ import DetailViewSection from '../../../components/sections/DetailViewSection'
 import { RATING_LABELS } from '../../../constants/operators/OperatorDetailConstants'
 import GrammarUtility from '../../../utils/text/GrammarUtility'
 
-/**
- * Basic information section: employee id / name / phone fields and the
- * rating star control + automatic-only CDL restriction toggle.
- */
 function OperatorBasicInfoSection({
     automaticRestriction,
     canEditOperator,

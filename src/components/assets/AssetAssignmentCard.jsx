@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { detailFieldButtonCls } from '../../constants/sections/DetailFormConstants'
+import { detailFieldButtonCls } from '../../utils/sections/DetailFormUtility'
 import DetailViewSection from '../sections/DetailViewSection'
 
 /** The plant picker, then the operator or tractor picker (`noun`). Unassign shows while one is on,

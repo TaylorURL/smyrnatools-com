@@ -2,6 +2,10 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4' // @ts-ignore
 import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 // @ts-ignore
+import { changeEmail } from '../_shared/services/AuthEmailService.ts'
+// @ts-ignore
+import { saveRole } from '../_shared/services/RoleSaveService.ts'
+// @ts-ignore
 import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
 
 const USERS_TABLE = 'users'
@@ -124,7 +128,11 @@ Deno.serve(async (req) => {
     try {
         const url = new URL(req.url)
         const endpoint = url.pathname.split('/').pop()
-        const supabase = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', { auth: { autoRefreshToken: false, persistSession: false } })
+        const supabase = createClient(
+            Deno.env.get('SUPABASE_URL') ?? '',
+            Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+            { auth: { autoRefreshToken: false, persistSession: false } }
+        )
         const body = await req.json().catch(() => ({}))
 
         switch (endpoint) {
@@ -356,9 +364,9 @@ Deno.serve(async (req) => {
             case 'update-role': {
                 const authErr = await requireElevatedCaller(supabase, req, headers, body)
                 if (authErr) return authErr
-                const { roleId, updates } = body
+                const { permissionChange, roleId, updates } = body
                 if (!roleId || !updates) return errorResponse('Role ID and updates are required', headers)
-                const { error } = await supabase.from(ROLES_TABLE).update(updates).eq('id', roleId)
+                const { error } = await saveRole(supabase, roleId, updates, permissionChange)
                 if (error) return errorResponse('Failed to update role', headers, 500)
                 return jsonResponse(true, headers)
             }
@@ -386,11 +394,7 @@ Deno.serve(async (req) => {
             case 'my-plant': {
                 const auth = await requireAuthenticated(supabase, req, headers, body)
                 if (auth instanceof Response) return auth
-                const { data } = await supabase
-                    .from(PROFILES_TABLE)
-                    .select('plant_code')
-                    .eq('id', auth)
-                    .maybeSingle()
+                const { data } = await supabase.from(PROFILES_TABLE).select('plant_code').eq('id', auth).maybeSingle()
                 return jsonResponse(data?.plant_code ?? null, headers)
             }
             case 'user-additional-plants': {
@@ -428,6 +432,12 @@ Deno.serve(async (req) => {
                 const authErr = await requireElevatedOrOutranking(supabase, req, headers, body, id, roleId)
                 if (authErr) return authErr
                 const now = nowISO()
+                // The email can be refused, so it goes before anything else is saved.
+                if (managerEmail) {
+                    const outcome = await changeEmail(supabase, id, managerEmail)
+                    if (outcome === 'taken') return errorResponse('Email already registered', headers, 409)
+                    if (outcome === 'failed') return errorResponse('Failed to update email', headers, 500)
+                }
                 if (profile) {
                     // Whitelist allowed profile fields to prevent mass assignment
                     const allowedFields: Record<string, unknown> = { updated_at: now }
@@ -438,13 +448,6 @@ Deno.serve(async (req) => {
                         allowedFields.additional_assigned_plants = profile.additional_assigned_plants
                     const { error: profErr } = await supabase.from(PROFILES_TABLE).update(allowedFields).eq('id', id)
                     if (profErr) return errorResponse('Failed to update profile', headers, 500)
-                }
-                if (managerEmail) {
-                    const { error: userErr } = await supabase
-                        .from(USERS_TABLE)
-                        .update({ email: managerEmail, updated_at: now })
-                        .eq('id', id)
-                    if (userErr) return errorResponse('Failed to update email', headers, 500)
                 }
                 if (roleId) {
                     const { data: existing } = await supabase

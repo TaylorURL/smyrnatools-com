@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 
 import { UserPresenceService } from '../../services/presence/UserPresenceService'
 
-/** Tracks the online-user count from UserPresenceService and keeps it in sync. */
 export function useOnlineUsersCount() {
     const [onlineUsersCount, setOnlineUsersCount] = useState(0)
     useEffect(() => {

@@ -31,9 +31,8 @@ const VALUE_FIELDS = [
 /** The database writes a time in another form than the feed does, so times are compared as moments. */
 const moment = (value: string | null | undefined) => (value ? Date.parse(value) : null)
 
-/** True when a truck's row must be written: it is new, something on it changed, its last save is from
- *  another day or 5 minutes old, or Samsara has now been silent on it for 10 minutes, which the rules
- *  for a truck heard from again read off the time of its last save. */
+/** A row is also saved when Samsara has now been silent on its truck for 10 minutes, since the rules for a truck
+ *  heard from again read that off the time of its last save. */
 export function needsSave(prev: YardRow | undefined, next: YardRow, now: Date): boolean {
     if (!prev || !sameLocalDay(prev.updated_at, now)) return true
     const savedAt = Date.parse(prev.updated_at)

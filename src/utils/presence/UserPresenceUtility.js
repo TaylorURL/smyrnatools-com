@@ -19,9 +19,8 @@ export const HEARTBEAT_MAX_RETRIES = 1
  *  list showing who was online before it. */
 export const ONLINE_LIST_RETRY_DELAY_MS = 1500
 
-/** Ms before the online list tries again after a read that already failed twice. A drop lasting
- *  several seconds outlives both attempts, and the next read would otherwise come only from the
- *  next presence change or the minute timer, leaving the list showing who was online before it. */
+/** Ms before the online list tries again after a read that already failed twice, since a drop lasting several
+ *  seconds outlives both attempts. */
 export const ONLINE_LIST_RECOVERY_DELAY_MS = 5000
 
 /** How many recovery reads a run of failures gets before the list waits for the minute timer
@@ -55,10 +54,8 @@ export function extractRoleNames(rolesData) {
     return rolesData.map((r) => (typeof r === 'string' ? r : (r?.name ?? null))).filter(Boolean)
 }
 
-/**
- * Sorted list of device types active within `STALE_THRESHOLD`. When `isSelf` is true,
- * the current detected device is always included. Falls back to `['desktop']` if empty.
- */
+/** Sorted list of device types active within `STALE_THRESHOLD`. When `isSelf` is true,
+ *  the current detected device is always included. Falls back to `['desktop']` if empty. */
 export function getActiveDevices(activeDevices, isSelf) {
     const now = Date.now()
     const recentDevices =

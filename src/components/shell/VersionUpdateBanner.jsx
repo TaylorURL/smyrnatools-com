@@ -1,9 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
 
-/**
- * Fixed bottom-right toast notifying the user that a newer version is available.
- */
+/** Fixed bottom-right toast notifying the user that a newer version is available. */
 function VersionUpdateBanner({ onDismiss }) {
     if (typeof document === 'undefined' || !document.body) return null
     return ReactDOM.createPortal(

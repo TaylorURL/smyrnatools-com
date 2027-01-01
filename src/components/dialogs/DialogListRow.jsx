@@ -1,8 +1,7 @@
 import React from 'react'
 
-/** One row of a picker list in a dialog. `leading` goes before the name; inside a listbox pass
- *  `role="option"` so the current pick is announced as selected. `dense` is for a dropdown, where the
- *  rows line up with the field above. */
+/** One row of a picker list. Inside a listbox pass `role="option"` so the current pick is announced as
+ *  selected. `dense` is for a dropdown, where the rows line up with the field above. */
 export default function DialogListRow({
     aside,
     current = false,

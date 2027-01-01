@@ -164,10 +164,8 @@ export async function saveYardSnapshot(
         upserts.push(gone)
     }
 
-    // The run's check against Samsara: every truck's saved `active` is compared with what Samsara
-    // itself sent for it this minute (its last report time, its engine state and its place), so a
-    // truck counted while Samsara has it silent, off or at a shop, or held out while Samsara has it
-    // running, is named in the log.
+    // Compares every truck's saved `active` with what Samsara itself sent for it this minute, so a truck counted while
+    // it is silent, off or at a shop, or held out while it is running, is named in the log.
     const countedWhileInactive: { reason: string; truck: string }[] = []
     const heldOutWhileActive: string[] = []
     for (const row of upserts) {

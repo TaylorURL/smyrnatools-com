@@ -40,9 +40,8 @@ if (SENTRY_DSN) {
     })
 }
 
-/** Shown when the root ErrorBoundary catches. The full stylesheet may be what failed, so the frame
- *  (`flex`, `m-auto`, `max-w-md`, `px-6`, `border`) uses classes the sign-in screen has, whose rules
- *  are copied into index.html. */
+/** The full stylesheet may be what failed, so the frame (`flex`, `m-auto`, `max-w-md`, `px-6`, `border`) uses
+ *  classes the sign-in screen has, whose rules are copied into index.html. */
 function ErrorFallback() {
     return (
         <div className="flex h-full w-full overflow-y-auto bg-bg-secondary px-4">

@@ -118,8 +118,7 @@ function LoginForm() {
             setPasswordStrength('')
             return
         }
-        // `cancelled` covers the window the timer alone cannot: the scoring
-        // call is async, so it can still resolve after the effect is torn down.
+        // The await lets the effect be torn down after the timer has fired, which clearTimeout can't stop.
         let cancelled = false
         const timer = setTimeout(async () => {
             const strengthValue = await ValidationUtility.passwordStrength(password)

@@ -9,7 +9,6 @@ import { formatCentralDate } from '../../utils/plans/PlanUtility'
 import { UserService } from '../users/UserService'
 import { createSheet, exportWorkbook, finalizeSheet, initExport } from './ExportService'
 
-/** Severity level to Excel color mapping. */
 const SEVERITY_COLORS = {
     High: COLORS.danger,
     Low: COLORS.success,
@@ -46,7 +45,6 @@ function formatIssueDate(dateString) {
     if (isNaN(date)) return ''
     return formatCentralDate(date)
 }
-/** Resolves user UUIDs from issue `created_by` fields to display names. */
 async function resolveUserNames(issues) {
     const userIds = new Set()
     issues.forEach((issue) => {
@@ -62,10 +60,8 @@ async function resolveUserNames(issues) {
     }
     return names
 }
-/**
- * Generates and downloads an Excel report of open issues grouped by plant.
- * Fetches issues per asset, resolves reporter names, and builds a styled workbook.
- */
+/** Generates and downloads an Excel report of open issues grouped by plant.
+ *  Fetches issues per asset, resolves reporter names, and builds a styled workbook. */
 export async function exportAssetIssuesSheet({ assets, plants, assetType, identifierField, service }) {
     if (!assets?.length) return
     const assetsWithIssues = assets.filter((a) => (a.openIssuesCount ?? 0) > 0 && a.status !== 'Retired')

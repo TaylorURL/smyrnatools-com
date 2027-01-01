@@ -3,16 +3,10 @@ import React, { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { getStatusColor } from '../../constants/statuses/StatusPaletteConstants'
-import { Database } from '../../services/database/DatabaseService'
+import { fetchStatusChanges } from '../../services/histories/AssetHistoryService'
 import Skeleton from '../layout/Skeleton'
 
-/**
- * @param {Object} props
- * @param {string} props.itemId - Primary key of the asset record.
- * @param {'mixer'|'tractor'|'trailer'|'equipment'|'pickup-truck'|'operator'} props.itemType - Asset type used to resolve the history table.
- * @param {string} props.currentStatus - The asset's current status value.
- * @param {string} [props.createdAt] - ISO date string for when the asset was created; used as the timeline start.
- */
+/** `itemType` picks the history table, and `createdAt` is where the timeline starts. */
 const StatusHistoryBar = memo(function StatusHistoryBar({ itemId, itemType, currentStatus, createdAt }) {
     const [statusPercentages, setStatusPercentages] = useState(null)
     const [loading, setLoading] = useState(true)
@@ -27,35 +21,8 @@ const StatusHistoryBar = memo(function StatusHistoryBar({ itemId, itemType, curr
         let cancelled = false
         const fetchStatusHistory = async () => {
             try {
-                const tableMap = {
-                    equipment: 'heavy_equipment_history',
-                    mixer: 'mixers_history',
-                    operator: 'operators_history',
-                    'pickup-truck': 'pickup_trucks_history',
-                    tractor: 'tractors_history',
-                    trailer: 'trailers_history'
-                }
-                const idFieldMap = {
-                    equipment: 'equipment_id',
-                    mixer: 'mixer_id',
-                    operator: 'operator_id',
-                    'pickup-truck': 'truck_id',
-                    tractor: 'tractor_id',
-                    trailer: 'trailer_id'
-                }
-                const tableName = tableMap[itemType]
-                const idField = idFieldMap[itemType]
-                if (!tableName || !idField) {
-                    setLoading(false)
-                    return
-                }
-                const { data: historyData } = await Database.from(tableName)
-                    .select('field_name, old_value, new_value, changed_at')
-                    .eq(idField, itemId)
-                    .eq('field_name', 'status')
-                    .order('changed_at', { ascending: true })
-                if (cancelled) return
-                const statusChanges = historyData || []
+                const statusChanges = await fetchStatusChanges(itemType, itemId)
+                if (cancelled || !statusChanges) return
                 const now = new Date()
                 const startDate = createdAt
                     ? new Date(createdAt)

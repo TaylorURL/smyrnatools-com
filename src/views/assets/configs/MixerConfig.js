@@ -1,5 +1,5 @@
+import AssetCleanupService from '../../../services/assets/AssetCleanupService'
 import { MixerService } from '../../../services/mixers/MixerService'
-import CleanupUtility from '../../../utils/assets/CleanupUtility'
 import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
 import { ValidationUtility } from '../../../utils/validations/ValidationUtility'
@@ -323,7 +323,7 @@ const MixerConfig = {
 
     verification: {
         cleanupCheck: (items, operators) =>
-            CleanupUtility.verificationCheck(items, MixerService.updateMixer, 'mixer', operators),
+            AssetCleanupService.verificationCheck(items, MixerService.updateMixer, 'mixer', operators),
         getFieldValues: (item) => ({
             hours: item.hours != null ? String(item.hours) : '',
             lastChipDate: item.lastChipDate || null,

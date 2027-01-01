@@ -28,6 +28,8 @@ import {
     parseBody,
     requireAssetAccess,
     requireAuthenticated,
+    replacedColumns,
+    saveChangedColumns,
     toDbTimestamp
 } from '../_shared/services/AssetAccessService.ts'
 
@@ -212,6 +214,9 @@ Deno.serve(async (req) => {
                     const newAccessErr = await requireAssetAccess(userId, mixer.assignedPlant, headers)
                     if (newAccessErr) return newAccessErr
                 }
+                if (mixer?.onlyIfNoOperator && ![null, undefined, '', '0', 0].includes(current.assigned_operator)) {
+                    return jsonResponse({ data: current, replaced: [] }, headers)
+                }
                 const rawOp = 'assignedOperator' in mixer ? mixer.assignedOperator : current.assigned_operator
                 const rawStatus = 'status' in mixer ? mixer.status : current.status
                 const { operator: assignedOperator, status } = resolveOperatorStatus(rawOp, rawStatus)
@@ -251,18 +256,16 @@ Deno.serve(async (req) => {
                     apiData.updated_at = current.updated_at
                     apiData.updated_by = current.updated_by
                 }
-                const { data, error } = await supabase
-                    .from(MAIN_TABLE)
-                    .update(apiData)
-                    .eq('id', id)
-                    .select()
-                    .maybeSingle()
+                const { data, error } = await saveChangedColumns(supabase, MAIN_TABLE, id, current, apiData)
                 if (error) return errorResponse('Operation failed', headers, 400)
                 if (diffs.length) {
                     const { error: histErr } = await supabase.from(HISTORY_TABLE).insert(diffs)
                     if (histErr) return errorResponse('Operation failed', headers, 400)
                 }
-                return jsonResponse({ data }, headers)
+                return jsonResponse(
+                    { data, replaced: replacedColumns(body?.previous, current, apiData) },
+                    headers
+                )
             }
             case 'delete':
                 return handleDelete(

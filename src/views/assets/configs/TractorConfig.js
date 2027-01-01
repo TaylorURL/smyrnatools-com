@@ -1,5 +1,5 @@
+import AssetCleanupService from '../../../services/assets/AssetCleanupService'
 import { TractorService } from '../../../services/tractors/TractorService'
-import CleanupUtility from '../../../utils/assets/CleanupUtility'
 import { formatCentralDate } from '../../../utils/plans/PlanUtility'
 import AssetStatsUtility from '../../../utils/statistics/AssetStatisticsUtility'
 import { ValidationUtility } from '../../../utils/validations/ValidationUtility'
@@ -231,7 +231,7 @@ const TractorConfig = {
 
     verification: {
         cleanupCheck: (items, operators) =>
-            CleanupUtility.verificationCheck(items, TractorService.updateTractor, 'tractor', operators),
+            AssetCleanupService.verificationCheck(items, TractorService.updateTractor, 'tractor', operators),
         getFieldValues: (item) => ({
             hours: item.hours != null ? String(item.hours) : '',
             lastServiceDate: item.lastServiceDate || null,

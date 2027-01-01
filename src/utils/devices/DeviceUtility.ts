@@ -1,8 +1,3 @@
-/**
- * Shared device detection utilities used across presence tracking
- * and install prompt services.
- */
-
 type DeviceType = 'mobile' | 'desktop'
 type PlatformType = 'ios' | 'android' | 'desktop'
 
@@ -24,10 +19,6 @@ export function detectDeviceType(): DeviceType {
     return 'desktop'
 }
 
-/**
- * Detects the user's platform for install prompt targeting.
- * Returns 'ios', 'android', or 'desktop'.
- */
 export function detectPlatformType(): PlatformType {
     const ua = (navigator.userAgent ||
         (navigator as unknown as Record<string, unknown>).vendor ||

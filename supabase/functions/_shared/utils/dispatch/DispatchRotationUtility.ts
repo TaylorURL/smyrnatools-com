@@ -43,10 +43,8 @@ function departures(stays: YardStay[]): { last: number; before: number | null } 
     return { before: null, last }
 }
 
-/** True for a truck out of the yards that left the last one without a load: AUJS gave it no ticket after
- *  it left on the trip before, or none all day, so it is done there or on its way to another plant. A
- *  ticket counts however long before the truck arrives it was written. False until AUJS has been read
- *  since the truck left, and when its time in the yard is not known. */
+/** True for a truck out of the yards that left the last one with no ticket since it left on the trip before. False
+ *  until AUJS has been read since the truck left, and when its time in the yard is not known. */
 export function leftWithoutLoad(
     truckName: string,
     stays: YardStay[],
@@ -70,10 +68,8 @@ function sawLeave(row: YardRow, stays: YardStay[], loadTimes: Map<string, number
     return !left || !ticketed || left.last + NEW_TRIP_MS >= ticketed
 }
 
-/** Which way a truck out of the yards is headed, `empty` when it has no load. What its readings show stands. When
- *  nobody saw it leave, as after a night with no feed, its last ticket today tells at every reading: out to the
- *  job while that is recent, then back. With no ticket it is empty if it set out from a yard, or on its way in to
- *  one if it did not. Null until AUJS has been read today. */
+/** Which way a truck out of the yards is headed, `empty` with no load. What its readings show stands; when nobody
+ *  saw it leave, its last ticket today tells. Null until AUJS has been read today. */
 export function settledLeg(
     row: YardRow,
     stays: YardStay[],

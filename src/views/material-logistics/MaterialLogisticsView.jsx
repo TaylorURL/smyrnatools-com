@@ -2,10 +2,10 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 
 import EmptyState from '../../components/layout/EmptyState'
 import { MATERIAL_LOGISTICS_PAGES } from '../../constants/navigation/NavigationConstants'
-import { isDarkLikeTheme, normalizeThemeMode } from '../../constants/themes/ThemeConstants'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { ensureFreshJwt } from '../../services/auth/SessionService'
 import { Database } from '../../services/database/DatabaseService'
+import { isDarkLikeTheme, normalizeThemeMode } from '../../utils/themes/ThemeUtility'
 
 const DATABASE_URL = import.meta.env.REACT_APP_SUPABASE_URL
 const DATABASE_KEY = import.meta.env.REACT_APP_SUPABASE_ANON_KEY

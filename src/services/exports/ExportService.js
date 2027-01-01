@@ -7,16 +7,8 @@ import {
     setDefaultPageSetup
 } from '../../utils/exports/ExportUtility'
 
-/**
- * Creates a workbook with the shared export defaults and loads the company
- * logo, so every exporter starts from the same base.
- *
- * @param {Object} [options]
- * @param {string} [options.subject] - Workbook subject property.
- * @param {boolean} [options.skipLogo] - Skips logo loading when true.
- * @param {string} [options.logoPath] - Custom logo file path.
- * @returns {Promise<{wb: Object, ExcelLib: Object, logoBase64: string|null}>}
- */
+/** Creates a workbook with the shared export defaults and loads the company logo unless `skipLogo` is set.
+ *  Resolves to `{ wb, ExcelLib, logoBase64 }`, with a null logo when it could not be loaded. */
 export async function initExport(options = {}) {
     const { wb, ExcelLib } = await createWorkbook()
     if (options.subject) {
@@ -25,14 +17,8 @@ export async function initExport(options = {}) {
     const logoBase64 = options.skipLogo ? null : await loadLogo(options.logoPath)
     return { ExcelLib, logoBase64, wb }
 }
-/**
- * Adds a worksheet with gridlines hidden and the default column widths.
- *
- * @param {Object} wb - ExcelJS workbook.
- * @param {string} sheetName - Tab label for the new sheet.
- * @param {Object} [options] - Optional columns and defaultRowHeight.
- * @returns {Object} The created worksheet.
- */
+/** Adds a worksheet with gridlines hidden and the default column widths. `options` takes `columns` and
+ *  `defaultRowHeight`. */
 export function createSheet(wb, sheetName, options = {}) {
     const ws = wb.addWorksheet(sheetName, {
         properties: { defaultRowHeight: options.defaultRowHeight || 18 },

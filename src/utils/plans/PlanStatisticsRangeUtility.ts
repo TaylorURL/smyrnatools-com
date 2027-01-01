@@ -39,7 +39,7 @@ export const buildRange = (
         startD = new Date(anchor)
         endD = new Date(anchor)
     } else if (period === 'week') {
-        startD = mondayOf(anchor) // Monday of this week
+        startD = mondayOf(anchor)
         endD = new Date(startD)
         endD.setDate(endD.getDate() + 5) // Saturday — Sunday excluded everywhere
     } else if (period === 'month') {

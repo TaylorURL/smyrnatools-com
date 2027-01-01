@@ -25,8 +25,8 @@ export const useRolePermissionHandlers = ({ hasITAccess, roles, updateRolePermis
                 const role = roles.find((r) => r.id === roleId)
                 if (!role) return
                 const currentPerms = Array.isArray(role.permissions) ? role.permissions : []
-                const newPerms = currentPerms.filter((p) => p !== permission)
-                await updateRolePermissions(roleId, newPerms.join('\n'))
+                if (!currentPerms.includes(permission)) return
+                await updateRolePermissions(roleId, { remove: [permission] })
             } catch (err) {
                 setError(`Failed to remove: ${err.message}`)
             } finally {
@@ -46,8 +46,7 @@ export const useRolePermissionHandlers = ({ hasITAccess, roles, updateRolePermis
                 if (!role) return
                 const currentPerms = Array.isArray(role.permissions) ? role.permissions : []
                 if (currentPerms.includes(permission)) return
-                const newPerms = [...currentPerms, permission]
-                await updateRolePermissions(roleId, newPerms.join('\n'))
+                await updateRolePermissions(roleId, { add: [permission] })
             } catch (err) {
                 setError(`Failed to add: ${err.message}`)
             } finally {
@@ -61,7 +60,7 @@ export const useRolePermissionHandlers = ({ hasITAccess, roles, updateRolePermis
         async (roleId, mergedPermissions) => {
             if (!hasITAccess) return
             try {
-                await updateRolePermissions(roleId, mergedPermissions.join('\n'))
+                await updateRolePermissions(roleId, { add: mergedPermissions })
             } catch (err) {
                 setError(`Failed to paste permissions: ${err.message}`)
                 throw err

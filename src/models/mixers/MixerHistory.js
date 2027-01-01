@@ -1,4 +1,3 @@
-/** Mixer field-change history entry. */
 export class MixerHistory {
     constructor(data = {}) {
         this.id = data.id ?? null

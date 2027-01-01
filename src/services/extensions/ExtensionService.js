@@ -1,4 +1,4 @@
-import APIUtility from '../../utils/network/APIUtility'
+import APIService from '../network/APIService'
 
 const DOWNLOAD_TIMEOUT_MS = 120_000
 
@@ -6,7 +6,7 @@ const DOWNLOAD_TIMEOUT_MS = 120_000
  *  has no address that works signed out. */
 export const ExtensionService = {
     async download() {
-        const { blob, res } = await APIUtility.post(
+        const { blob, res } = await APIService.post(
             '/extension-service/download',
             {},
             { asBlob: true, timeout: DOWNLOAD_TIMEOUT_MS }
@@ -15,7 +15,7 @@ export const ExtensionService = {
         return blob
     },
     async fetchLatest() {
-        const { json, res } = await APIUtility.post('/extension-service/latest')
+        const { json, res } = await APIService.post('/extension-service/latest')
         if (!res.ok || !json?.version) throw new Error('The latest extension could not be loaded.')
         return json
     }

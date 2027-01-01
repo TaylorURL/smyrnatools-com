@@ -25,9 +25,8 @@ function countedTickets(body: any, plantBySamsaraCode: Map<string, string>): { p
     return counted
 }
 
-/** What each plant has loaded today by its AUJS tickets: yards, loads, when the first and last were
- *  ticketed, and each truck's last. A load counts at the plant that loaded it, whichever plant took the order;
- *  `jobs` names that other plant. Null when the tickets were not sent. */
+/** What each plant has loaded today by its AUJS tickets. A load counts at the plant that loaded it, whichever plant
+ *  took the order; `jobs` names that other plant. Null when the tickets were not sent. */
 export function loadsByPlant(body: any, plantBySamsaraCode: Map<string, string>): Record<string, PlantLoads> | null {
     if (!Array.isArray(body?.tickets)) return null
     const plants: Record<string, PlantLoads> = {}

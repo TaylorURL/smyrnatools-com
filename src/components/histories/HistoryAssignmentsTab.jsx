@@ -56,10 +56,8 @@ function buildAssignmentTimeline(assignmentsData) {
     return timeline.sort((a, b) => new Date(b.startDate) - new Date(a.startDate))
 }
 
-/**
- * Operator assignments tab: tracks every mixer and tractor the operator has been
- * assigned to, with start/end dates and durations.
- */
+/** Operator assignments tab: tracks every mixer and tractor the operator has been
+ *  assigned to, with start/end dates and durations. */
 export default function HistoryAssignmentsTab({ assignmentsData }) {
     if (assignmentsData.length === 0) {
         return (

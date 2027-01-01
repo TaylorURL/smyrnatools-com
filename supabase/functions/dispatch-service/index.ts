@@ -10,15 +10,8 @@ import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
 // @ts-ignore
 import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 
-// Also takes the day's AUJS load schedule and orders from the same desk. It keeps each order in `dispatch_orders`
-// as history, and the day as it stands on `dispatch_feed`, so the
-// page can show each plant's yards and mark it behind schedule the moment a load misses its leave time.
-// Takes the yard snapshot the Samsara bridge reads on the dispatch desk. The bridge hands it to a
-// signed-in Smyrna Tools tab, which posts it here under that user's session. It keeps
-// `dispatch_yard_trucks` current for every mixer it has matched, at every hour: in plant hours a
-// truck's yard clock starts when it rolls into a plant's yard, or when its engine first turns on
-// there in the morning, and clears when it leaves; the moment a running truck shuts off, in a yard
-// or anywhere else, is kept until it starts again.
+// Takes the yard snapshot and the day's AUJS schedule that the dispatch desk's extension hands to a signed-in tab,
+// which posts them here under that user's session. Yard stays are kept at every hour, not only in plant hours.
 
 Deno.serve(async (req) => {
     const origin = req.headers.get('origin')

@@ -2,10 +2,8 @@ import React from 'react'
 
 const SUBTLE_BUTTON_CLASS = 'btn-secondary !hidden md:!inline-flex'
 
-/**
- * Toolbar buttons (Recap + Export + Export Issues) shown next to the search
- * row, in the shared secondary button style.
- */
+/** Toolbar buttons (Recap + Export + Export Issues) shown next to the search
+ *  row, in the shared secondary button style. */
 export default function AssetTopActions({
     canExportData,
     config,

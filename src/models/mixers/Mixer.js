@@ -1,6 +1,5 @@
 import VerifiedUtility from '../../utils/verifications/VerifiedUtility'
 
-/** One mixer truck: maps columns to camelCase. */
 export class Mixer {
     constructor(data = {}) {
         this.id = data.id ?? null

@@ -1,7 +1,7 @@
 import { requireEntityId, resolveEntityId } from '../../utils/assets/BaseAssetUtility'
-import APIUtility from '../../utils/network/APIUtility'
 import { getSessionUserId } from '../auth/SessionService'
 import { Database } from '../database/DatabaseService'
+import APIService from '../network/APIService'
 import { PlantService } from '../plants/PlantService'
 
 const USER_FUNCTION = '/user-service'
@@ -12,8 +12,7 @@ const ALWAYS_PERMITTED = 'my_account.view'
 const ALL_REGIONS_PERMISSION = 'regions.select.all'
 /** Users with a role weight of at least this see every region, whatever their profile says. */
 const ALL_REGIONS_ROLE_WEIGHT_THRESHOLD = 70
-/** Centralized API helper for all user-service endpoints. */
-const postUser = (endpoint, body, options) => APIUtility.post(`${USER_FUNCTION}/${endpoint}`, body, options)
+const postUser = (endpoint, body, options) => APIService.post(`${USER_FUNCTION}/${endpoint}`, body, options)
 const resolveUser = (userId) => requireEntityId(userId, USER_ID_REQUIRED)
 const fallbackName = (userId) => `User ${userId.slice(0, 8)}`
 /** Reads one profile field straight from the table. Returns '' if missing or on error. */
@@ -36,14 +35,6 @@ const checkPermission = async (userId, endpoint, payload) => {
     const { json } = await postUser(endpoint, { ...payload, userId: resolveEntityId(userId) })
     return !!json
 }
-/** Safely fetches regions, returning empty array on failure. */
-const safelyFetchRegions = async (fetcher) => {
-    try {
-        return await fetcher()
-    } catch {
-        return []
-    }
-}
 /** Finds the region a typed profile region names, by code or name, ignoring case and spaces. */
 const findMatchingRegion = (normalizedInput, allRegions) =>
     allRegions.find((r) => {
@@ -55,7 +46,6 @@ const findMatchingRegion = (normalizedInput, allRegions) =>
             .trim()
         return code === normalizedInput || name === normalizedInput
     })
-/** Throws the first error found in an array of database query results. */
 const throwFirstError = (results) => {
     const firstError = results.find((r) => r.error)?.error
     if (firstError) throw firstError
@@ -65,7 +55,7 @@ const throwFirstError = (results) => {
 class UserServiceImpl {
     userRolesCache = new Map()
     clearCache() {
-        this.userRolesCache.clear()
+        this.userRolesCache = new Map()
     }
     /** The signed-in user as `{ id }`, or null before sign-in is restored. */
     async getCurrentUser() {
@@ -92,18 +82,20 @@ class UserServiceImpl {
         const { json } = await postUser('all-roles')
         return Array.isArray(json) ? json : []
     }
-    /** A user's roles, cached until `clearCache`. A failure is cached as no roles, so the retries
-     *  here matter. */
+    /** A user's roles, cached until `clearCache`. A failure gives no roles and is not kept. */
     async getUserRoles(userId) {
         const id = resolveUser(userId)
-        if (this.userRolesCache.has(id)) return this.userRolesCache.get(id)
-        const { json } = await postUser(
+        // Held across the wait, so an answer from before a `clearCache` lands in the dropped map.
+        const cache = this.userRolesCache
+        if (cache.has(id)) return cache.get(id)
+        const { json, res } = await postUser(
             'user-roles',
             { userId: id },
             { maxRetries: 3, retryDelay: 2000, skipAuthCheck: true }
         )
+        if (!res.ok) return []
         const roles = json ?? []
-        this.userRolesCache.set(id, roles)
+        cache.set(id, roles)
         return roles
     }
     async getUserProfile(userId) {
@@ -131,9 +123,11 @@ class UserServiceImpl {
         this.clearCache()
         return json
     }
-    async updateRole(roleId, updates) {
+    /** `permissionChange`, `{ add, remove }`, goes beside a full permission list in `updates`: the server applies it to
+     *  the list saved at that moment, so two saves at once both count. */
+    async updateRole(roleId, updates, permissionChange) {
         if (!roleId || !updates) throw new Error('Role ID and updates are required')
-        await postUser('update-role', { roleId, updates })
+        await postUser('update-role', { permissionChange, roleId, updates })
         this.clearCache()
         return true
     }
@@ -154,6 +148,14 @@ class UserServiceImpl {
             { maxRetries: 0 }
         )
         return Array.isArray(json) ? json : []
+    }
+    /** The first and last name on a profile, or null when it can't be read. */
+    async getProfileName(userId) {
+        const { data, error } = await Database.from(PROFILES_TABLE)
+            .select('first_name, last_name')
+            .eq('id', userId)
+            .single()
+        return error || !data ? null : `${data.first_name || ''} ${data.last_name || ''}`.trim()
     }
     /** Every user with profile and roles, from four reads joined here. Users with no profile or role
      *  still appear, with blanks and the default role. */
@@ -191,45 +193,44 @@ class UserServiceImpl {
         })
     }
     /** The regions a user may pick, from the first that applies: all-regions permission, high role
-     *  weight, profile regions, then their plant's regions. Empty if none. */
+     *  weight, profile regions, then their plant's regions. Empty if none; throws when they can't be read. */
     async getPermittedRegions(userId) {
         if (!userId) return []
         const id = resolveEntityId(userId)
         const hasAllRegions = await this.hasPermission(id, ALL_REGIONS_PERMISSION).catch(() => false)
-        if (hasAllRegions) return safelyFetchRegions(() => PlantService.fetchRegions())
+        if (hasAllRegions) return PlantService.fetchRegions()
         // Ordered after the permission check so a user who already holds the
         // all-regions permission never pays for the role lookup.
         const highestRole = await this.getHighestRole(id).catch(() => null)
         const roleWeight = Number(highestRole?.weight) || 0
         if (roleWeight >= ALL_REGIONS_ROLE_WEIGHT_THRESHOLD) {
-            return safelyFetchRegions(() => PlantService.fetchRegions())
+            return PlantService.fetchRegions()
         }
-        const { data: profile } = await Database.from(PROFILES_TABLE)
+        const { data: profile, error } = await Database.from(PROFILES_TABLE)
             .select('plant_code, regions')
             .eq('id', id)
             .maybeSingle()
+        if (error) throw error
         const profileRegions = Array.isArray(profile?.regions)
             ? profile.regions.filter((r) => typeof r === 'string' && r.trim())
             : []
         if (!profileRegions.length) {
             if (!profile?.plant_code) return []
-            return safelyFetchRegions(() => PlantService.fetchRegionsByPlantCode(profile.plant_code))
+            return PlantService.fetchRegionsByPlantCode(profile.plant_code)
         }
-        return safelyFetchRegions(async () => {
-            const allRegions = await PlantService.fetchRegions()
-            const addedCodes = new Set()
-            const permitted = profileRegions.reduce((acc, regionStr) => {
-                const match = findMatchingRegion(regionStr.toLowerCase().trim(), allRegions)
-                if (match && !addedCodes.has(match.regionCode)) {
-                    addedCodes.add(match.regionCode)
-                    acc.push(match)
-                }
-                return acc
-            }, [])
-            if (permitted.length) return permitted
-            if (profile?.plant_code) return PlantService.fetchRegionsByPlantCode(profile.plant_code)
-            return []
-        })
+        const allRegions = await PlantService.fetchRegions()
+        const addedCodes = new Set()
+        const permitted = profileRegions.reduce((acc, regionStr) => {
+            const match = findMatchingRegion(regionStr.toLowerCase().trim(), allRegions)
+            if (match && !addedCodes.has(match.regionCode)) {
+                addedCodes.add(match.regionCode)
+                acc.push(match)
+            }
+            return acc
+        }, [])
+        if (permitted.length) return permitted
+        if (profile?.plant_code) return PlantService.fetchRegionsByPlantCode(profile.plant_code)
+        return []
     }
     async updateManager(userId, { profile, email, roleId }) {
         if (!userId) throw new Error(USER_ID_REQUIRED)

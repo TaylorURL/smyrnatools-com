@@ -5,11 +5,7 @@ import ReactDOM from 'react-dom'
 import { useAccentColor } from '../../hooks/themes/useAccentColor'
 import { useTutorial } from '../../hooks/tutorials/useTutorial'
 
-/**
- * Registry of all available tutorial definitions.
- * Each key maps to a target selector and the popup's content. `beside` puts the popup to the right
- * of its target where there is room; every other popup goes under it.
- */
+/** `beside` puts the popup to the right of its target where there is room; every other popup goes under it. */
 const TUTORIALS = {
     'account-nav-hint': {
         beside: true,
@@ -54,11 +50,6 @@ function placeBubble(target, { width, height }, beside) {
         : { arrow, left, side: 'above', top: Math.max(EDGE, target.top - height - GAP) }
 }
 
-/**
- * @param {Object} props
- * @param {string} props.tutorialId - Key into the TUTORIALS registry.
- * @param {Function} props.onDismiss - Callback invoked when the user clicks "Got it".
- */
 function TutorialPopup({ tutorialId, onDismiss }) {
     const accentColor = useAccentColor()
     const [placement, setPlacement] = useState(null)
@@ -172,10 +163,6 @@ function TutorialPopup({ tutorialId, onDismiss }) {
         document.body
     )
 }
-/**
- * Context-driven manager that renders the currently active tutorial popup.
- * Consumes TutorialContext to determine which tutorial (if any) to display.
- */
 function TutorialManager() {
     const { activeTutorial, dismissTutorial } = useTutorial()
     if (!activeTutorial) return null

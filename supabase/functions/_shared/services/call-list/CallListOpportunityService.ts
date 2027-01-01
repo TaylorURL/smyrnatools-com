@@ -26,7 +26,6 @@ export async function listOpportunities(req: Request, headers: Record<string, st
     if (boardMode) q = q.not('stage', 'in', '("won","lost")')
     const { data: realOpps, error } = await q
     if (error) return errorResponse('Failed to load opportunities', headers, 400, { detail: error.message })
-    // Non-board-mode (e.g. account detail panel): return real rows only.
     if (!boardMode) return jsonResponse({ data: realOpps ?? [] }, headers)
     // Board mode adds suggestion cards. A failed source is logged and adds nothing.
     const openAccountIds = new Set((realOpps ?? []).map((o: any) => o.account_id).filter(Boolean))
@@ -45,7 +44,6 @@ export async function listOpportunities(req: Request, headers: Record<string, st
         const msg = err instanceof Error ? err.message : String(err)
         console.error('[call-list-service] opportunities-list: order-won lookup failed', msg)
     }
-    // Prospect virtuals: one card per prospect account with no open opp.
     const prospectVirtuals: any[] = []
     try {
         const { data: prospects, error: prospectError } = await admin
@@ -70,7 +68,6 @@ export async function listOpportunities(req: Request, headers: Record<string, st
         const msg = err instanceof Error ? err.message : String(err)
         console.error('[call-list-service] opportunities-list: prospect virtuals failed', msg)
     }
-    // Dormant virtuals: customers flagged dormant in the call-list roster.
     const dormantVirtuals: any[] = []
     try {
         const { data: rosterRows, error: rosterError } = await admin.rpc('get_call_list_roster', {
@@ -99,7 +96,6 @@ export async function listOpportunities(req: Request, headers: Record<string, st
         const msg = err instanceof Error ? err.message : String(err)
         console.error('[call-list-service] opportunities-list: dormant virtuals failed', msg)
     }
-    // New-customer won virtuals: recently converted accounts without a won deal yet.
     const orderVirtuals: any[] = []
     try {
         const { data: newCustomers, error: newCustError } = await admin.rpc('get_crm_new_customer_accounts', {

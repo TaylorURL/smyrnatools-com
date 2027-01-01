@@ -111,9 +111,8 @@ export function ticketedLoads(body: any, plantBySamsaraCode: Map<string, string>
 /** By the minute, as a ticket's time may be saved with and without its seconds. */
 const loadKey = (load: TicketedLoad) => `${load.truck}|${minuteOf(load.ticketed_at)}`
 
-/** The day's loads with a new reading's tickets and finish times added, and which of them are new or changed.
- *  A finish time goes to the truck's last ticket before it. The earliest one stands: after the feed restarts,
- *  AUJS can give the time a truck left for the job instead. */
+/** The day's loads with a new reading merged in, and which are new or changed. The earliest finish time stands:
+ *  after the feed restarts, AUJS can give the time a truck left for the job instead. */
 export function mergeLoads(
     saved: TicketedLoad[],
     ticketed: TicketedLoad[],
@@ -146,11 +145,8 @@ export function mergeLoads(
 
 type Answer = 'yes' | 'no' | null
 
-/** Whether one finished load was pre-loaded (ticketed before its truck pulled under the plant) and fast batched
- *  (ticketed before the truck ahead finished loading), null when it can't be told. `stays` are its truck's under
- *  its side of the plant and `previousFinish` is when the load before it on that side finished: null when there
- *  was none, and undefined when AUJS gave no finish time for a load that was ahead of it. `seen` is whether its
- *  truck's time under the plant is known, so whether the load could have come out as not pre-loaded. */
+/** Null when it can't be told. `previousFinish` is null when no load came before on that side, and undefined when
+ *  AUJS gave no finish time for one. `seen` is whether the truck's time under the plant is known. */
 export function batchingOf(
     load: TicketedLoad,
     previousFinish: string | null | undefined,
@@ -214,9 +210,8 @@ function staysFor(load: TicketedLoad, stays: SpotStay[]): SpotStay[] {
     return aroundLoad || !other ? own : at(other)
 }
 
-/** A truck that rolls up right behind the one loading reads as under the plant too, so it pulled in when that one
- *  left, if that was before its own load finished. The two sides of Conroe share a spot, so a truck ticketed at the
- *  other side is not ahead of it. */
+/** A truck right behind the one loading reads as under the plant too, so it pulled in when that one left. Conroe's
+ *  two sides share a spot, so a truck ticketed at the other side is not ahead of it. */
 function behindTruckAhead(stay: SpotStay, load: TicketedLoad, stays: SpotStay[], loads: TicketedLoad[]): SpotStay {
     const start = Date.parse(stay.started_at)
     const left = stays
@@ -241,9 +236,8 @@ function sideOfStay(stay: SpotStay, loads: TicketedLoad[]): string | undefined {
         .sort((a, b) => Date.parse(b.ticketed_at) - Date.parse(a.ticketed_at))[0]?.side
 }
 
-/** Each plant's pre-loaded and fast batched loads today. The two sides of a double-sided plant load on their
- *  own, so each load is judged against its own side, then both count as one plant. A yes can be told from less
- *  than a no can, so a rate built on loads with times missing leans to 100%: `missing` counts those loads. */
+/** Each load is judged against its own side of the plant. A yes can be told from less than a no can, so a rate
+ *  built on loads with times missing leans to 100%: `missing` counts those loads. */
 export function batchingByPlant(loads: TicketedLoad[], stays: SpotStay[]): Record<string, PlantBatching> {
     const plants: Record<string, PlantBatching> = {}
     const lastFinish = new Map<string, string>()

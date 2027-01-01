@@ -11,10 +11,8 @@ const filterByPlantSet = (operators, plantSet, plantField, trainerField = null) 
             plantSet.has(String(o[plantField] || '').trim()) ||
             (trainerField && plantSet.has(String(o[trainerField] || '').trim()))
     )
-/**
- * Computes per-plant notification alerts (overdue service, pending operators,
- * unassigned operators, training operators, long-term shop assets).
- */
+/** Computes per-plant notification alerts (overdue service, pending operators,
+ *  unassigned operators, training operators, long-term shop assets). */
 export function usePlantNotifications({
     allEquipmentRef,
     allMixersRef,

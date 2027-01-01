@@ -6,7 +6,7 @@ const posts = []
 const postOptions = []
 const regionLookups = []
 const okResponse = { json: {}, res: { ok: true, status: 200 } }
-// What APIUtility returns when a request never reached the network (it doesn't throw).
+// What APIService returns when a request never reached the network (it doesn't throw).
 const transportFailure = { json: { error: 'Failed to fetch' }, res: { ok: false, status: 0 } }
 const unreachable = new Set()
 
@@ -50,7 +50,7 @@ vi.mock('../../plants/PlantService', () => ({
     }
 }))
 
-vi.mock('../../../utils/network/APIUtility', () => ({
+vi.mock('../../network/APIService', () => ({
     SESSION_INVALID_EVENT: 'auth:session-invalid',
     default: {
         post: async (path, body, options) => {

@@ -335,7 +335,7 @@
           report("console", "Assertion failed: " + flatten(arguments, 1));
           if (loud) originalAssert.apply(console, arguments);
         };
-        // A failed request is held, since `APIUtility` retries. Any later answer from that path
+        // A failed request is held, since `APIService` retries. Any later answer from that path
         // cancels it; if none comes within the window (longer than the retries), it reports once.
         var RECOVERY_WINDOW_MS = 15000;
         // A timer this late means the page was asleep, so its retries have not run yet either.

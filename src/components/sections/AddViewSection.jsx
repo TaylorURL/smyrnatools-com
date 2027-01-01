@@ -70,15 +70,8 @@ function AddViewBody({ anchorRef, children, error, onDismissError, opener }) {
     )
 }
 
-/** The dialog every "Add" form opens in. It checks the user may add, and turns a duplicate-key
- *  error into a message that the number is taken.
- * @param {Object} props
- * @param {string} props.title - Dialog title.
- * @param {Function} props.onClose - Closes the dialog.
- * @param {React.ReactNode} props.children - Form content.
- * @param {string} [props.error] - External error message to display.
- * @param {boolean} [props.isListItem=false] - When true, also checks list.add permission.
- */
+/** The dialog every "Add" form opens in. It checks the user may add (`isListItem` also checks list.add), and
+ *  turns a duplicate-key error into a message that the number is taken. */
 function AddViewSection({ title, onClose, children, error, isListItem = false }) {
     const [hasPermission, setHasPermission] = useState(null)
     const [internalError, setInternalError] = useState(null)

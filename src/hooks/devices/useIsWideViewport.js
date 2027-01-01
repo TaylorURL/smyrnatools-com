@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react'
 
-/** Whether the screen is at least `minWidth` wide. True when `matchMedia` is missing, so the
- *  desktop layout is the fallback.
- * @param {number} [minWidth=1024] Pixel width that flips the result to true.
- * @returns {boolean}
- */
+/** Whether the screen is at least `minWidth` wide. True when `matchMedia` is missing, so the desktop layout is
+ *  the fallback. */
 export default function useIsWideViewport(minWidth = 1024) {
     const query = `(min-width: ${minWidth}px)`
     const [matches, setMatches] = useState(() =>

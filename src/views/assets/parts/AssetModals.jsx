@@ -1,12 +1,12 @@
 import React, { forwardRef, useCallback, useImperativeHandle, useState } from 'react'
 
-import SendAssetMessageModal from '../../../components/messages/SendAssetMessageModal'
 import CommentModalSection from '../../../components/sections/CommentModalSection'
 import HistoryViewSection from '../../../components/sections/HistoryViewSection'
 import IssueModalSection from '../../../components/sections/IssueModalSection'
 import RecapModalSection from '../../../components/sections/RecapModalSection'
 import VerificationRequirementsModal from '../../../components/verifications/VerificationRequirementsModal'
 import { OperatorService } from '../../../services/operators/OperatorService'
+import SendAssetMessageModal from './SendAssetMessageModal'
 
 const INITIAL_MODAL_STATE = {
     comment: false,
@@ -18,10 +18,8 @@ const INITIAL_MODAL_STATE = {
     sendMessage: false
 }
 
-/**
- * Owns all modal visibility state and rendering for AssetView.
- * Parent triggers modals via ref-exposed open functions (useImperativeHandle).
- */
+/** Owns all modal visibility state and rendering for AssetView.
+ *  Parent triggers modals via ref-exposed open functions (useImperativeHandle). */
 const AssetModals = forwardRef(function AssetModals(
     {
         config,

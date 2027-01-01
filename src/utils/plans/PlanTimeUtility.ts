@@ -1,7 +1,6 @@
 import { PLAN_TIME_ZONE } from '../../constants/plans/PlanConstants'
 
-// Smyrna's operations run on Central time regardless of where the dispatcher
-// (or developer) is sitting, so "today" is always resolved in CST.
+// Operations run on Central time wherever the browser is, so "today" is always resolved there.
 
 const CST_DATE_PARTS_FORMATTER = new Intl.DateTimeFormat('en-CA', {
     day: '2-digit',

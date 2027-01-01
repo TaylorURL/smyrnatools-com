@@ -9,18 +9,8 @@ const CONFIRM_BUTTON = {
     warning: 'btn-primary'
 }
 
-/**
- * Confirmation prompt that sits above any open dialog. Escape, the scrim and the close button
- * cancel; Enter confirms unless a button has focus, even for the danger variant.
- * @param {boolean} isOpen - Whether the dialog is visible.
- * @param {Function} onConfirm - Called on the confirm button or Enter.
- * @param {Function} onCancel - Called on the cancel button, the scrim, the close button or Escape.
- * @param {string} [title='Are you sure?'] - Dialog heading, also the dialog's accessible label.
- * @param {string} [message] - Body text explaining what will happen.
- * @param {string} [confirmLabel='Confirm'] - Text for the confirm button.
- * @param {string} [cancelLabel='Cancel'] - Text for the cancel button.
- * @param {'danger'|'warning'|'default'} [variant='danger'] - Selects the confirm button.
- */
+/** Confirmation prompt that sits above any open dialog. Escape, the scrim and the close button cancel;
+ *  Enter confirms unless a button has focus, even for the danger variant. */
 function ConfirmDialog({
     isOpen,
     onConfirm,

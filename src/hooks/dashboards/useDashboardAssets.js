@@ -55,14 +55,19 @@ export function useDashboardAssets({
                     console.error('Failed to read dashboard cache from sessionStorage:', e)
                 }
             }
+            let hasFailedLoad = false
+            const emptyOnFailure = () => {
+                hasFailedLoad = true
+                return []
+            }
             try {
                 const [mix, trac, trail, equip, pick, ops] = await Promise.all([
-                    MixerService.getAllMixers().catch(() => []),
-                    TractorService.getAllTractors().catch(() => []),
-                    TrailerService.fetchTrailers().catch(() => []),
-                    EquipmentService.getAllEquipments().catch(() => []),
-                    PickupTruckService.getAll().catch(() => []),
-                    OperatorService.getAllOperators().catch(() => [])
+                    MixerService.getAllMixers().catch(emptyOnFailure),
+                    TractorService.getAllTractors().catch(emptyOnFailure),
+                    TrailerService.fetchTrailers().catch(emptyOnFailure),
+                    EquipmentService.getAllEquipments().catch(emptyOnFailure),
+                    PickupTruckService.getAll().catch(emptyOnFailure),
+                    OperatorService.getAllOperators().catch(emptyOnFailure)
                 ])
                 if (cancelled) return
                 allMixersRef.current = mix.map(DashboardUtility.slimMixer)
@@ -101,6 +106,8 @@ export function useDashboardAssets({
                     })
                 setPendingStartOperators(pending)
                 computeStats()
+                // A failed load's empty list must not be shown again from the cache.
+                if (hasFailedLoad) return
                 try {
                     sessionStorage.setItem(
                         DASHBOARD_CACHE_KEY,

@@ -75,9 +75,8 @@ function isSameSite(a: string | null, b: string): boolean {
     return Math.abs(Number(from[1]) - Number(to[1])) <= SAME_SITE_NUMBERS
 }
 
-/** Which way a truck out of the yards is headed: to its job from when it leaves the yard, and back to a plant
- *  once it has stood at one address long enough to have been on the job. Null when no readings show it: it was not
- *  followed from the yard, was lost on its way out, or left empty. Its tickets then tell (`settledLeg`). */
+/** To its job from when it leaves the yard, and back to a plant once it has stood at one address long enough. Null
+ *  when no readings show it; its tickets then tell (`settledLeg`). */
 function roadLeg(prev: YardRow | undefined, now: Date): RoadLeg | null {
     if (!prev || prev.road_leg === 'empty') return null
     const lost = now.getTime() - Date.parse(prev.updated_at)
@@ -90,11 +89,8 @@ function roadLeg(prev: YardRow | undefined, now: Date): RoadLeg | null {
     return prev.in_yard || prev.road_leg === 'to_job' ? 'to_job' : null
 }
 
-/** The next state of one mixer. In a yard, its stay runs from when it rolled in, or from when its
- *  engine first turned on there that day, and is followed at every hour; in plant hours that stay
- *  is its clock, so a truck already waiting when the plant opens shows its whole wait. Out of a
- *  yard it has no stay. Wherever it is, the moment its engine goes from on to off is kept until it
- *  turns back on. */
+/** The next state of one mixer. In a yard its stay runs from when it rolled in, or from when its engine first turned
+ *  on there that day; in plant hours that stay is its clock. Out of a yard it has no stay. */
 export function nextRow(
     vehicle: SnapshotVehicle,
     plantCode: string | null,
@@ -119,9 +115,8 @@ export function nextRow(
             !prevToday.engine_on &&
             !!prevToday.engine_off_since &&
             now.getTime() - Date.parse(prevToday.engine_off_since) >= SHUT_OFF_MS
-        // So is coming back after Samsara lost the truck for a while: the truck had already gone
-        // silent at the last reading. A gap in the feed itself, when no readings came in at all,
-        // leaves every stay running.
+        // So is coming back after Samsara lost the truck for a while. A gap in the feed itself, when no readings
+        // came in at all, leaves every stay running.
         const regained =
             !!prevToday?.location_at &&
             !!vehicle.locationTime &&
@@ -183,10 +178,8 @@ export function nextRow(
     }
 }
 
-/** The one rule for whether a truck counts in any group: heard from by Samsara in the last 10
- *  minutes, engine not off for 15 minutes or more, and not at a plant's shop. The feed then takes out a
- *  truck that left its yard without a load (`leftWithoutLoad`). The answer is saved as `active` on each
- *  truck, which the Dispatch page and the plant readings job both read. */
+/** The one rule for whether a truck counts in any group. The feed then takes out a truck that left its yard without
+ *  a load (`leftWithoutLoad`). The Dispatch page and the plant readings job both read the saved `active`. */
 export function isActiveRow(row: YardRow, now: Date): boolean {
     if (!row.location_at || now.getTime() - Date.parse(row.location_at) >= NO_SIGNAL_MS) return false
     if (!row.engine_on && row.engine_off_since && now.getTime() - Date.parse(row.engine_off_since) >= SHUT_OFF_MS) {
@@ -195,9 +188,8 @@ export function isActiveRow(row: YardRow, now: Date): boolean {
     return !String(row.place_name || '').startsWith('SHOP_')
 }
 
-/** Why Samsara's own report for a truck this minute says it should count nowhere, or null when it
- *  should count: no report in the last 10 minutes, at a shop and not between loads, or engine off
- *  now after reading off since 15 minutes ago or longer. Read from the snapshot, not the saved row. */
+/** Why Samsara's own report for a truck this minute says it should count nowhere, or null when it should count.
+ *  Read from the snapshot, not the saved row. */
 export function samsaraInactiveReason(
     sent: SnapshotVehicle,
     shop: ShopArea | null,

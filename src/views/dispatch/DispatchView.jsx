@@ -1,21 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
-import { LoadingRows, NoPlants } from '../../components/dispatch/DispatchBoardStates'
-import DispatchColumnHead from '../../components/dispatch/DispatchColumnHead'
-import DispatchDelayedTrucks from '../../components/dispatch/DispatchDelayedTrucks'
-import DispatchFullScreenButton from '../../components/dispatch/DispatchFullScreenButton'
-import DispatchLoadingRateCell from '../../components/dispatch/DispatchLoadingRateCell'
-import DispatchPlantName from '../../components/dispatch/DispatchPlantName'
-import DispatchPlantStatus from '../../components/dispatch/DispatchPlantStatus'
-import DispatchRotationCell from '../../components/dispatch/DispatchRotationCell'
-import { BoardNumber, BoardSwitch, SettingsHeading, SettingsMenu } from '../../components/dispatch/DispatchSettingsMenu'
-import DispatchStageLegend from '../../components/dispatch/DispatchStageLegend'
-import DispatchYardChips from '../../components/dispatch/DispatchYardChips'
 import PageHeader from '../../components/layout/PageHeader'
 import TabFadeIn from '../../components/layout/TabFadeIn'
 import useDispatchFullScreen from '../../hooks/dispatch/useDispatchFullScreen'
 import useDispatchYard from '../../hooks/dispatch/useDispatchYard'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
+import APIService from '../../services/network/APIService'
 import {
     aujsState,
     compareTrucks,
@@ -35,8 +25,18 @@ import {
     YARD_LIMIT_MS,
     yardsByPlant
 } from '../../utils/dispatch/DispatchTimerUtility'
-import APIUtility from '../../utils/network/APIUtility'
 import DispatchStatisticsView from '../statistics/DispatchStatisticsView'
+import { LoadingRows, NoPlants } from './parts/DispatchBoardStates'
+import DispatchColumnHead from './parts/DispatchColumnHead'
+import DispatchDelayedTrucks from './parts/DispatchDelayedTrucks'
+import DispatchFullScreenButton from './parts/DispatchFullScreenButton'
+import DispatchLoadingRateCell from './parts/DispatchLoadingRateCell'
+import DispatchPlantName from './parts/DispatchPlantName'
+import DispatchPlantStatus from './parts/DispatchPlantStatus'
+import DispatchRotationCell from './parts/DispatchRotationCell'
+import { BoardNumber, BoardSwitch, SettingsHeading, SettingsMenu } from './parts/DispatchSettingsMenu'
+import DispatchStageLegend from './parts/DispatchStageLegend'
+import DispatchYardChips from './parts/DispatchYardChips'
 
 const COLUMNS = ['Trucks in Rotation', 'In Yard', 'Delayed Operators', 'Status', 'Loaded per Hour']
 const SHOW_PARKED_KEY = 'dispatch.showParked'
@@ -53,9 +53,8 @@ const TABS = [
  *  its plants: 860 plus the page's gutters and the card's border. */
 const STACKED_BELOW = 910
 
-/** Keeps the page exactly as tall as the scrolling area it sits in, so the table fits one screen and
- *  scrolls inside its card. Stacked plants are too tall for that, so there the height is null and the
- *  page scrolls. */
+/** Keeps the page exactly as tall as the scrolling area it sits in, so the table scrolls inside its card.
+ *  Stacked plants are too tall for that, so there the height is null and the page scrolls. */
 function useFitToScreen() {
     const ref = useRef(null)
     const [height, setHeight] = useState(null)
@@ -78,7 +77,7 @@ function byPlantCode(a, b) {
 /** Saves the yard score's limit for everybody. The new value comes back to every open page on the feed row. */
 async function saveScoreMinutes(minutes) {
     try {
-        const { res } = await APIUtility.post('/dispatch-service/settings', { minutes, source: 'settings' })
+        const { res } = await APIService.post('/dispatch-service/settings', { minutes, source: 'settings' })
         return !!res?.ok
     } catch {
         return false
@@ -201,10 +200,8 @@ function Count({ label, value, tone }) {
     )
 }
 
-/** Every plant on one row: its trucks in rotation, trucks waiting in its yard on a clock that turns
- *  red at 20 minutes, the trucks loaded for its jobs that have been on site over an hour, its status against the AUJS
- *  schedule, and what it loads an hour. Sized to fit one screen; Full Screen scales it until every plant and
- *  truck shows with nothing to scroll. */
+/** Every plant on one row, sized to fit one screen. Full Screen scales it until every plant and truck shows
+ *  with nothing to scroll. */
 export default function DispatchView() {
     const { preferences } = usePreferences()
     const { feed, isLoading, mixerInfo, now, plants, trucks } = useDispatchYard(preferences.selectedRegion?.code || '')
@@ -261,7 +258,7 @@ export default function DispatchView() {
                 : truck.last_plant_code || mixerInfo.get(truck.mixer_id)?.assignedPlant
             const code = String(plant || '').toUpperCase()
             if (!code) continue
-            if (!groups.has(code)) groups.set(code, { transitTrucks: [], over: 0, trucks: [] })
+            if (!groups.has(code)) groups.set(code, { over: 0, transitTrucks: [], trucks: [] })
             const g = groups.get(code)
             if (inTransit) {
                 g.transitTrucks.push(truck)

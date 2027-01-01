@@ -111,9 +111,6 @@ const applyRealtimeAuth = (jwt) => {
 registerRealtimeAuthApplier(applyRealtimeAuth)
 
 export default Database
-/** Prefer named import: `import { Database } from './DatabaseService'` */
 export { Database }
-/** Opens a realtime channel whose topic no other subscriber can collide with. */
 export { createRealtimeChannel }
-/** See `subscribeRealtimeChannel` above. */
 export { subscribeRealtimeChannel }

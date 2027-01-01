@@ -1,6 +1,4 @@
-import APIUtility from '../network/APIUtility'
 /** Input checks: VINs, UUIDs, names and password strength. */
-const USER_UTILITY_FUNCTION = '/user-utility'
 
 interface VINPart {
     isNumeric: boolean
@@ -94,16 +92,6 @@ function explainVIN(v: unknown): VINExplanation {
     return { reasons, valid: reasons.length === 0 }
 }
 
-async function generateUUID(): Promise<string> {
-    const { res, json } = await APIUtility.post(`${USER_UTILITY_FUNCTION}/generate-uuid`)
-    return res.ok && json.uuid ? (json.uuid as string) : ''
-}
-
-async function isValidUUID(uuid: string): Promise<boolean> {
-    const { res, json } = await APIUtility.post(`${USER_UTILITY_FUNCTION}/validate-uuid`, { uuid })
-    return res.ok && typeof json.isValid === 'boolean' ? json.isValid : false
-}
-
 /** Trims, capitalises the first letter and lowercases the rest, the same as the server's
  *  `normalizeName`. Done here so a failed network call can't blank the name. */
 function normalizeName(name: string): string {
@@ -143,22 +131,14 @@ function requireUUID(v: unknown, msg = 'Invalid id'): string {
     return v as string
 }
 
-async function safeUUID(uuid: string): Promise<string | null> {
-    const { res, json } = await APIUtility.post(`${USER_UTILITY_FUNCTION}/safe-uuid`, { uuid })
-    return res.ok ? (json.safeUuid as string) : null
-}
-
 const ValidationUtility = {
     compareVINs,
     explainVIN,
-    generateUUID,
     isUUID,
     isVIN,
-    isValidUUID,
     normalizeName,
     passwordStrength,
-    requireUUID,
-    safeUUID
+    requireUUID
 }
 export default ValidationUtility
 export { ValidationUtility }

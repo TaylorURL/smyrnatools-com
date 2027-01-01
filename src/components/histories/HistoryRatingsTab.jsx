@@ -9,10 +9,8 @@ import StatCardGrid from '../statistics/StatCardGrid'
 import UserLabel from '../users/UserLabel'
 import TimelineItem, { Timeline } from './TimelineItem'
 
-/**
- * Operator ratings tab: shows current/average/highest stats plus a reverse-
- * chronological timeline of every rating change with the author.
- */
+/** Operator ratings tab: shows current/average/highest stats plus a reverse-
+ *  chronological timeline of every rating change with the author. */
 export default function HistoryRatingsTab({ ratingsData }) {
     if (ratingsData.length === 0) {
         return (

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 
 import { DateUtility } from '../../utils/dates/DateUtility'
-import { parseLocalDateOrNull } from './useMixerDetailData'
 
 const formatDateForComparison = (date) => (date ? (date instanceof Date ? date.toISOString() : date) : '')
 
@@ -31,8 +30,8 @@ export default function useMixerDetailEditState(initialMixer, isLoading) {
         setAssignedPlant(initialMixer.assignedPlant || '')
         setStatus(initialMixer.status || '')
         setCleanlinessRating(initialMixer.cleanlinessRating || 0)
-        setLastServiceDate(parseLocalDateOrNull(initialMixer.lastServiceDate))
-        setLastChipDate(parseLocalDateOrNull(initialMixer.lastChipDate))
+        setLastServiceDate(DateUtility.parseLocalDate(initialMixer.lastServiceDate))
+        setLastChipDate(DateUtility.parseLocalDate(initialMixer.lastChipDate))
         setVin((initialMixer.vin || '').toUpperCase())
         setMake(initialMixer.make || '')
         setModel(initialMixer.model || '')

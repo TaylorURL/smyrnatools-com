@@ -54,17 +54,8 @@ function buildFilename(assetType) {
     return `${slug}-export-${new Date().toISOString().slice(0, 10)}.xlsx`
 }
 
-/**
- * Builds a one-sheet Excel inventory report from the given asset rows and
- * triggers a browser download. No-ops when there are no rows or no columns.
- *
- * @param {Object} params
- * @param {string} params.assetType - Singular label, e.g. "Mixer".
- * @param {string} [params.pluralLabel] - Plural label for the summary line.
- * @param {Array<Object>} params.rows - Asset rows to export (as the user sees them).
- * @param {Array<{header: string, type: string, get: Function}>} params.columns - Column layout.
- * @param {Object} [params.context] - Lookup context ({ plants, operators, tractors }).
- */
+/** Builds a one-sheet Excel report from the given asset rows and downloads it. Does nothing with no rows or no
+ *  columns. `context` is the lookup data the columns read: `{ plants, operators, tractors }`. */
 export async function exportAssetDataSheet({ assetType, pluralLabel, rows, columns, context = {} }) {
     if (!rows?.length || !columns?.length) return
 

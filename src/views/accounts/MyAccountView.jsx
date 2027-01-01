@@ -1,14 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
 
-import AccountSideNav from '../../components/accounts/AccountSideNav'
-import AccountSkeleton from '../../components/accounts/AccountSkeleton'
-import AccountStatStrip from '../../components/accounts/AccountStatStrip'
-import CockpitHeader from '../../components/accounts/CockpitHeader'
-import PasswordModal from '../../components/accounts/PasswordModal'
-import AccountNotificationsTab from '../../components/accounts/tabs/AccountNotificationsTab'
-import AccountPreferencesTab from '../../components/accounts/tabs/AccountPreferencesTab'
-import AccountProfileTab from '../../components/accounts/tabs/AccountProfileTab'
-import AccountSecurityTab from '../../components/accounts/tabs/AccountSecurityTab'
 import { DIALOG_CLOSE_BUTTON, DIALOG_CLOSE_ICON } from '../../components/dialogs/Dialog'
 import Notice from '../../components/layout/Notice'
 import { ACCOUNT_TABS, AUTH_FUNCTION, TAB_SECTIONS } from '../../constants/accounts/MyAccountConstants'
@@ -21,13 +12,21 @@ import { useAccentColor } from '../../hooks/themes/useAccentColor'
 import { useThemeMode } from '../../hooks/themes/useThemeMode'
 import { useTutorial } from '../../hooks/tutorials/useTutorial'
 import { getSessionUserId } from '../../services/auth/SessionService'
+import APIService from '../../services/network/APIService'
 import { UserService } from '../../services/users/UserService'
 import { CacheUtility } from '../../utils/caches/CacheUtility'
-import DashboardUtility from '../../utils/dashboards/DashboardUtility'
-import APIUtility from '../../utils/network/APIUtility'
+import AccountHeader from './parts/AccountHeader'
+import AccountNotificationsTab from './parts/AccountNotificationsTab'
+import AccountPasswordModal from './parts/AccountPasswordModal'
+import AccountPreferencesTab from './parts/AccountPreferencesTab'
+import AccountProfileTab from './parts/AccountProfileTab'
+import AccountSecurityTab from './parts/AccountSecurityTab'
+import AccountSideNav from './parts/AccountSideNav'
+import AccountSkeleton from './parts/AccountSkeleton'
+import AccountStatStrip from './parts/AccountStatStrip'
 
 /** The account page: profile, security, preferences and notifications. Loading is in
- *  `useMyAccountLoad`; the parts are in `src/components/accounts/`. */
+ *  `useMyAccountLoad`; the parts are in `parts/`. */
 function MyAccountView({ onSelectView, userId }) {
     const { preferences, updatePreferences } = usePreferences()
     const { isMobile, resetAllTutorials, triggerTutorial } = useTutorial()
@@ -86,8 +85,9 @@ function MyAccountView({ onSelectView, userId }) {
             return
         }
         try {
-            await APIUtility.post(`${AUTH_FUNCTION}/delete-session`, { sessionId })
-            setSessions(sessions.filter((s) => s.id !== sessionId))
+            const { json, res } = await APIService.post(`${AUTH_FUNCTION}/delete-session`, { sessionId })
+            if (!res.ok) throw new Error(json?.error || 'Failed to revoke session')
+            setSessions((prev) => prev.filter((s) => s.id !== sessionId))
             setMessage('Session revoked successfully')
             setTimeout(() => setMessage(''), 3000)
         } catch (error) {
@@ -103,10 +103,12 @@ function MyAccountView({ onSelectView, userId }) {
         try {
             const targetUid = userId || getSessionUserId()
             if (!targetUid) throw new Error('No active session or user ID')
-            const { json, res } = await APIUtility.post(`${AUTH_FUNCTION}/update-profile`, {
+            const { json, res } = await APIService.post(`${AUTH_FUNCTION}/update-profile`, {
                 firstName,
                 lastName,
                 plantCode: plantCode || '',
+                // This page only shows the plant, so the server keeps the one saved now.
+                plantUnchanged: true,
                 userId: targetUid
             })
             if (!res.ok) throw new Error(json?.error || 'Failed to update profile')
@@ -185,9 +187,9 @@ function MyAccountView({ onSelectView, userId }) {
         try {
             CacheUtility.clear()
             UserService.clearCache()
-            DashboardUtility.clearAISummaryCache()
             sessionStorage.removeItem('dashboard_assets_cache_v1')
             localStorage.removeItem('srm_history_ai_summaries')
+            localStorage.removeItem('srm_plant_ai_summaries')
             localStorage.removeItem('cachedOperators')
             localStorage.removeItem('cachedOperatorsDate')
             localStorage.removeItem('cachedManagers')
@@ -227,7 +229,7 @@ function MyAccountView({ onSelectView, userId }) {
 
     return (
         <div ref={scrollContainerRef} className="absolute inset-0 overflow-y-auto bg-bg-secondary">
-            <CockpitHeader
+            <AccountHeader
                 activeTab={activeTab}
                 isMobile={isMobile}
                 onChangeTab={setActiveTab}
@@ -329,7 +331,7 @@ function MyAccountView({ onSelectView, userId }) {
             </div>
 
             {showPasswordModal && (
-                <PasswordModal
+                <AccountPasswordModal
                     confirmPassword={confirmPassword}
                     currentPassword={currentPassword}
                     loading={loading}

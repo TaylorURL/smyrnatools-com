@@ -2,5 +2,5 @@
 
 export * from '../../constants/exports/ExportConstants'
 export * from './ExportExcelStyleUtility'
-export * from './ExportWorkbookUtility'
+export * from '../../services/exports/ExportWorkbookService'
 export * from './ExportWorksheetLayoutUtility'

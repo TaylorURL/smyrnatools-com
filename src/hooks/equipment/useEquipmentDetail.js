@@ -5,11 +5,6 @@ import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
 import { isResolvedComment } from '../../utils/notes/StaleNoteUtility'
 
-/**
- * @param {string} equipmentId - Equipment ID to load.
- * @param {object} preferences - Preferences context (used for selected region).
- * @returns {object} Form state, setters, derived data, and load status.
- */
 export default function useEquipmentDetail(equipmentId, preferences) {
     const [equipment, setEquipment] = useState(null)
     const [plants, setPlants] = useState([])

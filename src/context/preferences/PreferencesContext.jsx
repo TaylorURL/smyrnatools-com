@@ -1,11 +1,12 @@
 import React, { createContext, useCallback, useEffect, useRef, useState } from 'react'
 
-import { DEFAULT_ACCENT_COLOR, normalizeThemeMode } from '../../constants/themes/ThemeConstants'
+import { DEFAULT_ACCENT_COLOR } from '../../constants/themes/ThemeConstants'
 import { getSessionUserId } from '../../services/auth/SessionService'
+import APIService from '../../services/network/APIService'
 import { UserPreferencesService } from '../../services/preferences/UserPreferencesService'
 import { logDatabaseError } from '../../utils/database/DatabaseErrorUtility'
-import APIUtility from '../../utils/network/APIUtility'
 import { importChunk } from '../../utils/network/ChunkRecoveryUtility'
+import { normalizeThemeMode } from '../../utils/themes/ThemeUtility'
 
 const PREFS_FUNCTION = '/user-preferences-service'
 // Loaded only when a region must be worked out, so signed-out visitors skip the heavy database
@@ -69,6 +70,31 @@ const defaultPreferences = {
     },
     tutorials: true
 }
+/** The saved column of each preference. */
+const PREFERENCE_COLUMNS = {
+    accentColor: 'accent_color',
+    acceptCommentEmails: 'accept_comment_emails',
+    acceptReportSubmittedEmails: 'accept_report_submitted_emails',
+    defaultViewMode: 'default_view_mode',
+    equipmentFilters: 'equipment_filters',
+    lastViewedFilters: 'last_viewed_filters',
+    managerFilters: 'manager_filters',
+    mixerFilters: 'mixer_filters',
+    navStyle: 'nav_style',
+    operatorFilters: 'operator_filters',
+    selectedRegion: 'selected_region',
+    startPage: 'start_page',
+    themeMode: 'theme_mode',
+    tractorFilters: 'tractor_filters',
+    trailerFilters: 'trailer_filters',
+    tutorials: 'tutorials'
+}
+const toColumns = (values) =>
+    Object.fromEntries(
+        Object.entries(PREFERENCE_COLUMNS)
+            .filter(([key]) => values[key] !== undefined)
+            .map(([key, column]) => [column, values[key]])
+    )
 /** Loads and saves preferences. Children wait for the first load so they never see half-loaded
  *  values; signed-out visitors don't wait, since they just get the defaults. */
 export const PreferencesProvider = ({ children }) => {
@@ -77,55 +103,31 @@ export const PreferencesProvider = ({ children }) => {
     const [userId, setUserId] = useState(null)
     const [_authTrigger, setAuthTrigger] = useState(0)
     const updatePreferencesRef = useRef(null)
+    // True only when a load found no saved row; the first save then writes every default too.
+    const hasNoRowRef = useRef(false)
+    // Saves only the columns that changed, so a tab left open can't put back an older value of
+    // another setting.
     const updatePreferences = useCallback(
         async (keyOrObject, value) => {
-            let updatedPreferences
-            if (typeof keyOrObject === 'string') {
-                updatedPreferences = { ...preferences, [keyOrObject]: value }
-                if (keyOrObject === 'tutorials') {
-                    window.dispatchEvent(
-                        new CustomEvent('preferences-updated', { detail: { key: 'tutorials', value } })
-                    )
-                }
-            } else {
-                updatedPreferences = { ...preferences, ...keyOrObject }
-                if (keyOrObject.tutorials !== undefined) {
-                    window.dispatchEvent(
-                        new CustomEvent('preferences-updated', {
-                            detail: { key: 'tutorials', value: keyOrObject.tutorials }
-                        })
-                    )
-                }
+            const changes = typeof keyOrObject === 'string' ? { [keyOrObject]: value } : keyOrObject
+            if (typeof keyOrObject === 'string' ? keyOrObject === 'tutorials' : changes.tutorials !== undefined) {
+                window.dispatchEvent(
+                    new CustomEvent('preferences-updated', { detail: { key: 'tutorials', value: changes.tutorials } })
+                )
             }
-            setPreferences(updatedPreferences)
-            if (userId) {
-                const now = new Date().toISOString()
-                const upsertData = {
-                    accent_color: updatedPreferences.accentColor,
-                    accept_comment_emails: updatedPreferences.acceptCommentEmails,
-                    accept_report_submitted_emails: updatedPreferences.acceptReportSubmittedEmails,
-                    created_at: now,
-                    default_view_mode: updatedPreferences.defaultViewMode,
-                    equipment_filters: updatedPreferences.equipmentFilters,
-                    last_viewed_filters: updatedPreferences.lastViewedFilters,
-                    manager_filters: updatedPreferences.managerFilters,
-                    mixer_filters: updatedPreferences.mixerFilters,
-                    nav_style: updatedPreferences.navStyle,
-                    operator_filters: updatedPreferences.operatorFilters,
-                    selected_region: updatedPreferences.selectedRegion,
-                    start_page: updatedPreferences.startPage,
-                    theme_mode: updatedPreferences.themeMode,
-                    tractor_filters: updatedPreferences.tractorFilters,
-                    trailer_filters: updatedPreferences.trailerFilters,
-                    tutorials: updatedPreferences.tutorials,
-                    updated_at: now,
-                    user_id: userId
-                }
-                try {
-                    await APIUtility.post(`${PREFS_FUNCTION}/save-all`, { data: upsertData, userId })
-                } catch (e) {
-                    logDatabaseError('upserting preferences', e)
-                }
+            setPreferences((prev) => ({ ...prev, ...changes }))
+            if (!userId) return
+            const columns = toColumns(hasNoRowRef.current ? { ...preferences, ...changes } : changes)
+            if (!Object.keys(columns).length) return
+            const now = new Date().toISOString()
+            try {
+                const { res } = await APIService.post(`${PREFS_FUNCTION}/save-all`, {
+                    data: { ...columns, created_at: now, updated_at: now, user_id: userId },
+                    userId
+                })
+                if (res?.ok) hasNoRowRef.current = false
+            } catch (e) {
+                logDatabaseError('upserting preferences', e)
             }
         },
         [preferences, userId]
@@ -152,15 +154,18 @@ export const PreferencesProvider = ({ children }) => {
             if (cancelled) return
             if (user && user.id) {
                 setUserId(user.id)
-                let prefs = defaultPreferences
+                let prefs = { ...defaultPreferences }
+                let hasLoaded = false
                 try {
                     const data = await UserPreferencesService.getUserPreferences(user.id)
+                    hasLoaded = true
+                    if (!cancelled) hasNoRowRef.current = !data
                     if (data) {
                         prefs = {
                             accentColor: data.accent_color || defaultPreferences.accentColor,
                             acceptCommentEmails:
                                 data.accept_comment_emails === undefined ? true : data.accept_comment_emails,
-                            accept_report_submitted_emails:
+                            acceptReportSubmittedEmails:
                                 data.accept_report_submitted_emails === undefined
                                     ? true
                                     : data.accept_report_submitted_emails,
@@ -220,7 +225,8 @@ export const PreferencesProvider = ({ children }) => {
                         }
                     }
                 } catch {
-                    prefs = defaultPreferences
+                    prefs = { ...defaultPreferences }
+                    if (!cancelled) hasNoRowRef.current = false
                 }
                 if (cancelled) return
                 // With no region picked, use the plant's region. Keep the old value so the new
@@ -254,7 +260,8 @@ export const PreferencesProvider = ({ children }) => {
                 }
                 if (cancelled) return
                 setPreferences(prefs)
-                if (!originalSelectedRegion.code && prefs.selectedRegion.code) {
+                // After a failed load the saved region is unknown, so the derived one is not saved.
+                if (hasLoaded && !originalSelectedRegion.code && prefs.selectedRegion.code) {
                     if (updatePreferencesRef.current) {
                         updatePreferencesRef.current('selectedRegion', prefs.selectedRegion)
                     }

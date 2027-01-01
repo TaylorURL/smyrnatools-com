@@ -1,40 +1,27 @@
+import { changedFields } from '../../utils/assets/AssetChangeUtility'
+import {
+    normalizeSeverity,
+    resolveEntityId,
+    toSnakeCase,
+    uppercaseVin as uppercaseVinHelper
+} from '../../utils/assets/BaseAssetUtility'
+import { ValidationUtility } from '../../utils/validations/ValidationUtility'
 import {
     apiPostOrThrow,
     apiPostRequireSuccess,
     fetchAllCountsFromTable,
     fetchAllOpenIssueCountsFromTable,
     fetchWithDetailsBase,
-    normalizeSeverity,
+    notifyReplaced,
     requireUserId,
-    resolveEntityId,
-    resolveUserIdOrAnonymous,
-    toSnakeCase,
-    uppercaseVin as uppercaseVinHelper
-} from '../../utils/assets/BaseAssetUtility'
-import { ValidationUtility } from '../../utils/validations/ValidationUtility'
+    resolveUserIdOrAnonymous
+} from './AssetRequestService'
 
 /** Leaves rows in their raw API shape when no parser is configured. */
 const identity = (row) => row
 
-/** Shared create, read, update, delete, history, comments, issues and verify for every asset type.
- *  Most calls go to `${servicePrefix}/<action>`; counts and status history query tables under RLS.
- * @param {Object} config
- * @param {string} config.servicePrefix          - API route prefix (e.g. '/mixer-service')
- * @param {string} config.entityName             - Human-readable name for errors (e.g. 'Mixer')
- * @param {string} config.entityKey              - JSON payload key for the entity body (e.g. 'mixer')
- * @param {string} config.entityIdParam          - Payload key for entity ID in subresource calls (e.g. 'mixerId')
- * @param {string} config.idColumn               - DB column for entity FK (e.g. 'mixer_id')
- * @param {string} config.commentsTable          - DB table for comments
- * @param {string} config.issuesTable            - DB table for maintenance issues
- * @param {string} [config.historyTable]         - DB table for history rows (used by fetchWithDetails)
- * @param {Function} [config.parseRow]           - Maps a raw API row to a domain model instance
- * @param {Function} [config.parseHistoryRow]    - Maps a raw history row to a domain model instance
- * @param {Function} [config.commentModelFn]     - Maps a raw comment row to a model instance
- * @param {Function} [config.enrichFn]           - Post-parse enrichment (e.g. attaches isVerified())
- * @param {boolean}  [config.uppercaseVin=false] - Uppercase entity.vin on create/update
- * @param {boolean}  [config.clearOperatorOnPlantChange=false] - Null assignedOperator when plant changes
- * @param {string[]} [config.allowedHistoryFields] - Whitelist for createHistoryEntry (snake_case)
- */
+/** Everything an asset type shares. Most calls go to `${servicePrefix}/<action>`; counts and status history query
+ *  tables under RLS. `allowedHistoryFields` are snake_case, and `enrichFn` runs only where `_hydrate` does. */
 class BaseAssetService {
     constructor(config) {
         this.servicePrefix = config.servicePrefix
@@ -108,12 +95,23 @@ class BaseAssetService {
         if (this.clearOperatorOnPlantChange && prevState?.assignedPlant !== entity?.assignedPlant) {
             entity.assignedOperator = null
         }
-        const payload = { id, [this.entityKey]: entity, userId: resolvedUserId }
+        const changes = changedFields(entity, prevState)
+        const payload = { id, [this.entityKey]: changes, userId: resolvedUserId }
+        if (prevState) {
+            payload.previous = Object.fromEntries(
+                Object.keys(changes).map((field) => [toSnakeCase(field), prevState[field] ?? null])
+            )
+            // The server saves Active with no operator as Spare, so that difference is not someone else's change.
+            if (this.clearOperatorOnPlantChange && !prevState.assignedOperator && prevState.status === 'Active') {
+                payload.previous.status = 'Spare'
+            }
+        }
         const json = await apiPostOrThrow(
             `${this.servicePrefix}/update`,
             payload,
             `Failed to update ${this.entityName.toLowerCase()}`
         )
+        notifyReplaced(json?.replaced)
         return this.parseRow(json?.data)
     }
 
@@ -127,10 +125,8 @@ class BaseAssetService {
         )
     }
 
-    /**
-     * Stamps the entity as verified by the given user. The server owns the
-     * verification timestamp; the model's `isVerified()` reads it back.
-     */
+    /** Stamps the entity as verified by the given user. The server owns the
+     *  verification timestamp; the model's `isVerified()` reads it back. */
     async verify(id, userId) {
         const resolvedId = resolveEntityId(id)
         ValidationUtility.requireUUID(resolvedId, `${this.entityName} ID is required`)
@@ -154,7 +150,6 @@ class BaseAssetService {
         return (json?.data ?? []).map((row) => this.parseRow(row))
     }
 
-    /** Returns all entities currently assigned to the given operator UUID. */
     async getByOperator(operatorId) {
         ValidationUtility.requireUUID(operatorId, 'Operator ID is required')
         const json = await apiPostOrThrow(

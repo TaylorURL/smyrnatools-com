@@ -6,11 +6,8 @@ import { TractorService } from '../../services/tractors/TractorService'
 import { UserService } from '../../services/users/UserService'
 import { isResolvedComment } from '../../utils/notes/StaleNoteUtility'
 
-/** Loads everything the tractor page edits and tracks unsaved changes against `originalValues`,
- *  warning before leaving the page with unsaved changes.
- * @param {string} tractorId
- * @param {object} preferences - From PreferencesContext, used for region scope.
- */
+/** Loads everything the tractor page edits and tracks unsaved changes against `originalValues`, warning before
+ *  leaving the page with unsaved changes. */
 export default function useTractorDetail(tractorId, preferences) {
     const [tractor, setTractor] = useState(null)
     const [operators, setOperators] = useState([])

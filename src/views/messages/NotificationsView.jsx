@@ -1,22 +1,22 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import EmbeddedViewModal from '../../components/dashboards/EmbeddedViewModal'
-import ChatHeader from '../../components/messages/ChatHeader'
-import ChatMessages from '../../components/messages/ChatMessages'
-import ComposeModal from '../../components/messages/ComposeModal'
-import ConversationContextRail from '../../components/messages/ConversationContextRail'
-import ConversationSidebar from '../../components/messages/ConversationSidebar'
-import EmptyThreadPane from '../../components/messages/EmptyThreadPane'
-import MessagesPageHeader from '../../components/messages/MessagesPageHeader'
-import ReplyBar from '../../components/messages/ReplyBar'
-import { resolveAttachmentView } from '../../constants/messages/NotificationsConstants'
 import { useIsMobile } from '../../hooks/devices/useIsMobile'
 import { useConfirm } from '../../hooks/dialogs/useConfirm'
 import { useSharedMessages } from '../../hooks/messages/useSharedMessages'
 import { UserService } from '../../services/users/UserService'
+import { resolveAttachmentView } from '../../utils/messages/MessageDisplayUtility'
+import ChatHeader from './parts/ChatHeader'
+import ChatMessages from './parts/ChatMessages'
+import ComposeModal from './parts/ComposeModal'
+import ConversationContextRail from './parts/ConversationContextRail'
+import ConversationSidebar from './parts/ConversationSidebar'
+import EmptyThreadPane from './parts/EmptyThreadPane'
+import MessagesPageHeader from './parts/MessagesPageHeader'
+import ReplyBar from './parts/ReplyBar'
 
 /** The inbox: conversations on the left, the open thread on the right (one at a time on phones).
- *  The parts live in `src/components/messages/`. */
+ *  The parts live in `parts/`. */
 function NotificationsView({ initialConversationId = null }) {
     const confirm = useConfirm()
     const isMobile = useIsMobile()
@@ -70,12 +70,13 @@ function NotificationsView({ initialConversationId = null }) {
                 missing.map(async (id) => {
                     try {
                         names[id] = await UserService.getUserDisplayName(id)
-                    } catch {
-                        names[id] = 'Unknown'
+                    } catch (error) {
+                        console.error('Failed to load a display name:', error)
                     }
                 })
             )
-            if (!cancelled) setUserNames((prev) => ({ ...prev, ...names }))
+            // Setting nothing when every name failed keeps this from looping; the next message tries them again.
+            if (!cancelled && Object.keys(names).length) setUserNames((prev) => ({ ...prev, ...names }))
         }
         resolve()
         return () => {

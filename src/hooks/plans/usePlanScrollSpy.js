@@ -3,14 +3,8 @@ import { useEffect, useState } from 'react'
 const ACTIVATION_OFFSET_PX = 120
 const REMEASURE_DELAYS_MS = [50, 300]
 
-/** Highlights the last section whose top has scrolled past a line near the top of the container,
- *  measuring again after content loads.
- * @param {object} args
- * @param {React.RefObject} args.scrollContainerRef - container to watch
- * @param {Array<{id: string}>} args.sections - ordered list of sections
- * @param {Array<unknown>} args.deps - values that should re-run it (sections or content changing)
- * @returns {[string, (id: string) => void]} `[activeId, jumpTo]`
- */
+/** Highlights the last section whose top has scrolled past a line near the top of the container. Measures again
+ *  when `deps` change, and returns `[activeId, jumpTo]`. */
 export function usePlanScrollSpy({ scrollContainerRef, sections, deps = [] }) {
     const [activeSection, setActiveSection] = useState(sections[0]?.id || '')
 

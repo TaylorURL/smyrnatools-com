@@ -11,8 +11,8 @@ import { useAvailableRoles } from '../../hooks/roles/useAvailableRoles'
 import { useCurrentUserRoleWeight } from '../../hooks/roles/useCurrentUserRoleWeight'
 import { Database } from '../../services/database/DatabaseService'
 import { fetchManagerRecord } from '../../services/managers/ManagerDetailService'
+import APIService from '../../services/network/APIService'
 import { UserService } from '../../services/users/UserService'
-import APIUtility from '../../utils/network/APIUtility'
 import { PASSWORD_REQUIREMENT, ValidationUtility } from '../../utils/validations/ValidationUtility'
 import ManagerAssignmentCard from './detail/ManagerAssignmentCard'
 import ManagerBasicInfoCard from './detail/ManagerBasicInfoCard'
@@ -20,11 +20,8 @@ import ManagerDetailModals from './detail/ManagerDetailModals'
 import ManagerReadOnlyBanner from './detail/ManagerReadOnlyBanner'
 import ManagerSecuritySection from './detail/ManagerSecuritySection'
 
-/** View and edit one manager, including a password reset. Only managers with a lower role weight
- *  can be edited, unless the user's weight is over 75.
- * @param {string} managerId - ID of the manager to display.
- * @param {Function} onClose - Callback to return to the list view.
- */
+/** View and edit one manager, including a password reset. Only managers with a lower role weight can be
+ *  edited, unless the user's weight is over 75. */
 function ManagerDetailView({ managerId, onClose }) {
     const { preferences } = usePreferences()
     const { user } = useAuth()
@@ -197,19 +194,29 @@ function ManagerDetailView({ managerId, onClose }) {
             if (!checkManager) throw new Error(`Manager with ID ${manager.id} not found`)
             const selectedRole = availableRoles.find((role) => role.name === roleName)
             if (!selectedRole) throw new Error(`Role '${roleName}' not found in available roles.`)
+            // Only what was edited here is sent, so a page opened earlier can't put back someone else's change.
+            const edited = (value, field) => (value === originalValues[field] ? undefined : value)
+            const isSamePlants =
+                JSON.stringify([...additionalPlants].sort()) ===
+                JSON.stringify([...(originalValues.additionalPlants || [])].sort())
+            const profile = {
+                additional_assigned_plants: isSamePlants
+                    ? undefined
+                    : additionalPlants.length
+                      ? additionalPlants
+                      : null,
+                first_name: edited(firstName, 'firstName'),
+                last_name: edited(lastName, 'lastName'),
+                plant_code: edited(plantCode, 'plantCode')
+            }
             await UserService.updateManager(managerId, {
-                email,
-                profile: {
-                    additional_assigned_plants: additionalPlants.length ? additionalPlants : null,
-                    first_name: firstName,
-                    last_name: lastName,
-                    plant_code: plantCode
-                },
-                roleId: selectedRole.id
+                email: edited(email, 'email'),
+                profile: Object.values(profile).some((value) => value !== undefined) ? profile : undefined,
+                roleId: roleName === originalValues.roleName ? undefined : selectedRole.id
             })
             detailsSaved = true
             if (changingPassword) {
-                const { res: pwRes, json: pwJson } = await APIUtility.post('/auth-service/admin-update-password', {
+                const { res: pwRes, json: pwJson } = await APIService.post('/auth-service/admin-update-password', {
                     password,
                     userId: managerId
                 })

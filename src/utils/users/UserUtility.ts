@@ -1,11 +1,5 @@
-/**
- * User display helpers — initials extraction and name formatting.
- */
 const UserUtility = {
-    /**
-     * @param name
-     * @returns Uppercase initials (e.g. "JD" for "John Doe").
-     */
+    /** Uppercase initials, such as "JD" for "John Doe". */
     getInitials(name: string): string {
         if (!name || name === 'Unknown' || name === 'Loading...') return '?'
         const parts = name.trim().split(' ').filter(Boolean)

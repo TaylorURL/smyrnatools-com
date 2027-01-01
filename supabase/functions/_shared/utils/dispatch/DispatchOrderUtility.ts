@@ -75,9 +75,8 @@ export function parseLoads(body: any): ScheduledLoad[] | null {
 /** Order statuses with nothing left to load: Complete, Cancelled, Deleted and Stop Shipping. */
 const CLOSED_STATUSES = new Set(['C', 'M', 'D', 'X'])
 
-/** The day's orders as AUJS has them, Will Call and On Hold included. The load schedule's quantity is what
- *  an order has left, so an order in progress that is no longer on it was closed and has nothing left. Null
- *  when the orders were not sent. */
+/** The day's orders, Will Call and On Hold included. An order in progress that is no longer on the load schedule was
+ *  closed and has nothing left. Null when the orders were not sent. */
 export function dayOrders(body: any, now: Date): DayOrder[] | null {
     if (!Array.isArray(body?.orders) || !Array.isArray(body?.loads)) return null
     const yards = (value: unknown) => Math.max(0, Number(value) || 0)

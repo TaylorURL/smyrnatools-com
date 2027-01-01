@@ -1,4 +1,3 @@
-/** Maps asset types to their history-fetching service and method names. */
 export const HISTORY_SERVICE_MAP = {
     equipment: { method: 'getEquipmentHistory', service: 'EquipmentService' },
     mixer: { method: 'getMixerHistory', service: 'MixerService' },
@@ -7,7 +6,6 @@ export const HISTORY_SERVICE_MAP = {
     tractor: { method: 'getTractorHistory', service: 'TractorService' },
     trailer: { method: 'getTrailerHistory', service: 'TrailerService' }
 }
-/** Maps asset types to their database history table names. */
 export const HISTORY_TABLE_MAP = {
     equipment: 'heavy_equipment_history',
     mixer: 'mixers_history',
@@ -16,7 +14,6 @@ export const HISTORY_TABLE_MAP = {
     tractor: 'tractors_history',
     trailer: 'trailers_history'
 }
-/** Maps asset types to their issue-management service class names. */
 export const ISSUE_SERVICE_MAP = {
     equipment: 'EquipmentService',
     mixer: 'MixerService',

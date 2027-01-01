@@ -1,17 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { fetchRelease } from '../../utils/network/NetworkUtility'
+import { fetchRelease } from '../../services/network/NetworkService'
 
-const VERSION_POLL_INTERVAL = 60 * 1000 // 1 minute
+const VERSION_POLL_INTERVAL = 60 * 1000
 async function fetchDeployedVersion() {
     const { ok, version } = await fetchRelease()
     if (!ok) throw new Error('Failed to fetch version')
     return version || null
 }
-/** Checks `/release.json` every minute and flags a newer build than the first one seen. Dismissing
- *  lasts until the next version.
- * @returns {{ hasUpdate: boolean, dismiss: () => void }}
- */
+/** Checks `/release.json` every minute and flags a newer build than the first one seen. Dismissing lasts until
+ *  the next version. */
 export function useVersionCheck() {
     const [hasUpdate, setHasUpdate] = useState(false)
     const loadedVersionRef = useRef(null)

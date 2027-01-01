@@ -2,13 +2,11 @@ import React from 'react'
 
 import { TractorService } from '../../services/tractors/TractorService'
 import AssetStatsUtility from '../../utils/statistics/AssetStatisticsUtility'
-import OperatorSelectModal from '../../views/mixers/parts/OperatorSelectModal'
+import OperatorSelectModal from '../operators/OperatorSelectModal'
 import VerificationRequirementsModal from '../verifications/VerificationRequirementsModal'
 
-/**
- * Modals rendered inside the `modals` slot of <DetailViewSection>:
- * operator picker + verification requirements.
- */
+/** Modals rendered inside the `modals` slot of <DetailViewSection>:
+ *  operator picker + verification requirements. */
 export function TractorInlineModals({
     assignedOperator,
     assignedPlant,

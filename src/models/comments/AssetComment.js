@@ -1,10 +1,5 @@
-/** Builds the comment class for an asset type (MixerComment and so on). Only the name of the
- *  column linking the comment to its asset differs.
- * @param {Object} config
- * @param {string} config.foreignKey       - camelCase instance property (e.g. 'mixerId')
- * @param {string} config.foreignKeyColumn - snake_case DB column (e.g. 'mixer_id')
- * @returns A class exposing a constructor and static fromRow().
- */
+/** Builds the comment class for an asset type. Only the column linking the comment to its asset differs:
+ *  `foreignKey` is its camelCase property and `foreignKeyColumn` its database name. */
 export function AssetComment({ foreignKey, foreignKeyColumn }) {
     class AssetComment {
         constructor(data = {}) {

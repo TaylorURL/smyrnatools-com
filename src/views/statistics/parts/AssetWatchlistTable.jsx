@@ -5,10 +5,8 @@ import { StatusPill } from './StatusPill'
 
 const HEAD = 'sticky top-0 z-10 bg-bg-tertiary px-3 py-2 text-xs font-medium text-text-secondary'
 
-/** A "top assets" table: name, plant, status, and one value column set by `headerLabel`,
- *  `valueAccessor` and `valueFormatter`. A value given as a list of parts is written with dots between
- *  them and breaks only there; `stackParts` gives each part its own line, without dots, in a narrow
- *  card. `onSelect` gets the whole row. */
+/** A value given as a list of parts is written with dots between them and breaks only there; `stackParts`
+ *  gives each part its own line, without dots, in a narrow card. `onSelect` gets the whole row. */
 export function AssetWatchlistTable({
     fitsFrom = 340,
     headerLabel,

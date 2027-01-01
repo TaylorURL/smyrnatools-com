@@ -25,10 +25,8 @@ function PositionDistributionRow({ data }) {
     )
 }
 
-/**
- * Position history tab: shows the operator's position runs as a timeline plus a
- * "distribution" panel ranking each position by frequency.
- */
+/** Position history tab: shows the operator's position runs as a timeline plus a
+ *  "distribution" panel ranking each position by frequency. */
 export default function HistoryPositionTab({ positionData }) {
     if (positionData.length === 0) {
         return (

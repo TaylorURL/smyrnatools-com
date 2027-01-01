@@ -1,10 +1,8 @@
 // @ts-ignore
 import type { LoadingSpot } from '../../models/dispatch/DispatchBatching.ts'
 
-/** Where a truck stands to load, by the AUJS plant codes that load there, measured from where trucks stood in the
- *  minutes before AUJS finished their loads, Dec 14 to 28, 2026. The Plant Load Time Report uses the same spots,
- *  from "Loading spots" in Work Website Rules & Standards, so change both together. Conroe's two sides stand 12 m
- *  apart, too close for GPS to tell apart, so they share their codes and count as one spot. */
+/** Where a truck stands to load, by the AUJS plant codes that load there. The Plant Load Time Report uses the same
+ *  spots, so change both together. Two sides too close for GPS to tell apart share their codes as one spot. */
 export const LOADING_SPOTS: LoadingSpot[] = [
     { codes: ['14001'], latitude: 29.86762, longitude: -95.51952 },
     { codes: ['14002'], latitude: 29.80804, longitude: -95.21814 },

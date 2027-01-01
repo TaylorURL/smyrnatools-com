@@ -15,10 +15,10 @@ import { useTrailerRegionPlantCodes } from '../../hooks/trailers/useTrailerRegio
 import { PlantService } from '../../services/plants/PlantService'
 import { TractorService } from '../../services/tractors/TractorService'
 import { loadInitialTrailerDetailData } from '../../services/trailers/TrailerDetailService'
+import { applyTrailerToFormState, saveTrailerWithOverrides } from '../../services/trailers/TrailerSaveService'
 import { TrailerService } from '../../services/trailers/TrailerService'
 import { UserService } from '../../services/users/UserService'
 import { getTractorName } from '../../utils/trailers/TrailerDetailUtility'
-import { applyTrailerToFormState, saveTrailerWithOverrides } from '../../utils/trailers/TrailerStateUtility'
 import TrailerBasicInfoCard from './detail/TrailerBasicInfoCard'
 import TrailerDetailModals from './detail/TrailerDetailModals'
 

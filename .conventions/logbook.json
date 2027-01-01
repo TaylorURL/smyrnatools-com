@@ -1,0 +1,31 @@
+{
+    "runs": [
+        {
+            "ran": "2026-12-31",
+            "read": 675,
+            "skipped": 0,
+            "spotted": 0,
+            "left": 29
+        }
+    ],
+    "decisions": {
+        "supabase/functions/auth-service update-profile": "a page opened earlier sends no plantUnchanged and saves as before",
+        "supabase/functions/user-service update-role": "the page sends the whole list and the change, so page and function can be replaced in either order",
+        "supabase/functions/region-service update": "accepts the same body as before, so a page opened earlier still saves",
+        "src/services/users/UserService.js getProfileName": "the start page reads the name through the service it already loads on demand",
+        "src/components/messages/NotificationsModal.jsx, dashboards/EmbeddedViewModal.jsx, notes/StaleNoteFlag.jsx and plants/PlantManagersEditor.jsx": "stay in components, more than one view uses each",
+        "src/styles/index.css": "stays whole, a style sheet is not a code file under the 500-line limit",
+        "package.json and nine edge function files": "formatting left as main has it, format:check covers src only",
+        "call list saves": "no guard added beyond the sent fields, no page in this repo calls them",
+        "regions_plants": "no guard added, a plant can be in a region once and a joined list shows on the page",
+        "__tests__": "all kept, each guards behaviour a user would notice breaking",
+        "supabase/functions/user-utility and audio-proxy": "names kept, an open tab can still run an older page",
+        "supabase/functions/ml-bridge and ml-data": "names kept, tools outside this repo call their addresses",
+        "scripts/training_packets": "the four role packets are Utility, each builds page content and runs nothing",
+        "src/services/presence/OnlineListRecoveryService.js": "stays a service, it runs a job when the connection returns",
+        "status and theme lookups in src/constants": "stay, each reads one value from the table beside it",
+        "src/utils/histories/HistoryUtility.ts": "stays in utils, it formats history and loads a service only to look a name up",
+        "src/utils/exports/FileDownloadUtility.ts": "stays in utils, it only builds a link in the page and calls no network"
+    },
+    "misses": []
+}

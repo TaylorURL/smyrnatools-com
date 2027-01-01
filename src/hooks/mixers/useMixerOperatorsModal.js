@@ -2,10 +2,8 @@ import { useCallback, useState } from 'react'
 
 import { OperatorService } from '../../services/operators/OperatorService'
 
-/**
- * Tracks the operators shown in the assignment modal, including the
- * "last unassigned" operator so the user can undo an unassign immediately.
- */
+/** Tracks the operators shown in the assignment modal, including the
+ *  "last unassigned" operator so the user can undo an unassign immediately. */
 export default function useMixerOperatorsModal({ operators, setOperators }) {
     const [operatorModalOperators, setOperatorModalOperators] = useState([])
     const [lastUnassignedOperatorId, setLastUnassignedOperatorId] = useState(null)

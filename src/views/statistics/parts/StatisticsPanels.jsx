@@ -42,9 +42,8 @@ const FITS_FROM = {
     896: '[@container(min-width:896px)]:max-h-none [@container(min-width:896px)]:overflow-visible'
 }
 
-/** The table inside a `ListPanel`, named by the panel's title. It scrolls in its own box until the
- *  card is `fitsFrom` px wide; from there the headings stick to the page, which a scroll box would
- *  prevent. The focus mark is an outline because the fixed cells would cover a ring. */
+/** Scrolls in its own box until the card is `fitsFrom` px wide; from there the headings stick to the page, which
+ *  a scroll box would prevent. The focus mark is an outline because the fixed cells would cover a ring. */
 export function ScrollTable({ children, fitsFrom }) {
     const title = useContext(PanelTitle)
     return (
@@ -102,9 +101,8 @@ export const PLANT_COLUMN = {
     )
 }
 
-/** A panel holding one table, or the line `empty` when it has no rows. A column is
- *  `{ label, value(row), kind?, title?, firstWidth? }`; the first is the row's name, at least
- *  `firstWidth` wide, and stays put sideways. */
+/** A panel holding one table, or the line `empty` when it has no rows. The first column is the row's name, at
+ *  least `firstWidth` wide, and stays put sideways. */
 export function TablePanel({ columns, empty, fitsFrom = columns.length > 4 ? 356 : 320, note, rows, title }) {
     return (
         <ListPanel note={note} title={title}>

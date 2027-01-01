@@ -2,8 +2,8 @@ import { extractRegionCode, extractRoleNames } from '../../utils/presence/UserPr
 import { PlantService } from '../plants/PlantService'
 import { UserService } from '../users/UserService'
 
-/** Reads a user's name, roles, weight and region, or a stand-in when the read fails. `isGoingAway`
- *  is asked again before the region, since the page may start closing while this waits. */
+/** Reads a user's name, roles, weight and region, or a stand-in when the read fails. `partial` means something
+ *  was not read and should be asked for again. `isGoingAway` is asked before the region, as the page may be closing. */
 export async function fetchUserMeta(userId, isGoingAway) {
     try {
         const [name, rolesData, profile, roleWeight] = await Promise.all([
@@ -13,28 +13,31 @@ export async function fetchUserMeta(userId, isGoingAway) {
             UserService.getUserWeight(userId).catch(() => 0)
         ])
         let regionCode = extractRegionCode(profile)
-        if (!regionCode && profile?.plant_code && !isGoingAway()) {
+        let partial = !regionCode && Boolean(profile?.plant_code) && isGoingAway()
+        if (!regionCode && profile?.plant_code && !partial) {
             try {
                 const regions = await PlantService.fetchRegionsByPlantCode(profile.plant_code)
                 if (regions?.length > 0) regionCode = regions[0].regionCode || regions[0].region_code
             } catch (err) {
                 console.error(`Failed to resolve region for plant ${profile.plant_code}:`, err)
+                partial = true
             }
         }
         return {
             name,
+            partial,
             regionCode,
             roleWeight: roleWeight || 0,
             roles: extractRoleNames(rolesData)
         }
     } catch (err) {
         console.error(`Failed to fetch metadata for user ${userId}:`, err)
-        return { name: 'Unknown User', regionCode: null, roleWeight: 0, roles: [] }
+        return { name: 'Unknown User', partial: true, regionCode: null, roleWeight: 0, roles: [] }
     }
 }
 
-/** Adds the names of the users' regions to `regionNames`, falling back to the code, and says
- *  whether any was added. */
+/** Adds the names of the users' regions to `regionNames`, or the code for a region with no name, and says whether
+ *  any was added. A failed read adds nothing, so the next call asks again. */
 export async function addRegionNames(regionNames, users, isGoingAway) {
     const codes = [...new Set(users.map((u) => u.regionCode).filter(Boolean))]
     let changed = false
@@ -44,11 +47,10 @@ export async function addRegionNames(regionNames, users, isGoingAway) {
         try {
             const region = await PlantService.fetchRegionByCode(code)
             regionNames[code] = region?.regionName || region?.region_name || code
+            changed = true
         } catch (err) {
             console.error(`Failed to resolve region name for ${code}:`, err)
-            regionNames[code] = code
         }
-        changed = true
     }
     return changed
 }

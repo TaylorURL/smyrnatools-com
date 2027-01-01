@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import ConfirmDialog from '../../components/dialogs/ConfirmDialog'
 import Toggle from '../../components/layout/Toggle'
@@ -10,6 +10,7 @@ import { getSessionUserId } from '../../services/auth/SessionService'
 import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
+import { UUIDService } from '../../services/validations/UUIDService'
 import ValidationUtility from '../../utils/validations/ValidationUtility'
 
 /** Form to add an operator. A name already on the roster asks for confirmation before saving. */
@@ -30,6 +31,7 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
     const [isPlantModalOpen, setIsPlantModalOpen] = useState(false)
     const [automaticRestriction, setAutomaticRestriction] = useState(false)
     const [showDuplicateConfirm, setShowDuplicateConfirm] = useState(false)
+    const lastAttemptRef = useRef({ employeeId: null, fields: '' })
     useEffect(() => {
         if (allowedPlantCodes && allowedPlantCodes.size > 0) {
             if (assignedPlant && !allowedPlantCodes.has(String(assignedPlant).trim().toUpperCase())) {
@@ -90,19 +92,18 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
         setIsSaving(true)
         try {
             let userId = getSessionUserId()
-            if (!ValidationUtility.isValidUUID(userId))
-                throw new Error('Invalid or missing User ID. Please log in again.')
+            if (!ValidationUtility.isUUID(userId)) throw new Error('Invalid or missing User ID. Please log in again.')
             const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
             const normalizedPending =
                 status === 'Pending Start' && pendingStartDate ? pendingStartDate.slice(0, 10) : null
-            const newOperator = {
+            const fields = {
                 assigned_trainer:
-                    ['Training', 'Pending Start'].includes(status) && !isTrainer
-                        ? ValidationUtility.safeUUID(assignedTrainer)
+                    ['Training', 'Pending Start'].includes(status) &&
+                    !isTrainer &&
+                    ValidationUtility.isUUID(assignedTrainer)
+                        ? assignedTrainer
                         : null,
                 automatic_restriction: automaticRestriction,
-                created_at: now,
-                employee_id: await ValidationUtility.generateUUID(),
                 is_trainer: isTrainer,
                 name: name.trim(),
                 pending_start_date: normalizedPending,
@@ -110,11 +111,26 @@ function OperatorAddView({ plants, operators = [], onClose, onOperatorAdded, all
                 plant_code: assignedPlant,
                 position: position || null,
                 smyrna_id: null,
-                status,
+                status
+            }
+            // The same form sent again keeps its ID, so a save whose reply was lost can't add the operator twice.
+            const fieldsKey = JSON.stringify(fields)
+            if (!lastAttemptRef.current.employeeId || lastAttemptRef.current.fields !== fieldsKey) {
+                lastAttemptRef.current = { employeeId: await UUIDService.generateUUID(), fields: fieldsKey }
+            }
+            const { employeeId } = lastAttemptRef.current
+            const newOperator = {
+                ...fields,
+                created_at: now,
+                employee_id: employeeId,
                 updated_at: now,
                 updated_by: userId
             }
-            const savedOperator = await OperatorService.createOperator(newOperator)
+            const savedOperator = await OperatorService.createOperator(newOperator).catch(async (error) => {
+                const existing = await OperatorService.getOperatorByEmployeeId(employeeId).catch(() => null)
+                if (existing?.employeeId) return existing
+                throw error
+            })
             if (savedOperator) {
                 onOperatorAdded(savedOperator)
                 onClose()

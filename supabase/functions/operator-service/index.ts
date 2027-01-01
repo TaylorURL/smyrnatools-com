@@ -12,6 +12,8 @@ const COMMENTS_TABLE = 'operators_comments'
 import { requireAuthenticated, requireSameUser } from '../_shared/services/SessionAuthService.ts'
 // @ts-ignore
 import { requireAssetAccess } from '../_shared/services/AssetAccessService.ts'
+// @ts-ignore
+import { isSameColumnValue, replacedColumns } from '../_shared/utils/AssetFieldUtility.ts'
 
 // Recorded as `changed_by` on system-generated history rows (e.g. the
 // "created" entry) so they are distinguishable from user edits.
@@ -37,6 +39,9 @@ function requireOperatorId(body: any, key = 'operatorId'): string | null {
     const val = body?.[key]
     return typeof val === 'string' && val && val !== 'undefined' ? val : null
 }
+
+/** Columns that follow the status, so a change to one saves them all. */
+const STATUS_COLUMNS = ['status', 'is_trainer', 'assigned_trainer', 'pending_start_date']
 
 Deno.serve(async (req) => {
     const origin = req.headers.get('origin')
@@ -182,7 +187,7 @@ Deno.serve(async (req) => {
                 if (!employeeId) return errorResponse('Invalid Employee ID', headers, 400)
                 const { data: existing } = await supabase
                     .from(OPERATORS_TABLE)
-                    .select('plant_code')
+                    .select('*')
                     .eq('employee_id', employeeId)
                     .maybeSingle()
                 if (!existing) return errorResponse('Operator not found', headers, 404)
@@ -210,7 +215,15 @@ Deno.serve(async (req) => {
                     rating: typeof input?.rating === 'number' ? input.rating : Number(input?.rating) || 0,
                     automatic_restriction: toBool(input?.automatic_restriction)
                 }
-                Object.keys(updateObj).forEach((k) => updateObj[k] === undefined && delete updateObj[k])
+                // A field still as the page loaded it is left alone, so it can't undo a newer change to that field.
+                const loaded = body?.previous
+                const isUntouched = (k: string) =>
+                    !!loaded && k in loaded && isSameColumnValue(loaded[k], updateObj[k])
+                const keepsStatus = STATUS_COLUMNS.every(isUntouched)
+                Object.keys(updateObj).forEach((k) => {
+                    const untouched = STATUS_COLUMNS.includes(k) ? keepsStatus : isUntouched(k)
+                    if (updateObj[k] === undefined || untouched) delete updateObj[k]
+                })
                 const { data, error } = await supabase
                     .from(OPERATORS_TABLE)
                     .update(updateObj)
@@ -219,7 +232,7 @@ Deno.serve(async (req) => {
                     .maybeSingle()
                 if (error) return errorResponse('Operation failed', headers, 400, { detail: error.message })
                 if (!data) return errorResponse('Operator not found', headers, 404)
-                return jsonResponse({ data }, headers)
+                return jsonResponse({ data, replaced: replacedColumns(loaded, existing, updateObj) }, headers)
             }
             case 'patch-phone-rating': {
                 const body = await parseBody(req)

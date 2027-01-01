@@ -23,7 +23,6 @@ import Skeleton, { SkeletonStack } from '../layout/Skeleton'
 import RatingChart from '../ratings/RatingChart'
 import StarRating from '../ratings/StarRating'
 
-/** Builds the field-value formatter the timeline change cards render with. */
 function buildFormatValue({ getOperatorName, getUserName, type }) {
     // eslint-disable-next-line react/display-name -- value formatter that occasionally returns JSX (cleanliness_rating), not a React component
     return (fieldName, value) => {
@@ -103,8 +102,7 @@ function HistoryViewSection({ item, onClose, type }) {
     const { analysisVisible, scrollContainerRef } = useHistoryAnalysisScrollCollapse(activeTab)
     const { displayText: aiDisplayText, isTypingComplete } = useHistoryAITypewriter(aiSummary)
 
-    // A failed summary waits for "Try again". Without the error check this effect retries
-    // forever (837 requests in 15 minutes once).
+    // A failed summary waits for "Try again". Without the error check this effect retries forever.
     useEffect(() => {
         if (!isLoading && activeTab === 'timeline' && !aiSummary && !aiSummaryLoading && !aiSummaryError) {
             generateAISummary()

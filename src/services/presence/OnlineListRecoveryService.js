@@ -10,10 +10,8 @@ export class OnlineListRecoveryService {
         this._attempts = 0
     }
 
-    /** Reads the online list again shortly after a read that already failed twice, so a drop of a
-     *  few seconds doesn't leave the list as it was until the minute timer comes round. A run of
-     *  failures gets ONLINE_LIST_RECOVERY_ATTEMPTS of these and then waits for that timer, so a
-     *  connection that stays down is not read over and over. */
+    /** Reads the online list again shortly after a read that failed twice, so a brief drop doesn't leave it stale. A
+     *  run of failures gets ONLINE_LIST_RECOVERY_ATTEMPTS of these, then waits for the minute timer. */
     schedule() {
         if (this._timer || this.isGoingAway()) return
         if (this._attempts >= ONLINE_LIST_RECOVERY_ATTEMPTS) return

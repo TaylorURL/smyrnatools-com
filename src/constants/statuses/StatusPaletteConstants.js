@@ -1,7 +1,6 @@
 /** Status colours for pills and badges (`STATUS_TONE`) and for bars and history (`STATUS_COLOR`);
  *  keep the two in step. Charts use their own colours so statuses sharing a tone stay distinct. */
 
-/** Status name → Badge tone. */
 export const STATUS_TONE = {
     Active: 'success',
     'Down In Yard': 'danger',
@@ -39,7 +38,6 @@ export const STATUS_COLOR = {
     'Waiting For Shop': 'var(--status-warning)'
 }
 
-/** What an unknown status is drawn in. */
 export const FALLBACK_STATUS_COLOR = 'var(--text-tertiary)'
 export const FALLBACK_STATUS_TONE = 'neutral'
 

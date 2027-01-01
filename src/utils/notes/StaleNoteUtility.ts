@@ -92,7 +92,6 @@ export const staleNotesAudience = (notes: StaleNoteLike[]): StaleNotesAudience =
     return atPlants === 0 ? 'mine' : 'mixed'
 }
 
-/** The heading on the dashboard's old-notes card. */
 export const staleNotesHeading = (notes: StaleNoteLike[]): string => {
     const audience = staleNotesAudience(notes)
     if (audience === 'plants') return 'Old notes at your plants'

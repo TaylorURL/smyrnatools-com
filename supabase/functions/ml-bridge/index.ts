@@ -1,8 +1,5 @@
-// Keeps the Material Logistics artifact (claude.ai) and the desktop apps in step.
-// POST with header x-ml-bridge-key and JSON {sites, links, settings, html?} = the artifact's current data
-// (and page). For every item the newer "edited" wins, and the artifact on a dated tie: newer artifact items are saved here, and the reply's
-// toArtifact holds the items the artifact must take. When html differs from the last release, it becomes
-// the next release, so every desktop app loads it on its next check.
+// Keeps the Material Logistics artifact and the desktop apps in step. For every item the newer "edited" wins, and the
+// artifact on a dated tie; the reply's toArtifact holds the items the artifact must take.
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const KEY = Deno.env.get("ML_BRIDGE_KEY") ?? "";

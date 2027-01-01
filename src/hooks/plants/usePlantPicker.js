@@ -2,20 +2,15 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { PlantService } from '../../services/plants/PlantService'
 
-/** Sorts plants by the leading numeric portion of plantCode. Non-numeric codes resolve to 0 (collapse together). */
+/** Sorts plants by the digits in their code. A code with none counts as 0. */
 const byPlantCodeNumeric = (a, b) => {
     const aCode = String(a.plantCode || a.plant_code || '')
     const bCode = String(b.plantCode || b.plant_code || '')
     return parseInt(aCode.replace(/\D/g, '') || '0') - parseInt(bCode.replace(/\D/g, '') || '0')
 }
 
-/**
- * @param {Object} args
- * @param {Object[]} [args.plants] - Plants passed in by the parent.
- * @param {boolean} [args.regionFilter=false] - Keep only plants in the current region.
- * @param {string}  [args.regionCode] - Current region code (from preferences).
- * @param {boolean} [args.loadAllPlants=false] - Load every plant instead of using `plants`.
- */
+/** `regionFilter` keeps only plants in the current region; `loadAllPlants` loads every plant instead of using
+ *  `plants`. */
 export default function usePlantPicker({ plants, regionCode = '', regionFilter = false, loadAllPlants = false } = {}) {
     const [assignedPlant, setAssignedPlant] = useState('')
     const [isPlantModalOpen, setIsPlantModalOpen] = useState(false)

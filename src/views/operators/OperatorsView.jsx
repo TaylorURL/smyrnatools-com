@@ -261,7 +261,6 @@ function OperatorsView({
         setShowHistoryModal(true)
     }
 
-    /** The tab bar under the header; embedded mode has none. */
     const renderTabHeader = () =>
         embedded ? null : (
             <PageHeader title={title} tabs={PERSON_TABS} activeTab={activeTab} onTabChange={setActiveTab} />

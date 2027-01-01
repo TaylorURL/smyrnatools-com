@@ -21,7 +21,9 @@ import {
     handleSearchByField,
     nowIso,
     parseBody,
-    requireAssetAccess
+    requireAssetAccess,
+    replacedColumns,
+    saveChangedColumns
 } from '../_shared/services/AssetAccessService.ts'
 // @ts-ignore
 import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
@@ -32,8 +34,7 @@ const COMMENTS_TABLE = 'trailers_comments'
 const MAINTENANCE_TABLE = 'trailers_maintenance'
 const ID_KEY = 'trailer_id'
 const ORDER_BY = 'trailer_number'
-/** Columns whose changes are recorded as history entries on update.
- *  A field outside this list changes without leaving a history row. */
+/** A column outside this list changes without leaving a history row. */
 const DIFF_FIELDS = [
     'trailer_number',
     'assigned_plant',
@@ -203,12 +204,7 @@ Deno.serve(async (req) => {
                     updated_by: userId,
                     updated_last: typeof trailer?.updatedLast === 'string' ? trailer.updatedLast : current.updated_last
                 }
-                const { data, error } = await supabase
-                    .from(MAIN_TABLE)
-                    .update(apiData)
-                    .eq('id', id)
-                    .select()
-                    .maybeSingle()
+                const { data, error } = await saveChangedColumns(supabase, MAIN_TABLE, id, current, apiData)
                 if (error) return errorResponse('Operation failed', headers, 400)
                 const diffs: Array<Record<string, any>> = []
                 for (const field of DIFF_FIELDS) {
@@ -226,7 +222,10 @@ Deno.serve(async (req) => {
                     const { error: histErr } = await supabase.from(HISTORY_TABLE).insert(diffs)
                     if (histErr) return errorResponse('Operation failed', headers, 400)
                 }
-                return jsonResponse({ data }, headers)
+                return jsonResponse(
+                    { data, replaced: replacedColumns(body?.previous, current, apiData) },
+                    headers
+                )
             }
             case 'delete': {
                 return handleDelete(

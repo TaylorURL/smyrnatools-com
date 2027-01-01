@@ -210,30 +210,17 @@ Deno.serve(async (req) => {
                 const otherUserId = body?.otherUserId
                 if (!otherUserId || typeof otherUserId !== 'string')
                     return errorResponse('otherUserId is required', headers, 400)
-                const { data: existing } = await supabase
+                // Only the flag that was sent is written, so pinning and muting at once keep each other.
+                const flags: Record<string, unknown> = {}
+                if (body?.pinned != null) flags.pinned = body.pinned
+                if (body?.muted != null) flags.muted = body.muted
+                const { data, error } = await supabase
                     .from('users_pinned_conversations')
-                    .select('id, pinned, muted')
-                    .eq('user_id', auth)
-                    .eq('other_user_id', otherUserId)
-                    .maybeSingle()
-                const nextPinned = body?.pinned ?? !!existing?.pinned
-                const nextMuted = body?.muted ?? !!existing?.muted
-                if (existing) {
-                    const { error } = await supabase
-                        .from('users_pinned_conversations')
-                        .update({ muted: nextMuted, pinned: nextPinned })
-                        .eq('id', existing.id)
-                    if (error) return errorResponse('Failed to update conversation flags', headers, 500)
-                } else {
-                    const { error } = await supabase.from('users_pinned_conversations').insert({
-                        muted: nextMuted,
-                        other_user_id: otherUserId,
-                        pinned: nextPinned,
-                        user_id: auth
-                    })
-                    if (error) return errorResponse('Failed to insert conversation flags', headers, 500)
-                }
-                return jsonResponse({ data: { muted: nextMuted, otherUserId, pinned: nextPinned } }, headers)
+                    .upsert({ ...flags, other_user_id: otherUserId, user_id: auth }, { onConflict: 'user_id,other_user_id' })
+                    .select('pinned, muted')
+                    .single()
+                if (error) return errorResponse('Failed to update conversation flags', headers, 500)
+                return jsonResponse({ data: { muted: data.muted, otherUserId, pinned: data.pinned } }, headers)
             }
             case 'get-accents': {
                 // Other users' `accent_color`, for drawing their avatars. No other setting is

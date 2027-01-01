@@ -31,7 +31,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "analyze": "cross-env ANALYZE=true vite build",
-    "supabase": "node scripts/supabase.js"
+    "supabase": "node scripts/SupabaseCLIService.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.33.0",

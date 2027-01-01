@@ -49,10 +49,8 @@ function ConversationRow({ conversation, displayName, onSelectConversation, onVi
     )
 }
 
-/**
- * Anchored dropdown showing unread messages and recent conversations.
- * Footer links to the full NotificationsView (messages center).
- */
+/** Anchored dropdown showing unread messages and recent conversations.
+ *  Footer links to the full NotificationsView (messages center). */
 function NotificationsModal({ isOpen, onClose, onViewAll, onSelectConversation, anchorStyle, messagesHook }) {
     const panelRef = useRef(null)
     const { conversations = [], loading, markAllRead, unreadCount } = messagesHook

@@ -25,6 +25,8 @@ import {
     parseBody,
     requireAssetAccess,
     requireAuthenticated,
+    replacedColumns,
+    saveChangedColumns,
     toDbTimestamp
 } from '../_shared/services/AssetAccessService.ts'
 
@@ -34,8 +36,7 @@ const COMMENTS_TABLE = 'heavy_equipment_comments'
 const MAINTENANCE_TABLE = 'heavy_equipment_maintenance'
 const ID_KEY = 'equipment_id'
 const ORDER_BY = 'identifying_number'
-/** Columns whose changes are recorded as history entries on update.
- *  A field outside this list changes without leaving a history row. */
+/** A column outside this list changes without leaving a history row. */
 const DIFF_FIELDS = [
     'identifying_number',
     'assigned_plant',
@@ -300,18 +301,19 @@ Deno.serve(async (req) => {
                     apiData.updated_at = current.updated_at
                     apiData.updated_by = current.updated_by
                 }
-                const { data, error } = await supabase
-                    .from(MAIN_TABLE)
-                    .update(apiData)
-                    .eq('id', id)
-                    .select()
-                    .maybeSingle()
+                const { data, error } = await saveChangedColumns(supabase, MAIN_TABLE, id, current, apiData)
                 if (error) return errorResponse(getUserFriendlyError(error.message), headers, 400)
                 if (diffs.length) {
                     const { error: histErr } = await supabase.from(HISTORY_TABLE).insert(diffs)
                     if (histErr) return errorResponse('Operation failed', headers, 400)
                 }
-                return jsonResponse({ data: await enrichEquipment(supabase, data, id) }, headers)
+                return jsonResponse(
+                    {
+                        data: await enrichEquipment(supabase, data, id),
+                        replaced: replacedColumns(body?.previous, current, apiData)
+                    },
+                    headers
+                )
             }
             case 'delete':
                 return handleDelete(

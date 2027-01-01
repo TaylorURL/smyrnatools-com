@@ -6,6 +6,7 @@ import { OperatorService } from '../../services/operators/OperatorService'
 import { PlantService } from '../../services/plants/PlantService'
 import { TractorService } from '../../services/tractors/TractorService'
 import { UserService } from '../../services/users/UserService'
+import { keepLoadedValues } from '../../utils/assets/AssetChangeUtility'
 import { ValidationUtility } from '../../utils/validations/ValidationUtility'
 
 /** Formats a Date (or parseable string) into the Postgres timestamptz literal saved by the service. */
@@ -16,16 +17,12 @@ function formatDateForSave(date) {
     return `${parsedDate.getFullYear()}-${String(parsedDate.getMonth() + 1).padStart(2, '0')}-${String(parsedDate.getDate()).padStart(2, '0')} ${String(parsedDate.getHours()).padStart(2, '0')}:${String(parsedDate.getMinutes()).padStart(2, '0')}:${String(parsedDate.getSeconds()).padStart(2, '0')}+00`
 }
 
-/** Resolves a current user object (or id string) down to the user id. */
 async function resolveCurrentUserId() {
     const userObj = await UserService.getCurrentUser()
     return typeof userObj === 'object' && userObj !== null ? userObj.id : userObj
 }
 
-/**
- * Encapsulates the tractor save/delete/verify/region-transfer side-effects so
- * the detail view component stays focused on rendering.
- */
+/** Save, delete, verify and region transfer for the tractor page. `state` is what `useTractorDetail` returns. */
 export default function useTractorDetailActions(state, tractorId, onClose) {
     const {
         assignedOperator,
@@ -173,7 +170,7 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
                 return Number.isFinite(n) && n > 0 ? n : null
             })()
 
-            const updatedTractor = {
+            const edited = {
                 ...tractor,
                 assignedOperator: assignedOperatorValue || null,
                 assignedPlant: overrideValues.assignedPlant ?? assignedPlant,
@@ -193,6 +190,10 @@ export default function useTractorDetailActions(state, tractorId, onClose) {
                 vin: ((overrideValues.vin ?? vin) || '').toUpperCase(),
                 year: parsedYear
             }
+            const updatedTractor = keepLoadedValues(edited, tractor, {
+                cleanlinessRating: Math.max(Number(tractor.cleanlinessRating) || 1, 1),
+                lastServiceDate: formatDateForSave(tractor.lastServiceDate)
+            })
 
             await TractorService.updateTractor(updatedTractor.id, updatedTractor, undefined, tractorForHistory)
 

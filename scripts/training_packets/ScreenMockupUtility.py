@@ -5,15 +5,9 @@ from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.units import inch
 from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
 
-from training_packets.PacketStyleConstants import (
-    CONTENT_WIDTH,
-    EYEBROW,
-    RULE,
-    RULE_DARK,
-    SLATE,
-    SOFT,
-    style,
-)
+from training_packets.PacketColorConstants import RULE, RULE_DARK, SLATE, SOFT
+from training_packets.PacketStyleConstants import CONTENT_WIDTH, EYEBROW
+from training_packets.PacketStyleUtility import style
 
 
 def mockup(title, *content_rows):
@@ -61,7 +55,6 @@ def mockup(title, *content_rows):
 
 
 def pill(label, color):
-    """A real UI status pill - shows actual UI color."""
     para = Paragraph(
         f"<font color='white'><b>{label}</b></font>",
         style("PillText", fontSize=8, alignment=TA_CENTER, leading=10),
@@ -100,7 +93,6 @@ def pill_row(pills):
 
 
 def btn(label, primary=False):
-    """A minimalist button. Primary = filled slate; secondary = outlined."""
     if primary:
         text_color = "white"
         bg = SLATE

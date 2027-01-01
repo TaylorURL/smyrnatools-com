@@ -115,10 +115,8 @@ export const buildAssignedOperatorsSet = ({ mixers, tractors, positionFilter, se
     return assigned
 }
 
-/**
- * Filters + sorts the operators list. Terminated rows are always pushed below
- * non-terminated ones, regardless of the active sort column.
- */
+/** Filters + sorts the operators list. Terminated rows are always pushed below
+ *  non-terminated ones, regardless of the active sort column. */
 export const deriveFilteredOperators = ({
     operators,
     searchText,

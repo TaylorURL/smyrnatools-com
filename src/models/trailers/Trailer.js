@@ -53,10 +53,8 @@ class Trailer {
     static ensureInstance(data) {
         return data instanceof Trailer ? data : Trailer.fromApiFormat(data)
     }
-    /** True if verified this week (from Sunday midnight, local) with no history entry since. Other
-     *  assets use `VerifiedUtility` and its Monday 5 PM Central cutoff instead.
-     * @param {string|null} latestHistoryDate Newest history time; leave out to skip that check.
-     */
+    /** True if verified this week (from Sunday midnight, local) with no history entry since. Other assets use
+     *  `VerifiedUtility` and its Monday 5 PM Central cutoff instead. A null date skips the history check. */
     isVerified(latestHistoryDate = null) {
         if (!this.updatedLast || !this.updatedBy) return false
         const lastVerification = new Date(this.updatedLast)

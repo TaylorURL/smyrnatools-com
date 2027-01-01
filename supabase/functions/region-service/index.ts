@@ -25,6 +25,58 @@ function nowISO(): string {
     return new Date().toISOString()
 }
 
+/** Makes the region hold exactly `plantCodes`, writing only the rows that differ. Removals come last, so a save that
+ *  fails halfway never leaves the region empty. Returns whether every write worked. */
+async function saveRegionPlants(
+    supabase: any,
+    regionId: string,
+    plantCodes: unknown[],
+    plantDistricts: Record<string, unknown>
+): Promise<boolean> {
+    const codes = new Set(plantCodes.map((v) => (typeof v === 'string' ? v.trim() : '')).filter(Boolean))
+    const districtsOf = (code: string) => (Array.isArray(plantDistricts[code]) ? plantDistricts[code] : null)
+    const { data: rows, error } = await supabase
+        .from(REGIONS_PLANTS_TABLE)
+        .select('plant_code, districts')
+        .eq('region_id', regionId)
+    if (error) return false
+    const saved = new Map<string, unknown>((rows ?? []).map((row: any) => [row.plant_code, row.districts ?? null]))
+    const added = [...codes].filter((code) => !saved.has(code))
+    const changed = [...codes].filter(
+        (code) => saved.has(code) && JSON.stringify(saved.get(code)) !== JSON.stringify(districtsOf(code))
+    )
+    const removed = [...saved.keys()].filter((code) => !codes.has(code))
+    if (added.length) {
+        const now = nowISO()
+        const { error: insertError } = await supabase.from(REGIONS_PLANTS_TABLE).insert(
+            added.map((code) => ({
+                region_id: regionId,
+                plant_code: code,
+                created_at: now,
+                districts: districtsOf(code)
+            }))
+        )
+        if (insertError) return false
+    }
+    const updates = await Promise.all(
+        changed.map((code) =>
+            supabase
+                .from(REGIONS_PLANTS_TABLE)
+                .update({ districts: districtsOf(code) })
+                .eq('region_id', regionId)
+                .eq('plant_code', code)
+        )
+    )
+    if (updates.some((result: any) => result.error)) return false
+    if (!removed.length) return true
+    const { error: deleteError } = await supabase
+        .from(REGIONS_PLANTS_TABLE)
+        .delete()
+        .eq('region_id', regionId)
+        .in('plant_code', removed)
+    return !deleteError
+}
+
 function getAdminClient(): any {
     return createClient(
         Deno.env.get('SUPABASE_URL') ?? '',
@@ -127,26 +179,9 @@ Deno.serve(async (req) => {
                     .update(updatePayload)
                     .eq('region_code', regionCode)
                 if (updateError) return errorResponse('Operation failed', headers, 400)
-                const { error: deleteError } = await supabase
-                    .from(REGIONS_PLANTS_TABLE)
-                    .delete()
-                    .eq('region_id', regionId)
-                if (deleteError) return errorResponse('Operation failed', headers, 400)
-                const plantCodes = body?.plantCodes
-                const plantDistricts = body?.plantDistricts ?? {}
-                if (Array.isArray(plantCodes) && plantCodes.length) {
-                    const now = nowISO()
-                    const rows = plantCodes
-                        .filter((v: any) => typeof v === 'string' && v.trim())
-                        .map((v: string) => {
-                            const code = v.trim()
-                            const districts = Array.isArray(plantDistricts[code]) ? plantDistricts[code] : null
-                            return { region_id: regionId, plant_code: code, created_at: now, districts }
-                        })
-                    if (rows.length) {
-                        const { error: insertError } = await supabase.from(REGIONS_PLANTS_TABLE).insert(rows)
-                        if (insertError) return errorResponse('Operation failed', headers, 400)
-                    }
+                if (Array.isArray(body?.plantCodes)) {
+                    const saved = await saveRegionPlants(supabase, regionId, body.plantCodes, body?.plantDistricts ?? {})
+                    if (!saved) return errorResponse('Operation failed', headers, 400)
                 }
                 return jsonResponse({ success: true }, headers)
             }

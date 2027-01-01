@@ -2,7 +2,8 @@ import React from 'react'
 
 import Badge from '../../../components/badges/Badge'
 import DetailViewSection from '../../../components/sections/DetailViewSection'
-import { DETAIL_SELECT_CLS, detailFieldButtonCls } from '../../../constants/sections/DetailFormConstants'
+import { DETAIL_SELECT_CLS } from '../../../constants/sections/DetailFormConstants'
+import { detailFieldButtonCls } from '../../../utils/sections/DetailFormUtility'
 
 /** A manager's main plant, other plants and role. Until roles load, the role menu shows only the
  *  current role. */

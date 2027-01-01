@@ -1,20 +1,38 @@
 import { Operator } from '../../models/operators/Operator'
 import { OperatorHistory } from '../../models/operators/OperatorHistory'
+import { isSameValue } from '../../utils/assets/AssetChangeUtility'
+import { filterByRegionCodes, getDuplicateFieldValues } from '../../utils/assets/BaseAssetUtility'
+import ValidationUtility from '../../utils/validations/ValidationUtility'
 import {
     apiPost,
     apiPostOrThrow,
     apiPostRequireSuccess,
     fetchAllCountsFromTable,
     fetchStatusHistoryMap,
-    filterByRegionCodes,
-    getDuplicateFieldValues
-} from '../../utils/assets/BaseAssetUtility'
-import ValidationUtility from '../../utils/validations/ValidationUtility'
+    notifyReplaced
+} from '../assets/AssetRequestService'
 import { Database } from '../database/DatabaseService'
 import { MixerService } from '../mixers/MixerService'
 import { TractorService } from '../tractors/TractorService'
+import { UUIDService } from '../validations/UUIDService'
 
 const SERVICE_PREFIX = '/operator-service'
+const OPERATOR_COLUMNS =
+    'assigned_trainer, automatic_restriction, created_at, employee_id, is_trainer, name, pending_start_date, phone, plant_code, position, rating, smyrna_id, status, updated_at'
+
+/** The operator as the page loaded it, for the server to leave untouched fields alone. Nothing here is refused: a
+ *  saved record can hold a value the form no longer accepts, and that is what the person is correcting. */
+function loadedForSave(previous, update) {
+    const { smyrnaId, ...rest } = new Operator(previous)
+    const loaded = { ...Object.assign(new Operator({}), rest, { smyrnaId: null }).toApiFormat(), smyrna_id: smyrnaId }
+    delete loaded.created_at
+    delete loaded.updated_at
+    for (const field of Object.keys(loaded)) {
+        if (isSameValue(loaded[field], update[field])) loaded[field] = update[field]
+    }
+    return loaded
+}
+
 /** Operators through the `operator-service` edge function, which checks access. `getAll...` and
  *  `getOperatorByEmployeeId` return models; `fetchOperators`/`fetchTrainers` return plain rows. */
 class OperatorServiceImpl {
@@ -60,14 +78,11 @@ class OperatorServiceImpl {
         data.smyrna_id = data.smyrna_id ?? ''
         return new Operator(data)
     }
-    /**
-     * An employee ID that is not a UUID is replaced rather than rejected, so a
-     * caller cannot choose the identifier a new operator ends up with.
-     */
+    /** An employee ID that is not a UUID is replaced rather than rejected, so a
+     *  caller cannot choose the identifier a new operator ends up with. */
     async createOperator(operator) {
         const op = operator instanceof Operator ? operator : new Operator(operator)
-        if (!(await ValidationUtility.isValidUUID(op.employeeId)))
-            op.employeeId = await ValidationUtility.generateUUID()
+        if (!ValidationUtility.isUUID(op.employeeId)) op.employeeId = await UUIDService.generateUUID()
         const json = await apiPostOrThrow(
             `${SERVICE_PREFIX}/create`,
             { operator: op.toApiFormat() },
@@ -75,16 +90,18 @@ class OperatorServiceImpl {
         )
         return new Operator(json?.data)
     }
-    /** Moving an operator to another plant sets their Active mixers and tractors to Spare. It is
-     *  done here so every screen gets it. */
-    async updateOperator(operator) {
+    /** Moving an operator to another plant sets their Active mixers and tractors to Spare here, for every screen.
+     *  `previous` is the operator as loaded; the server leaves fields that still match it alone. */
+    async updateOperator(operator, previous = null) {
         if (!operator.employeeId || !ValidationUtility.isUUID(operator.employeeId))
             throw new Error('Invalid Employee ID')
         const op = operator instanceof Operator ? operator : new Operator(operator)
         const update = op.toApiFormat()
         delete update.created_at
+        const loaded = previous ? loadedForSave(previous, update) : undefined
         const currentOperator = await this.getOperatorByEmployeeId(operator.employeeId)
-        if (currentOperator?.plantCode !== op.plantCode) {
+        const isTransfer = !loaded || !isSameValue(loaded.plant_code, update.plant_code)
+        if (isTransfer && currentOperator?.plantCode !== op.plantCode) {
             const [assignedMixers, assignedTractors] = await Promise.all([
                 MixerService.getMixersByOperator(operator.employeeId),
                 TractorService.getTractorsByOperator(operator.employeeId)
@@ -92,46 +109,66 @@ class OperatorServiceImpl {
             const mixerUpdates = assignedMixers
                 .filter((mixer) => mixer.status === 'Active')
                 .map((mixer) =>
-                    MixerService.updateMixer(mixer.id, { ...mixer, assignedOperator: null, status: 'Spare' })
+                    MixerService.updateMixer(
+                        mixer.id,
+                        { ...mixer, assignedOperator: null, status: 'Spare' },
+                        undefined,
+                        mixer
+                    )
                 )
             const tractorUpdates = assignedTractors
                 .filter((tractor) => tractor.status === 'Active')
                 .map((tractor) =>
-                    TractorService.updateTractor(tractor.id, { ...tractor, assignedOperator: null, status: 'Spare' })
+                    TractorService.updateTractor(
+                        tractor.id,
+                        { ...tractor, assignedOperator: null, status: 'Spare' },
+                        undefined,
+                        tractor
+                    )
                 )
             await Promise.all([...mixerUpdates, ...tractorUpdates])
         }
-        const json = await apiPostOrThrow(`${SERVICE_PREFIX}/update`, { operator: update }, 'Failed to update operator')
+        const json = await apiPostOrThrow(
+            `${SERVICE_PREFIX}/update`,
+            { operator: update, previous: loaded },
+            'Failed to update operator'
+        )
+        notifyReplaced(json?.replaced)
         return new Operator(json?.data)
     }
     async deleteOperator(employeeId) {
         if (!employeeId || !ValidationUtility.isUUID(employeeId)) throw new Error('Invalid Employee ID')
         return apiPostRequireSuccess(`${SERVICE_PREFIX}/delete`, { employeeId }, 'Operator was not deleted')
     }
-    /** Operators with `statusChangedAt` from history (or creation time). Returns an empty list on
-     *  failure instead of throwing. */
+    /** Operators with `statusChangedAt` from history (or creation time). Throws on failure. */
+    async loadOperators(regionCodes = null) {
+        const { data, error } = await Database.from('operators').select(OPERATOR_COLUMNS)
+        if (error) throw error
+        const operatorIds = (data || []).map((op) => op.employee_id).filter(Boolean)
+        const statusHistoryMap = await fetchStatusHistoryMap('operators_history', 'operator_id', operatorIds)
+        const formattedOperators = data.map((op) => {
+            const model = new Operator(op)
+            return {
+                ...model,
+                phone: model.phone || '',
+                rating: typeof op.rating === 'number' ? op.rating : Number(op.rating) || 0,
+                smyrnaId: model.smyrnaId || '',
+                statusChangedAt: statusHistoryMap[op.employee_id] || op.created_at || null
+            }
+        })
+        return filterByRegionCodes(formattedOperators, regionCodes, 'plantCode')
+    }
+
+    /** `loadOperators`, but a failure gives an empty list. A caller that keeps the result must use `loadOperators`. */
     async fetchOperators(regionCodes = null) {
         try {
-            const { data, error } = await Database.from('operators').select('*')
-            if (error) throw error
-            const operatorIds = (data || []).map((op) => op.employee_id).filter(Boolean)
-            const statusHistoryMap = await fetchStatusHistoryMap('operators_history', 'operator_id', operatorIds)
-            const formattedOperators = data.map((op) => {
-                const model = new Operator(op)
-                return {
-                    ...model,
-                    phone: model.phone || '',
-                    rating: typeof op.rating === 'number' ? op.rating : Number(op.rating) || 0,
-                    smyrnaId: model.smyrnaId || '',
-                    statusChangedAt: statusHistoryMap[op.employee_id] || op.created_at || null
-                }
-            })
-            return filterByRegionCodes(formattedOperators, regionCodes, 'plantCode')
+            return await this.loadOperators(regionCodes)
         } catch (err) {
             console.error('Failed to fetch operators:', err)
             return []
         }
     }
+
     async fetchTrainers() {
         try {
             const { data, error } = await Database.from('operators').select('employee_id, name').eq('is_trainer', true)
@@ -142,10 +179,8 @@ class OperatorServiceImpl {
             return []
         }
     }
-    /**
-     * Reached through HISTORY_SERVICE_MAP in useHistoryDataFetchers rather than
-     * by a direct call, so a search for callers finds none.
-     */
+    /** Reached through HISTORY_SERVICE_MAP in useHistoryDataFetchers rather than
+     *  by a direct call, so a search for callers finds none. */
     async getOperatorHistory(operatorId, limit = null) {
         const payload = { limit, operatorId }
         const json = await apiPostOrThrow(

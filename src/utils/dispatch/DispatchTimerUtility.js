@@ -151,10 +151,8 @@ function isStopped(truck, now) {
     return !truck.engine_on || now - new Date(truck.site_since).getTime() >= SITE_STOP_MS
 }
 
-/** Where a truck is in its plant's rotation right now: `idle`, `loading`, `slumping` or `yard` running in the
- *  yard, `toJob` or `toPlant` running on the road, `site` on a job site.
- *  Null for a truck that is shut off or parked in a yard, at a shop, or not heard from, so a driver who swaps
- *  trucks counts once. */
+/** Null for a truck that is shut off or parked in a yard, at a shop, or not heard from, so a driver who swaps
+ *  trucks counts once. `yard` is a truck in the yard whose stage is not known. */
 export function rotationStage(truck, tickets, now) {
     if (!isTruckActive(truck, now)) return null
     if (truck.in_yard) return truck.engine_on ? yardStage(truck, tickets) : null
@@ -197,10 +195,8 @@ export function idleFlash(trucks, behind, now) {
     return over || behind ? 'yellow' : null
 }
 
-/** Whether a truck counts anywhere on the Dispatch page: the feed's own answer (`active`: heard from
- *  by Samsara in the last 10 minutes, engine not off for 15 minutes or more, not at a plant's shop),
- *  while that answer is from today and Samsara is still hearing from the truck. Every group and count
- *  reads from this; a truck that fails it shows only as parked. */
+/** Whether a truck counts anywhere on the Dispatch page: the feed's own `active`, while that answer is from today
+ *  and Samsara is still hearing from the truck. A truck that fails it shows only as parked. */
 export function isTruckActive(truck, now) {
     return !!truck?.active && isSameDispatchDay(truck.updated_at, now) && hasSignal(truck, now)
 }
@@ -208,9 +204,8 @@ export function isTruckActive(truck, now) {
 /** A truck held on one job site this long is delayed. */
 const JOB_SITE_LIMIT_MS = 60 * 60 * 1000
 
-/** The plant whose job a truck is on, by today's AUJS tickets: the last one written before it got to the site,
- *  or, when all were written later, its last, as long as it has been in a yard today. Null for a truck that was
- *  not loaded today. */
+/** The plant whose job a truck is on: today's last ticket written before it got to the site, or its last when all
+ *  were written later, as long as it has been in a yard today. Null for a truck not loaded today. */
 function jobPlant(truck, feed, now) {
     const number = truckNumber(truck.truck_name)
     const arrived = new Date(truck.site_since).getTime()
@@ -250,9 +245,8 @@ export function aujsState(feed, now) {
     return 'live'
 }
 
-/** Each plant's yards ordered in AUJS today, `{ total, remaining }` by plant code: shipped plus still
- *  to load. A plant with no orders is not in it. Null when AUJS has not sent today's orders, or has
- *  stopped sending them while the plants are open. */
+/** Each plant's yards ordered in AUJS today, by plant code: shipped plus still to load. Null when AUJS has not
+ *  sent today's orders, or has stopped sending them while the plants are open. */
 export function yardsByPlant(feed, now) {
     if (!feed?.aujs_pushed_at || !isSameDispatchDay(feed.aujs_pushed_at, now)) return null
     if (!['live', 'closed'].includes(aujsState(feed, now))) return null
@@ -270,9 +264,8 @@ export function isShutDownForDay(feed, plantCode, running, now) {
 /** An hourly rate needs at least this long between a plant's first load and its last. */
 const LOADING_RATE_MIN_MS = 30 * 60 * 1000
 
-/** What a plant has loaded today by its AUJS tickets, `{ yards, loads, first, last }`, with `yardsPerHour`
- *  and `loadsPerHour` from its first load to its last. The rates are null until those are half an hour
- *  apart. Null when it has loaded nothing today. */
+/** What a plant has loaded today by its AUJS tickets, or null for nothing. The hourly rates run from its first
+ *  load to its last, and are null until those are half an hour apart. */
 export function loadingRate(feed, plantCode, now) {
     const loaded = feed?.aujs_plants?.[plantCode]
     if (!loaded?.last || !isSameDispatchDay(loaded.last, now)) return null
@@ -293,9 +286,8 @@ export function batchingScore(count) {
     return { loads, percent: Math.round((count.yes / loads) * 100), yes: count.yes }
 }
 
-/** Loads that have missed the time their truck had to leave the plant, the way AUJS works it out:
- *  time on the job less batch, yard wash and travel. A first load is late with the first truck, a
- *  later one late on spacing. By plant code, most late first. */
+/** Loads that have missed the time their truck had to leave the plant, the way AUJS works it out: time on the job
+ *  less batch, yard wash and travel. A first load is late with the first truck, a later one late on spacing. */
 export function lateLoadsByPlant(feed, now) {
     const byPlant = new Map()
     if (aujsState(feed, now) !== 'live') return byPlant

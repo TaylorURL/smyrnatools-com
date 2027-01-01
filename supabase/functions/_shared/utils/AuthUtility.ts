@@ -1,10 +1,5 @@
-/** Shared sign-in helpers: input checks, cleanup, name formatting and role setup. */
+/** Shared sign-in helpers: input checks, cleanup and name formatting. */
 
-const USERS_ROLES_TABLE = 'users_roles'
-const USERS_PERMISSIONS_TABLE = 'users_permissions'
-const GUEST_ROLE_NAME = 'Guest'
-const GUEST_ROLE_WEIGHT = 10
-const GUEST_ROLE_PERMISSIONS = ['my_account.view']
 const MIN_PASSWORD_LENGTH = 10
 const WEAK_THRESHOLD = 4
 const MEDIUM_THRESHOLD = 5
@@ -76,47 +71,4 @@ export function generateRandomPassword(): string {
         }
     }
     return result.join('')
-}
-
-async function createGuestRole(supabase: any, now: string): Promise<string | null> {
-    const { data, error } = await supabase
-        .from(USERS_ROLES_TABLE)
-        .insert({
-            name: GUEST_ROLE_NAME,
-            permissions: GUEST_ROLE_PERMISSIONS,
-            weight: GUEST_ROLE_WEIGHT,
-            created_at: now,
-            updated_at: now
-        })
-        .select()
-        .single()
-    return error ? null : (data?.id ?? null)
-}
-
-/** Assigns the Guest role to a newly registered user, creating the role if it doesn't exist. */
-export async function assignGuestRole(supabase: any, userId: string, now: string): Promise<void> {
-    const { data: existingRole } = await supabase
-        .from(USERS_ROLES_TABLE)
-        .select('id, name')
-        .eq('name', GUEST_ROLE_NAME)
-        .single()
-    const roleId = existingRole?.id ?? (await createGuestRole(supabase, now))
-    if (!roleId) return
-    await supabase
-        .from(USERS_PERMISSIONS_TABLE)
-        .insert({ user_id: userId, role_id: roleId, created_at: now, updated_at: now })
-}
-
-/** Builds the themed color config for transactional emails. */
-export function buildThemeConfig(): Record<string, string> {
-    return {
-        white: envOrDefault('THEME_COLOR_WHITE', ''),
-        bgDark: envOrDefault('THEME_COLOR_BG_DARK', ''),
-        bgLight: envOrDefault('THEME_COLOR_BG_LIGHT', ''),
-        text: envOrDefault('THEME_COLOR_TEXT', ''),
-        textMuted: envOrDefault('THEME_COLOR_TEXT_MUTED', ''),
-        brand: envOrDefault('THEME_COLOR_PRIMARY', ''),
-        border: envOrDefault('THEME_COLOR_BORDER', ''),
-        onBrand: envOrDefault('THEME_COLOR_ON_PRIMARY', '')
-    }
 }

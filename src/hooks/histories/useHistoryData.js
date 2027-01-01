@@ -2,18 +2,16 @@ import { useCallback, useMemo, useState } from 'react'
 
 import { AIService } from '../../services/ai/AIService'
 import {
-    buildAIHistoryContext,
     clearAISummaryCache,
     getAISummaryFromCache,
     setAISummaryToCache
-} from '../../utils/histories/HistoryDataUtility'
+} from '../../services/histories/HistorySummaryCacheService'
+import { buildAIHistoryContext } from '../../utils/histories/HistoryDataUtility'
 import { HistoryUtility } from '../../utils/histories/HistoryUtility'
 import { useHistoryDataFetchers } from './useHistoryDataFetchers'
 
-/**
- * Loads and manages asset/operator history data, issues, comments, AI summaries,
- * and user display names for the history detail view.
- */
+/** Loads and manages asset/operator history data, issues, comments, AI summaries,
+ *  and user display names for the history detail view. */
 export default function useHistoryData(item, type) {
     const assetId = HistoryUtility.resolveAssetId(type, item)
     const assetCacheKey = `${type}-${assetId}`

@@ -2,10 +2,8 @@ import { useEffect, useState } from 'react'
 
 import { PlantService } from '../../services/plants/PlantService'
 
-/**
- * Tracks the region code derived from the trailer's currently assigned plant.
- * Returns null when the lookup fails or no plant is assigned.
- */
+/** Tracks the region code derived from the trailer's currently assigned plant.
+ *  Returns null when the lookup fails or no plant is assigned. */
 export function useCurrentRegionForTrailer(assignedPlant) {
     const [currentRegion, setCurrentRegion] = useState(null)
 
