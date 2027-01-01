@@ -155,6 +155,8 @@ export class DroneScene extends DroneCanvas {
 
     /** Takes every plant's trucks and standing as the board has them now. */
     setPlants(plants) {
+        // The page can hand a new scene its trucks before its pictures are in, and does so again once they are
+        if (!this.traffic) return
         const before = this.yards.size
         const codes = new Set(plants.map((p) => p.code))
         for (const { code, flash, trucks } of plants) {
@@ -233,6 +235,7 @@ export class DroneScene extends DroneCanvas {
 
     /** Goes to one plant, or back out over all of them. */
     look(code) {
+        if (!this.traffic) return
         this.focus = this.yards.has(code) ? code : null
         for (const [key, yard] of this.yards) {
             const shown = !this.focus || key === this.focus

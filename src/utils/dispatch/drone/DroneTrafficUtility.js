@@ -1,4 +1,4 @@
-import { drive, leg } from './DroneRouteUtility'
+import { curve, drive } from './DroneRouteUtility'
 
 /** Samsara is read this often, so a truck takes about this long between two spots. */
 const READ_S = 9
@@ -109,7 +109,7 @@ export class YardTraffic {
             }
             const others = [...places].filter(([other]) => other !== id).map(([, place]) => place)
             const from = { a: truck.a, x: truck.x, z: truck.z }
-            const legs = focus === code ? drive(code, plan, from, slot, others) : [leg([from, slot])]
+            const legs = focus === code ? drive(code, plan, from, slot, others) : [curve(from, slot)]
             const length = legs.reduce((sum, { len }) => sum + len, 0)
             for (const one of legs) one.speed = Math.max(1.5, Math.min(13, length / READ_S))
             Object.assign(truck, { legs, run: 0 })

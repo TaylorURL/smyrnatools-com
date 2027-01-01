@@ -92,13 +92,21 @@ const thin = (path) => path.filter((_, i) => i && i < path.length - 1 && i % 4 =
 /** How much of the way from `p` to `q` is straight ahead for something facing `a`: 1 all of it, -1 straight back. */
 const facing = (a, p, q) => Math.cos(Math.atan2(q.z - p.z, q.x - p.x) - a)
 
+/** A short drive straight to a place, leaving the way the truck faces and arriving the way it will stand, so it turns as it
+ *  rolls and never on the spot. */
+export function curve(from, to) {
+    const reach = Math.min(8, Math.hypot(to.x - from.x, to.z - from.z) * 0.45)
+    const out = facing(from.a, from, to) > -0.3 ? [step(from, from.a, reach)] : []
+    return leg([from, ...out, step(to, to.a, -reach), to])
+}
+
 /** The legs from where a truck stands to its next place in a yard, going round buildings and piles, and round trucks
  *  `standing` in the way. It backs up when its nose still points away from where it went. */
 export function drive(code, plan, from, to, standing = []) {
     const back = (p) => [p.x - plan.ox, plan.oz - p.z]
     const far = Math.hypot(to.x - from.x, to.z - from.z)
     if (far < 30 && facing(to.a, from, to) < -0.5) return [leg([from, step(to, to.a, 5), to], { back: true })]
-    if (far < 14) return [leg([from, to])]
+    if (far < 14) return [curve(from, to)]
     const path = (end) => {
         const points = across(code, back(from), back(end), standing.map(back))
         return thin(points).map(([x, y]) => plan.P(x, y))

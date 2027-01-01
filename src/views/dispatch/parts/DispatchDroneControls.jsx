@@ -5,7 +5,7 @@ import { useReducedMotion } from '../../../hooks/motion/useReducedMotion'
 const STEP_CLS =
     'flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent text-text-primary transition-colors duration-150 hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent'
 const SELECT_CLS =
-    'h-9 min-w-0 flex-1 cursor-pointer rounded-none border-0 border-x border-solid border-border-medium bg-transparent pl-3 pr-9 text-[13px] font-medium text-text-primary hover:bg-bg-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent'
+    'h-9 min-w-0 flex-1 cursor-pointer rounded-none border-0 border-x border-solid border-border-medium bg-transparent py-0 pl-3 pr-9 text-[13px] font-medium text-text-primary hover:bg-bg-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent'
 
 /** Which plant the drone is over: a picker for any of them, the ones either side, the rotation's pause and play, and a
  *  switch for the camera's own movement. */

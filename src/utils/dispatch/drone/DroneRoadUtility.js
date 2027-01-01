@@ -8,16 +8,14 @@ import { leg } from './DroneRouteUtility'
 const LEAST_W = 80
 const MOST_W = 560
 /** How much ground in front of and behind the road is in view. */
-const VIEW_D = ROAD.d + 2
+const VIEW_D = ROAD.d + 14
 const LANE_GAP = 15
 /** Trucks on site stand far enough apart to read their numbers, or close together when every plant's are here. */
 const SITE_GAP = { all: 6.4, one: 9 }
 const SPEED = 10
 const LEAN = 1
-/** How much of the ground's depth is enough to see, so the trucks are as big as the frame allows. */
-const CLOSE = 0.86
 /** Room over the trucks for their numbers, in metres. */
-const TALL = 13
+const TALL = 8
 /** Every truck on the road is on the one road, whichever plant it is from. */
 const HERE = 'road'
 
@@ -85,7 +83,7 @@ export class RoadScene extends DroneCanvas {
     width() {
         const fills = (w) => {
             const view = frameGround(this.camera, w, VIEW_D, 0, LEAN, TALL)
-            return view.across >= view.dist * CLOSE
+            return view.across >= view.dist - 0.01
         }
         const holds = (w) => {
             const { slots } = roadPlan(w, this.gap)
@@ -220,11 +218,11 @@ export class RoadScene extends DroneCanvas {
         const { plan } = this.places.get(HERE)
         const swing = this.reduced || this.motion === 'still' ? 0 : 0.045 * Math.sin(time / 9000)
         const view = frameGround(this.camera, plan.w, VIEW_D, swing, LEAN, TALL)
-        this.camera.position.setFromSphericalCoords(view.across, view.pol, view.az).add(view.target)
+        this.camera.position.setFromSphericalCoords(view.dist, view.pol, view.az).add(view.target)
         this.camera.lookAt(view.target)
-        Object.assign(this.camera, { far: view.across * 4 + 800, near: view.across * 0.3 })
+        Object.assign(this.camera, { far: view.dist * 4 + 800, near: view.dist * 0.3 })
         this.camera.updateProjectionMatrix()
-        Object.assign(this.scene.fog, { far: view.across * 2.6, near: view.across * 1.15 })
+        Object.assign(this.scene.fog, { far: view.dist * 2.6, near: view.dist * 1.15 })
         this.snap = false
     }
 
