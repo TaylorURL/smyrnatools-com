@@ -13,6 +13,18 @@ export const ROLLING = { toJob: true, toPlant: true, transit: true }
 const ROAD_SPEED = 7
 const UP = new THREE.Vector3(0, 1, 0)
 
+/** A soft dark patch the shape of a truck. */
+function shadePicture() {
+    const cv = document.createElement('canvas')
+    cv.width = 256
+    cv.height = 96
+    const c = cv.getContext('2d')
+    c.filter = 'blur(9px)'
+    c.fillStyle = 'rgba(8,10,14,.62)'
+    c.fillRect(24, 22, 208, 52)
+    return new THREE.CanvasTexture(cv)
+}
+
 /** The sharpest a truck turns, in radians for each metre it rolls. */
 const TURN_PER_M = 0.5
 /** How fast a truck should be going on a leg: its own speed, slower as it starts and stops. */
@@ -38,6 +50,7 @@ export class Fleet {
             })
         const parts = truckParts()
         this.body = copies(parts.body)
+        this.extras = copies(parts.extras)
         this.drum = copies(parts.drum)
         this.chute = copies(parts.main)
         this.chuteEnd = copies(parts.flip)
@@ -54,6 +67,20 @@ export class Fleet {
         this.pads.frustumCulled = false
         this.pads.renderOrder = 1
         scene.add(this.pads)
+        // The dark under a truck, over its stage colour too, which takes no shadow
+        this.shades = new THREE.InstancedMesh(
+            new THREE.PlaneGeometry(13.4, 4.6).rotateX(-Math.PI / 2),
+            new THREE.MeshBasicMaterial({
+                depthWrite: false,
+                map: shadePicture(),
+                polygonOffset: true,
+                polygonOffsetFactor: -6,
+                transparent: true
+            }),
+            MOST_TRUCKS
+        )
+        Object.assign(this.shades, { count: 0, frustumCulled: false, renderOrder: 2 })
+        scene.add(this.shades)
     }
 
     /** The truck with an id, made the first time it is seen. */
@@ -117,10 +144,11 @@ export class Fleet {
         return show
     }
 
-    /** Draws every truck of the places in view, yards or the road. */
+    /** Draws every truck of the places in view, yards or the road, with its small fittings while there are few. */
     draw(places, colors, effects, t, dt) {
         const m = new THREE.Matrix4()
         const part = new THREE.Matrix4()
+        const shade = new THREE.Matrix4()
         const local = new THREE.Matrix4()
         const at = new THREE.Vector3()
         const facing = new THREE.Quaternion()
@@ -129,6 +157,7 @@ export class Fleet {
         const drumSeat = new THREE.Matrix4().makeRotationZ(DRUM_TILT).setPosition(...DRUM_AT)
         const ease = (speed) => Math.min(1, dt * speed)
         this.shown = [...this.trucks.values()].filter((k) => places.get(k.plant)?.group?.visible).slice(0, MOST_TRUCKS)
+        const near = this.shown.length < 45
         this.shown.forEach((truck, n) => {
             const place = places.get(truck.plant)
             const show = this.advance(truck, dt)
@@ -142,6 +171,7 @@ export class Fleet {
             Object.assign(truck, { show, size: s, wx: place.x + truck.x * place.s, wz: place.z + truck.z * place.s })
             m.compose(at.set(truck.wx, 0, truck.wz), facing.setFromAxisAngle(UP, -truck.a), scale.setScalar(s))
             for (const mesh of this.body) mesh.setMatrixAt(n, m)
+            if (near) for (const mesh of this.extras) mesh.setMatrixAt(n, m)
             part.multiplyMatrices(m, drumSeat).multiply(local.makeRotationX(truck.spin))
             for (const mesh of this.drum) mesh.setMatrixAt(n, part)
             const [first, second] = CHUTE.drive.map((folded, i) => folded + (CHUTE.pour[i] - folded) * truck.out)
@@ -158,13 +188,23 @@ export class Fleet {
                 for (const mesh of this.wheels) mesh.setMatrixAt(n * WHEELS.length + i, part)
             })
             part.copy(m).setPosition(truck.wx, 0.12, truck.wz)
+            this.shades.setMatrixAt(
+                n,
+                shade
+                    .copy(m)
+                    .setPosition(truck.wx - Math.cos(truck.a) * 0.7 * s, 0.14, truck.wz - Math.sin(truck.a) * 0.7 * s)
+            )
             if (!truck.on) part.scale(scale.setScalar(0))
             this.pads.setMatrixAt(n, part)
             this.pads.setColorAt(n, color.set(colors[truck.stage] || colors.idle))
             if (!this.still) effects.truck(truck, m, s, t)
         })
         const count = this.shown.length
-        for (const mesh of [...this.body, ...this.drum, ...this.chute, ...this.chuteEnd, this.pads]) {
+        for (const mesh of this.extras) {
+            mesh.count = near ? count : 0
+            mesh.instanceMatrix.needsUpdate = near
+        }
+        for (const mesh of [...this.body, ...this.drum, ...this.chute, ...this.chuteEnd, this.pads, this.shades]) {
             mesh.count = count
             mesh.instanceMatrix.needsUpdate = true
         }

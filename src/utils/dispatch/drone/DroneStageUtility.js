@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 
-import { beltsOf } from './DroneBatchPlantUtility'
+import { rigsOf } from './DroneBatchPlantUtility'
 import { yardOf } from './DroneGroundUtility'
 import { noise } from './DroneShapeUtility'
 import { CHUTE, personParts } from './DroneTruckUtility'
@@ -144,18 +144,74 @@ export class StageEffects {
         if (truck.seed % 2) this.person(m, 9.1, 0.35, 1.7 + sway * 0.4, Math.PI * 0.6)
     }
 
-    /** Rock and sand riding a yard's belts up to its plant. */
-    belts(code, yard, t) {
+    /** A plant at work while a truck loads: rock and sand riding its belts and dropping through its bins, cement dust off
+     *  its silos, and what its loader digs and tips. */
+    plant(code, yard, t) {
         const { ox, oz } = yard.plan
-        for (const [ax, ay, low, bx, by, high] of beltsOf(yardOf(code))) {
-            for (let i = 0; i < 46; i++) {
-                const q = (t * 0.16 + i / 46) % 1
-                const j = spread(i) * 0.5
-                const x = yard.x + (ax + (bx - ax) * q + ox + j) * yard.s
-                const z = yard.z + (oz - ay - (by - ay) * q + j) * yard.s
-                const where = point.set(x, (low + 0.25 + (high - low) * q) * yard.s, z)
-                this.speck(this.grains, where, 0.24 * yard.s, i % 2 ? '#c9b07f' : '#b9b5aa')
+        const Y = yardOf(code)
+        const at = (x, y, up) => point.set(yard.x + (x + ox) * yard.s, up * yard.s, yard.z + (oz - y) * yard.s)
+        for (const [ax, ay, low, bx, by, high] of rigsOf(Y, 'belt')) {
+            const long = Math.hypot(bx - ax, by - ay)
+            const n = Math.round(Math.min(320, long * 13))
+            for (let i = 0; i < n; i++) {
+                const q = (t * (2.4 / long) + i / n) % 1
+                const where = at(
+                    ax + (bx - ax) * q + spread(i) * 0.5,
+                    ay + (by - ay) * q + spread(i + 9) * 0.5,
+                    low + 0.2 + (high - low) * q + noise(i + 4) * 0.1
+                )
+                this.speck(this.grains, where, (0.06 + noise(i + 2) * 0.07) * yard.s, MIX[(i >> 2) % 3])
             }
+            // Off the end of the belt
+            for (let i = 0; i < 40; i++) {
+                const q = (t * 1.5 + noise(i + 70)) % 1
+                const out = 0.25 + q * 0.5
+                const where = at(
+                    bx + ((bx - ax) / long) * out + spread(i) * 0.5,
+                    by + ((by - ay) / long) * out + spread(i + 9) * 0.5,
+                    high + 0.15 - q * q * 1.7
+                )
+                this.speck(this.grains, where, 0.09 * yard.s, MIX[i % 3])
+            }
+        }
+        for (const [x, y, len, , deg, n, top] of rigsOf(Y, 'bins')) {
+            // One gate open at a time, onto the weigh belt under the bins
+            const open = Math.floor(t / 4) % n
+            const [c, s] = [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)]
+            const gate = -len / 2 + ((open + 0.5) * len) / n
+            const low = top - 4
+            for (let i = 0; i < 90; i++) {
+                const q = (t * 0.55 + noise(i)) % 1
+                const falls = q < 0.25
+                const u = falls ? gate + spread(i) * 0.5 : gate + ((q - 0.25) / 0.75) * (len / 2 - gate)
+                const v = spread(i + 21) * 0.6
+                const up = falls ? low - q * 3 : low - 0.78
+                this.speck(this.grains, at(x + u * c - v * s, y + u * s + v * c, up), 0.13 * yard.s, MIX[open % 4])
+            }
+        }
+        for (const [x, y, r, top] of rigsOf(Y, 'silo').slice(0, 2))
+            for (let i = 0; i < 7; i++) {
+                const q = (t * 0.22 + i / 7) % 1
+                const where = at(x + r * 0.25 + q * 2.6, y + spread(i) * 1.4, top + 0.6 + q * 1.5)
+                this.speck(this.dust, where, (0.25 + q * 1.1) * Math.sin(q * Math.PI) * yard.s, '#f1efea')
+            }
+        const spill = yard.loader?.spill()
+        if (!spill) return
+        for (let i = 0; i < 170 && spill.tipping; i++) {
+            const q = (t * 1.3 + noise(i)) % 1
+            const where = point.copy(spill.at)
+            where.x += spread(i + 3) * 1.5
+            where.z += spread(i + 17) * 1.5
+            where.y -= q * q * 1.5
+            this.speck(this.grains, where, (0.05 + noise(i + 5) * 0.05) * yard.s, spill.color)
+        }
+        for (let i = 0; i < 8; i++) {
+            const q = (t * 0.5 + i / 8) % 1
+            const where = point.copy(spill.at)
+            where.x += spread(i) * 3 * q
+            where.z += spread(i + 8) * 3 * q
+            where.y += q * 1.3
+            this.speck(this.dust, where, (0.35 + q * 0.9) * Math.sin(q * Math.PI) * yard.s, '#d9cfba')
         }
     }
 }

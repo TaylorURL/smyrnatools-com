@@ -26,10 +26,10 @@ const SHOW_PARKED_KEY = 'dispatch.showParked'
 /** The yard score's limit until the feed row, which holds the one everybody shares, has been read: the same as
  *  the Live tab's. */
 const DEFAULT_SCORE_MINUTES = YARD_LIMIT_MS / 60000
-const TAB_KEY = 'dispatch.tab'
+const TAB_KEY = 'dispatch.openTab'
 const TABS = [
-    { id: 'live', label: 'Live' },
     { id: 'drone', label: 'Drone View' },
+    { id: 'live', label: 'Live' },
     { id: 'statistics', label: 'Statistics' }
 ]
 
@@ -77,7 +77,7 @@ export default function DispatchView() {
 
     const [tab, setTab] = useState(() => {
         const held = localStorage.getItem(TAB_KEY)
-        return TABS.some(({ id }) => id === held) ? held : 'live'
+        return TABS.some(({ id }) => id === held) ? held : 'drone'
     })
     const isDrone = tab === 'drone'
     const view = useDroneRotation(

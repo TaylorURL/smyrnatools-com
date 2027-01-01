@@ -3,6 +3,7 @@ import { DroneCanvas } from './DroneCanvasUtility'
 import { ROLLING } from './DroneFleetUtility'
 import { buildRoad, grass, ROAD, rollRoad } from './DroneRoadModelUtility'
 import { leg } from './DroneRouteUtility'
+import { groundSurface } from './DroneSurfaceUtility'
 
 /** The widths the road comes in, in metres: no narrower than a phone needs, and only as wide as its trucks take. */
 const LEAST_W = 80
@@ -67,7 +68,7 @@ export class RoadScene extends DroneCanvas {
         super(canvas, { ...options, shadows: options.small ? 1024 : 2048 })
         this.field.position.y = -0.3
         this.field.scale.setScalar(0.2)
-        Object.assign(this.field.material, { map: grass(3200) })
+        groundSurface(Object.assign(this.field.material, { map: grass(3200) }))
         this.sun.position.set(-90, 200, 120)
     }
 
@@ -101,9 +102,13 @@ export class RoadScene extends DroneCanvas {
         if (before?.plan.w === w && before.gap === this.gap) return
         if (before) {
             this.scene.remove(before.group)
+            const shared = new Set(Object.values(this.materials))
             before.group.traverse((item) => {
-                item.geometry?.dispose()
-                item.material?.map?.dispose()
+                if (!item.userData.shared) item.geometry?.dispose()
+                if (item.material && !shared.has(item.material)) {
+                    item.material.map?.dispose()
+                    item.material.dispose()
+                }
             })
         }
         const plan = roadPlan(w, this.gap)

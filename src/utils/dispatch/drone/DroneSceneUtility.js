@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 
 import { overAll, overYard, turn } from './DroneCameraUtility'
 import { DroneCanvas } from './DroneCanvasUtility'
-import { paintGround } from './DroneGroundUtility'
+import { paintGround, yardOf } from './DroneGroundUtility'
 import { buildLand, hazeFor } from './DroneLandUtility'
 import { buildModel, texture } from './DroneModelUtility'
 import { yardPlan } from './DronePlanUtility'
@@ -101,15 +101,14 @@ export class DroneScene extends DroneCanvas {
             this.lands.delete(old)
             if (!land?.group) continue
             group.remove(land.group)
-            land.map.dispose()
-            land.group.traverse((item) => item.geometry?.dispose())
+            land.drop()
             this.yards.get(old).land = null
         }
         if (yard.land) return
         yard.land = {}
-        buildLand(code, yard.plan, this.materials, this.small ? 500 : 1400)
+        buildLand(code, yard.plan, this.materials, yardOf(code).view, this.small)
             .then((land) => {
-                if (this.stopped || !this.lands.has(code)) return
+                if (this.stopped || !this.lands.has(code)) return land.drop()
                 yard.land = land
                 land.group.visible = this.focus === code
                 yard.group.add(land.group)
@@ -327,18 +326,23 @@ export class DroneScene extends DroneCanvas {
         this.shade(Math.hypot(w, d) * 0.52)
     }
 
-    /** Each plant's edge in its row's flash colour, its whole ground too when every plant is in view, and its belts running while it loads. */
-    animate(time) {
+    /** Each plant's edge in its row's flash colour, its whole ground too when every plant is in view, and the plant and its loader at work while a truck loads. */
+    animate(time, dt) {
         // On the same two-second beat as the rows
         const beat = this.reduced ? 0.6 : 0.5 - 0.5 * Math.cos((time / 1000) * Math.PI)
         for (const [code, yard] of this.yards) {
             if (!yard.group?.visible) continue
+            if (!this.reduced) yard.land?.move?.(dt)
             yard.rim.opacity = yard.flash ? 0.45 + beat * 0.55 : 0
             yard.film.opacity = yard.flash && !this.focus ? beat * 0.45 : 0
             if (yard.flash)
                 for (const paint of [yard.rim, yard.film]) paint.color.set(yard.flash === 'red' ? '#e0383e' : '#f2b824')
             const loading = (truck) => truck.plant === code && truck.stage === 'loading' && !truck.legs
-            if (!this.reduced && this.fleet.shown.some(loading)) this.effects.belts(code, yard, time / 1000)
+            const busy = this.fleet.shown.some(loading)
+            if (this.reduced) continue
+            const standing = this.fleet.shown.filter((truck) => truck.plant === code && !truck.legs)
+            yard.loader.move(dt, busy, standing)
+            if (busy) this.effects.plant(code, yard, time / 1000)
         }
     }
 

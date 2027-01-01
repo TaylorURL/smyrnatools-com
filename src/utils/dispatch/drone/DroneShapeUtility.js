@@ -36,12 +36,12 @@ export const rbox = (x, y, z, r = 0.08, s = 2) =>
     new RoundedBoxGeometry(x, y, z, s, Math.min(r, x / 2.01, y / 2.01, z / 2.01))
 export const box = (x, y, z) => new THREE.BoxGeometry(x, y, z)
 export const cyl = (r, h, n = 20, r2 = r) => new THREE.CylinderGeometry(r2, r, h, n)
-/** A side outline, pushed out across the truck's width with softened edges. */
-export function profile(points, width, bevel = 0.06) {
+/** A side outline, pushed out across the truck's width with softened edges, `smooth` steps round each. */
+export function profile(points, width, bevel = 0.06, smooth = 2) {
     const s = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)))
     const g = new THREE.ExtrudeGeometry(s, {
         bevelEnabled: true,
-        bevelSegments: 2,
+        bevelSegments: smooth,
         bevelSize: bevel,
         bevelThickness: bevel,
         curveSegments: 6,
@@ -90,6 +90,16 @@ export const slab = (width, depth, r, h) =>
     new THREE.ExtrudeGeometry(rounded(width, depth, r), { bevelEnabled: false, curveSegments: 10, depth: h })
         .rotateX(-Math.PI / 2)
         .translate(0, -h - 0.02, 0)
+
+/** Gives a long job's loop a `rest` to await, which lets a frame be drawn whenever the job has held the page a while. */
+export function breather(most = 7) {
+    let since = performance.now()
+    return async () => {
+        if (performance.now() - since < most) return
+        await new Promise((done) => setTimeout(done))
+        since = performance.now()
+    }
+}
 
 /** A run of numbers between 0 and 1 that is the same every time for the same seed. */
 export function dice(seed) {
