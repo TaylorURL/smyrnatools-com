@@ -4,11 +4,6 @@ const rad = Math.PI / 180
 /** Half the distance between a mixer's wheels, in metres. */
 const TREAD = 1.02
 
-const inside = (x, y, shape) =>
-    shape.reduce((is, [ax, ay], i) => {
-        const [bx, by] = shape[(i || shape.length) - 1]
-        return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !is : is
-    }, false)
 /** A point `d` metres ahead of a place given as [x, y, degrees]. */
 const ahead = ([x, y, a], d) => [x + Math.cos(a * rad) * d, y + Math.sin(a * rad) * d]
 
@@ -54,12 +49,10 @@ function trail(points, side, r, loose) {
     })
 }
 
-/** Draws the wear a yard picks up, over its ground in metres: tyre tracks, cracks and their sealing, oil under parked trucks,
- *  spilled concrete, and loose stones. */
+/** Draws the wear a yard picks up, over its ground in metres: tyre tracks where trucks go,
+ *  oil under parked ones, spilled concrete, and the stone round each pile. */
 export function paintWear(c, Y, seed) {
     const r = dice(seed + 41)
-    const grass = [...(Y.grass || []), ...(Y.wild || []), ...(Y.water || [])]
-    const paved = (x, y) => inside(x, y, Y.lot) && !grass.some((shape) => inside(x, y, shape))
     const draw = (points, color, wide) => {
         c.beginPath()
         points.forEach(([x, y]) => c.lineTo(x, y))
@@ -84,33 +77,6 @@ export function paintWear(c, Y, seed) {
 
     const [x0, x1, y0, y1] = Y.view
     const spot = () => [x0 + r() * (x1 - x0), y0 + r() * (y1 - y0)]
-    for (let n = 0; n < ((x1 - x0) * (y1 - y0)) / 210; n++) {
-        let [x, y] = spot()
-        let a = r() * 6.3
-        const line = []
-        for (let i = 0; i < 8 + r() * 22 && paved(x, y); i++) {
-            line.push([x, y])
-            a += (r() - 0.5) * 1.1
-            x += Math.cos(a) * 0.8
-            y += Math.sin(a) * 0.8
-        }
-        if (line.length < 4) continue
-        if (n % 5 === 0) draw(line, 'rgba(34,33,32,.34)', 0.2)
-        else {
-            draw(line, `rgba(48,45,40,${0.24 + r() * 0.2})`, 0.06 + r() * 0.05)
-            const from = Math.floor(line.length / 2)
-            const [bx, by] = line[from]
-            draw(
-                [0, 1, 2, 3].map((i) => [
-                    bx + Math.cos(a + 1.4) * i * 0.8 + r() * 0.3,
-                    by + Math.sin(a + 1.4) * i * 0.8 + r() * 0.3
-                ]),
-                'rgba(48,45,40,.24)',
-                0.06
-            )
-        }
-    }
-
     const blot = (x, y, q, color) => {
         const g = c.createRadialGradient(x, y, q * 0.2, x, y, q)
         g.addColorStop(0, `rgba(${color})`)
@@ -151,8 +117,8 @@ export function paintWear(c, Y, seed) {
     c.restore()
 }
 
-/** Where water lies on a yard, white on black and seen from above: under the plant, at the slump stand and wash-outs, and
- *  in a few low places. */
+/** Where water lies on a yard, white on black and seen from above: under the plant, and at the slump stand
+ *  and wash-outs. */
 export function paintWet(Y, seed) {
     const r = dice(seed + 77)
     const [x0, x1, y0, y1] = Y.view
@@ -181,11 +147,5 @@ export function paintWet(Y, seed) {
             const [x, y] = ahead(place, -6 + i * 7)
             pool(x + (r() - 0.5) * 6, y + (r() - 0.5) * 6, 4 + r() * 4, 0.36)
         }
-    for (let i = 0, kept = 0; i < 200 && kept < 11; i++) {
-        const [x, y] = [x0 + r() * (x1 - x0), y0 + r() * (y1 - y0)]
-        if (!inside(x, y, Y.lot) || (Y.grass || []).some((shape) => inside(x, y, shape))) continue
-        kept++
-        pool(x, y, 3 + r() * 6, 0.62)
-    }
     return canvas
 }

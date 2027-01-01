@@ -257,6 +257,18 @@ export function poolSurface(material, clock) {
     })
 }
 
+/** A pond's water, laid thin over the picture of it so that it keeps its real colour, with light ripples run by `clock`. */
+export function pondSurface(material, clock) {
+    return shaded(material, 'pond', {
+        bump: `return (texture2D(wear, at.xz * 0.11 + clock * vec2(0.012, 0.007)).r
+                + texture2D(wear, at.xz * 0.19 - clock * vec2(0.009, 0.013)).r) * 0.022;`,
+        color: 'diffuseColor.rgb *= 0.9 + 0.2 * texture2D(wear, vAt.xz * 0.006).g;',
+        rough: 'roughnessFactor = 0.12;',
+        top: 'uniform float clock;',
+        uniforms: { clock }
+    })
+}
+
 /** An open sky to light the scene by: blue overhead, bright at the edge, warm ground below. */
 export function skyLight(renderer) {
     const scene = new THREE.Scene()

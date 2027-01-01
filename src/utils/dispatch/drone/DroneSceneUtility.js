@@ -7,6 +7,7 @@ import { paintGround, yardOf } from './DroneGroundUtility'
 import { buildLand, hazeFor } from './DroneLandUtility'
 import { buildModel, texture } from './DroneModelUtility'
 import { yardPlan } from './DronePlanUtility'
+import { pondSurface } from './DroneSurfaceUtility'
 import { YardTraffic } from './DroneTrafficUtility'
 
 /** The space between two plants in All Plants, in metres. */
@@ -57,16 +58,17 @@ export class DroneScene extends DroneCanvas {
 
     start(skin, sheet) {
         if (this.stopped) return
-        this.water = new THREE.MeshStandardMaterial({
-            color: '#3c6163',
-            depthWrite: false,
-            envMapIntensity: 0.55,
-            metalness: 0.1,
-            opacity: 0.07,
-            roughness: 0.22,
-            transparent: true
-        })
         super.start(skin, sheet)
+        this.water = pondSurface(
+            new THREE.MeshStandardMaterial({
+                color: '#3f5f55',
+                depthWrite: false,
+                envMapIntensity: 0.9,
+                opacity: 0.42,
+                transparent: true
+            }),
+            this.materials.clock
+        )
         this.traffic = new YardTraffic(this.fleet)
     }
 
