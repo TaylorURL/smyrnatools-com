@@ -18,6 +18,7 @@ import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { PlantService } from '../../services/plants/PlantService'
 import DashboardAlertsPanel from './parts/DashboardAlertsPanel'
 import { DashboardAtAGlance } from './parts/DashboardAtAGlance'
+import DashboardDroneSection from './parts/DashboardDroneSection'
 import DashboardFleetSection from './parts/DashboardFleetSection'
 import DashboardHeader from './parts/DashboardHeader'
 import DashboardPeopleSection from './parts/DashboardPeopleSection'
@@ -248,6 +249,7 @@ export default function DashboardView() {
                         loading={showSkeleton}
                         openIssues={openIssues}
                     />
+                    {!showSkeleton && !isAggregate && <DashboardDroneSection regionCode={dashboardRegionCode} />}
                     {error && (
                         <Notice
                             tone="danger"

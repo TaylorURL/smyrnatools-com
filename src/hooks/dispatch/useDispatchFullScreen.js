@@ -64,9 +64,10 @@ export default function useDispatchFullScreen() {
     }, [isFull])
 
     useLayoutEffect(() => {
-        if (!isFull) return undefined
         const box = boxRef.current
         const content = contentRef.current
+        // A view that fills the screen by itself leaves `contentRef` off, and nothing is scaled.
+        if (!isFull || !content) return undefined
         let frame = 0
         const fit = () => fitInside(box, content)
         fit()

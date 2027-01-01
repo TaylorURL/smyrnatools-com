@@ -69,6 +69,7 @@ module.exports = {
                 'slide-up': 'slideUp 0.3s ease',
                 'pulse-slow': 'pulse 2s ease-in-out infinite',
                 'row-flash': 'rowFlash 2s ease-in-out infinite',
+                'fill-across': 'fillAcross 20s linear both',
                 'msg-in': 'msgIn 0.3s ease-out',
                 'fade-in-up': 'fadeInUp 0.45s ease-out both',
                 'reveal-left': 'revealFromLeft 0.5s ease-out both',
@@ -87,6 +88,10 @@ module.exports = {
                 fadeIn: {
                     '0%': { opacity: '0' },
                     '100%': { opacity: '1' }
+                },
+                fillAcross: {
+                    from: { transform: 'scaleX(0)' },
+                    to: { transform: 'scaleX(1)' }
                 },
                 rowFlash: {
                     '0%, 100%': { opacity: '0' },

@@ -8,7 +8,12 @@ export function BoardSwitch({ label, count, checked, onChange }) {
         <label className="flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors duration-150 hover:bg-bg-hover">
             <span className="flex-1 text-[13px] font-medium text-text-primary">{label}</span>
             <span className="text-[12px] tabular-nums text-text-secondary">{count}</span>
-            <Toggle checked={checked} label={`${label} ${count}`} onChange={onChange} size="small" />
+            <Toggle
+                checked={checked}
+                label={count === undefined ? label : `${label} ${count}`}
+                onChange={onChange}
+                size="small"
+            />
         </label>
     )
 }
@@ -94,7 +99,7 @@ export function SettingsMenu({ children }) {
                 Settings
             </button>
             {open && (
-                <div className="absolute right-0 top-full z-20 mt-2 w-72 overflow-hidden rounded-card border border-border-light bg-bg-secondary py-1 shadow-modal animate-fade-in-fast">
+                <div className="absolute right-0 top-full z-20 mt-2 max-h-[min(560px,70vh)] w-72 overflow-y-auto rounded-card border border-border-light bg-bg-secondary py-1 shadow-modal animate-fade-in-fast">
                     {children}
                 </div>
             )}
