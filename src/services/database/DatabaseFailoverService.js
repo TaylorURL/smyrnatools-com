@@ -102,12 +102,13 @@ const fallbackFetch = async (url, init) => {
 }
 
 /** Asks the custom domain for any answer at all. `no-cors` keeps a CORS refusal from passing for an
- *  outage: only a failed connection (DNS, TLS, refused) counts as down. */
+ *  outage: only a failed connection (DNS, TLS, refused) counts as down. `no-cors` can't send the key as a
+ *  header, so it goes in the URL; without it the gateway's 401 lands in the console as an error. */
 const probePrimary = () => {
     if (!probeInFlight) {
         const controller = new AbortController()
         const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS)
-        probeInFlight = unwatchedFetch(`${PRIMARY_URL}/auth/v1/health`, {
+        probeInFlight = unwatchedFetch(`${PRIMARY_URL}/auth/v1/health?apikey=${encodeURIComponent(ANON_KEY)}`, {
             cache: 'no-store',
             mode: 'no-cors',
             signal: controller.signal
