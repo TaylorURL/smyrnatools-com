@@ -78,8 +78,8 @@ function wearMap() {
 }
 
 /** Hooks a piece of shader into a standard material. `top` goes before it, `color` changes `diffuseColor`, and `bump` returns
- *  how far its surface is raised at a point, in metres. */
-function shaded(material, name, { bump = '', color = '', rough = '', top = '', uniforms = {} }) {
+ *  how far its surface is raised at a point, in metres. `map` takes the place of reading its picture. */
+function shaded(material, name, { bump = '', color = '', map = '', rough = '', top = '', uniforms = {} }) {
     material.customProgramCacheKey = () => name
     material.onBeforeCompile = (shader) => {
         Object.assign(shader.uniforms, { wear: { value: wearMap() } }, uniforms)
@@ -113,6 +113,7 @@ function shaded(material, name, { bump = '', color = '', rough = '', top = '', u
                 }`
                 }`
             )
+            .replace('#include <map_fragment>', map || '#include <map_fragment>')
             .replace('#include <color_fragment>', `#include <color_fragment>\n${color}`)
             .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${rough}`)
             .replace(
@@ -161,11 +162,28 @@ export function weathered(material, grime, { foot = 0.3, ribs = 0, scale = 0.22,
 
 const FADE = `vec2 in_ = size * 0.5 - abs(vAt.xz);
             diffuseColor.a *= smoothstep(0.0, 7.0, min(in_.x, in_.y) + (wide.g - 0.5) * 5.0);`
+/** Land laid from its survey picture: its broad colours only, since up close the picture is a blur of whatever was parked
+ *  there, with grass and bare ground meeting at a ragged edge instead. */
+const LAID = `vec2 stray = vec2(texture2D(wear, vAt.xz * 0.07).r, texture2D(wear, vAt.zx * 0.083).r) - 0.5;
+            vec2 drift = vec2(texture2D(wear, vAt.xz * 0.017).g, texture2D(wear, vAt.zx * 0.019).g) - 0.5;
+            vec2 from = vMapUv + (stray * 1.6 + drift * 5.0) / SPAN;
+            vec3 broad = texture2D(map, from, 2.6).rgb;
+            vec3 exact = texture2D(map, from, 0.6).rgb;
+            vec2 under = vAt.xz / SPAN + 0.5 + (stray * 2.2 + drift * 3.0) / SPAN;
+            float leafy = smoothstep(0.004, 0.022, broad.g - max(broad.r, broad.b) + stray.x * 0.012);
+            float sod = max(smoothstep(0.38, 0.56, texture2D(mask, under).b), leafy);
+            vec3 soil = mix(broad, exact, 0.4);
+            soil = mix(soil, vec3(dot(soil, vec3(0.33, 0.5, 0.17))) * vec3(1.05, 1.0, 0.92), 0.55);
+            soil = mix(max(soil, vec3(0.2, 0.19, 0.17)), vec3(0.36, 0.345, 0.31), 0.4);
+            vec3 green = mix(mix(broad, exact, 0.35), vec3(0.135, 0.165, 0.06) * (0.55 + 1.5 * min(0.2, dot(broad, vec3(0.33, 0.5, 0.17))) / 0.2), 0.5);
+            float laid = 1.0 - smoothstep(0.3, 0.6, texture2D(mask, vAt.xz / SPAN + 0.5).g);
+            diffuseColor.rgb *= mix(texture2D(map, vMapUv).rgb, mix(soil, green, sod), laid);`
 /** Water standing on a yard, and the darker damp round it. Dry grass takes none. */
-const PUDDLES = `float puddle = standing(vAt.xz) * (1.0 - grassy);
+const PUDDLES = `float lettered = smoothstep(0.45, 0.7, dot(diffuseColor.rgb, vec3(0.33)));
+            float puddle = standing(vAt.xz) * (1.0 - grassy) * (1.0 - lettered * 0.75);
             float soaked = smoothstep(0.18, 0.52, damp(vAt.xz)) * (1.0 - grassy);
             diffuseColor.rgb *= 1.0 - soaked * 0.2;
-            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.32 + vec3(0.13, 0.17, 0.215), puddle);`
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.34 + vec3(0.105, 0.125, 0.15), puddle);`
 /** Ground seen from near and far: a picture with real grit, stones and grass laid into it. `mask` says where there is
  *  shade under trees (red), water (green) and grass (blue) over land `span` metres across. `fade` is a yard's `[width, depth]`
  *  when its edge should melt into the land round it, and `puddles` a picture of where water lies on it. */
@@ -194,6 +212,7 @@ export function groundSurface(material, { clock, fade, mask, puddles, span = 1 }
             ${fade ? PUDDLES : ''}
             ${fade ? FADE : ''}
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.72, 0.86, 0.9), wet);`,
+        map: mask ? LAID.replaceAll('SPAN', span.toFixed(1)) : '',
         rough: `roughnessFactor = mix(roughnessFactor, ${fade ? '0.05, puddle' : '0.14, wet'});`,
         top: mask
             ? `uniform sampler2D mask;
