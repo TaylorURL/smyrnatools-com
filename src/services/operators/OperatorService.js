@@ -17,6 +17,9 @@ import { TractorService } from '../tractors/TractorService'
 import { UUIDService } from '../validations/UUIDService'
 
 const SERVICE_PREFIX = '/operator-service'
+const OPERATOR_COLUMNS =
+    'assigned_trainer, automatic_restriction, created_at, employee_id, is_trainer, name, pending_start_date, phone, plant_code, position, rating, smyrna_id, status, updated_at'
+
 /** The operator as the page loaded it, for the server to leave untouched fields alone. Nothing here is refused: a
  *  saved record can hold a value the form no longer accepts, and that is what the person is correcting. */
 function loadedForSave(previous, update) {
@@ -139,7 +142,7 @@ class OperatorServiceImpl {
     }
     /** Operators with `statusChangedAt` from history (or creation time). Throws on failure. */
     async loadOperators(regionCodes = null) {
-        const { data, error } = await Database.from('operators').select('*')
+        const { data, error } = await Database.from('operators').select(OPERATOR_COLUMNS)
         if (error) throw error
         const operatorIds = (data || []).map((op) => op.employee_id).filter(Boolean)
         const statusHistoryMap = await fetchStatusHistoryMap('operators_history', 'operator_id', operatorIds)
