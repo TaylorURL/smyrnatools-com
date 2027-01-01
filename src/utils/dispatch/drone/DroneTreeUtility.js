@@ -14,16 +14,17 @@ function leafPicture() {
     cv.height = 256
     const c = cv.getContext('2d')
     const r = dice(21)
-    for (let i = 0; i < 430; i++) {
+    for (let i = 0; i < 1150; i++) {
         const a = r() * 6.3,
-            q = Math.sqrt(r()) * 108
+            q = Math.sqrt(r()) * (104 + Math.sin(a * 5) * 10)
         c.save()
         c.translate(128 + Math.cos(a) * q, 128 + Math.sin(a) * q)
         c.rotate(r() * 6.3)
-        const tone = 120 + r() * 120
+        // Leaves drawn first lie deepest in the spray, in the dark
+        const tone = 78 + (i / 1150) * 74 + r() * 92
         c.fillStyle = `rgb(${tone * 0.94},${tone},${tone * 0.86})`
         c.beginPath()
-        c.ellipse(0, 0, 9 + r() * 8, 4 + r() * 3.4, 0, 0, 7)
+        c.ellipse(0, 0, 5.5 + r() * 5.5, 2.5 + r() * 2.4, 0, 0, 7)
         c.fill()
         c.restore()
     }
@@ -176,19 +177,61 @@ function model(kind, seed, sprays) {
     return k.done()
 }
 
+/** A clump of long grass. */
+function tuft(seed) {
+    const k = new Kit()
+    const r = dice(seed)
+    for (let i = 0; i < 16; i++) {
+        const a = r() * 6.3
+        const [x, z] = [Math.cos(a), Math.sin(a)]
+        const [out, up, wide] = [r() * 4, TALL * (0.5 + r() * 0.5), 0.5 + r() * 0.4]
+        const lean = out + 1.5 + r() * 4
+        const blade = new THREE.BufferGeometry()
+        blade.setAttribute(
+            'position',
+            new THREE.Float32BufferAttribute(
+                [
+                    x * out - z * wide,
+                    0,
+                    z * out + x * wide,
+                    x * out + z * wide,
+                    0,
+                    z * out - x * wide,
+                    x * lean,
+                    up,
+                    z * lean
+                ],
+                3
+            )
+        )
+        blade.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, x * 0.4, 0.9, z * 0.4], 3))
+        blade.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0.5, 1], 2))
+        k.add('leaf', cell(blade, 'shade', 0.1), { shade: (_, y) => 0.7 + (y / TALL) * 0.9, uv: true })
+    }
+    return k.done()
+}
+
 let models
 /** Each kind of tree, twice over so neighbours differ, as modeled near and far. */
 function treeModels() {
-    models ||= Object.fromEntries(
-        ['broad', 'pine', 'bush'].map((kind, n) => [
-            kind,
-            { far: [model(kind, 31 + n, 12)], near: [model(kind, 41 + n, 46), model(kind, 51 + n, 42)] }
-        ])
-    )
+    models ||= {
+        ...Object.fromEntries(
+            ['broad', 'pine', 'bush'].map((kind, n) => [
+                kind,
+                { far: [model(kind, 31 + n, 12)], near: [model(kind, 41 + n, 46), model(kind, 51 + n, 42)] }
+            ])
+        ),
+        tuft: { far: [tuft(61)], near: [tuft(61), tuft(62)] }
+    }
     return models
 }
 
-const GREEN = { broad: [0.225, 0.07, 0.36, 0.33], bush: [0.2, 0.08, 0.34, 0.33], pine: [0.27, 0.05, 0.3, 0.27] }
+const GREEN = {
+    broad: [0.225, 0.07, 0.36, 0.33],
+    bush: [0.2, 0.08, 0.34, 0.33],
+    pine: [0.27, 0.05, 0.3, 0.27],
+    tuft: [0.19, 0.07, 0.3, 0.42]
+}
 
 /** Every tree of a place as few draws. `trees` holds `{ h, kind, near, x, y, z }` in the place's own metres. */
 export function plantTrees(trees, materials, seed = 1) {
@@ -210,7 +253,7 @@ export function plantTrees(trees, materials, seed = 1) {
     for (const [shapes, list] of sets) {
         const placed = list.map(({ h, kind = 'broad', x, y = 0, z }) => {
             const tall = h / TALL
-            const wide = Math.min(1.7, Math.max(0.3, tall * (0.85 + r() * 0.35)))
+            const wide = Math.min(1.7, Math.max(kind === 'tuft' ? 0 : 0.3, tall * (0.85 + r() * 0.35)))
             const [hue, spread, rich, light] = GREEN[kind]
             turned.setFromAxisAngle(up, r() * 6.3)
             return {

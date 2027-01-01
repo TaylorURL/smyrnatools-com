@@ -78,8 +78,8 @@ function wearMap() {
 }
 
 /** Hooks a piece of shader into a standard material. `top` goes before it, `color` changes `diffuseColor`, and `bump` returns
- *  how far its surface is raised at a point, in metres. */
-function shaded(material, name, { bump = '', color = '', rough = '', top = '', uniforms = {} }) {
+ *  how far its surface is raised at a point, in metres. `map` takes the place of reading its picture. */
+function shaded(material, name, { bump = '', color = '', map = '', rough = '', top = '', uniforms = {} }) {
     material.customProgramCacheKey = () => name
     material.onBeforeCompile = (shader) => {
         Object.assign(shader.uniforms, { wear: { value: wearMap() } }, uniforms)
@@ -113,6 +113,7 @@ function shaded(material, name, { bump = '', color = '', rough = '', top = '', u
                 }`
                 }`
             )
+            .replace('#include <map_fragment>', map || '#include <map_fragment>')
             .replace('#include <color_fragment>', `#include <color_fragment>\n${color}`)
             .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${rough}`)
             .replace(
@@ -161,19 +162,43 @@ export function weathered(material, grime, { foot = 0.3, ribs = 0, scale = 0.22,
 
 const FADE = `vec2 in_ = size * 0.5 - abs(vAt.xz);
             diffuseColor.a *= smoothstep(0.0, 7.0, min(in_.x, in_.y) + (wide.g - 0.5) * 5.0);`
+/** Land laid from its survey picture: its broad colours only, since up close the picture is a blur of whatever was parked
+ *  there, with grass and bare ground meeting at a ragged edge instead. */
+const LAID = `vec2 stray = vec2(texture2D(wear, vAt.xz * 0.07).r, texture2D(wear, vAt.zx * 0.083).r) - 0.5;
+            vec2 drift = vec2(texture2D(wear, vAt.xz * 0.017).g, texture2D(wear, vAt.zx * 0.019).g) - 0.5;
+            vec2 from = vMapUv + (stray * 1.6 + drift * 5.0) / SPAN;
+            vec3 broad = texture2D(map, from, 2.6).rgb;
+            vec3 exact = texture2D(map, from, 0.6).rgb;
+            vec2 under = vAt.xz / SPAN + 0.5 + (stray * 2.2 + drift * 3.0) / SPAN;
+            float leafy = smoothstep(0.004, 0.022, broad.g - max(broad.r, broad.b) + stray.x * 0.012);
+            float sod = max(smoothstep(0.38, 0.56, texture2D(mask, under).b), leafy);
+            vec3 soil = mix(broad, exact, 0.4);
+            soil = mix(soil, vec3(dot(soil, vec3(0.33, 0.5, 0.17))) * vec3(1.05, 1.0, 0.92), 0.55);
+            soil = mix(max(soil, vec3(0.2, 0.19, 0.17)), vec3(0.36, 0.345, 0.31), 0.4);
+            vec3 green = mix(mix(broad, exact, 0.35), vec3(0.135, 0.165, 0.06) * (0.55 + 1.5 * min(0.2, dot(broad, vec3(0.33, 0.5, 0.17))) / 0.2), 0.5);
+            float laid = 1.0 - smoothstep(0.3, 0.6, texture2D(mask, vAt.xz / SPAN + 0.5).g);
+            diffuseColor.rgb *= mix(texture2D(map, vMapUv).rgb, mix(soil, green, sod), laid);`
+/** Water standing on a yard, and the darker damp round it. Dry grass takes none. */
+const PUDDLES = `float lettered = smoothstep(0.45, 0.7, dot(diffuseColor.rgb, vec3(0.33)));
+            float puddle = standing(vAt.xz) * (1.0 - grassy) * (1.0 - lettered * 0.75);
+            float soaked = smoothstep(0.18, 0.52, damp(vAt.xz)) * (1.0 - grassy);
+            diffuseColor.rgb *= 1.0 - soaked * 0.2;
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.34 + vec3(0.105, 0.125, 0.15), puddle);`
 /** Ground seen from near and far: a picture with real grit, stones and grass laid into it. `mask` says where there is
  *  shade under trees (red), water (green) and grass (blue) over land `span` metres across. `fade` is a yard's `[width, depth]`
- *  when its edge should melt into the land round it. */
-export function groundSurface(material, { clock, fade, mask, span = 1 } = {}) {
+ *  when its edge should melt into the land round it, and `puddles` a picture of where water lies on it. */
+export function groundSurface(material, { clock, fade, mask, puddles, span = 1 } = {}) {
     if (fade) material.transparent = true
     return shaded(material, mask ? 'land' : fade ? 'yard' : 'ground', {
         bump: `vec4 fine = texture2D(wear, at.xz * 0.11);
             ${mask ? 'vec4 cover = texture2D(mask, at.xz / SPAN + 0.5);'.replace('SPAN', span.toFixed(1)) : ''}
             float rough = ${mask ? 'mix(fine.r * 0.022 + fine.b * 0.024, fine.a * 0.16, cover.b)' : 'fine.r * 0.022 + fine.b * 0.024'};
+            ${fade ? 'rough *= 1.0 - standing(at.xz);' : ''}
             return ${mask ? 'mix(rough, waves(at.xz) * 0.5, smoothstep(0.35, 0.65, cover.g))' : 'rough'};`,
         color: `
             vec4 near = texture2D(wear, vAt.xz * 0.11);
             vec4 wide = texture2D(wear, vAt.xz * 0.019);
+            vec4 close = texture2D(wear, vAt.zx * 0.47);
             ${
                 mask
                     ? `vec4 land = texture2D(mask, vAt.xz / ${span.toFixed(1)} + 0.5);
@@ -181,12 +206,14 @@ export function groundSurface(material, { clock, fade, mask, span = 1 } = {}) {
             float grassy = land.b * (1.0 - wet);`
                     : 'float grassy = smoothstep(0.02, 0.12, diffuseColor.g - max(diffuseColor.r, diffuseColor.b));\nfloat wet = 0.0;'
             }
-            float grit = (near.r - 0.5) * 0.18 + (near.b - 0.32) * 0.09 + (wide.g - 0.5) * 0.22;
+            float grit = (near.r - 0.5) * 0.09 + (near.b - 0.32) * 0.07 + (close.r - 0.5) * 0.17 + (close.b - 0.32) * 0.1 + (wide.g - 0.5) * 0.2;
             float turf = (near.a - 0.42) * 0.62 + (wide.g - 0.5) * 0.5;
             diffuseColor.rgb *= 1.0 + mix(grit, turf, grassy) * (1.0 - wet);
+            ${fade ? PUDDLES : ''}
             ${fade ? FADE : ''}
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.72, 0.86, 0.9), wet);`,
-        rough: 'roughnessFactor = mix(roughnessFactor, 0.14, wet);',
+        map: mask ? LAID.replaceAll('SPAN', span.toFixed(1)) : '',
+        rough: `roughnessFactor = mix(roughnessFactor, ${fade ? '0.05, puddle' : '0.14, wet'});`,
         top: mask
             ? `uniform sampler2D mask;
             uniform float clock;
@@ -195,9 +222,50 @@ export function groundSurface(material, { clock, fade, mask, span = 1 } = {}) {
                     + texture2D(wear, at * 0.063 - clock * vec2(0.009, 0.013)).r * 0.4;
             }`
             : fade
-              ? 'uniform vec2 size;'
+              ? `uniform vec2 size;
+            uniform sampler2D puddles;
+            float damp(vec2 at) {
+                return texture2D(puddles, vec2(at.x, -at.y) / size + 0.5).r
+                    + (texture2D(wear, at * 0.033).g - 0.5) * 0.75 + (texture2D(wear, at * 0.11).r - 0.5) * 0.1;
+            }
+            float standing(vec2 at) {
+                return smoothstep(0.5, 0.56, damp(at));
+            }`
               : '',
-        uniforms: mask ? { clock, mask: { value: mask } } : fade ? { size: { value: new THREE.Vector2(...fade) } } : {}
+        uniforms: mask
+            ? { clock, mask: { value: mask } }
+            : fade
+              ? { puddles: { value: puddles }, size: { value: new THREE.Vector2(...fade) } }
+              : {}
+    })
+}
+
+/** Washout water: milky and murky, paler where the slurry has settled, and stirred by `clock`. */
+export function poolSurface(material, clock) {
+    return shaded(material, 'pool', {
+        bump: `return (texture2D(wear, at.xz * 0.05 + clock * vec2(0.008, 0.005)).g
+                + texture2D(wear, at.xz * 0.14 - clock * vec2(0.011, 0.007)).r * 0.35) * 0.055;`,
+        color: `
+            float cloud = texture2D(wear, vAt.xz * 0.027).g;
+            float silt = texture2D(wear, vAt.xz * 0.041).g;
+            vec3 dull = vec3(dot(diffuseColor.rgb, vec3(0.33, 0.5, 0.17)));
+            diffuseColor.rgb = mix(dull, diffuseColor.rgb, 0.62) * (0.42 + cloud * 0.5);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.49, 0.44), smoothstep(0.45, 0.9, silt) * 0.24);`,
+        rough: 'roughnessFactor = 0.07 + smoothstep(0.5, 0.78, silt) * 0.25;',
+        top: 'uniform float clock;',
+        uniforms: { clock }
+    })
+}
+
+/** A pond's water, laid thin over the picture of it so that it keeps its real colour, with light ripples run by `clock`. */
+export function pondSurface(material, clock) {
+    return shaded(material, 'pond', {
+        bump: `return (texture2D(wear, at.xz * 0.11 + clock * vec2(0.012, 0.007)).r
+                + texture2D(wear, at.xz * 0.19 - clock * vec2(0.009, 0.013)).r) * 0.022;`,
+        color: 'diffuseColor.rgb *= 0.9 + 0.2 * texture2D(wear, vAt.xz * 0.006).g;',
+        rough: 'roughnessFactor = 0.12;',
+        top: 'uniform float clock;',
+        uniforms: { clock }
     })
 }
 

@@ -16,6 +16,12 @@ const lumps = (x, y, s) =>
     Math.sin(x * 2.9 - y * 1.7 + s * 3) * 0.28 +
     Math.sin(x * 6.1 + y * 5.3 + s) * 0.12 +
     Math.sin(x * 13 - y * 11) * 0.05
+/** How light a pile is at a point: damp and dark at the foot, drier toward its top, with runs down its sides. */
+const heaped = (x, up, y, seed) =>
+    0.8 +
+    0.16 * Math.min(1, up * 1.3) +
+    0.09 * lumps(x * 0.5, y * 0.5, seed) +
+    0.07 * Math.sin(x * 2.3 + Math.sin(y * 0.9 + seed) * 1.6) * Math.min(1, up * 2)
 /** Broken concrete lying over a pile. */
 function rubble(k, [x, y, rx, ry, , color, a], high, r) {
     for (let i = 0; i < Math.min(420, rx * ry * 1.1); i++) {
@@ -55,7 +61,7 @@ function bay(k, [x, y, rx, ry, h, color, a], seed) {
         at: [x, 0, -y],
         color,
         rot: [0, a * R, 0],
-        shade: (u, v, w) => 0.9 + 0.1 * lumps(u * 0.6, w * 0.6, seed) + 0.1 * Math.min(1, v / h)
+        shade: (u, v, w) => heaped(u, v / h, w, seed)
     })
     const c = Math.cos(a * R),
         s = Math.sin(a * R),
@@ -118,7 +124,7 @@ function pile(k, [x, y, rx, ry, h, color, a = 0, kind = 0], seed) {
         at: [x, 0, -y],
         color,
         rot: [0, a * R, 0],
-        shade: (u, v, w) => 0.93 + 0.1 * lumps(u * 0.5, w * 0.5, seed) + 0.06 * Math.min(1, v / h)
+        shade: (u, v, w) => heaped(u, v / h, w, seed)
     })
 }
 function wall(k, pts, high = 2.4) {
@@ -140,12 +146,18 @@ function wall(k, pts, high = 2.4) {
             }
     }
 }
+/** Stone as it is out in the weather, which is never as pale as it looks from the air. */
+function dusty(color) {
+    const tone = new THREE.Color(color)
+    const light = tone.r * 0.33 + tone.g * 0.5 + tone.b * 0.17
+    return `#${tone.multiplyScalar(light > 0.42 ? 0.42 / light + (1 - 0.42 / light) * 0.35 : 1).getHexString()}`
+}
 /** Everything that stands on a yard, gathered by material. */
 export function buildYard(code) {
     const Y = yardOf(code),
         k = new Kit()
     for (const b of Y.bld || []) yardBuilding(k, b)
-    ;(Y.pile || []).forEach((p, i) => pile(k, p, (+code || 1) + i))
+    ;(Y.pile || []).forEach((p, i) => pile(k, [...p.slice(0, 5), dusty(p[5]), ...p.slice(6)], (+code || 1) + i))
     for (const w of Y.wall || []) wall(k, w)
     batchPlant(k, Y.rig)
     // A slump stand: a raised catwalk with steps beside the truck's hopper

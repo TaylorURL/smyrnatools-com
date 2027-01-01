@@ -50,12 +50,83 @@ function ground(color, w, d) {
     return groundSurface(new THREE.MeshStandardMaterial({ map, roughness: 0.95 }))
 }
 
+/** What traffic leaves on the road and the job's dirt: dark wheel paths, sealed cracks, patches, ruts and mud tracked out. */
+function wornRoad(c, w, X) {
+    const r = dice(19)
+    const wander = (x, y, a, steps, turn, step) =>
+        Array.from({ length: steps }, () => {
+            const at = [x, y]
+            a += (r() - 0.5) * turn
+            x += Math.cos(a) * step
+            y += Math.sin(a) * step
+            return at
+        })
+    const draw = (points, color, wide) => {
+        c.beginPath()
+        points.forEach(([x, y]) => c.lineTo(x, y))
+        c.strokeStyle = color
+        c.lineWidth = wide
+        c.stroke()
+    }
+    c.save()
+    c.beginPath()
+    c.rect(0, 0, X, ROAD.d)
+    c.clip()
+    for (const lane of [ROAD.plant, ROAD.transit, ROAD.job])
+        for (const side of [-1.05, 1.05])
+            for (let n = 0; n < 9; n++) {
+                const y = lane + side + (r() - 0.5) * 1.1
+                draw(
+                    [
+                        [0, y],
+                        [X * r(), y + r() * 0.3],
+                        [X, y]
+                    ],
+                    `rgba(26,27,29,${0.05 + r() * 0.05})`,
+                    0.3 + r() * 0.5
+                )
+            }
+    for (let n = 0; n < X / 11; n++) {
+        const [x, y] = [r() * X, 1 + r() * (ROAD.d - 2)]
+        if (n % 4 === 0) {
+            c.fillStyle = `rgba(30,31,33,${0.22 + r() * 0.16})`
+            c.fillRect(x, y, 3 + r() * 7, 1.6 + r() * 2)
+        } else draw(wander(x, y, n % 2 ? 1.6 : 0, 14 + r() * 26, 0.7, 0.5), 'rgba(24,24,26,.5)', 0.1 + r() * 0.1)
+    }
+    c.restore()
+    c.save()
+    c.beginPath()
+    c.rect(X, 0, w - X, ROAD.d)
+    c.clip()
+    for (let n = 0; n < 26; n++) {
+        const y = 2 + r() * (ROAD.d - 4)
+        const path = wander(X - 2, y, (r() - 0.5) * 0.5, Math.ceil((w - X) / 1.5) + 4, 0.16, 1.5)
+        const tone = n % 4 ? `rgba(74,58,40,${0.05 + r() * 0.08})` : 'rgba(226,212,184,.16)'
+        for (const side of [-1, 1])
+            draw(
+                path.map(([x, up]) => [x, up + side]),
+                tone,
+                0.4 + r() * 0.25
+            )
+    }
+    c.restore()
+    // Mud the trucks bring back onto the road
+    for (let n = 0; n < 240; n++) {
+        const back = r() * r() * 26
+        c.fillStyle = `rgba(160,142,112,${(1 - back / 26) * 0.3 * r()})`
+        c.beginPath()
+        c.ellipse(X - back, r() * ROAD.d, 0.5 + r() * 2.4, 0.12 + r() * 0.3, 0, 0, 7)
+        c.fill()
+    }
+}
+
 /** The names of the road's lanes, as paint to lay over it. */
 function paintNames(w, X) {
     const s = 11
     const cv = sheet(w * s, ROAD.d * s)
     const c = cv.getContext('2d')
     c.scale(s, s)
+    wornRoad(c, w, X)
     c.fillStyle = 'rgba(255,255,255,.92)'
     c.textBaseline = 'middle'
     const text = (words, x, y, h) => {
@@ -90,6 +161,21 @@ function verge(w, materials) {
                 y: -0.3,
                 z: -ROAD.d / 2 - 15 - r() * 6
             })
+    }
+    // Long grass the mower misses, thickest at the shoulder, and none on the job's dirt
+    for (let i = 0; i < w * 9; i++) {
+        const back = r() * r() * 34
+        const front = r() < 0.3
+        const x = -w / 2 - 50 + r() * (front || back > 12 ? w + 100 : w * ROAD.split + 48)
+        if (front && x > -w / 2 + w * ROAD.split - 2) continue
+        trees.push({
+            h: 0.5 + r() * 0.7,
+            kind: 'tuft',
+            near: false,
+            x,
+            y: -0.3,
+            z: front ? ROAD.d / 2 + 3 + back * 0.4 : -ROAD.d / 2 - 3.4 - back - (x > -w / 2 + w * ROAD.split ? 2 : 0)
+        })
     }
     return plantTrees(trees, materials, 7)
 }

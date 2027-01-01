@@ -1,6 +1,7 @@
 import YARDS from '../../../constants/dispatch/DroneYards.json'
 import { footprint } from './DroneBatchPlantUtility'
 import { dice } from './DroneShapeUtility'
+import { paintWear } from './DroneWearUtility'
 
 export const FONT = '"IBM Plex Sans Condensed", "IBM Plex Sans", Arial, sans-serif'
 const rad = Math.PI / 180
@@ -187,6 +188,21 @@ export function paintGround(code, longest, words = true) {
             c.arc(-2, 0, 11, 0, 7)
             c.fill()
         })
+    paintWear(c, Y, +code || 1)
+    // The dark under and round each machine, where the sun hardly gets
+    for (const part of Y.rig || []) {
+        const size = footprint(part)
+        if (!size || part[0] === 'loader') continue
+        const [x, y, w, d, a] = size
+        turned(c, x, y, a, () => {
+            c.save()
+            c.shadowColor = 'rgba(28,26,23,.6)'
+            c.shadowBlur = 1.8 * s
+            c.fillStyle = 'rgba(52,49,44,.5)'
+            c.fillRect(-w / 2, -d / 2, w, d)
+            c.restore()
+        })
+    }
     for (const [x, y, w, d, a] of Y.bld || [])
         turned(c, x, y, a, () => {
             c.save()
