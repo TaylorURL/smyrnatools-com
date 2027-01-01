@@ -168,6 +168,8 @@ module.exports = {
     },
     plugins: [
         // `mouse:` is for a computer with a mouse or trackpad, where scroll bars take up room.
-        ({ addVariant }) => addVariant('mouse', '@media (hover: hover) and (pointer: fine)')
+        ({ addVariant }) => addVariant('mouse', '@media (hover: hover) and (pointer: fine)'),
+        // `touch:` is for a phone or tablet, where a control has to be big enough for a finger.
+        ({ addVariant }) => addVariant('touch', '@media (pointer: coarse)')
     ]
 }

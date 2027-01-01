@@ -47,6 +47,7 @@ export default function useDroneRotation(codes, enabled = true) {
     const own = useOwnPlant(enabled)
     const key = codes.join(',')
     const [spot, setSpot] = useState(null)
+    const [held, hold] = useState(false)
 
     const change = useCallback((changes) => {
         setSaved((held) => {
@@ -94,17 +95,20 @@ export default function useDroneRotation(codes, enabled = true) {
     )
 
     useEffect(() => {
-        if (!enabled || !playing) return undefined
+        // The next plant waits while someone has hold of this one, and then for its full time
+        if (!enabled || !playing || held) return undefined
         const id = setInterval(() => {
             if (!document.hidden) turn(1)
         }, saved.seconds * 1000)
         return () => clearInterval(id)
-    }, [enabled, playing, saved.seconds, turn])
+    }, [enabled, held, playing, saved.seconds, turn])
 
     return {
         change,
         code,
         go,
+        held,
+        hold,
         home,
         move,
         moving,

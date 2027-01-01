@@ -14,7 +14,7 @@ const SCENE_TINT = { red: 'bg-status-danger/30', yellow: 'bg-warning/30' }
  *  plant's row on the Live tab does. `view` comes
  *  from `useDroneRotation`. */
 export default function DispatchDroneModel({ board, inPage = false, view }) {
-    const { code, go, next, saved } = view
+    const { code, go, hold, next, saved } = view
     const { rows, trucks } = board
     const spots = board.feed?.truck_spots
     const [truckId, setTruckId] = useState(null)
@@ -37,13 +37,14 @@ export default function DispatchDroneModel({ board, inPage = false, view }) {
         plants.flatMap(({ road, yard }) => [...yard, ...road]).find(({ truck }) => truck.samsara_id === truckId)
     return (
         <div className="absolute inset-0 flex flex-col">
-            <div className="relative min-h-0 flex-1 max-md:mt-[37px]">
+            <div className="relative min-h-0 flex-1 max-md:mt-[45px]">
                 <DispatchDroneStage
                     camera={saved.camera}
                     code={code}
                     inPage={inPage}
                     next={next}
                     now={board.now}
+                    onHold={hold}
                     onPlant={go}
                     onTruck={setTruckId}
                     plants={plants}
@@ -55,6 +56,7 @@ export default function DispatchDroneModel({ board, inPage = false, view }) {
                     camera={saved.camera}
                     code={code}
                     now={board.now}
+                    onHold={hold}
                     onTruck={setTruckId}
                     plants={plants}
                 />
@@ -63,7 +65,7 @@ export default function DispatchDroneModel({ board, inPage = false, view }) {
             <DispatchDroneControls
                 plants={board.orderedPlants}
                 view={view}
-                className="!absolute left-3 top-3 w-80 max-md:left-0 max-md:top-0 max-md:w-full max-md:rounded-none max-md:border-x-0 max-md:border-t-0"
+                className="!absolute left-3 top-3 w-80 touch:w-96 max-md:left-0 max-md:top-0 max-md:w-full max-md:rounded-none max-md:border-x-0 max-md:border-t-0"
             />
             {picked && (
                 <DispatchDroneTruck

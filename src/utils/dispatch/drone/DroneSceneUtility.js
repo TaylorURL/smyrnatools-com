@@ -31,13 +31,19 @@ export class DroneScene extends DroneCanvas {
     idleCursor = 'grab'
     constructor(canvas, { inPage, ...options }) {
         super(canvas, { ...options, shadows: options.small ? 2048 : 4096 })
-        const { small } = options
         // Inside a longer page the wheel scrolls that page, and a pinch or Ctrl and the wheel zooms
         if (inPage)
             canvas.addEventListener('wheel', (event) => !event.ctrlKey && event.stopImmediatePropagation(), {
                 capture: true
             })
+        // The orbit controls are for a mouse, and fingers have their own
+        canvas.addEventListener(
+            'pointerdown',
+            (event) => event.pointerType === 'touch' && event.stopImmediatePropagation()
+        )
+        const { touchAction } = canvas.style
         this.controls = new OrbitControls(this.camera, canvas)
+        canvas.style.touchAction = touchAction
         Object.assign(this.controls, {
             dampingFactor: 0.08,
             enableDamping: true,
@@ -46,13 +52,8 @@ export class DroneScene extends DroneCanvas {
             rotateSpeed: 0.5,
             zoomSpeed: 0.7
         })
-        // On a phone one finger scrolls the page, and two turn the model.
-        if (small) {
-            this.controls.touches = { ONE: null, TWO: THREE.TOUCH.DOLLY_ROTATE }
-            canvas.style.touchAction = 'pan-y'
-        } else this.controls.enableZoom = true
-        this.controls.addEventListener('start', () => (this.holding = true))
-        this.controls.addEventListener('end', () => Object.assign(this, { holding: false, letGo: true }))
+        this.controls.addEventListener('start', () => this.hold(true))
+        this.controls.addEventListener('end', () => this.hold(false))
     }
 
     start(skin, sheet) {
@@ -251,8 +252,10 @@ export class DroneScene extends DroneCanvas {
         if (this.focus) this.surround(this.focus)
         for (const [key, { land }] of this.yards) if (land?.group) land.group.visible = key === this.focus
         this.controls.enablePan = !this.focus
-        if (this.looking !== this.focus)
-            Object.assign(this, { clock: 0, holding: false, letGo: false, own: untouched() })
+        if (this.looking !== this.focus) {
+            this.hold(false)
+            Object.assign(this, { clock: 0, letGo: false, own: untouched() })
+        }
         Object.assign(this, { looking: this.focus, snap: true })
     }
 
@@ -264,6 +267,64 @@ export class DroneScene extends DroneCanvas {
             if (at && Math.abs(at.x - px) < (plan.w / 2) * s && Math.abs(at.z - pz) < (plan.d / 2) * s)
                 return { plant: code }
         return null
+    }
+
+    /** One finger turns the camera round what it looks at, and leans it. */
+    drag(dx, dy) {
+        if (!this.standing) return
+        // All the way across is half way round
+        const turned = Math.PI / Math.max(this.canvas.clientWidth, this.canvas.clientHeight)
+        const at = this.standpoint()
+        at.theta -= dx * turned
+        at.phi -= dy * turned
+        this.stand(at)
+    }
+
+    /** Two fingers zoom, turn and move it all at once, the ground staying under them. */
+    pinch({ at: now, from, scale, twist }) {
+        if (!this.standing) return
+        const held = this.groundAt(from)
+        const at = this.standpoint()
+        at.radius /= scale
+        at.theta += twist
+        this.stand(at, false)
+        const moved = held && this.groundAt(now)
+        if (moved) this.controls.target.add(held.sub(moved).clampLength(0, at.radius))
+        this.stand(at)
+    }
+
+    /** Where the camera is from what it looks at. */
+    standpoint() {
+        return new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target))
+    }
+
+    /** Puts the camera at `at` from what it looks at, as near, far and low as it may go, and `bounded` to the property. */
+    stand(at, bounded = true) {
+        const { maxDistance, maxPolarAngle, minDistance, minPolarAngle, target } = this.controls
+        at.phi = THREE.MathUtils.clamp(at.phi, minPolarAngle, maxPolarAngle)
+        at.radius = THREE.MathUtils.clamp(at.radius, minDistance, maxDistance)
+        if (bounded) {
+            const view = this.view(this.focus ? at.theta - this.view(0).az : 0)
+            const pan = this.within(target.clone().sub(view.target), at.radius / view.dist)
+            target.copy(view.target).add(pan)
+        }
+        this.camera.position.setFromSpherical(at).add(target)
+        this.camera.lookAt(target)
+        this.camera.updateMatrixWorld()
+    }
+
+    /** How far to the side of its own path the camera may look: the nearer it is, the further, and never off the land. */
+    within(pan, zoom) {
+        const { d, w } = this.focus ? this.yards.get(this.focus).plan : this.grid
+        const room = this.focus ? Math.max(0, 1 - zoom) : 1
+        return pan.set(clamp(pan.x, (w / 2) * room), 0, clamp(pan.z, (d / 2) * room))
+    }
+
+    /** The ground under a point on the canvas, or null when that is sky. */
+    groundAt({ x, y }) {
+        const { clientHeight, clientWidth } = this.canvas
+        this.ray.setFromCamera(new THREE.Vector2((x / clientWidth) * 2 - 1, 1 - (y / clientHeight) * 2), this.camera)
+        return this.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3())
     }
 
     fly(time, dt) {
@@ -281,7 +342,7 @@ export class DroneScene extends DroneCanvas {
     steer(dt) {
         const { target } = this.controls
         if (this.holding) {
-            const { d, w } = this.focus ? { d: 0, w: 0 } : this.grid
+            const { d, w } = this.grid
             if (!this.focus) target.set(clamp(target.x, w / 2), 0, clamp(target.z, d / 2))
             this.controls.update(dt)
             return
@@ -290,12 +351,12 @@ export class DroneScene extends DroneCanvas {
             this.path = this.motion
             this.clock += dt
         }
-        const at = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(target))
+        const at = this.standpoint()
         if (this.letGo) {
             const az = at.theta - this.view(0).az
             const view = this.view(az)
-            const pan = this.focus ? new THREE.Vector3() : target.clone().sub(view.target)
-            this.own = { az, pan, pol: at.phi - view.pol, zoom: at.radius / view.dist }
+            const zoom = at.radius / view.dist
+            this.own = { az, pan: this.within(target.clone().sub(view.target), zoom), pol: at.phi - view.pol, zoom }
             this.letGo = false
         }
         const { own } = this

@@ -6,6 +6,7 @@ import { placeLabels } from './DroneLabelUtility'
 import { HAZE } from './DroneLandUtility'
 import { StageEffects } from './DroneStageUtility'
 import { skyLight } from './DroneSurfaceUtility'
+import { DroneTouch } from './DroneTouchUtility'
 import { droneMaterials, truckPaint } from './DroneTruckPaintUtility'
 
 /** What a slower computer draws with, a step at a time: how sharp, and how many frames share one set of shadows. */
@@ -15,6 +16,8 @@ const EASE = [
     { ratio: 0.8, shadows: 6 }
 ]
 const SLOW = 1 / 26
+/** How far from a truck a fingertip can land and still pick it, in pixels. */
+const FINGERTIP = 14
 const LIGHT = { day: ['#fff0da', 3.1, 0.62], night: ['#b9cdf2', 1.25, 0.24] }
 
 /** What the yard's scene and the road's scene share: the light, the land, the trucks, their labels and the frame loop.
@@ -24,13 +27,14 @@ export class DroneCanvas {
     labels = new Map()
     motion = 'sweep'
     level = 0
+    holding = false
     slow = 0
     count = 0
     seen = true
     /** Seconds on show, for what stirs by itself. */
     wind = { value: 0 }
-    constructor(canvas, { onPick, reduced, shadows, small }) {
-        Object.assign(this, { canvas, onPick, reduced, small })
+    constructor(canvas, { onHold, onPick, reduced, shadows, small }) {
+        Object.assign(this, { canvas, onHold, onPick, reduced, small })
         this.renderer = new THREE.WebGLRenderer({
             alpha: true,
             antialias: true,
@@ -74,11 +78,30 @@ export class DroneCanvas {
     }
 
     listen() {
+        // A second finger, or the page taking the first to scroll, means it was never a tap
         let down = null
-        this.canvas.addEventListener('pointerdown', (event) => (down = event))
+        const fingers = new Set()
+        this.canvas.addEventListener('pointerdown', (event) => {
+            fingers.add(event.pointerId)
+            down = fingers.size === 1 ? event : null
+        })
+        this.canvas.addEventListener('pointercancel', (event) => {
+            fingers.delete(event.pointerId)
+            down = null
+        })
         this.canvas.addEventListener('pointerup', (event) => {
-            const moved = down && Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY)
-            if (moved !== null && moved < 6) this.onPick(this.under(event))
+            fingers.delete(event.pointerId)
+            if (!down) return
+            const touch = event.pointerType === 'touch'
+            const moved = Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY)
+            if (moved < (touch ? 10 : 6)) this.onPick(touch ? this.near(event) : this.under(event))
+            down = null
+        })
+        this.touch = new DroneTouch(this.canvas, {
+            drag: (dx, dy) => this.drag(dx, dy),
+            end: () => this.hold(false),
+            pinch: (moved) => this.pinch(moved),
+            start: () => this.hold(true)
         })
         this.canvas.addEventListener('pointermove', (event) => {
             if (event.pointerType === 'mouse' && !event.buttons)
@@ -130,6 +153,40 @@ export class DroneCanvas {
         this.aim(event)
         const truck = this.fleet.under(this.ray)
         return truck ? { truck } : null
+    }
+
+    /** What a fingertip means: what is right under it, the truck whose number it is on, or else the nearest within reach. */
+    near(event) {
+        const { clientX, clientY } = event
+        const found = this.under(event)
+        if (found) return found
+        for (const [key, el] of this.labels) {
+            const [kind, id] = key.split('|')
+            const box = +el.style.opacity ? el.firstElementChild?.getBoundingClientRect() : null
+            const on =
+                box &&
+                Math.abs(clientX - (box.left + box.right) / 2) < box.width / 2 + 6 &&
+                Math.abs(clientY - (box.top + box.bottom) / 2) < box.height / 2 + 6
+            if (on) return { [kind]: id }
+        }
+        for (const reach of [FINGERTIP / 2, FINGERTIP])
+            for (let i = 0; i < 8; i++) {
+                const a = (i / 4) * Math.PI
+                const beside = this.under({
+                    clientX: clientX + Math.cos(a) * reach,
+                    clientY: clientY + Math.sin(a) * reach
+                })
+                if (beside) return beside
+            }
+        return null
+    }
+
+    /** Someone has hold of the scene, or has let it go. */
+    hold(on) {
+        if (this.holding === on) return
+        this.holding = on
+        if (!on) this.letGo = true
+        this.onHold?.(on)
     }
 
     /** Fits the shadows to ground reaching `half` metres from the middle. */
@@ -184,6 +241,7 @@ export class DroneCanvas {
 
     stop() {
         this.stopped = true
+        this.hold(false)
         this.renderer.setAnimationLoop(null)
         this.field.material.map.dispose()
         this.scene.traverse((item) => item.geometry?.dispose())

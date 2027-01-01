@@ -42,6 +42,21 @@ describe('useDroneRotation', () => {
         expect(view.current).toMatchObject({ code: '405', playing: false })
     })
 
+    it('waits on a plant while someone has hold of it, then gives it its full time', async () => {
+        signIn('Dispatcher', '405')
+        const view = await open()
+        vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+        act(() => view.current.hold(true))
+        act(() => vi.advanceTimersByTime(60000))
+        expect(view.current.code).toBe('401')
+        act(() => view.current.hold(false))
+        act(() => vi.advanceTimersByTime(19000))
+        expect(view.current.code).toBe('401')
+        act(() => vi.advanceTimersByTime(1000))
+        expect(view.current.code).toBe('403')
+        vi.useRealTimers()
+    })
+
     it('keeps a chosen starting view over the role’s own', async () => {
         localStorage.setItem('dispatch.drone', JSON.stringify({ open: 'all' }))
         signIn('Plant Manager', '405')

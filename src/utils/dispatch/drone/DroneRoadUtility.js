@@ -19,6 +19,9 @@ const LEAN = 1
 const TALL = 8
 /** Every truck on the road is on the one road, whichever plant it is from. */
 const HERE = 'road'
+/** The nearest two fingers can bring the road, against all of it in view. */
+const NEAREST = 0.22
+const untouched = () => ({ x: 0, z: 0, zoom: 1 })
 
 /** Every place on a road `w` metres wide, with `gap` metres between the trucks on site. Each lane fills from its front, then a second line beside it. */
 export function roadPlan(w, gap) {
@@ -64,6 +67,7 @@ export class RoadScene extends DroneCanvas {
     counts = {}
     done = 0
     grow = 0
+    own = untouched()
     constructor(canvas, options) {
         super(canvas, { ...options, shadows: options.small ? 1024 : 2048 })
         this.field.position.y = -0.3
@@ -125,7 +129,7 @@ export class RoadScene extends DroneCanvas {
     setTrucks({ code, done, trucks }) {
         const counts = {}
         for (const { stage } of trucks) counts[stage] = (counts[stage] || 0) + 1
-        if (code !== this.code) Object.assign(this, { grow: done, snap: true })
+        if (code !== this.code) Object.assign(this, { grow: done, own: untouched(), snap: true })
         Object.assign(this, { code, counts, done, trucks })
         if (!this.sized) return
         const { plan } = this.places.get(HERE) || {}
@@ -218,16 +222,52 @@ export class RoadScene extends DroneCanvas {
         ]
     }
 
+    /** Metres across a pixel of the canvas, `zoom` being how near the camera is. */
+    metres(zoom) {
+        const { dist } = frameGround(this.camera, this.places.get(HERE).plan.w, VIEW_D, 0, LEAN, TALL)
+        return (2 * Math.tan((this.camera.fov * Math.PI) / 360) * dist * zoom) / this.canvas.clientHeight
+    }
+
+    /** Looks at another part of the road, never past what is in view from all the way out. */
+    slide(x, z, zoom) {
+        const room = (1 - zoom) / 2
+        const within = (value, size) => Math.max(-size * room, Math.min(size * room, value))
+        this.own = { x: within(x, this.places.get(HERE).plan.w), z: within(z, VIEW_D), zoom }
+    }
+
+    /** One finger slides along the road once it is near. */
+    drag(dx, dy) {
+        if (!this.standing) return
+        const { x, z, zoom } = this.own
+        const size = this.metres(zoom)
+        this.slide(x - dx * size, z - (dy * size) / Math.cos(LEAN), zoom)
+    }
+
+    /** Two fingers bring the road nearer, and what is under them stays there. */
+    pinch({ at, from, scale }) {
+        if (!this.standing) return
+        const { clientHeight, clientWidth } = this.canvas
+        const { x, z, zoom } = this.own
+        const near = Math.max(NEAREST, Math.min(1, zoom / scale))
+        const [before, after] = [this.metres(zoom), this.metres(near)]
+        const across = (from.x - clientWidth / 2) * before - (at.x - clientWidth / 2) * after
+        const down = (from.y - clientHeight / 2) * before - (at.y - clientHeight / 2) * after
+        this.slide(x + across, z + down / Math.cos(LEAN), near)
+    }
+
     /** Looks down the road from in front, leaning a little from side to side. */
     fly(time) {
         const { plan } = this.places.get(HERE)
         const swing = this.reduced || this.motion === 'still' ? 0 : 0.045 * Math.sin(time / 9000)
         const view = frameGround(this.camera, plan.w, VIEW_D, swing, LEAN, TALL)
-        this.camera.position.setFromSphericalCoords(view.dist, view.pol, view.az).add(view.target)
+        const { x, z, zoom } = this.own
+        view.target.x += x
+        view.target.z += z
+        this.camera.position.setFromSphericalCoords(view.dist * zoom, view.pol, view.az).add(view.target)
         this.camera.lookAt(view.target)
-        Object.assign(this.camera, { far: view.dist * 4 + 800, near: view.dist * 0.3 })
+        Object.assign(this.camera, { far: view.dist * 4 + 800, near: view.dist * zoom * 0.3 })
         this.camera.updateProjectionMatrix()
-        Object.assign(this.scene.fog, { far: view.dist * 2.6, near: view.dist * 1.15 })
+        Object.assign(this.scene.fog, { far: view.dist * (1.6 + zoom), near: view.dist * (0.15 + zoom) })
         this.snap = false
     }
 

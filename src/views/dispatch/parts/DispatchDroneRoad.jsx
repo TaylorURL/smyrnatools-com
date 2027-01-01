@@ -6,8 +6,9 @@ import DispatchDroneTag from './DispatchDroneTag'
 
 /** The trucks out of the yard in a scene of their own: To Job, Internal Transit, To Plant and On Site, for the plant in
  *  the model above it or for every plant at once. */
-export default function DispatchDroneRoad({ camera, code, now, onTruck, plants }) {
+export default function DispatchDroneRoad({ camera, code, now, onHold, onTruck, plants }) {
     const { boxRef, canvasRef, label, sceneRef, state } = useDroneCanvas(RoadScene, {
+        onHold,
         onPick: (pick) => onTruck(pick?.truck || null)
     })
     const shown = plants.filter((plant) => !code || plant.code === code)
@@ -28,7 +29,7 @@ export default function DispatchDroneRoad({ camera, code, now, onTruck, plants }
     if (state === 'failed') return null
     return (
         <div ref={boxRef} className="absolute inset-0 overflow-hidden bg-bg-tertiary">
-            <canvas ref={canvasRef} className="block h-full w-full" aria-hidden="true" />
+            <canvas ref={canvasRef} className="block h-full w-full select-none" aria-hidden="true" />
             {state === 'ready' && (
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
                     {items
