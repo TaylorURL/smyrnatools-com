@@ -37,7 +37,7 @@ export class DroneCanvas {
         })
         this.renderer.toneMapping = THREE.NeutralToneMapping
         this.renderer.shadowMap.enabled = true
-        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
+        this.renderer.shadowMap.type = THREE.PCFShadowMap
         this.scene = new THREE.Scene()
         const room = new THREE.PMREMGenerator(this.renderer)
         this.scene.environment = room.fromScene(new RoomEnvironment(), 0.03).texture
