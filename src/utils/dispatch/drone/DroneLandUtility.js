@@ -4,7 +4,7 @@ import { neighborBuilding } from './DroneBuildingUtility'
 import { breather, dice, Kit } from './DroneShapeUtility'
 import { groundSurface } from './DroneSurfaceUtility'
 import { plantTrees } from './DroneTreeUtility'
-import { barge, hooks, pylon, streetPole, vehicle, wires } from './DroneVehicleUtility'
+import { barge, hooks, pylon, vehicle, wires } from './DroneVehicleUtility'
 
 /** How far the land round a plant runs each way from its middle, in metres. */
 export const LAND = 450
@@ -96,31 +96,6 @@ function pave(k, roads) {
     })
 }
 
-/** Poles and their wires along the widest two-way road or two, clear of the yard and the other roads. */
-function poles(k, roads, clear) {
-    const lines = roads.filter(([, kind]) => kind === ROAD.both).slice(0, 3)
-    for (const [wide, , ...flat] of lines) {
-        const { length, spot } = follow(pairs(flat))
-        let last = null
-        for (let d = 14, n = 0; d < length - 8; d += 42, n++) {
-            const [x, y, a] = spot(d, wide / 2 + 3.4)
-            if (Math.abs(x) > LAND - 20 || Math.abs(y) > LAND - 20 || !clear(x, y)) {
-                last = null
-                continue
-            }
-            const deg = (a * 180) / Math.PI
-            streetPole(k, [x, y, deg], 10.5, n % 4 === 1)
-            const ends = [-1.05, 0, 1.05].map((s) => [x + Math.sin(a) * s, y - Math.cos(a) * s, 10.2])
-            if (last)
-                wires(
-                    k,
-                    ends.map((end, i) => [last[i], end])
-                )
-            last = ends
-        }
-    }
-}
-
 /** Towers in a line, each turned across it, with the wires between them and on past the land's edge. */
 function powerLine(k, towers) {
     if (!towers.length) return
@@ -157,70 +132,7 @@ function track(k, flat) {
     }
 }
 
-const TRAFFIC = [
-    [4.6, '#eceded'],
-    [4.6, '#33373c'],
-    [5.9, '#8c1c22'],
-    [5.9, '#b9bec3'],
-    [4.6, '#3c536f'],
-    [17, '#e9e9e6'],
-    [9, '#c9c4b6']
-]
-/** Cars and lorries that pass on the roads round a yard. Gives a function that moves them on by `dt` seconds. */
-function passing(group, roads, plan, materials, most) {
-    const lanes = roads.flatMap(([wide, kind, ...flat]) => {
-        if (kind > ROAD.oneWay) return []
-        const points = pairs(flat)
-        const side = wide / 4
-        if (kind === ROAD.oneWay) return [-side, side].map((s) => ({ ...follow(points), fast: 24, side: s }))
-        return [points, [...points].reverse()].map((way) => ({ ...follow(way), fast: 15, side }))
-    })
-    const total = lanes.reduce((sum, { length }) => sum + length, 0)
-    const count = Math.min(most, Math.round(total / 75))
-    if (!count) return () => {}
-    const cars = []
-    for (const lane of lanes) {
-        const n = Math.round((count * lane.length) / total)
-        for (let i = 0; i < n; i++)
-            cars.push({
-                d: ((i + 0.3 + 0.5 * Math.sin(i * 9)) / n) * lane.length,
-                lane,
-                make: cars.length % TRAFFIC.length
-            })
-    }
-    const sets = TRAFFIC.map(([len, color], make) => {
-        const mine = cars.filter((one) => one.make === make)
-        const k = new Kit()
-        vehicle(k, [make, 3, 0], len, color)
-        const meshes = Object.entries(k.done()).map(([name, shape]) => {
-            const mesh = new THREE.InstancedMesh(shape, materials[name], Math.max(1, mine.length))
-            Object.assign(mesh, { castShadow: true, count: mine.length, frustumCulled: false })
-            group.add(mesh)
-            return mesh
-        })
-        return { make, meshes, mine }
-    })
-    const m = new THREE.Matrix4()
-    const set = new THREE.Matrix4()
-    return (dt) => {
-        for (const { make, meshes, mine } of sets) {
-            mine.forEach((one, i) => {
-                const { fast, length, side, spot } = one.lane
-                one.d = (one.d + fast * dt) % length
-                const [x, y, a] = spot(one.d, side)
-                const { x: px, z } = plan.P(x, y)
-                // Its own model sits a little off the middle, where it was made
-                m.makeRotationY(a)
-                    .setPosition(px, LOW, z)
-                    .multiply(set.makeTranslation(-make, 0, 3))
-                for (const mesh of meshes) mesh.setMatrixAt(i, m)
-            })
-            for (const mesh of meshes) mesh.instanceMatrix.needsUpdate = true
-        }
-    }
-}
-
-/** Trees thinned evenly to `most`, keeping every one near the yard, with low growth along the edge of the woods. */
+/** Trees thinned evenly to `most`, keeping every one near the yard. */
 function woods({ pine, tree }, plan, [x0, x1, y0, y1], most, seed) {
     const r = dice(seed)
     const all = []
@@ -234,19 +146,11 @@ function woods({ pine, tree }, plan, [x0, x1, y0, y1], most, seed) {
     const rest = all.filter(({ off }) => off >= NEAR)
     const keep = Math.min(1, Math.max(0, most - close.length) / (rest.length || 1))
     const kept = [...close, ...rest.filter(() => r() < keep)]
-    const under = close
-        .filter(({ h }) => h > 5 && r() < 0.45)
-        .map(({ off, x, y }) => ({
-            h: 1.2 + r() * 1.4,
-            kind: 'bush',
-            off,
-            x: x + (r() - 0.5) * 7,
-            y: y + (r() - 0.5) * 7
-        }))
-    return [...kept, ...under].map(({ h, kind, off, x, y }) => ({ ...plan.P(x, y), h, kind, near: off < NEAR, y: LOW }))
+    return kept.map(({ h, kind, off, x, y }) => ({ ...plan.P(x, y), h, kind, near: off < NEAR, y: LOW }))
 }
 
-/** The real ground, water, trees, buildings and roads round one plant, placed in its model's own metres. `view` is the
+/** The real ground, water, trees, buildings and roads round one plant, placed in its model's own metres. Only what its
+ *  photo or height survey shows is drawn. `view` is the
  *  yard's own edges, and `small` draws fewer things. */
 export async function buildLand(code, plan, materials, view, small) {
     const land = await read(code)
@@ -264,8 +168,6 @@ export async function buildLand(code, plan, materials, view, small) {
     ground.receiveShadow = true
     group.add(ground)
 
-    const [x0, x1, y0, y1] = view
-    const inYard = (x, y, room = 0) => x > x0 - room && x < x1 + room && y > y0 - room && y < y1 + room
     const kit = new Kit()
     const rest = breather()
     for (const one of land.box) {
@@ -279,10 +181,6 @@ export async function buildLand(code, plan, materials, view, small) {
     pave(kit, land.road)
     for (const one of land.ship) barge(kit, one)
     powerLine(kit, land.tower)
-    const near = ([w, d]) => Math.hypot(w, d) / 2
-    const clear = (x, y) =>
-        !inYard(x, y, 4) && !land.box.some(([bx, by, w, d]) => Math.hypot(x - bx, y - by) < near([w, d]) * 0.8)
-    poles(kit, land.road, clear)
     await rest()
     for (const [, kind, ...flat] of land.road) if (kind === ROAD.rails) track(kit, flat)
     for (const [name, shape] of Object.entries(kit.done())) {
@@ -296,8 +194,6 @@ export async function buildLand(code, plan, materials, view, small) {
     await rest()
     group.add(plantTrees(woods(land, plan, view, small ? 900 : 4600, +code || 1), materials, +code || 1))
     await rest()
-    const move = passing(group, land.road, plan, materials, small ? 14 : 34)
-    move(0)
     const drop = () => {
         map.dispose()
         mask.dispose()
@@ -307,7 +203,7 @@ export async function buildLand(code, plan, materials, view, small) {
             else item.geometry?.dispose()
         })
     }
-    return { drop, group, move }
+    return { drop, group }
 }
 
 /** Sets the haze so the land is gone into it before it ends, from wherever the camera is. */
