@@ -393,7 +393,6 @@ export class DroneScene extends DroneCanvas {
         const beat = this.reduced ? 0.6 : 0.5 - 0.5 * Math.cos((time / 1000) * Math.PI)
         for (const [code, yard] of this.yards) {
             if (!yard.group?.visible) continue
-            if (!this.reduced) yard.land?.move?.(dt)
             yard.rim.opacity = yard.flash ? 0.45 + beat * 0.55 : 0
             yard.film.opacity = yard.flash && !this.focus ? beat * 0.45 : 0
             if (yard.flash)
