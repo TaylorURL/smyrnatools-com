@@ -1,30 +1,67 @@
 // @ts-ignore
-import { DEFAULT_FROM_NAME } from '../constants/EmailConstants.ts'
-// @ts-ignore
-import { envOrDefault } from '../utils/AuthUtility.ts'
+import { DEFAULT_FROM_EMAIL, DEFAULT_FROM_NAME } from '../constants/EmailConstants.ts'
 // @ts-ignore
 import { errorResponse, jsonResponse } from '../utils/CORSUtility.ts'
 // @ts-ignore
 import { filterRecipients, getDebugWhitelist, normalizeRecipients } from '../utils/EmailRecipientUtility.ts'
 
-const MAILERSEND_API_URL = 'https://api.mailersend.com/v1/email'
+const RESEND_API_URL = 'https://api.resend.com/emails'
 
-/** What MailerSend did with an email it answered 2xx for. It accepts an email it will not send too: with an
- *  `x-send-paused` header while the account is paused, or with a warning when every recipient is suppressed. */
-async function readAcceptance(response: Response): Promise<{ held: string | null; messageId: string | null }> {
-    const messageId = response.headers.get('x-message-id')
-    if (response.headers.get('x-send-paused') === 'true') {
-        return { held: 'MailerSend has paused sending for this account', messageId }
-    }
-    const body = await response.json().catch(() => null)
-    const suppressed = (body?.warnings ?? []).find((w: any) => w?.type === 'ALL_SUPPRESSED')
-    if (!suppressed) return { held: null, messageId }
-    const reasons = (suppressed.recipients ?? []).flatMap((r: any) => r?.reasons ?? [])
-    return { held: `MailerSend is not sending to this address: ${[...new Set(reasons)].join(', ')}`, messageId }
+type Recipient = { email: string; name?: string }
+type EmailMessage = {
+    subject: string
+    html: string
+    text?: string
+    fromName?: string
+    to: Recipient[]
+    cc?: Recipient[]
+    bcc?: Recipient[]
+    attachments?: Array<{ content: string; filename: string }>
+}
+type EmailOutcome = { sent: boolean; messageId?: string; reason?: string; status?: number }
+
+/** An address as Resend takes it. The name is quoted, so a comma in it can't split the address in two. */
+function formatAddress({ email, name }: Recipient): string {
+    const safeName = name?.replace(/["\\\r\n<>]/g, '').trim()
+    return safeName ? `"${safeName}" <${email}>` : email
 }
 
-/** Sends one email through MailerSend, removing addresses repeated across to, cc and bcc, which
- *  MailerSend rejects. */
+/** Posts one email to Resend. Never throws: a refusal or a network fault comes back as `sent: false`.
+ *  The sending address is fixed, because the key could send as anyone at that domain. */
+export async function postEmail(message: EmailMessage): Promise<EmailOutcome> {
+    const { subject, html, text, fromName, to, cc, bcc, attachments } = message
+    const apiKey = Deno.env.get('RESEND_API_KEY')
+    if (!apiKey) return { sent: false, reason: 'Email service not configured' }
+    try {
+        const response = await fetch(RESEND_API_URL, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                from: formatAddress({ email: DEFAULT_FROM_EMAIL, name: fromName || DEFAULT_FROM_NAME }),
+                to: to.map(formatAddress),
+                subject,
+                html,
+                ...(text ? { text } : {}),
+                ...(cc?.length ? { cc: cc.map(formatAddress) } : {}),
+                ...(bcc?.length ? { bcc: bcc.map(formatAddress) } : {}),
+                ...(attachments?.length
+                    ? { attachments: attachments.map(({ content, filename }) => ({ content, filename })) }
+                    : {})
+            })
+        })
+        const body = await response.json().catch(() => null)
+        if (!response.ok) {
+            console.error(`Resend error (${response.status}):`, body?.name, body?.message)
+            return { sent: false, status: response.status, reason: body?.message || `Resend ${response.status}` }
+        }
+        return { sent: true, messageId: body?.id }
+    } catch (error) {
+        console.error('Resend could not be reached:', error)
+        return { sent: false, reason: 'Resend could not be reached' }
+    }
+}
+
+/** Sends one email, removing addresses repeated across to, cc and bcc so nobody gets it twice. */
 export async function sendEmail({
     subject,
     html,
@@ -44,18 +81,9 @@ export async function sendEmail({
     debugMode?: boolean
     attachments?: Array<{ content: string; filename: string; disposition?: string }>
 }): Promise<{ success: boolean; sent: boolean; reason?: string; recipients?: Record<string, number> }> {
-    const mailerSendToken = Deno.env.get('MAILERSEND_API_TOKEN')
-    const fromEmail = Deno.env.get('MAILERSEND_FROM_EMAIL')
-    if (!mailerSendToken || !fromEmail) return { success: false, sent: false, reason: 'Email service not configured' }
-
-    const sender = {
-        email: fromEmail,
-        name: envOrDefault('MAILERSEND_FROM_NAME', DEFAULT_FROM_NAME)
-    }
-
     // Debug redirect is handled upstream (notify-report-submitted) — no filtering here.
 
-    // Deduplicate within and across all recipient lists (MailerSend rejects any duplicates)
+    // Deduplicate within and across all recipient lists
     const dedup = (list: Array<{ email: string; name?: string }>, seen: Set<string>) =>
         list.filter((r) => {
             const key = r.email.toLowerCase()
@@ -76,55 +104,27 @@ export async function sendEmail({
         }
     }
 
-    const payload: Record<string, unknown> = {
-        from: sender,
-        to: toList,
+    const { sent, reason } = await postEmail({
         subject,
         html,
-        ...(text ? { text } : {}),
-        ...(ccList.length > 0 ? { cc: ccList } : {}),
-        ...(bccList.length > 0 ? { bcc: bccList } : {}),
-        ...(attachments.length > 0 ? { attachments } : {})
-    }
-
-    const response = await fetch(MAILERSEND_API_URL, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${mailerSendToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        text,
+        to: toList,
+        cc: ccList,
+        bcc: bccList,
+        attachments
     })
-
-    if (!response.ok) {
-        const errorBody = await response.text().catch(() => 'Unknown error')
-        console.error(`MailerSend error (${response.status}):`, errorBody)
-        return { success: false, sent: false, reason: `MailerSend ${response.status}` }
-    }
-    const { held, messageId } = await readAcceptance(response)
-    if (held) {
-        console.error(`MailerSend held email ${messageId}: ${held}`)
-        return { success: false, sent: false, reason: held }
-    }
+    if (!sent) return { success: false, sent: false, reason }
 
     return { success: true, sent: true, recipients: { to: toList.length, cc: ccList.length, bcc: bccList.length } }
 }
 
-/** POST /email-service/send: body { subject, html, text?, from?, to, cc?, bcc?, debug? }. */
+/** POST /email-service/send: body { subject, html, text?, from?: { name }, to, cc?, bcc?, debug? }. */
 export async function handleSendEmail(req: Request, headers: Record<string, string>): Promise<Response> {
     const body = await req.json().catch(() => null)
     if (!body) return errorResponse('Invalid request body', headers, 400)
 
     const { subject, html, text, from, to, cc, bcc, debug } = body
     if (!subject || !html) return errorResponse('subject and html are required', headers, 400)
-
-    const mailerSendToken = Deno.env.get('MAILERSEND_API_TOKEN')
-    const defaultFromEmail = Deno.env.get('MAILERSEND_FROM_EMAIL')
-    if (!mailerSendToken || !defaultFromEmail) {
-        return errorResponse('Email service is not configured', headers, 500)
-    }
-
-    const sender = {
-        email: from?.email || defaultFromEmail,
-        name: from?.name || envOrDefault('MAILERSEND_FROM_NAME', DEFAULT_FROM_NAME)
-    }
 
     let toList = normalizeRecipients(to)
     let ccList = normalizeRecipients(cc)
@@ -152,46 +152,26 @@ export async function handleSendEmail(req: Request, headers: Record<string, stri
         )
     }
 
-    const payload: Record<string, unknown> = {
-        from: sender,
-        to: toList,
+    const { sent, messageId, reason, status } = await postEmail({
         subject,
         html,
-        ...(text ? { text } : {}),
-        ...(ccList.length > 0 ? { cc: ccList } : {}),
-        ...(bccList.length > 0 ? { bcc: bccList } : {})
-    }
+        text,
+        fromName: from?.name,
+        to: toList,
+        cc: ccList,
+        bcc: bccList
+    })
+    if (!sent) return errorResponse('Failed to send email', headers, 502, { reason, mailerStatus: status })
 
-    try {
-        const response = await fetch(MAILERSEND_API_URL, {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${mailerSendToken}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        })
-
-        if (!response.ok) {
-            const errorBody = await response.text().catch(() => 'Unknown error')
-            console.error(`MailerSend error (${response.status}):`, errorBody)
-            return errorResponse('Failed to send email', headers, 502, { mailerStatus: response.status })
-        }
-        const { held, messageId } = await readAcceptance(response)
-        if (held) {
-            console.error(`MailerSend held email ${messageId}: ${held}`)
-            return jsonResponse({ success: false, sent: false, reason: held, messageId }, headers, 200)
-        }
-
-        return jsonResponse(
-            {
-                success: true,
-                sent: true,
-                messageId,
-                recipients: { to: toList.length, cc: ccList.length, bcc: bccList.length },
-                debug: debugMode
-            },
-            headers
-        )
-    } catch (err) {
-        console.error('Email send failed:', err)
-        return errorResponse('Email delivery failed', headers, 502)
-    }
+    return jsonResponse(
+        {
+            success: true,
+            sent: true,
+            messageId,
+            recipients: { to: toList.length, cc: ccList.length, bcc: bccList.length },
+            debug: debugMode
+        },
+        headers,
+        200
+    )
 }

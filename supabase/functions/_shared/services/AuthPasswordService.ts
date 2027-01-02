@@ -19,12 +19,12 @@ import { buildForgotPasswordEmail } from '../utils/ForgotPasswordEmailUtility.js
 // @ts-ignore
 import { getRateLimitKey, isRateLimited } from './AuthRateLimitService.ts'
 // @ts-ignore
+import { postEmail } from './EmailDeliveryService.ts'
+// @ts-ignore
 import { requireAuthenticated } from './SessionAuthService.ts'
 
 const ELEVATED_WEIGHT_THRESHOLD = 75
-const MAILERSEND_API_URL = 'https://api.mailersend.com/v1/email'
 const DEFAULT_FRONTEND_URL = 'https://smyrnatools.com'
-const DEFAULT_FROM_NAME = 'Smyrna Tools'
 const DEFAULT_LOGO_URL = 'https://smyrnatools.com/static/media/SmyrnaLogo.d7f873f3da1747602db3.png'
 const RESET_PASSWORD_MESSAGE = 'If an account exists for this email, a new password has been sent.'
 
@@ -114,7 +114,7 @@ export async function handleResetPassword(
     if (await isRateLimited(getRateLimitKey(req, `reset:${trimmedEmail}`), supabase)) return genericResponse
     const { data: user, error: userErr } = await supabase
         .from(USERS_TABLE)
-        .select('id')
+        .select('id, password_hash, salt')
         .eq('email', trimmedEmail)
         .single()
     if (userErr || !user) return genericResponse
@@ -132,18 +132,6 @@ export async function handleResetPassword(
         })
         .eq('id', user.id)
     if (updateError) return genericResponse
-    // Invalidate all active sessions for this user after password reset
-    await supabase
-        .from(SESSIONS_TABLE)
-        .delete()
-        .eq('user_id', user.id)
-        .then(() => {})
-        .catch(() => {})
-
-    const mailerSendToken = Deno.env.get('MAILERSEND_API_TOKEN')
-    const fromEmail = Deno.env.get('MAILERSEND_FROM_EMAIL')
-    if (!mailerSendToken || !fromEmail) return genericResponse
-
     const loginUrl = `${envOrDefault('FRONTEND_URL', DEFAULT_FRONTEND_URL)}/login`
     const { subject, text, html } = buildForgotPasswordEmail({
         newPassword,
@@ -151,22 +139,25 @@ export async function handleResetPassword(
         theme: buildThemeConfig(),
         logoUrl: envOrDefault('LOGO_URL', DEFAULT_LOGO_URL)
     })
-    try {
-        const response = await fetch(MAILERSEND_API_URL, {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${mailerSendToken}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                from: { email: fromEmail, name: envOrDefault('MAILERSEND_FROM_NAME', DEFAULT_FROM_NAME) },
-                to: [{ email: trimmedEmail }],
-                subject,
-                text,
-                html
-            })
-        })
-        if (!response.ok) return genericResponse
-    } catch {
+    const { sent, reason } = await postEmail({ subject, text, html, to: [{ email: trimmedEmail }] })
+    if (!sent) {
+        // Nobody has the new password, so the old one goes back unless it was changed again meanwhile.
+        console.error('Password reset email not sent:', reason)
+        const { error: restoreError } = await supabase
+            .from(USERS_TABLE)
+            .update({ password_hash: user.password_hash, salt: user.salt, updated_at: nowISO() })
+            .eq('id', user.id)
+            .eq('password_hash', passwordHash)
+        if (restoreError) console.error('Old password not restored:', restoreError.message)
         return genericResponse
     }
+    // Invalidate all active sessions for this user after password reset
+    await supabase
+        .from(SESSIONS_TABLE)
+        .delete()
+        .eq('user_id', user.id)
+        .then(() => {})
+        .catch(() => {})
     return genericResponse
 }
 

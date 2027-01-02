@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
                     theme: buildThemeConfig(),
                     logoUrl: envOrDefault('LOGO_URL', DEFAULT_LOGO_URL),
                     frontendUrl: envOrDefault('FRONTEND_URL', DEFAULT_FRONTEND_URL),
-                    fromName: envOrDefault('MAILERSEND_FROM_NAME', DEFAULT_FROM_NAME)
+                    fromName: DEFAULT_FROM_NAME
                 },
                 headers
             )
