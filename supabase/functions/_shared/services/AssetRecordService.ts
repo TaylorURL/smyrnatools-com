@@ -1,7 +1,7 @@
 // @ts-ignore
 import { errorResponse, jsonResponse } from '../utils/CORSUtility.ts'
 // @ts-ignore
-import { normalizeYear, nowIso } from '../utils/AssetFieldUtility.ts'
+import { isSameColumnValue, normalizeYear, nowIso } from '../utils/AssetFieldUtility.ts'
 // @ts-ignore
 import { requireAuthenticated } from './SessionAuthService.ts'
 
@@ -60,6 +60,29 @@ export async function handleFetchNeedingService(
         },
         headers
     )
+}
+
+const LINKED_COLUMNS = ['assigned_operator', 'assigned_plant', 'assigned_tractor', 'shop_status', 'status']
+
+/** Saves only the columns that differ from `current`, so a save never puts back a value someone else has changed
+ *  in another column since `current` was read. An assignment, its plant and its status go together, so two saves at
+ *  once never leave an operator on an asset in the shop. */
+export async function saveChangedColumns(
+    supabase: any,
+    table: string,
+    id: string,
+    current: Record<string, any>,
+    next: Record<string, any>
+): Promise<{ data: any; error: any }> {
+    const isChanged = (column: string) => !isSameColumnValue(next[column], current[column])
+    const isAssignable = 'assigned_operator' in next || 'assigned_tractor' in next
+    const linked = isAssignable ? LINKED_COLUMNS.filter((column) => column in next) : []
+    const saveLinked = linked.some(isChanged)
+    const changed = Object.fromEntries(
+        Object.entries(next).filter(([column]) => (linked.includes(column) ? saveLinked : isChanged(column)))
+    )
+    if (!Object.keys(changed).length) return { data: current, error: null }
+    return await supabase.from(table).update(changed).eq('id', id).select().maybeSingle()
 }
 
 export async function handleVerify(

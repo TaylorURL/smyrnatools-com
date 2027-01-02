@@ -2,7 +2,8 @@ import React, { useState } from 'react'
 
 import Badge from '../../../components/badges/Badge'
 import { DIALOG_INPUT } from '../../../components/dialogs/Dialog'
-import { getNamespace, NAMESPACE_ICONS } from '../../../constants/roles/PermissionConstants'
+import { NAMESPACE_ICONS } from '../../../constants/roles/PermissionConstants'
+import { getNamespace } from '../../../utils/roles/PermissionUtility'
 import PermissionRow from './PermissionRow'
 
 const PASTE_STATUS_TIMEOUT_MS = 2000

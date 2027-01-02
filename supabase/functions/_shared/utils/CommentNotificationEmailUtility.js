@@ -1,15 +1,5 @@
-/** Email to Plant and District Managers when someone else comments on an asset at their plant.
- * @param {Object} options
- * @param {string} options.commenterName - Display name of the person who commented.
- * @param {string} options.commentText - The comment; cut to 500 characters with an ellipsis.
- * @param {string} options.assetType - Human-readable asset type (e.g. "Mixer", "Tractor").
- * @param {string} options.assetNumber - Asset identifier (unit number, etc.).
- * @param {string} options.plantCode - Plant code the asset is assigned to.
- * @param {string} [options.frontendUrl] - App URL for the CTA button.
- * @param {Object} [options.theme] - Theme color overrides.
- * @param {string} [options.logoUrl] - Logo image URL.
- * @returns {{subject: string, text: string, html: string}}
- */
+/** Email to Plant and District Managers when someone else comments on an asset at their plant. The comment is cut
+ *  to 500 characters. Returns `{ subject, text, html }`. */
 export function buildCommentNotificationEmail({
     commenterName,
     commentText,

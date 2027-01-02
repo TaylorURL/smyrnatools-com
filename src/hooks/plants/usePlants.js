@@ -2,10 +2,6 @@ import { useState } from 'react'
 
 import { Database } from '../../services/database/DatabaseService'
 
-/**
- * Loads the global plants list (full row data) used by the assignment cards
- * and the additional-plants chip strip.
- */
 export function usePlants() {
     const [plants, setPlants] = useState([])
     async function fetchPlants() {

@@ -27,7 +27,8 @@ export default function useAssetData({
     const [regionPlantCodes, setRegionPlantCodes] = useState(null)
     const [tractors, setTractors] = useState([])
 
-    // Refs keep the fetch functions stable when operators or the region change.
+    // Refs keep the fetch functions stable when operators or the region change. Each load also
+    // compares the region it started with, so a slow reply can't replace a newer region's list.
     const operatorsRef = useRef(operators)
     operatorsRef.current = operators
     const regionCodeRef = useRef(preferences.selectedRegion?.code)
@@ -46,11 +47,13 @@ export default function useAssetData({
             if (!itemsList?.length) return
             const ids = itemsList.map((p) => p.id).filter(Boolean)
             if (!ids.length) return
+            const regionCode = regionCodeRef.current
             try {
                 const [commentsCounts, issuesCounts] = await Promise.all([
                     service.fetchAllCommentsCounts(ids),
                     service.fetchAllIssuesCounts(ids)
                 ])
+                if (regionCodeRef.current !== regionCode) return
                 const mergeCounts = (prev) =>
                     prev.map((p) => ({
                         ...p,
@@ -73,8 +76,10 @@ export default function useAssetData({
             try {
                 const result = await config.verification.cleanupCheck(itemsToCheck, operatorsRef.current)
                 if (result.fixed > 0) {
-                    const codes = await PlantService.getAllowedPlantCodes(regionCodeRef.current)
+                    const regionCode = regionCodeRef.current
+                    const codes = await PlantService.getAllowedPlantCodes(regionCode)
                     const refreshed = config.fetchItems ? await config.fetchItems(codes) : await service.fetchAll(codes)
+                    if (regionCodeRef.current !== regionCode) return
                     setItems(refreshed)
                     if (config.hasVinSearch) setAllItems(refreshed)
                     loadDetailCounts(refreshed)
@@ -89,6 +94,7 @@ export default function useAssetData({
 
     const fetchAllItems = useCallback(
         async (codes) => {
+            const regionCode = regionCodeRef.current
             try {
                 const rawItems = config.fetchItems ? await config.fetchItems(codes) : await service.fetchAll(codes)
                 const list = Array.isArray(rawItems) ? rawItems : []
@@ -100,6 +106,7 @@ export default function useAssetData({
                         const refreshed = config.fetchItems
                             ? await config.fetchItems(codes)
                             : await service.fetchAll(codes)
+                        if (regionCodeRef.current !== regionCode) return
                         setItems(refreshed)
                         if (config.hasVinSearch) setAllItems(refreshed)
                         setItemsLoaded(true)
@@ -109,6 +116,7 @@ export default function useAssetData({
                     }
                 }
 
+                if (regionCodeRef.current !== regionCode) return
                 setItems(list)
                 if (config.hasVinSearch) setAllItems(list)
                 setItemsLoaded(true)
@@ -118,6 +126,7 @@ export default function useAssetData({
                 }
             } catch (error) {
                 console.error(`[ASSET VIEW] Error fetching ${config.pluralLabel}:`, error)
+                if (regionCodeRef.current !== regionCode) return
                 setItems([])
                 if (config.hasVinSearch) setAllItems([])
             }
@@ -158,18 +167,20 @@ export default function useAssetData({
     }, [config])
 
     const fetchPlants = useCallback(async (codes) => {
+        const regionCode = regionCodeRef.current
         try {
-            const regionCode = regionCodeRef.current
             if (regionCode) {
                 // Only the region's plant list includes districts, which the district filter needs.
                 const regionData = await PlantService.fetchRegionPlants(regionCode)
+                if (regionCodeRef.current !== regionCode) return
                 setPlants(Array.isArray(regionData) ? regionData : [])
             } else {
                 const data = await PlantService.fetchPlants(codes)
+                if (regionCodeRef.current !== regionCode) return
                 setPlants(Array.isArray(data) ? data : [])
             }
         } catch {
-            setPlants([])
+            if (regionCodeRef.current === regionCode) setPlants([])
         }
     }, [])
 
@@ -248,16 +259,18 @@ export default function useAssetData({
     // would reload on every filter change and pile up requests until some time out.
     useEffect(() => {
         async function fetchAllData() {
+            const regionCode = preferences.selectedRegion?.code
             setIsLoading(true)
             try {
-                const codes = await PlantService.getAllowedPlantCodes(preferences.selectedRegion?.code)
+                const codes = await PlantService.getAllowedPlantCodes(regionCode)
+                if (regionCodeRef.current !== regionCode) return
                 setRegionPlantCodes(codes)
                 const promises = [fetchAllItems(codes), fetchPlants(codes)]
                 if (config.hasOperatorAssignment) promises.push(fetchOperators())
                 if (config.hasTractorAssignment) promises.push(fetchTractors())
                 await Promise.all(promises)
             } finally {
-                setIsLoading(false)
+                if (regionCodeRef.current === regionCode) setIsLoading(false)
             }
         }
         fetchAllData()
@@ -299,12 +312,14 @@ export default function useAssetData({
     useEffect(() => {
         if (!config.hasVinSearch || !config.vinSearchFn) return
 
+        let cancelled = false
         async function searchByVin() {
             const normalizedSearch = searchText.trim().toLowerCase().replace(/\s+/g, '')
             if (normalizedSearch.length >= 17 && /^[a-z0-9]+$/i.test(normalizedSearch)) {
                 setIsLoading(true)
                 try {
                     const vinItems = await config.vinSearchFn(normalizedSearch)
+                    if (cancelled) return
                     const filtered = regionPlantCodes
                         ? vinItems.filter((m) =>
                               regionPlantCodes.has(
@@ -319,8 +334,9 @@ export default function useAssetData({
                 } catch {
                     // Leave the current list in place; an empty result would
                     // read as "no such VIN" rather than a failed lookup.
+                } finally {
+                    setIsLoading(false)
                 }
-                setIsLoading(false)
             } else {
                 setItems(allItems)
             }
@@ -330,6 +346,9 @@ export default function useAssetData({
             searchByVin()
         } else {
             setItems(allItems)
+        }
+        return () => {
+            cancelled = true
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [searchText, allItems, regionPlantCodes])

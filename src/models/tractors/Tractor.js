@@ -1,6 +1,5 @@
 import VerifiedUtility from '../../utils/verifications/VerifiedUtility'
 
-/** One tractor: maps columns to camelCase, with its blower and freight type. */
 export class Tractor {
     constructor(data = {}) {
         this.id = data.id ?? null

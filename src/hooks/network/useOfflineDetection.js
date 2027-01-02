@@ -1,17 +1,15 @@
 import { useEffect, useRef } from 'react'
 
-import { NetworkUtility } from '../../utils/network/NetworkUtility'
+import { NetworkService } from '../../services/network/NetworkService'
 
-/**
- * Detects offline state using periodic network checks with streak-based thresholds.
- * Uses different sensitivity on mobile vs desktop to reduce false positives.
- */
+/** Detects offline state using periodic network checks with streak-based thresholds.
+ *  Uses different sensitivity on mobile vs desktop to reduce false positives. */
 export function useOfflineDetection(setOfflineMode) {
     const onlineStreakRef = useRef(0)
     const offlineStreakRef = useRef(0)
     const offlineSinceRef = useRef(null)
     useEffect(() => {
-        const isMobile = NetworkUtility.isMobileDevice?.() || false
+        const isMobile = NetworkService.isMobileDevice?.() || false
         const OFFLINE_THRESHOLD = isMobile ? 4 : 2
         const ONLINE_THRESHOLD = isMobile ? 2 : 3
         const MIN_OFFLINE_MS = isMobile ? 20000 : 10000
@@ -36,7 +34,7 @@ export function useOfflineDetection(setOfflineMode) {
             }
         }
         const check = async () => {
-            const ok = await NetworkUtility.checkConnection()
+            const ok = await NetworkService.checkConnection()
             if (!cancelled) evalStatus(ok)
         }
         const handleOnline = () => {

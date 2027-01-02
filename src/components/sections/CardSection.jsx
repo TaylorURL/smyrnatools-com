@@ -1,9 +1,7 @@
 import React from 'react'
 
-/** The card of the Operators and Managers grids: a title and the detail rows passed as children.
- *  A click anywhere opens the record; the title's button is the keyboard's way in, so a link among
- *  the rows is not held inside a button. The title keeps its right end free only when the children
- *  start with an absolute box, the corner badges. */
+/** The title's button is the keyboard's way in, so a link among the rows is not held inside a button. The
+ *  title keeps its right end free only when the children start with an absolute box, the corner badges. */
 function CardSection({ item, itemType, itemNumber, onSelect, children }) {
     const title = `${itemType} #${itemNumber || 'Not Assigned'}`
     return (

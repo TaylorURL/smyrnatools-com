@@ -20,6 +20,7 @@ const parsePermissionsText = (text) =>
                 .filter(Boolean)
         )
     ].sort((a, b) => a.localeCompare(b))
+const sortPermissions = (permissions) => [...permissions].sort((a, b) => a.localeCompare(b))
 const getPluralized = (count, singular, plural) => (count === 1 ? singular : plural)
 /** The roles list and its changes (new role, weight, permissions). `hasITAccess` only shapes the
  *  page; each change checks the user's roles again first. */
@@ -30,6 +31,7 @@ export function useRolesData() {
     const [message, setMessage] = useState('')
     const [error, setError] = useState('')
     const messageTimerRef = useRef(null)
+    const permissionSaveRef = useRef(Promise.resolve())
     const showMessage = useCallback((text, duration = SUCCESS_MESSAGE_DURATION_MS) => {
         setMessage(text)
         if (messageTimerRef.current) clearTimeout(messageTimerRef.current)
@@ -54,17 +56,40 @@ export function useRolesData() {
             setIsLoading(false)
         }
     }, [])
+    /** Adds and removes permissions on the role as it is saved now, one save at a time, since the list on the page
+     *  may be older than another save. Resolves to whether anything changed. */
+    const changePermissions = useCallback(
+        (roleId, { add = [], remove = [] }) => {
+            const save = permissionSaveRef.current.then(async () => {
+                const savedRoles = await UserService.getAllRoles()
+                const role = [...savedRoles, ...roles].find((r) => r.id === roleId)
+                if (!role) return false
+                const saved = Array.isArray(role.permissions) ? role.permissions : []
+                const next = sortPermissions(
+                    new Set([...saved.filter((permission) => !remove.includes(permission)), ...add])
+                )
+                if (JSON.stringify(sortPermissions(saved)) === JSON.stringify(next)) return false
+                await UserService.updateRole(roleId, { permissions: next }, { add: [...add], remove: [...remove] })
+                return true
+            })
+            permissionSaveRef.current = save.catch(() => {})
+            return save
+        },
+        [roles]
+    )
+
+    /** `change` is `{ add, remove }`, lists of permissions. */
     const updateRolePermissions = useCallback(
-        async (roleId, permissionsText) => {
+        async (roleId, change) => {
             await assertITAccess()
-            const sortedPermissions = parsePermissionsText(permissionsText)
-            await UserService.updateRole(roleId, { permissions: sortedPermissions })
+            await changePermissions(roleId, change)
             UserService.clearCache()
             await loadData()
             showMessage('Permissions updated.')
         },
-        [loadData, showMessage]
+        [changePermissions, loadData, showMessage]
     )
+
     const updateRoleWeight = useCallback(
         async (roleId, weight) => {
             await assertITAccess()
@@ -92,16 +117,7 @@ export function useRolesData() {
             if (!permissionsToAdd.length) throw new Error('Please enter at least one permission node')
             let rolesModified = 0
             for (const roleId of roleIds) {
-                const role = roles.find((r) => r.id === roleId)
-                if (!role) continue
-                const existingPermissions = Array.isArray(role.permissions) ? role.permissions : []
-                const sortedPermissions = [...new Set([...existingPermissions, ...permissionsToAdd])].sort((a, b) =>
-                    a.localeCompare(b)
-                )
-                if (JSON.stringify(existingPermissions.sort()) !== JSON.stringify(sortedPermissions)) {
-                    await UserService.updateRole(roleId, { permissions: sortedPermissions })
-                    rolesModified++
-                }
+                if (await changePermissions(roleId, { add: permissionsToAdd })) rolesModified++
             }
             UserService.clearCache()
             await loadData()
@@ -110,34 +126,26 @@ export function useRolesData() {
                 EXTENDED_MESSAGE_DURATION_MS
             )
         },
-        [roles, loadData, showMessage]
+        [changePermissions, loadData, showMessage]
     )
     const removePermissionFromRole = useCallback(
         async (permission, roleId) => {
             await assertITAccess()
             const role = roles.find((r) => r.id === roleId)
             if (!role) return
-            const sortedPermissions = role.permissions
-                .filter((p) => p !== permission)
-                .sort((a, b) => a.localeCompare(b))
-            await UserService.updateRole(roleId, { permissions: sortedPermissions })
+            await changePermissions(roleId, { remove: [permission] })
             UserService.clearCache()
             await loadData()
             showMessage(`Successfully removed "${permission}" from "${role.name}"`)
         },
-        [roles, loadData, showMessage]
+        [changePermissions, roles, loadData, showMessage]
     )
     const removePermissionFromAllRoles = useCallback(
         async (permission, affectedRoles) => {
             await assertITAccess()
             let rolesModified = 0
             for (const { role } of affectedRoles) {
-                if (!role.permissions.includes(permission)) continue
-                const sortedPermissions = role.permissions
-                    .filter((p) => p !== permission)
-                    .sort((a, b) => a.localeCompare(b))
-                await UserService.updateRole(role.id, { permissions: sortedPermissions })
-                rolesModified++
+                if (await changePermissions(role.id, { remove: [permission] })) rolesModified++
             }
             UserService.clearCache()
             await loadData()
@@ -146,7 +154,7 @@ export function useRolesData() {
                 EXTENDED_MESSAGE_DURATION_MS
             )
         },
-        [loadData, showMessage]
+        [changePermissions, loadData, showMessage]
     )
     return {
         bulkAddPermissions,

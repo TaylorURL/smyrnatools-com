@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 
-import { formatVerificationDate } from '../../constants/verifications/VerificationModalConstants'
+import { formatVerificationDate } from '../../utils/verifications/VerificationDateUtility'
 import { DIALOG_TEXTAREA } from '../dialogs/Dialog'
 import Skeleton, { SkeletonStack } from '../layout/Skeleton'
 import { IconButton } from './IconButton'

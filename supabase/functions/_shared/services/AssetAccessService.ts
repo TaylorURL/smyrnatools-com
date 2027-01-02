@@ -18,7 +18,8 @@ export {
     handleFetchByField,
     handleFetchNeedingService,
     handleSearchByField,
-    handleVerify
+    handleVerify,
+    saveChangedColumns
 } from './AssetRecordService.ts'
 // @ts-ignore
 export {
@@ -30,10 +31,11 @@ export {
     normalizeYear,
     nowIso,
     parseBody,
+    replacedColumns,
     toDbTimestamp
 } from '../utils/AssetFieldUtility.ts'
 
-/** Creates an admin client using the service role key to bypass RLS for session validation. */
+/** Reads roles and plants past row-level security, whoever is calling. */
 function getAdminClient(): any {
     return createClient(
         Deno.env.get('SUPABASE_URL') ?? '',

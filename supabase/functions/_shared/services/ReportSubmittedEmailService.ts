@@ -1,7 +1,9 @@
 // @ts-ignore
 import { DEFAULT_FRONTEND_URL, DEFAULT_LOGO_URL, DM_ROLE_NAME } from '../constants/EmailConstants.ts'
 // @ts-ignore
-import { buildThemeConfig, envOrDefault } from '../utils/AuthUtility.ts'
+import { envOrDefault } from '../utils/AuthUtility.ts'
+// @ts-ignore
+import { buildThemeConfig } from '../utils/EmailThemeUtility.ts'
 // @ts-ignore
 import { errorResponse, jsonResponse } from '../utils/CORSUtility.ts'
 // @ts-ignore
@@ -13,10 +15,8 @@ import { sendEmail } from './EmailDeliveryService.ts'
 
 const GM_ROLE_NAME = 'General Manager'
 
-/**
- * Fire-and-forget error report to the centralized error-reporting-service.
- * Used to log failures in notify-report-submitted that would otherwise go unnoticed.
- */
+/** Fire-and-forget error report to the centralized error-reporting-service.
+ *  Used to log failures in notify-report-submitted that would otherwise go unnoticed. */
 async function reportEmailError(reason: string, context: Record<string, unknown> = {}): Promise<void> {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')
     const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
@@ -52,7 +52,6 @@ async function reportEmailError(reason: string, context: Record<string, unknown>
     }
 }
 
-/** Fetches a file from a URL and returns it as a base64-encoded string. */
 async function fetchFileAsBase64(url: string): Promise<string | null> {
     try {
         const response = await fetch(url)
@@ -83,7 +82,6 @@ export async function handleNotifyReportSubmitted(req: Request, headers: Record<
     const debugMode = debug === true
 
     try {
-        // 1. Get submitter's profile and email
         const [{ data: submitterProfile, error: profileErr }, { data: submitterUser, error: userErr }] =
             await Promise.all([
                 supabase
@@ -119,7 +117,6 @@ export async function handleNotifyReportSubmitted(req: Request, headers: Record<
             [submitterProfile.first_name, submitterProfile.last_name].filter(Boolean).join(' ') || 'A team member'
         const submitterEmail = submitterUser.email
 
-        // 2. Resolve submitter's plant → region
         const { data: regionLink, error: regionLinkErr } = await supabase
             .from('regions_plants')
             .select('region_id')
@@ -167,7 +164,6 @@ export async function handleNotifyReportSubmitted(req: Request, headers: Record<
             return jsonResponse({ success: false, sent: false, reason: 'Region not found' }, headers)
         }
 
-        // 3. Get all plant codes in this region
         const { data: regionPlants, error: regionPlantsErr } = await supabase
             .from('regions_plants')
             .select('plant_code')
@@ -180,7 +176,6 @@ export async function handleNotifyReportSubmitted(req: Request, headers: Record<
             err: regionPlantsErr?.message ?? null
         })
 
-        // 4. Find the General Manager role
         const { data: gmRole, error: gmRoleErr } = await supabase
             .from('users_roles')
             .select('id')
@@ -201,7 +196,6 @@ export async function handleNotifyReportSubmitted(req: Request, headers: Record<
             return jsonResponse({ success: false, sent: false, reason: 'General Manager role not found' }, headers)
         }
 
-        // 5. Get all users with the GM role
         const { data: gmPermissions, error: gmPermsErr } = await supabase
             .from('users_permissions')
             .select('user_id')
@@ -220,7 +214,6 @@ export async function handleNotifyReportSubmitted(req: Request, headers: Record<
             return jsonResponse({ success: false, sent: false, reason: 'No General Managers found' }, headers)
         }
 
-        // 6. Filter GMs to those whose plant is in the submitter's region
         const { data: gmProfiles, error: gmProfilesErr } = await supabase
             .from('users_profiles')
             .select('id, first_name, last_name, plant_code')
@@ -262,7 +255,6 @@ export async function handleNotifyReportSubmitted(req: Request, headers: Record<
             )
         }
 
-        // 7. Get GM emails
         const { data: gmUsers, error: gmUsersErr } = await supabase
             .from('users')
             .select('id, email')
@@ -281,7 +273,7 @@ export async function handleNotifyReportSubmitted(req: Request, headers: Record<
             err: gmUsersErr?.message ?? null
         })
 
-        // 8. District Managers at the submitter's plant: manager_user_ids, kept to that role.
+        // District Managers at the submitter's plant: manager_user_ids, kept to that role.
         const { data: dmRoleRow } = await supabase
             .from('users_roles')
             .select('id')
@@ -337,7 +329,6 @@ export async function handleNotifyReportSubmitted(req: Request, headers: Record<
             console.log('[notify-report-submitted] Step 8 - no DMs assigned to this plant, skipping')
         }
 
-        // 10. CC the district manager(s) and the submitter
         const ccRecipients = [...dmRecipients, { email: submitterEmail, name: submitterName }]
 
         console.log('[notify-report-submitted] Step 10 - final recipient counts', {
@@ -346,7 +337,7 @@ export async function handleNotifyReportSubmitted(req: Request, headers: Record<
             debugMode
         })
 
-        // 11. In debug mode, redirect to the test address and capture real recipients for email annotation
+        // In debug mode everything goes to the test address, and the email names the real recipients.
         let finalToList = toRecipients
         let finalCcList = ccRecipients
         let debugInfo: { realTo: string; realCc: string } | undefined
@@ -379,7 +370,6 @@ export async function handleNotifyReportSubmitted(req: Request, headers: Record<
             debugInfo
         })
 
-        // 12. Fetch and base64-encode the PDF attachment if provided
         const emailAttachments: Array<{ content: string; filename: string; disposition: string }> = []
         if (attachmentUrl && typeof attachmentUrl === 'string') {
             console.log('[notify-report-submitted] Step 12 - fetching PDF attachment', { attachmentUrl })

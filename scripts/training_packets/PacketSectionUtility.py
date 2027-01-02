@@ -14,13 +14,13 @@ from training_packets.PacketLayoutUtility import (
     tip,
     warn,
 )
+from training_packets.PacketColorConstants import RULE
 from training_packets.PacketStyleConstants import (
     BODY,
     COVER_META,
     COVER_PRODUCT,
     COVER_SUB,
     COVER_TITLE,
-    RULE,
     TABLE_CELL,
     TABLE_CELL_MUTED,
 )

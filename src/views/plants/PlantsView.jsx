@@ -4,12 +4,12 @@ import AssetListSkeleton from '../../components/assets/AssetListSkeleton'
 import Badge from '../../components/badges/Badge'
 import EmptyState from '../../components/layout/EmptyState'
 import PlaceCard, { PlaceCardField } from '../../components/plants/PlaceCard'
-import PlantManagersQuickEditModal from '../../components/plants/PlantManagersQuickEditModal'
 import ListViewModeSection from '../../components/sections/ListViewModeSection'
 import { FilterSelect } from '../../components/sections/top-section/FilterSelect'
 import TopSection from '../../components/sections/TopSection'
 import { CARD_GRID } from '../../constants/sections/TopSectionConstants'
 import { PlantService } from '../../services/plants/PlantService'
+import PlantManagersQuickEditModal from './parts/PlantManagersQuickEditModal'
 import PlantsAddView from './PlantsAddView'
 import PlantsDetailView from './PlantsDetailView'
 
@@ -174,8 +174,6 @@ function PlantsView({ title = 'Plants' }) {
         setPlants(updatedPlants)
         setSelectedPlant(updatedPlants.find((p) => getPlantCode(p) === plantCode) || null)
     }
-    /** Patches the local plants array with a new manager list for one plant
-     *  so the row's count badge flips immediately when the modal saves. */
     const handleManagersSaved = (plantCode, managerIds) => {
         setPlants((prev) =>
             prev.map((p) => {

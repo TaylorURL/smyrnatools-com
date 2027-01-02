@@ -1,12 +1,7 @@
 import React from 'react'
 
-/**
- * @param {Object} props
- * @param {string} props.message - Error message to display. Renders nothing if falsy.
- * @param {Function} [props.onDismiss] - Optional callback to dismiss the error; shows close button when provided.
- * @param {string} [props.className] - Additional Tailwind classes for the container.
- * @param {string} [props.id] - DOM id, so a field marked invalid can name this message in aria-describedby.
- */
+/** Renders nothing without a `message`. `onDismiss` adds a close button, and `id` lets a field marked invalid
+ *  name this message in aria-describedby. */
 function ErrorMessage({ message, onDismiss, className = '', id }) {
     if (!message) return null
     return (

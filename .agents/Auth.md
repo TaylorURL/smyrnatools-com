@@ -11,7 +11,7 @@
 
 - An agent with no browser signs in with an agent token sent in `X-Agent-Token`. It belongs to one user and acts with that user's rights, so its changes land in history under that user.
 - Only the token's SHA-256 is stored, in `users_agent_tokens`. A revoked or expired token is refused outright; it never falls back to cookies.
-- `scripts/agent_token.py` mints, lists and revokes tokens through the Supabase CLI login, and can put a new token straight into the macOS keychain so it is never printed.
+- `scripts/AgentTokenService.py` mints, lists and revokes tokens through the Supabase CLI login, and can put a new token straight into the macOS keychain so it is never printed.
 
 ## Roles
 

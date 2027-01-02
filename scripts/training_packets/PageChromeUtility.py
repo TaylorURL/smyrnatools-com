@@ -3,7 +3,7 @@ has its own callback because it has no page number."""
 from reportlab.lib.pagesizes import LETTER
 from reportlab.lib.units import inch
 
-from training_packets.PacketStyleConstants import RULE, RULE_DARK, SLATE_MUTED, SOFT
+from training_packets.PacketColorConstants import RULE, RULE_DARK, SLATE_MUTED, SOFT
 
 
 def cover_page(canvas, doc):

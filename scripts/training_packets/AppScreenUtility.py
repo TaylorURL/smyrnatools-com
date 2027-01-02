@@ -5,26 +5,28 @@ from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.units import inch
 from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
 
-from training_packets.PacketStyleConstants import (
-    BODY,
-    BODY_TIGHT,
-    CONTENT_WIDTH,
-    EYEBROW,
+from training_packets.PacketColorConstants import (
     INK,
     RULE,
     RULE_DARK,
-    SMALL,
     SOFT,
-    TABLE_CELL_MUTED,
-    TABLE_HEAD,
     UI_AMBER,
     UI_BLUE,
     UI_GRAY,
     UI_GREEN,
     UI_RED,
     UI_TEAL,
-    style,
 )
+from training_packets.PacketStyleConstants import (
+    BODY,
+    BODY_TIGHT,
+    CONTENT_WIDTH,
+    EYEBROW,
+    SMALL,
+    TABLE_CELL_MUTED,
+    TABLE_HEAD,
+)
+from training_packets.PacketStyleUtility import style
 from training_packets.ScreenMockupUtility import btn, btn_row, mockup, pill, pill_row
 
 

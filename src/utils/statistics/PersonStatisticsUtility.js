@@ -272,8 +272,6 @@ const personRow = (person, extras = {}) => ({
 /** Operator hiring and training. Current lists use everyone in the region and plant; counts for a
  *  period filter by event date with `isWithinRange`. */
 export const computeHiringTraining = ({ isWithinRange, perPlant, regionPlantScopedItems }) => {
-    /* Snapshot lists: region+plant scope, no date filter. */
-
     const pendingStarts = regionPlantScopedItems
         .filter((person) => person.status === 'Pending Start')
         .map((person) => {
@@ -334,8 +332,6 @@ export const computeHiringTraining = ({ isWithinRange, perPlant, regionPlantScop
         .filter((row) => row.code !== 'UNASSIGNED' && !plantsWithTrainers.has(upperTrim(row.code)))
         .map((row) => ({ active: row.active, code: row.code, name: row.name }))
         .slice(0, 10)
-
-    /* Period-bound counts and lists. */
 
     const isInPeriod = isWithinRange ? isWithinRange : () => true
     const periodActive = !!isWithinRange

@@ -4,10 +4,8 @@ import { useAuth } from '../../hooks/auth/useAuth'
 import BlockingStateCard from './BlockingStateCard'
 import SmyrnaLogo from './SmyrnaLogo.webp'
 
-/**
- * Full-screen overlay displayed when a user's access has been revoked.
- * Provides only a sign-out option with no way to dismiss.
- */
+/** Full-screen overlay displayed when a user's access has been revoked.
+ *  Provides only a sign-out option with no way to dismiss. */
 function TerminatedOverlay() {
     const { signOut } = useAuth()
     const handleSignOut = async () => {

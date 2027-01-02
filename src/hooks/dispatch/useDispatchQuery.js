@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
-/** Rows from `read()`, which resolves to `{ data, error }`. Read again when `queryKey`, what is asked for, or
- *  `refreshKey` changes; an empty `queryKey` asks for nothing. A failed refresh keeps the rows it has.
- *  `isLoading` is true until the first answer, `isStale` while the rows still answer the question before. */
+/** Rows from `read()`, which resolves to `{ data, error }`; an empty `queryKey` asks for nothing. A failed
+ *  refresh keeps the rows it has, and `isStale` is true while the rows still answer the question before. */
 export default function useDispatchQuery(read, queryKey, refreshKey) {
     const [state, setState] = useState({ failed: false, isLoading: true, queryKey: null, rows: [] })
     const readRef = useRef(read)

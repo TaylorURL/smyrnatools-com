@@ -8,8 +8,3 @@ export const DETAIL_FIELD_BUTTON_CLS = 'operator-select-button form-control text
 
 /** Added to a picker field button when the user cannot edit the record. */
 export const DETAIL_FIELD_BUTTON_DISABLED_CLS = 'bg-bg-secondary opacity-80 cursor-not-allowed'
-
-/** Builds a picker field button's classes, greyed out when it is disabled. */
-export function detailFieldButtonCls(disabled) {
-    return disabled ? `${DETAIL_FIELD_BUTTON_CLS} ${DETAIL_FIELD_BUTTON_DISABLED_CLS}` : DETAIL_FIELD_BUTTON_CLS
-}

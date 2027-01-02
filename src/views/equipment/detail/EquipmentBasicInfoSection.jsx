@@ -3,7 +3,8 @@ import React from 'react'
 import AssetVehicleInfoCard from '../../../components/assets/AssetVehicleInfoCard'
 import DetailViewSection from '../../../components/sections/DetailViewSection'
 import { EQUIPMENT_TYPE_OPTIONS, STATUS_OPTIONS } from '../../../constants/equipment/EquipmentTypeConstants'
-import { DETAIL_SELECT_CLS, detailFieldButtonCls } from '../../../constants/sections/DetailFormConstants'
+import { DETAIL_SELECT_CLS } from '../../../constants/sections/DetailFormConstants'
+import { detailFieldButtonCls } from '../../../utils/sections/DetailFormUtility'
 
 /** The top two cards of equipment details: location and condition, then make, model and year.
  *  `canEditEquipment` turns editing on or off. */

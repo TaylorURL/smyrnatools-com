@@ -150,22 +150,16 @@ export default function usePersonStatistics({ dateRange, items, kind, plants, re
         [activeItems, isOperators]
     )
 
-    /** Manager last-login histogram — bins recency of last login so it's
-     *  obvious who hasn't been around in a while. */
     const lastLoginDistribution = useMemo(
         () => (isOperators ? [] : computeLastLoginDistribution(activeItems)),
         [activeItems, isOperators]
     )
 
-    /** Stale managers — top 15 managers by days-since-last-login (or
-     *  never). Useful for cleaning up dormant accounts. */
     const staleManagers = useMemo(
         () => (isOperators ? [] : computeStaleManagers(activeItems)),
         [activeItems, isOperators]
     )
 
-    /** Lowest-rated operators — surfaces active operators with explicit low
-     *  ratings (1–3 stars). Terminated / no-hire excluded. */
     const lowestRatedOperators = useMemo(
         () => (isOperators ? computeLowestRatedOperators(activeItems) : []),
         [activeItems, isOperators]
@@ -178,8 +172,6 @@ export default function usePersonStatistics({ dateRange, items, kind, plants, re
         [activeItems, isOperators, perPlant, plantNames, regionPlantCodes]
     )
 
-    /** Available plants for the Statistics plant filter — only plants with
-     *  at least one ACTIVE person show up. */
     const availablePlantCodes = useMemo(() => computeAvailablePlantCodes(activeItems), [activeItems])
 
     return {

@@ -28,9 +28,8 @@ const fallbackColors = [
 
 const colorFor = (label, index) => STATUS_PALETTE[label] || fallbackColors[index % fallbackColors.length]
 
-/** Donut of the fleet's status mix. Retired assets never reach it — the
- *  distribution is aggregated over operational items only. As tall as `CategoricalBarChart`, which
- *  sits beside it. */
+/** Donut of the fleet's status mix, without retired assets. As tall as `CategoricalBarChart`, which sits
+ *  beside it. */
 export function StatusPieChart({ data }) {
     if (!data?.length) {
         return (

@@ -4,35 +4,10 @@ import { DialogField } from '../../components/dialogs/Dialog'
 import PlantPickerField from '../../components/plants/PlantPickerField'
 import AddViewSection, { AddViewActions } from '../../components/sections/AddViewSection'
 import FormGroup from '../../components/sections/FormGroup'
+import { EQUIPMENT_TYPE_OPTIONS } from '../../constants/equipment/EquipmentTypeConstants'
 import usePlantPicker from '../../hooks/plants/usePlantPicker'
 import { getSessionUserId } from '../../services/auth/SessionService'
 import { EquipmentService } from '../../services/equipment/EquipmentService'
-
-const EQUIPMENT_TYPES = [
-    'Front-End Loader',
-    'Excavator',
-    'Mini-Excavator',
-    'Backhoe',
-    'Skid Steer',
-    'Forklift',
-    'Manlift',
-    'Dozer',
-    'Off-Road Dump Truck',
-    'Water/Trash Pump',
-    'Water Truck',
-    'Trailer',
-    'Portable Compressor',
-    'Portable Conveyor',
-    'Crusher',
-    'Ice Conveyor',
-    'Rotary Mixer',
-    'Road Reclaimer',
-    'Roller',
-    'Maintainer',
-    'Sweeper',
-    'Other',
-    'Unknown'
-]
 
 /** Form to add equipment. Needs a number, plant and type, and explains a duplicate number clearly. */
 function EquipmentAddView({ plants, onClose, onEquipmentAdded }) {
@@ -127,7 +102,7 @@ function EquipmentAddView({ plants, onClose, onEquipmentAdded }) {
                             required
                         >
                             <option value="">Select Type</option>
-                            {EQUIPMENT_TYPES.map((t) => (
+                            {EQUIPMENT_TYPE_OPTIONS.map((t) => (
                                 <option key={t} value={t}>
                                     {t}
                                 </option>

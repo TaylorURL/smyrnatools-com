@@ -1,8 +1,7 @@
 import React from 'react'
 
-/** Fill and number colour per tone. Status fills are light in the dark theme, so their number takes
- *  the page surface: white in light, near black in dark. The accent is the user's own colour, the
- *  same in both themes, so it keeps the colour made for it. */
+/** Status fills are light in the dark theme, so their number takes the page surface colour. The accent is the
+ *  same in both themes, so it keeps the number colour made for it. */
 const TONE_CLS = {
     accent: 'bg-accent text-[color:var(--on-accent)]',
     danger: 'bg-status-danger text-bg-primary',

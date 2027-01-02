@@ -2,9 +2,8 @@ import React from 'react'
 
 import TabButton from './TabButton'
 
-/** The header every top-level page starts with: a large title, an optional line under it,
- *  actions on the right and optional tabs along the bottom. When the actions don't fit beside
- *  the title they move to a row under it; the line under the title shortens instead. */
+/** The header every top-level page starts with. When the actions don't fit beside the title they move to a
+ *  row under it; the line under the title shortens instead. */
 export default function PageHeader({ title, meta, actions, tabs, activeTab, onTabChange }) {
     return (
         <header className={`shrink-0 bg-bg-secondary px-4 pt-4 md:px-6 md:pt-6 ${tabs ? '' : 'pb-4'}`}>

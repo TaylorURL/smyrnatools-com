@@ -4,10 +4,8 @@ import { formatDate } from '../../../utils/issues/IssueModalUtility'
 import NoteStatusChip from './NoteStatusChip'
 import ResolvedNoteLine from './ResolvedNoteLine'
 
-/** One comment or issue: writer and date with the actions at the right edge, the text at full
- *  width, then its status. `textLeads` puts the text first, in the strong style, and the writer
- *  under it, with the actions on a line of their own on a phone. `lead` is the mark on the left;
- *  `children` go before the status. */
+/** One comment or issue. `textLeads` puts the text first, in the strong style, and the writer under it.
+ *  `lead` is the mark on the left; `children` go before the status. */
 export default function NoteRow({
     actions,
     author,

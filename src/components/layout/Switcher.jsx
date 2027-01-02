@@ -1,8 +1,7 @@
 import React from 'react'
 
-/** Joined buttons in one outline for picking one of a few options. The chosen one is pressed in.
- *  The outline is drawn over the buttons, so each keeps the full 36px height.
- *  `icon` is a Font Awesome name such as "fa-list". */
+/** Joined buttons for picking one of a few options. The outline is drawn over the buttons, so each keeps the
+ *  full 36px height. `icon` is a Font Awesome name such as "fa-list". */
 export default function Switcher({ ariaLabel, iconOnly = false, onChange, options, value }) {
     return (
         <div

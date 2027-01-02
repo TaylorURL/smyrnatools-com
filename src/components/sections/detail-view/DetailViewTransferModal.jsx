@@ -4,10 +4,8 @@ import { DETAIL_SELECT_CLS } from '../../../constants/sections/DetailFormConstan
 import Dialog, { DialogField } from '../../dialogs/Dialog'
 import Notice from '../../layout/Notice'
 
-/**
- * Moves the open asset to a plant in another region: pick the region, then
- * a plant in it. The current region is the line under the title.
- */
+/** Moves the open asset to a plant in another region: pick the region, then
+ *  a plant in it. The current region is the line under the title. */
 export default function DetailViewTransferModal({
     assetType,
     closeTransfer,

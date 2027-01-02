@@ -8,11 +8,12 @@ import RecordFooterActions from '../../components/sections/detail-view/RecordFoo
 import DetailViewSection from '../../components/sections/DetailViewSection'
 import HistoryViewSection from '../../components/sections/HistoryViewSection'
 import IssueModalSection from '../../components/sections/IssueModalSection'
-import { DETAIL_SELECT_CLS, detailFieldButtonCls } from '../../constants/sections/DetailFormConstants'
+import { DETAIL_SELECT_CLS } from '../../constants/sections/DetailFormConstants'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { PickupTruckService } from '../../services/pickup-trucks/PickupTruckService'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
+import { detailFieldButtonCls } from '../../utils/sections/DetailFormUtility'
 
 function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {
     const { preferences } = usePreferences()
@@ -194,7 +195,7 @@ function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {
                 ...pickup,
                 assignedPlant: newPlantCode
             }
-            const result = await PickupTruckService.update(pickup.id, updatedPickup, userId)
+            const result = await PickupTruckService.update(pickup.id, updatedPickup, userId, pickup)
             setPickup(result)
             setAssignedPlant(newPlantCode)
             setOriginalValues({
@@ -226,7 +227,7 @@ function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {
                 vin: vin || null,
                 year: year || null
             }
-            const updated = await PickupTruckService.update(pickup.id, payload)
+            const updated = await PickupTruckService.update(pickup.id, payload, undefined, pickup)
             setPickup(updated)
             setMessage('Changes saved')
             setTimeout(() => setMessage(''), 3000)
@@ -259,8 +260,6 @@ function PickupTrucksDetailView({ pickupId, onClose, onSaved }) {
             setIsSaving(false)
         }
     }
-    /** Runs from the shell's confirm dialog, as on the other asset types: the
-     *  Delete button only opens the dialog, and the user is told either way. */
     async function handleDelete() {
         if (!pickup?.id) return
         if (!showDeleteConfirmation) return setShowDeleteConfirmation(true)

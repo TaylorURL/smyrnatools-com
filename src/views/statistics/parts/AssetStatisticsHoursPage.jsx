@@ -75,7 +75,6 @@ export function AssetStatisticsHoursPage({ onSelectAsset, stats }) {
                 {hoursByPlant.length === 0 ? (
                     <AssetStatisticsEmpty message="No hours recorded against any plant." />
                 ) : (
-                    // Sorted highest first.
                     <BarList
                         max={hoursByPlant[0].avg}
                         rows={hoursByPlant.map((row) => ({

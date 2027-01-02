@@ -6,6 +6,7 @@ import { requireAuthenticated } from '../_shared/services/SessionAuthService.ts'
 
 const PLANTS_TABLE = 'plants'
 const PROFILES_TABLE = 'users_profiles'
+const LIST_ATTEMPTS = 3
 /** Candidate names for the region-plant join table; `fetchRegionIds` tries
  *  each in order and uses the first that returns rows. */
 const REGION_PLANTS_TABLES = ['region_plants', 'regions_plants'] as const
@@ -233,7 +234,6 @@ Deno.serve(async (req) => {
                     realSiblings = siblings.filter((c: string) => existingSet.has(c))
                     aliasCodes = siblings.filter((c: string) => !existingSet.has(c))
 
-                    /* Real-sibling side: pick a group id and apply it. */
                     if (realSiblings.length > 0) {
                         let newGroupId: string | null = oldGroupId
                         if (!newGroupId) {
@@ -257,7 +257,6 @@ Deno.serve(async (req) => {
                         if (clearErr) return errorResponse(clearErr.message || 'Update failed', headers, 400)
                     }
                 } else {
-                    /* Empty selection — clear both halves for this plant. */
                     const { error: clearErr } = await supabase
                         .from(PLANTS_TABLE)
                         .update({ location_group_id: null, updated_at: nowISO() })
@@ -272,7 +271,7 @@ Deno.serve(async (req) => {
                     .eq('plant_code', plantCode)
                 if (aliasErr) return errorResponse(aliasErr.message || 'Update failed', headers, 400)
 
-                /* If the old group now has fewer than 2 plants, clear it. */
+                /* A group of one plant is no group. */
                 if (oldGroupId) {
                     const { data: oldGroupMembers } = await supabase
                         .from(PLANTS_TABLE)
@@ -302,24 +301,23 @@ Deno.serve(async (req) => {
                     supabase.from(PLANTS_TABLE).delete().eq('plant_code', plantCode)
                 ])
                 if (profilesError || error) return errorResponse('Operation failed', headers, 400)
-                // Remove the deleted plant code from any additional_assigned_plants arrays
-                const { data: profilesWithAdditional } = await supabase
-                    .from(PROFILES_TABLE)
-                    .select('id, additional_assigned_plants')
-                    .contains('additional_assigned_plants', [plantCode])
-                if (profilesWithAdditional?.length) {
+                // Each profile is written only while its list is the one read here, so a list edited meanwhile is read again.
+                for (let attempt = 0; attempt < LIST_ATTEMPTS; attempt += 1) {
+                    const { data: listed } = await supabase
+                        .from(PROFILES_TABLE)
+                        .select('id, additional_assigned_plants')
+                        .contains('additional_assigned_plants', [plantCode])
+                    if (!listed?.length) break
                     await Promise.all(
-                        profilesWithAdditional.map((profile: any) => {
-                            const filtered = (profile.additional_assigned_plants ?? []).filter(
-                                (code: string) => code !== plantCode
-                            )
+                        listed.map((profile: any) => {
+                            const codes: string[] = profile.additional_assigned_plants
+                            const kept = codes.filter((code) => code !== plantCode)
                             return supabase
                                 .from(PROFILES_TABLE)
-                                .update({
-                                    additional_assigned_plants: filtered.length ? filtered : null,
-                                    updated_at: now
-                                })
+                                .update({ additional_assigned_plants: kept.length ? kept : null, updated_at: now })
                                 .eq('id', profile.id)
+                                .contains('additional_assigned_plants', codes)
+                                .containedBy('additional_assigned_plants', codes)
                         })
                     )
                 }

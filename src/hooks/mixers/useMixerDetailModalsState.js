@@ -1,9 +1,7 @@
 import { useState } from 'react'
 
-/**
- * Aggregates the boolean show/hide state for every modal on the mixer detail
- * view, plus the missing-fields list shown by VerificationRequirementsModal.
- */
+/** Aggregates the boolean show/hide state for every modal on the mixer detail
+ *  view, plus the missing-fields list shown by VerificationRequirementsModal. */
 export default function useMixerDetailModalsState() {
     const [showHistory, setShowHistory] = useState(false)
     const [showComments, setShowComments] = useState(false)

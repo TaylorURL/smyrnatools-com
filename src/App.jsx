@@ -21,8 +21,8 @@ import { useThemeMode } from './hooks/themes/useThemeMode'
 import { useTutorial } from './hooks/tutorials/useTutorial'
 import { useVersionCheck } from './hooks/versions/useVersionCheck'
 import { getSessionUserId } from './services/auth/SessionService'
+import { NetworkService } from './services/network/NetworkService'
 import { importChunk, lazyWithRecovery } from './utils/network/ChunkRecoveryUtility'
-import { NetworkUtility } from './utils/network/NetworkUtility'
 import FrontDoorView from './views/auth/FrontDoorView'
 import LoginView from './views/auth/LoginView'
 
@@ -52,9 +52,7 @@ const RolesView = lazyWithRecovery(() => import('./views/roles/RolesView'))
 const TractorsView = lazyWithRecovery(() => import('./views/tractors/TractorsView'))
 const TrailersView = lazyWithRecovery(() => import('./views/trailers/TrailersView'))
 const NotificationsView = lazyWithRecovery(() => import('./views/messages/NotificationsView'))
-// These are used only when signed in, and the database code is large, so they load on demand.
-const loadDatabase = () =>
-    importChunk(() => import('./services/database/DatabaseService')).then((module) => module.Database)
+// Used only when signed in, and it brings in the large database code, so it loads on demand.
 const loadUserService = () =>
     importChunk(() => import('./services/users/UserService')).then((module) => module.UserService)
 // Views each region type allows. On a region change, a view that doesn't fit goes back to the
@@ -125,7 +123,7 @@ function AppContent() {
             triggerTutorial('account-nav-hint', 2000)
         }
     }, [userId, rolesLoaded, triggerTutorial])
-    // Start loading that code as soon as there is a session, while roles are still loading.
+    // The navigation and messages code loads as soon as there is a session, while roles still load.
     useEffect(() => {
         if (!userId) return
         importChunk(importNavigation).catch(() => {})
@@ -186,20 +184,12 @@ function AppContent() {
     }, [userId, rolesLoaded])
     useEffect(() => {
         if (!userId) return
-        loadDatabase()
-            .then((database) =>
-                database.from('users_profiles').select('first_name, last_name').eq('id', userId).single()
-            )
-            .then(({ data, error }) => {
-                if (!error && data) {
-                    const name = `${data.first_name || ''} ${data.last_name || ''}`.trim()
-                    if (name) {
-                        setTitle(`Welcome, ${name}`)
-                        setUserDisplayName(name)
-                    } else {
-                        setUserDisplayName(userId.substring(0, 8))
-                    }
-                }
+        loadUserService()
+            .then((service) => service.getProfileName(userId))
+            .then((name) => {
+                if (name === null) return
+                if (name) setTitle(`Welcome, ${name}`)
+                setUserDisplayName(name || userId.substring(0, 8))
             })
             .catch(() => {})
     }, [userId])
@@ -229,7 +219,7 @@ function AppContent() {
     )
     const handleRetryConnection = useCallback(async () => {
         if (!navigator.onLine) return
-        const ok = await NetworkUtility.checkConnection()
+        const ok = await NetworkService.checkConnection()
         if (ok) {
             onlineStreakRef.current = 0
             offlineStreakRef.current = 0
@@ -239,7 +229,7 @@ function AppContent() {
     }, [onlineStreakRef, offlineStreakRef, offlineSinceRef])
     const handleReloadIfOnline = useCallback(async () => {
         if (!navigator.onLine) return
-        const ok = await NetworkUtility.checkConnection()
+        const ok = await NetworkService.checkConnection()
         if (ok) {
             onlineStreakRef.current = 0
             offlineStreakRef.current = 0

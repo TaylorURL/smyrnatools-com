@@ -68,12 +68,6 @@ interface ShopAssetResult {
     type: string
 }
 
-interface AICacheEntry {
-    summary: string
-    timestamp: number
-}
-
-const AI_CACHE_KEY = 'srm_plant_ai_summaries'
 const MS_PER_DAY = 86400000
 
 const resolvePlantCode = (asset: BaseAsset): string | undefined => asset.assignedPlant || asset.plantCode
@@ -139,24 +133,6 @@ const slimOperator = (operator: OperatorRecord) => ({
     status: operator.status
 })
 
-/** Drops one plant's cached summary, or every plant's when no code is given. */
-const clearAISummaryCache = (plantCode: string | null = null): void => {
-    try {
-        if (plantCode) {
-            const cached = localStorage.getItem(AI_CACHE_KEY)
-            if (cached) {
-                const cacheData: Record<string, AICacheEntry> = JSON.parse(cached)
-                delete cacheData[plantCode]
-                localStorage.setItem(AI_CACHE_KEY, JSON.stringify(cacheData))
-            }
-        } else {
-            localStorage.removeItem(AI_CACHE_KEY)
-        }
-    } catch (error) {
-        console.error('Failed to clear AI summary localStorage cache:', error)
-    }
-}
-
 interface ShopAsset extends BaseAsset {
     downInYard?: boolean
     updatedAt?: string
@@ -206,8 +182,6 @@ const getLongTermShopAssets = (
 }
 
 const DashboardUtility = {
-    AI_CACHE_KEY,
-    clearAISummaryCache,
     getLongTermShopAssets,
     slimEquipment,
     slimMixer,

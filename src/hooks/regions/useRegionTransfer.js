@@ -43,18 +43,24 @@ export function useRegionTransfer({ assetType, onRegionTransfer }) {
     useEffect(() => {
         if (!targetRegion) {
             setPlants([])
-            return
+            return undefined
         }
+        let cancelled = false
         const loadPlants = async () => {
             try {
                 const { PlantService } = await importChunk(() => import('../../services/plants/PlantService'))
-                setPlants((await PlantService.fetchRegionPlants(targetRegion)) || [])
+                const regionPlants = (await PlantService.fetchRegionPlants(targetRegion)) || []
+                if (cancelled) return
+                setPlants(regionPlants)
                 setTargetPlant('')
             } catch {
-                setPlants([])
+                if (!cancelled) setPlants([])
             }
         }
         loadPlants()
+        return () => {
+            cancelled = true
+        }
     }, [targetRegion])
     const openTransfer = () => {
         setShowTransfer(true)

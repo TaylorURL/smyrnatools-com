@@ -1,12 +1,5 @@
-/** The email with a temporary password after a reset. The password is in plain text, so the email
- *  asks the reader to change it at first login.
- * @param {Object} options
- * @param {string} options.newPassword - Generated temporary password.
- * @param {string} options.loginUrl - Destination of the CTA button.
- * @param {Object} [options.theme] - Theme colour overrides.
- * @param {string} [options.logoUrl] - Logo URL; a non-http(s) value shows a text name instead.
- * @returns {{subject: string, text: string, html: string}}
- */
+/** The email with a temporary password after a reset. The password is in plain text, so the email asks the reader
+ *  to change it at first login. A `logoUrl` that is not http(s) shows a text name instead. */
 export function buildForgotPasswordEmail({ newPassword, loginUrl, theme, logoUrl }) {
     const safeTheme = theme || {}
     const t = {

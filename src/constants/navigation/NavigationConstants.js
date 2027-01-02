@@ -7,7 +7,6 @@ export const MATERIAL_LOGISTICS_PAGES = {
     'Logistics Routes': 'lanes',
     'Logistics Suppliers': 'suppliers'
 }
-/** Menu items visible only for Office-type regions. */
 export const OFFICE_VISIBLE_ITEMS = [
     'Dashboard',
     'Managers',
@@ -15,18 +14,14 @@ export const OFFICE_VISIBLE_ITEMS = [
     'Regions',
     ...Object.keys(MATERIAL_LOGISTICS_PAGES)
 ]
-/** Menu items hidden for Aggregate-type regions. */
 export const AGGREGATE_HIDDEN_ITEMS = ['Dispatch', 'Mixers', 'Plants', 'Regions']
 /** Menu items hidden for every region type without its own list. */
 export const DEFAULT_HIDDEN_ITEMS = ['Plants', 'Regions']
-/** Items exclusively available to Office regions. */
 export const OFFICE_ONLY_ITEMS = ['Roles']
 /** Items visible only to users holding the IT Access role, regardless of permission. */
 export const IT_ACCESS_ONLY_ITEMS = []
-/** Role name that grants access to IT-restricted navigation items. */
 export const IT_ACCESS_ROLE_NAME = 'IT Access'
 
-/** FontAwesome icon class mapping for each navigation item ID. */
 export const ICONS = {
     Assets: 'fa-truck',
     Dashboard: 'fa-tachometer-alt',
@@ -54,7 +49,6 @@ export const ICONS = {
     Trailers: 'fa-trailer'
 }
 
-/** Permission-gated menu item definitions for the primary navigation. */
 export const MENU_ITEMS = [
     { id: 'Dashboard', permission: 'dashboard.view', text: 'Dashboard' },
     { id: 'Dispatch', permission: 'mixers.view', text: 'Dispatch' },
@@ -76,13 +70,9 @@ export const MENU_ITEMS = [
     { id: 'Logistics Suppliers', permission: 'material_logistics.view', text: 'Suppliers' }
 ]
 
-/** Navigation item IDs grouped under the "Assets" dropdown. */
 export const ASSET_ITEMS = ['Mixers', 'Tractors', 'Trailers', 'Heavy Equipment', 'Pickup Trucks']
-/** Navigation item IDs grouped under the "People" dropdown. */
 export const PEOPLE_ITEMS = ['Operators', 'Managers']
-/** Navigation item IDs grouped under the "Tools" dropdown. */
 export const TOOLS_ITEMS = ['Dispatch']
-/** Material Logistics pages in the sidebar, each mapped to its page inside the app. */
 export const MATERIAL_LOGISTICS_ITEMS = [
     'Logistics Map',
     'Logistics Overview',
@@ -91,5 +81,4 @@ export const MATERIAL_LOGISTICS_ITEMS = [
     'Logistics Plants',
     'Logistics Suppliers'
 ]
-/** Navigation item IDs grouped under the "Admin" category (two-level mode). */
 export const ADMIN_ITEMS = ['Plants', 'Regions', 'Roles']

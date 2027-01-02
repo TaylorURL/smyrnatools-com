@@ -1,7 +1,6 @@
 import React from 'react'
 
-/** A tile that opens one statistics section — the same tile the asset
- *  overview uses. */
+/** A tile that opens one statistics section. */
 export function LaunchpadTile({ hint, label, onSelect, section, value }) {
     return (
         <button

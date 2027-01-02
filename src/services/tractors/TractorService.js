@@ -1,8 +1,8 @@
 import { Tractor } from '../../models/tractors/Tractor'
 import { TractorComment } from '../../models/tractors/TractorComment'
 import { TractorHistory } from '../../models/tractors/TractorHistory'
-import CleanupUtility from '../../utils/assets/CleanupUtility'
 import VerifiedUtility from '../../utils/verifications/VerifiedUtility'
+import AssetCleanupService from '../assets/AssetCleanupService'
 import { createAssetService } from '../assets/BaseAssetService'
 
 /** Tractor history columns allowed in the audit trail; others are silently dropped. */
@@ -48,12 +48,11 @@ const base = createAssetService({
     uppercaseVin: true
 })
 
-/** Tractor CRUD, history, comments, issues, and verification service. */
 export const TractorService = {
     ...base,
     /** Batch-corrects null operator fields by setting affected tractors to Spare. */
     cleanupNullOperators(tractors = null) {
-        return CleanupUtility.cleanupNullOperators(
+        return AssetCleanupService.cleanupNullOperators(
             tractors,
             (id, updates, userId) => this.updateTractor(id, updates, userId),
             () => this.getAllTractors()

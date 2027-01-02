@@ -1,4 +1,3 @@
-/** Formats a database error into a human-readable string with details, hint, and code. */
 export const getDatabaseErrorDetails = (error) => {
     if (!error) return 'Unknown error'
     if (error.message) {
@@ -13,7 +12,6 @@ export const getDatabaseErrorDetails = (error) => {
         return 'Error object could not be stringified'
     }
 }
-/** Logs a database error with context label and full details to the console. */
 export const logDatabaseError = (context, error) => {
     console.error(`Database error in ${context}:`, error)
     console.error('Details:', getDatabaseErrorDetails(error))

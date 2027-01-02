@@ -33,7 +33,6 @@ function PersonStatisticsView({ kind }) {
     const [regionPlantCodes, setRegionPlantCodes] = useState(null)
     const [isLoading, setIsLoading] = useState(true)
 
-    /** Loads the roster on open and when the region changes. */
     useEffect(() => {
         let cancelled = false
         async function load() {

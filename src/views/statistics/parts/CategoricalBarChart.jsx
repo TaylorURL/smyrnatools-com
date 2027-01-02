@@ -47,9 +47,8 @@ function CategoryTick({ beside, payload, room, x, y }) {
     )
 }
 
-/** Bar chart for bucketed counts. `xKey` and `valueKey` name the label and count fields; the value
- *  is always shown as a number of assets. Every bar and name is in view: names wrap under upright
- *  bars, and where the card is too narrow for that the bars lie down with the names beside them. */
+/** Bar chart for bucketed counts of assets. Every bar and name is in view: names wrap under upright bars, and
+ *  where the card is too narrow for that the bars lie down with the names beside them. */
 export function CategoricalBarChart({ data, valueKey = 'count', xKey = 'label' }) {
     const [width, setWidth] = useState(0)
     if (!data?.length) {

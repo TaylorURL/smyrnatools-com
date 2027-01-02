@@ -15,15 +15,8 @@ import NoteRow from './notes/NoteRow'
 import NoteRowSkeleton from './notes/NoteRowSkeleton'
 import NoteTabs from './notes/NoteTabs'
 
-/**
- * @param {Object}   props
- * @param {string}   props.itemId       - DB id of the parent record.
- * @param {string}   props.itemNumber   - Human-readable identifier (truck #, name, etc.).
- * @param {string}   props.itemType     - Label like "Mixer" / "Operator".
- * @param {Function} props.onClose      - Invoked when the user dismisses the surface.
- * @param {Object}   props.service      - Service exposing fetchComments/addComment/deleteComment.
- * @param {'modal'|'panel'} [props.displayMode='modal'] 'panel' shows it as a card beside the list.
- */
+/** `service` must have fetchComments, addComment and deleteComment. `displayMode: 'panel'` shows the comments
+ *  as a card beside the list instead of a dialog. */
 function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, displayMode = 'modal' }) {
     const [comments, setComments] = useState([])
     const [newComment, setNewComment] = useState('')
@@ -48,11 +41,19 @@ function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, d
     }, [])
     const cancelDelete = useCallback(() => setPendingDeleteId(null), [])
 
+    // The panel keeps its place while the asset changes, so only the newest load of the asset now
+    // shown may fill it.
+    const shownItemRef = useRef(itemId)
+    const latestLoadRef = useRef(0)
     const fetchComments = useCallback(async () => {
+        if (shownItemRef.current !== itemId) return
+        const load = ++latestLoadRef.current
+        const isLatest = () => latestLoadRef.current === load
         setIsLoading(true)
         setError(null)
         try {
             const fetchedComments = await service.fetchComments(itemId)
+            if (!isLatest()) return
             setComments(Array.isArray(fetchedComments) ? fetchedComments : [])
             const userIds = new Set()
             fetchedComments.forEach((comment) => {
@@ -69,14 +70,16 @@ function CommentModalSection({ itemId, itemNumber, itemType, onClose, service, d
             }
             setUserNames((prev) => ({ ...prev, ...names }))
         } catch {
+            if (!isLatest()) return
             setError('Failed to load comments. Please try again.')
             setComments([])
         } finally {
-            setIsLoading(false)
+            if (isLatest()) setIsLoading(false)
         }
     }, [itemId, service])
 
     useEffect(() => {
+        shownItemRef.current = itemId
         if (itemId) fetchComments()
     }, [itemId, fetchComments])
 

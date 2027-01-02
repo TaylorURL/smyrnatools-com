@@ -3,16 +3,14 @@ return a single element to append."""
 from reportlab.lib.units import inch
 from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
 
+from training_packets.PacketColorConstants import INK, RULE, SLATE
 from training_packets.PacketStyleConstants import (
     BODY,
     CONTENT_WIDTH,
     EYEBROW,
     H1,
     H2,
-    INK,
     LEAD,
-    RULE,
-    SLATE,
     SMALL,
     STEP_BODY,
     TABLE_CELL,
@@ -91,7 +89,6 @@ def step(num, title, *body_lines):
 
 
 def note(text, label="Note"):
-    """Subtle note with a single thin left rule, no fill."""
     para = Paragraph(
         f"<font color='#1F2937'><b>{label}.</b></font>  "
         f"<font color='#4B5563'>{text}</font>",
@@ -121,7 +118,6 @@ def tip(text):
 
 
 def table(rows, col_widths, header=True):
-    """Borderless table with hairline horizontal rules. No fills."""
     para_rows = []
     for r_idx, row in enumerate(rows):
         row_paras = []

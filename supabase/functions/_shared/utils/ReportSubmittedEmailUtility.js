@@ -7,21 +7,8 @@ function htmlEscape(str) {
         .replace(/'/g, '&#39;')
 }
 
-/** Email to the General Managers in the submitter's region, copying the plant's District Managers
- *  and the submitter.
- * @param {Object} options
- * @param {string} options.submitterName - Display name of the person who submitted.
- * @param {string} options.reportTitle - Report type title (e.g. "Lost Load Report").
- * @param {string} [options.weekLabel] - Human-readable week label.
- * @param {string} [options.plantCode] - Submitter's plant code.
- * @param {string} [options.regionName] - Region name for the submitter's plant.
- * @param {Array<{label:string, value:string}>} [options.reportFields] - Rows; blank ones are dropped.
- * @param {string} [options.frontendUrl] - App URL for the CTA button.
- * @param {Object} [options.theme] - Theme color overrides.
- * @param {string} [options.logoUrl] - Logo image URL.
- * @param {{realTo: string, realCc: string}} [options.debugInfo] - Real recipients, shown when redirected.
- * @returns {{subject: string, text: string, html: string}}
- */
+/** Email to the General Managers in the submitter's region. Blank `reportFields` are dropped, and `debugInfo` holds
+ *  the real recipients, shown when the email was redirected. Returns `{ subject, text, html }`. */
 export function buildReportSubmittedEmail({
     submitterName,
     reportTitle,

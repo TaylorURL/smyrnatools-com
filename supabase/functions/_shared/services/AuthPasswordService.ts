@@ -2,7 +2,6 @@
 import { SESSIONS_TABLE, USERS_TABLE } from '../constants/AuthConstants.ts'
 // @ts-ignore
 import {
-    buildThemeConfig,
     envOrDefault,
     generateRandomPassword,
     isValidEmail,
@@ -10,6 +9,8 @@ import {
     sanitizeEmail,
     validatePasswordStrength
 } from '../utils/AuthUtility.ts'
+// @ts-ignore
+import { buildThemeConfig } from '../utils/EmailThemeUtility.ts'
 // @ts-ignore
 import { errorResponse, jsonResponse } from '../utils/CORSUtility.ts'
 // @ts-ignore
@@ -61,11 +62,14 @@ export async function handleUpdatePassword(
     if (validatePasswordStrength(password).value === 'weak') return errorResponse('Weak password', headers, 400)
     const salt = generateSalt()
     const passwordHash = await hashPassword(password, salt)
-    const { error } = await supabase
+    const { data: saved, error } = await supabase
         .from(USERS_TABLE)
         .update({ password_hash: passwordHash, salt, updated_at: nowISO() })
         .eq('id', userId)
+        .eq('password_hash', current.password_hash)
+        .select('id')
     if (error) return errorResponse('Failed to update password', headers, 500)
+    if (!saved?.length) return errorResponse('Current password is incorrect', headers, 401)
     // Invalidate all other active sessions for this user (keep current session)
     const currentSessionId = body.__sessionId || req.headers.get('x-session-id')
     if (currentSessionId) {

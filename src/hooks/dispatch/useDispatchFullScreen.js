@@ -32,9 +32,8 @@ function fitInside(box, content) {
     content.style.transform = `scale(${clientWidth / width})`
 }
 
-/** Full screen for the Dispatch board. `boxRef` goes on the element that covers the screen and `contentRef` on
- *  what is scaled to fit inside it, again whenever either changes size. A browser that has no full screen, or
- *  refuses it, still gets the board over the whole window. */
+/** `boxRef` goes on the element that covers the screen and `contentRef` on what is scaled to fit inside it. A
+ *  browser that has no full screen, or refuses it, still gets the board over the whole window. */
 export default function useDispatchFullScreen() {
     const [isFull, setIsFull] = useState(false)
     const boxRef = useRef(null)
@@ -65,9 +64,10 @@ export default function useDispatchFullScreen() {
     }, [isFull])
 
     useLayoutEffect(() => {
-        if (!isFull) return undefined
         const box = boxRef.current
         const content = contentRef.current
+        // A view that fills the screen by itself leaves `contentRef` off, and nothing is scaled.
+        if (!isFull || !content) return undefined
         let frame = 0
         const fit = () => fitInside(box, content)
         fit()

@@ -10,10 +10,8 @@ import AssetVehicleInfoCard from '../assets/AssetVehicleInfoCard'
 import DetailViewSection from '../sections/DetailViewSection'
 import TractorOperatorAssignmentField from './TractorOperatorAssignmentField'
 
-/**
- * "Basic Information" tab on the tractor detail view: identification,
- * status, freight type, plant + operator assignment, and VIN/make/model/year.
- */
+/** "Basic Information" tab on the tractor detail view: identification,
+ *  status, freight type, plant + operator assignment, and VIN/make/model/year. */
 function TractorBasicInfoSection({
     assignedOperator,
     canEditTractor,

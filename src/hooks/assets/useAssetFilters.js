@@ -6,7 +6,6 @@ const PHONE_MAX_WIDTH = 768
  *  whatever view mode the (desktop-set) preferences hold. */
 export const isPhoneViewport = () => typeof window !== 'undefined' && window.innerWidth < PHONE_MAX_WIDTH
 
-/** Creates a debounced wrapper that delays invocation until after `delay` ms of inactivity. */
 function debounce(fn, delay) {
     let timer = null
     return (...args) => {

@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 
 import { SESSION_STORAGE_KEYS } from '../../constants/auth/AuthConstants'
 import { getSessionUserId } from '../../services/auth/SessionService'
-import { SESSION_INVALID_EVENT } from '../../utils/network/APIUtility'
+import { SESSION_INVALID_EVENT } from '../../services/network/APIService'
 
 const safeSessionStorageRemove = (key) => {
     try {
@@ -16,10 +16,8 @@ const safeSessionStorageSet = (key, value) => {
     } catch {}
 }
 
-/** Keeps App.jsx's sign-in state in step with `authSuccess`, `authSignOut` and
- *  `SESSION_INVALID_EVENT`. Only an invalid session sets the "session expired" notice.
- * @param {Function} setSessionChecked - Called with `true` once the initial session restore attempt finishes.
- */
+/** Keeps App.jsx's sign-in state in step with `authSuccess`, `authSignOut` and `SESSION_INVALID_EVENT`. Only an
+ *  invalid session sets the "session expired" notice. */
 export function useAuthSession(setUserId, setIsGuestOnly, setRolesLoaded, setSelectedView, setSessionChecked) {
     useEffect(() => {
         const initSession = () => {

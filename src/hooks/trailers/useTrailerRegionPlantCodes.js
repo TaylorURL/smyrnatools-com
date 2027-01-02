@@ -3,10 +3,8 @@ import { useEffect, useState } from 'react'
 import { PlantService } from '../../services/plants/PlantService'
 import { UserService } from '../../services/users/UserService'
 
-/**
- * Resolves the active region code: prefers the user's selected region, then
- * falls back to the region(s) associated with the user's assigned plant.
- */
+/** Resolves the active region code: prefers the user's selected region, then
+ *  falls back to the region(s) associated with the user's assigned plant. */
 async function resolveActiveRegionCode(preferenceRegionCode) {
     let regionCode = preferenceRegionCode || ''
     if (regionCode) return regionCode
@@ -22,10 +20,8 @@ async function resolveActiveRegionCode(preferenceRegionCode) {
     return r ? r.regionCode || r.region_code || '' : ''
 }
 
-/**
- * Loads and tracks the set of plant codes scoped to the user's active region.
- * Returns a Set of normalized (uppercase, trimmed) codes.
- */
+/** Loads and tracks the set of plant codes scoped to the user's active region.
+ *  Returns a Set of normalized (uppercase, trimmed) codes. */
 export function useTrailerRegionPlantCodes(selectedRegionCode) {
     const [regionPlantCodes, setRegionPlantCodes] = useState(new Set())
 

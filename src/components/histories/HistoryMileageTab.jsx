@@ -17,10 +17,8 @@ function computeDelta(mileageData, reversedIndex, entry) {
     }
 }
 
-/**
- * Pickup truck mileage tab: shows current/avg/total stats and a timeline of
- * every mileage update, including the miles-driven and days-elapsed delta.
- */
+/** Pickup truck mileage tab: shows current/avg/total stats and a timeline of
+ *  every mileage update, including the miles-driven and days-elapsed delta. */
 export default function HistoryMileageTab({ mileageData }) {
     if (mileageData.length === 0) {
         return (

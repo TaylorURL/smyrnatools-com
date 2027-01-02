@@ -34,9 +34,8 @@ export function truckNumber(name: string): string {
     return digits.length === 5 && digits.startsWith('9') ? digits.slice(1) : digits
 }
 
-/** Finds the Smyrna Tools mixer for a Samsara vehicle name. Samsara prefixes units (BAY35, TX176,
- *  MM8160) and writes some West Texas units with a leading 9 (VUL95478 for 5478). A name with
- *  letters after its number (13ARM) belongs to another fleet and never matches. */
+/** Finds the mixer for a Samsara vehicle name. Samsara prefixes units (BAY35, MM8160) and gives some a leading 9.
+ *  A name with letters after its number (13ARM) belongs to another fleet and never matches. */
 export function matchMixer(name: string, mixersByNumber: Map<string, string>): string | null {
     if (!/^[A-Za-z-]*\d+$/.test(String(name || '').trim())) return null
     const digits = digitsOf(name)

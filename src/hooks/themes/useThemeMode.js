@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
-import { isDarkLikeTheme, normalizeThemeMode } from '../../constants/themes/ThemeConstants'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
+import { isDarkLikeTheme, normalizeThemeMode } from '../../utils/themes/ThemeUtility'
 
 /** Applies light or dark mode by toggling `dark` on `<html>` (used by Tailwind and `index.css`),
  *  with a short fade during the switch. */

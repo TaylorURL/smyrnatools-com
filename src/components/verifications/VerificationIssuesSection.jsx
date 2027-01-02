@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 
 import { SEVERITY_TO_TONE } from '../../constants/issues/IssueModalConstants'
-import { formatVerificationDate } from '../../constants/verifications/VerificationModalConstants'
+import { formatVerificationDate } from '../../utils/verifications/VerificationDateUtility'
 import Badge from '../badges/Badge'
 import { DIALOG_TEXTAREA } from '../dialogs/Dialog'
 import Notice from '../layout/Notice'

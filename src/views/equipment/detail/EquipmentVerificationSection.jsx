@@ -5,22 +5,16 @@ import VerificationCardSection from '../../../components/sections/VerificationCa
 import { Equipment } from '../../../models/equipment/Equipment'
 import { formatCentralDateTime } from '../../../utils/plans/PlanUtility'
 
-/**
- * @param {object} equipment - Equipment record.
- * @returns {string} CSS variable for the verification state: error when never
- *   verified or edited since verification, success when verified, warning when
- *   the weekly verification has lapsed.
- */
+/** CSS colour for the verification state: error when never verified or edited since, success when verified,
+ *  warning when the weekly verification has lapsed. */
 function getVerificationColor(equipment) {
     if (!equipment.updatedLast) return 'var(--error)'
     if (Equipment.ensureInstance(equipment).isVerified()) return 'var(--success)'
     return new Date(equipment.updatedAt) > new Date(equipment.updatedLast) ? 'var(--error)' : 'var(--warning)'
 }
 
-/**
- * Builds the human-readable "verified at" label, including a hint when the
- * equipment is no longer verified because of edits or a new week.
- */
+/** Builds the human-readable "verified at" label, including a hint when the
+ *  equipment is no longer verified because of edits or a new week. */
 function getVerificationLabel(equipment) {
     if (!equipment.updatedLast) return 'Never verified'
     const baseTime = formatCentralDateTime(equipment.updatedLast)
@@ -32,10 +26,8 @@ function getVerificationLabel(equipment) {
     return `${baseTime}${suffix}`
 }
 
-/**
- * Verification card wrapper that builds the two-row "Verified" / "Verified By"
- * status block at the bottom of the equipment detail view.
- */
+/** Verification card wrapper that builds the two-row "Verified" / "Verified By"
+ *  status block at the bottom of the equipment detail view. */
 export default function EquipmentVerificationSection({
     canEditEquipment,
     equipment,

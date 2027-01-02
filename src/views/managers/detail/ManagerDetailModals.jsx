@@ -2,10 +2,8 @@ import React from 'react'
 
 import PlantDropdownModal from '../../../components/plants/PlantDropdownModal'
 
-/**
- * Renders the stacked modal layer for the manager detail view — primary plant
- * picker and the multi-select additional-plants picker.
- */
+/** Renders the stacked modal layer for the manager detail view — primary plant
+ *  picker and the multi-select additional-plants picker. */
 export default function ManagerDetailModals({
     showPlantModal,
     onClosePlantModal,

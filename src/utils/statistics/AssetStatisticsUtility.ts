@@ -26,7 +26,6 @@ export const SHOP_SUB_LABELS: Record<string, string> = {
     waiting_for_shop: 'Waiting For Shop'
 }
 
-/** Ordered bucket labels for the fleet-wide status-tenure histogram. */
 export const TENURE_BUCKET_ORDER = ['0–7d', '8–30d', '31–90d', '91–180d', '181–365d', '> 1 year']
 
 /** Ordered bucket labels for the asset-age histogram. Bins widen with age,
@@ -187,10 +186,8 @@ interface ScopeOptions {
     selectedPlant?: string | null
 }
 
-/**
- * Compares two items by status priority, then by numeric portion of a number field.
- * Status order: Active -> Stationary -> Spare -> In Shop -> Retired -> Sold.
- */
+/** Compares two items by status priority, then by numeric portion of a number field.
+ *  Status order: Active -> Stationary -> Spare -> In Shop -> Retired -> Sold. */
 function compareByStatusThenNumber(
     a: AssetRow,
     b: AssetRow,
@@ -208,10 +205,8 @@ function compareByStatusThenNumber(
     return String(a?.[numberField] ?? '').localeCompare(String(b?.[numberField] ?? ''))
 }
 
-/**
- * Counts active operators not assigned to any active item, with optional
- * search text, position, plant, and region filtering.
- */
+/** Counts active operators not assigned to any active item, with optional
+ *  search text, position, plant, and region filtering. */
 function countUnassignedActiveOperators(
     items: AssetRow[],
     operators: OperatorRow[],
@@ -256,10 +251,8 @@ function countUnassignedActiveOperators(
     ).length
 }
 
-/**
- * Counts total active operators in scope (by position, plant, and region).
- * Used alongside countUnassignedActiveOperators to derive assigned count.
- */
+/** Counts total active operators in scope (by position, plant, and region).
+ *  Used alongside countUnassignedActiveOperators to derive assigned count. */
 function countActiveOperatorsInScope(
     operators: OperatorRow[],
     { position, selectedPlant, regionPlantCodes }: ScopeOptions
@@ -305,10 +298,8 @@ function getStatusCounts(items: AssetRow[], statusField = 'status'): Record<stri
     return counts
 }
 
-/**
- * Sorts items with retired/terminated entries pushed to the end,
- * applying an optional sort function to each partition independently.
- */
+/** Sorts items with retired/terminated entries pushed to the end,
+ *  applying an optional sort function to each partition independently. */
 function sortWithRetiredLast<T extends AssetRow>(
     items: T[],
     sortFn?: ((a: T, b: T) => number) | null,

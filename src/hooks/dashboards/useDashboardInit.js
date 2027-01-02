@@ -7,10 +7,8 @@ import { PlantService } from '../../services/plants/PlantService'
 import { ReportService } from '../../services/reports/ReportService'
 import { UserService } from '../../services/users/UserService'
 
-/**
- * Initializes the dashboard: resolves user permissions, loads permitted regions and plants,
- * sets up auto-refresh intervals, and determines the active region/plant scope.
- */
+/** Initializes the dashboard: resolves user permissions, loads permitted regions and plants,
+ *  sets up auto-refresh intervals, and determines the active region/plant scope. */
 export function useDashboardInit({ plantSetRef, preferences }) {
     const [refreshKey, setRefreshKey] = useState(0)
     const [permittedRegions, setPermittedRegions] = useState([])

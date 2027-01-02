@@ -20,7 +20,6 @@ const base = createAssetService({
     servicePrefix: SERVICE_PREFIX
 })
 
-/** Pickup truck CRUD, comments, issues, history, and verification service. */
 export const PickupTruckService = {
     ...base,
     create(pickup, userId) {
@@ -66,7 +65,7 @@ export const PickupTruckService = {
         return base._base.delete(id)
     },
 
-    update(id, pickup, userId) {
-        return base._base.update(id, pickup, userId)
+    update(id, pickup, userId, prevPickupState = null) {
+        return base._base.update(id, pickup, userId, prevPickupState)
     }
 }

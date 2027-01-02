@@ -27,7 +27,7 @@ function loadBrowserOnly() {
 
 const browserOnly = loadBrowserOnly()
 
-// The exact text of the report that reached the queue as issue 1797.
+// The text DuckDuckGo's own script reports when its setup fails.
 const DUCKDUCKGO_SETUP_FAILURE = [
     'Failed to get initial setup request@user-script:37:2329:23',
     'async init@user-script:37:7827:51',

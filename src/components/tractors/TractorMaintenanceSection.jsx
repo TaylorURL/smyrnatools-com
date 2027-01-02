@@ -5,16 +5,13 @@ import AssetRatingField from '../assets/AssetRatingField'
 import AssetServiceInfoCard from '../assets/AssetServiceInfoCard'
 import DetailViewSection from '../sections/DetailViewSection'
 
-/** Formats a Date instance into YYYY-MM-DD for the `<input type="date">` value. */
 function formatIsoDate(date) {
     if (!date) return ''
     return date instanceof Date ? date.toISOString().split('T')[0] : date
 }
 
-/**
- * "Maintenance" tab on the tractor detail view: last service date,
- * hours, blower flag, and cleanliness rating.
- */
+/** "Maintenance" tab on the tractor detail view: last service date,
+ *  hours, blower flag, and cleanliness rating. */
 function TractorMaintenanceSection({
     canEditTractor,
     cleanlinessRating,

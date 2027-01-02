@@ -1,8 +1,8 @@
 import { CacheUtility } from '../../utils/caches/CacheUtility'
 import { detectPlatformType } from '../../utils/devices/DeviceUtility'
-import APIUtility from '../../utils/network/APIUtility'
-import { fetchRelease } from '../../utils/network/NetworkUtility'
 import { getSessionUserId } from '../auth/SessionService'
+import APIService from '../network/APIService'
+import { fetchRelease } from '../network/NetworkService'
 
 const PREFS_FUNCTION = '/user-preferences-service'
 const TUTORIAL_STORAGE_KEY = 'dismissed_tutorials'
@@ -26,10 +26,9 @@ function safeParseTutorialList(raw) {
 /** Saved user settings: filters, accent colours, tutorials and install-prompt history. Seen
  *  tutorials are also kept in localStorage and combined with the server's list. */
 class UserPreferencesService {
-    /** Fetches all stored preferences for a user. */
     static async getUserPreferences(userId) {
         if (!userId) throw new Error('User ID is required')
-        const { res, json } = await APIUtility.post('/user-preferences-service/get', { userId })
+        const { res, json } = await APIService.post('/user-preferences-service/get', { userId })
         if (!res.ok) throw new Error(json?.error || 'Failed to fetch user preferences')
         return json?.data ?? null
     }
@@ -37,15 +36,14 @@ class UserPreferencesService {
      *  `UserAccentService`, not this. */
     static async getAccentColors(userIds) {
         if (!Array.isArray(userIds) || userIds.length === 0) return {}
-        const { res, json } = await APIUtility.post('/user-preferences-service/get-accents', { userIds })
+        const { res, json } = await APIService.post('/user-preferences-service/get-accents', { userIds })
         if (!res.ok) throw new Error(json?.error || 'Failed to fetch accent colors')
         return json?.data ?? {}
     }
-    /** Persists the filter configuration to restore the next time a list view opens. */
     static async saveLastViewedFilters(userId, filters) {
         if (!userId) throw new Error('User ID is required')
         if (!filters) throw new Error('Filters are required')
-        const response = await APIUtility.post('/user-preferences-service/save-last-viewed-filters', {
+        const response = await APIService.post('/user-preferences-service/save-last-viewed-filters', {
             filters,
             userId
         })
@@ -53,10 +51,8 @@ class UserPreferencesService {
             throw new Error(response.json?.error || 'Failed to save last viewed filters')
         return true
     }
-    /**
-     * Marks a tutorial as dismissed in both localStorage and the database.
-     * Always returns true (fails gracefully if the DB write fails).
-     */
+    /** Marks a tutorial as dismissed in both localStorage and the database.
+     *  Always returns true (fails gracefully if the DB write fails). */
     static async dismissTutorial(tutorialId) {
         const dismissed = safeParseTutorialList(localStorage.getItem(TUTORIAL_STORAGE_KEY))
         if (!dismissed.includes(tutorialId)) {
@@ -66,23 +62,21 @@ class UserPreferencesService {
         try {
             const userId = getTutorialUserId()
             if (!userId) return true
-            await APIUtility.post(`${PREFS_FUNCTION}/dismiss-tutorial`, { tutorialId, userId })
+            await APIService.post(`${PREFS_FUNCTION}/dismiss-tutorial`, { tutorialId, userId })
             return true
         } catch {
             return true
         }
     }
 
-    /**
-     * Returns the merged set of dismissed tutorial IDs from localStorage and the database.
-     * Falls back to localStorage-only if the DB query fails.
-     */
+    /** Returns the merged set of dismissed tutorial IDs from localStorage and the database.
+     *  Falls back to localStorage-only if the DB query fails. */
     static async getDismissedTutorials() {
         const localDismissed = safeParseTutorialList(localStorage.getItem(TUTORIAL_STORAGE_KEY))
         try {
             const userId = getTutorialUserId()
             if (!userId) return localDismissed
-            const { json } = await APIUtility.post(`${PREFS_FUNCTION}/get-dismissed-tutorials`, { userId })
+            const { json } = await APIService.post(`${PREFS_FUNCTION}/get-dismissed-tutorials`, { userId })
             const dbDismissed = json?.data || []
             return [...new Set([...localDismissed, ...dbDismissed])]
         } catch {
@@ -90,13 +84,12 @@ class UserPreferencesService {
         }
     }
 
-    /** Resets all tutorial dismissals for the current user (localStorage + database). */
     static async resetAllTutorials() {
         localStorage.removeItem(TUTORIAL_STORAGE_KEY)
         try {
             const userId = getTutorialUserId()
             if (!userId) return true
-            const { json } = await APIUtility.post(`${PREFS_FUNCTION}/reset-all-tutorials`, { userId })
+            const { json } = await APIService.post(`${PREFS_FUNCTION}/reset-all-tutorials`, { userId })
             return json?.success !== false
         } catch (err) {
             console.error('Exception in resetAllTutorials:', err)
@@ -104,7 +97,6 @@ class UserPreferencesService {
         }
     }
 
-    /** Resets a single tutorial's dismissal status for the current user. */
     static async resetTutorial(tutorialId) {
         const localList = safeParseTutorialList(localStorage.getItem(TUTORIAL_STORAGE_KEY))
         const filtered = localList.filter((id) => id !== tutorialId)
@@ -112,7 +104,7 @@ class UserPreferencesService {
         try {
             const userId = getTutorialUserId()
             if (!userId) return true
-            const { json } = await APIUtility.post(`${PREFS_FUNCTION}/reset-tutorial`, { tutorialId, userId })
+            const { json } = await APIService.post(`${PREFS_FUNCTION}/reset-tutorial`, { tutorialId, userId })
             return json?.success !== false
         } catch (err) {
             console.error('Exception in resetTutorial:', err)
@@ -121,7 +113,7 @@ class UserPreferencesService {
     }
 
     /** The live app version from `/release.json`, skipping the browser cache. A failure gives ''
-     *  and is cached too, so it isn't retried too often. */
+     *  and is not kept. */
     static async getVersion() {
         const cached = CacheUtility.get(VERSION_CACHE_KEY)
         if (cached) return cached
@@ -130,7 +122,7 @@ class UserPreferencesService {
             if (!ok) throw new Error('failed')
             return CacheUtility.set(VERSION_CACHE_KEY, version, VERSION_CACHE_TTL_MS)
         } catch {
-            return CacheUtility.set(VERSION_CACHE_KEY, '', VERSION_CACHE_TTL_MS)
+            return ''
         }
     }
 
@@ -138,7 +130,7 @@ class UserPreferencesService {
     static async shouldShowPrompt(userId, promptType) {
         if (!userId) return false
         try {
-            const { json } = await APIUtility.post(`${PREFS_FUNCTION}/should-show-prompt`, { promptType, userId })
+            const { json } = await APIService.post(`${PREFS_FUNCTION}/should-show-prompt`, { promptType, userId })
             return json?.show !== false
         } catch (err) {
             console.error('Error in shouldShowPrompt:', err)
@@ -151,7 +143,7 @@ class UserPreferencesService {
     static async recordPromptAction(userId, promptType, action, deviceType = null) {
         if (!userId) return { error: 'No user ID', success: false }
         try {
-            const { json } = await APIUtility.post(`${PREFS_FUNCTION}/record-prompt-action`, {
+            const { json } = await APIService.post(`${PREFS_FUNCTION}/record-prompt-action`, {
                 action,
                 deviceType,
                 promptType,
@@ -168,22 +160,18 @@ class UserPreferencesService {
         }
     }
 
-    /** Convenience shorthand for recording an "installed" action. */
     static async markAsInstalled(userId, promptType, deviceType) {
         return UserPreferencesService.recordPromptAction(userId, promptType, 'installed', deviceType)
     }
 
-    /** Convenience shorthand for recording a "dismissed_forever" action. */
     static async dismissForever(userId, promptType, deviceType) {
         return UserPreferencesService.recordPromptAction(userId, promptType, 'dismissed_forever', deviceType)
     }
 
-    /** Convenience shorthand for recording a "remind_later" action. */
     static async remindLater(userId, promptType, deviceType) {
         return UserPreferencesService.recordPromptAction(userId, promptType, 'remind_later', deviceType)
     }
 
-    /** Detects the user's device type from the user-agent string. */
     static detectDeviceType() {
         return detectPlatformType()
     }

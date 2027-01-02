@@ -2,6 +2,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4' // @ts-ignore
 import { errorResponse, getCorsHeaders, handleOptions, jsonResponse } from '../_shared/utils/CORSUtility.ts'
 // @ts-ignore
+import { saveChangedColumns } from '../_shared/services/AssetRecordService.ts'
 import { requireAuthenticated, requireSameUser } from '../_shared/services/SessionAuthService.ts'
 
 const ISSUES_TABLE = 'quality_issues'
@@ -207,7 +208,7 @@ Deno.serve(async (req) => {
                 if (nextStatus === 'closed' && current.status !== 'closed') nextRow.closed_at = nowISO()
                 if (nextStatus !== 'closed' && current.status === 'closed') nextRow.closed_at = null
                 const diffs = computeDiffs(current, nextRow, id, userId)
-                const { data, error } = await supabase.from(ISSUES_TABLE).update(nextRow).eq('id', id).select().single()
+                const { data, error } = await saveChangedColumns(supabase, ISSUES_TABLE, id, current, nextRow)
                 if (error) return errorResponse('Failed to update issue', headers, 400)
                 if (diffs.length) await supabase.from(HISTORY_TABLE).insert(diffs)
                 return jsonResponse({ data }, headers)

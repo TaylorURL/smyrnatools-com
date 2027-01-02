@@ -4,4 +4,4 @@
 export * from './AssetStatisticsFleetUtility'
 export * from './AssetStatisticsOperationsUtility'
 export * from './AssetStatisticsScopeUtility'
-export * from '../../services/statistics/AssetStatisticsService'
+export * from './AssetStatisticsConditionUtility'

@@ -33,9 +33,8 @@ const regionNameOf = (r) => r.regionName || r.region_name
 export const RAIL_FOCUS =
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/[0.8]'
 
-/** The menu's scroll bar: a slim thumb in the rail's own colours with no track. With a mouse it sits in
- *  the 12 px right margin, which is always kept, so rows never shift when it appears. Touch screens
- *  scroll without one. */
+/** The menu's slim scroll bar sits in the 12 px right margin, which is always kept, so rows never shift when
+ *  it appears. Touch screens scroll without one. */
 const RAIL_SCROLL = [
     '[color-scheme:dark] [&::-webkit-scrollbar]:w-0',
     'mouse:overflow-y-scroll mouse:pr-0 mouse:[&::-webkit-scrollbar]:w-3',

@@ -1,15 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 
-import DashboardAlertsPanel from '../../components/dashboards/DashboardAlertsPanel'
-import { DashboardAtAGlance } from '../../components/dashboards/DashboardAtAGlance'
-import DashboardHeader from '../../components/dashboards/DashboardHeader'
-import DashboardPeopleSection from '../../components/dashboards/DashboardPeopleSection'
-import DashboardPodcastPanel from '../../components/dashboards/DashboardPodcastPanel'
-import { LeadSkeleton, PeopleSkeleton } from '../../components/dashboards/DashboardSkeleton'
 import EmbeddedViewModal from '../../components/dashboards/EmbeddedViewModal'
-import FleetOverviewSection from '../../components/dashboards/FleetOverviewSection'
 import Notice from '../../components/layout/Notice'
-import StaleNotesPrompt from '../../components/notes/StaleNotesPrompt'
 import PlantDropdownModal from '../../components/plants/PlantDropdownModal'
 import { useAnimatedStats } from '../../hooks/dashboards/useAnimatedStats'
 import { useDashboardAssets } from '../../hooks/dashboards/useDashboardAssets'
@@ -24,10 +16,18 @@ import { useStaleNotes } from '../../hooks/notes/useStaleNotes'
 import { usePlantNotifications } from '../../hooks/plants/usePlantNotifications'
 import { usePreferences } from '../../hooks/preferences/usePreferences'
 import { PlantService } from '../../services/plants/PlantService'
+import DashboardAlertsPanel from './parts/DashboardAlertsPanel'
+import { DashboardAtAGlance } from './parts/DashboardAtAGlance'
+import DashboardDroneSection from './parts/DashboardDroneSection'
+import DashboardFleetSection from './parts/DashboardFleetSection'
+import DashboardHeader from './parts/DashboardHeader'
+import DashboardPeopleSection from './parts/DashboardPeopleSection'
+import DashboardPodcastPanel from './parts/DashboardPodcastPanel'
+import { LeadSkeleton, PeopleSkeleton } from './parts/DashboardSkeleton'
+import StaleNotesPrompt from './parts/StaleNotesPrompt'
 
-/** The dashboard: a strip of figures, then alerts, fleet and people, with the podcast in a column of
- *  its own. The podcast runs beside all three panels when there is room, and beside People when
- *  there isn't. */
+/** The podcast runs beside all three panels (alerts, fleet and people) when there is room, and beside People
+ *  when there isn't. */
 export default function DashboardView() {
     const { preferences } = usePreferences()
     const isMobile = useIsMobile()
@@ -249,6 +249,7 @@ export default function DashboardView() {
                         loading={showSkeleton}
                         openIssues={openIssues}
                     />
+                    {!showSkeleton && !isAggregate && <DashboardDroneSection regionCode={dashboardRegionCode} />}
                     {error && (
                         <Notice
                             tone="danger"
@@ -281,7 +282,7 @@ export default function DashboardView() {
                                         setEmbeddedViewProps={setEmbeddedViewProps}
                                         setEmbeddedViewSearch={setEmbeddedViewSearch}
                                     />
-                                    <FleetOverviewSection
+                                    <DashboardFleetSection
                                         displayStats={displayStats}
                                         isAggregate={isAggregate}
                                         stats={stats}

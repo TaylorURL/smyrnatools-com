@@ -3,9 +3,9 @@ import React, { useEffect, useMemo, useState } from 'react'
 
 import useDialogClose from '../../hooks/dialogs/useDialogClose'
 import useVerificationModalData from '../../hooks/verifications/useVerificationModalData'
+import ErrorReporterService from '../../services/monitoring/ErrorReporterService'
+import APIService from '../../services/network/APIService'
 import { UserService } from '../../services/users/UserService'
-import ErrorReporterUtility from '../../utils/monitoring/ErrorReporterUtility'
-import APIUtility from '../../utils/network/APIUtility'
 import GrammarUtility from '../../utils/text/GrammarUtility'
 import { ValidationUtility } from '../../utils/validations/ValidationUtility'
 import ConfirmDialog from '../dialogs/ConfirmDialog'
@@ -173,7 +173,7 @@ export default function VerificationRequirementsModal({
         if (!operatorPhone || !assignedOperator) return
         setIsSavingPhone(true)
         const formatted = GrammarUtility.formatPhone(operatorPhone)
-        const { res } = await APIUtility.post('/operator-service/patch-phone-rating', {
+        const { res } = await APIService.post('/operator-service/patch-phone-rating', {
             employeeId: assignedOperator,
             phone: formatted
         })
@@ -186,7 +186,7 @@ export default function VerificationRequirementsModal({
 
     const handleSaveOperatorRating = async (rating) => {
         if (!assignedOperator) return
-        const { res } = await APIUtility.post('/operator-service/patch-phone-rating', {
+        const { res } = await APIService.post('/operator-service/patch-phone-rating', {
             employeeId: assignedOperator,
             rating
         })
@@ -250,13 +250,15 @@ export default function VerificationRequirementsModal({
         setVerifyError(null)
         setIsVerifying(true)
         try {
-            if (assignedOperator && operatorPhone && operatorPhone.trim().length > 0) {
+            // An unedited phone is not sent, or it would undo a change someone else just made.
+            const isPhoneSaved = GrammarUtility.formatPhone(operatorPhone) === operatorData?.phone
+            if (assignedOperator && operatorPhone && operatorPhone.trim().length > 0 && !isPhoneSaved) {
                 await handleSaveOperatorPhone()
             }
             await onSaveAndVerify()
         } catch (error) {
             const normalized = error instanceof Error ? error : new Error(String(error))
-            ErrorReporterUtility.reportError(normalized, {
+            ErrorReporterService.reportError(normalized, {
                 context: 'VerificationRequirementsModal.handleSaveAndVerify',
                 itemId,
                 itemType
